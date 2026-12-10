@@ -8,8 +8,8 @@ import type { Ctx } from '../src/context';
 export const FIXTURE_NOW = '2026-12-09T21:00:00Z';
 
 /** خادم بوضع العينة وقاعدة PGlite في الذاكرة وساعة ثابتة يمكن تحريكها. */
-export async function testApp(now = FIXTURE_NOW, opts: { webDist?: string } = {}) {
-  const env = loadEnv({ DATA_MODE: 'fixture', PGLITE_DIR: 'memory', WEB_DIST: opts.webDist ?? '/nonexistent', DISABLE_SCHEDULER: 'true', DATABASE_URL: '' });
+export async function testApp(now = FIXTURE_NOW, opts: { webDist?: string; env?: Record<string, string> } = {}) {
+  const env = loadEnv({ DATA_MODE: 'fixture', PGLITE_DIR: 'memory', WEB_DIST: opts.webDist ?? '/nonexistent', DISABLE_SCHEDULER: 'true', DATABASE_URL: '', ...opts.env });
   delete (env as { DATABASE_URL?: string }).DATABASE_URL;
   const clock = fixedClock(now);
   const { ctx, dbh } = await createContext(env, { clock });

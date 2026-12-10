@@ -15,6 +15,13 @@
       "when": 1796903207259,
       "tag": "0001_notifications_dedupe",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796911155220,
+      "tag": "0002_app_settings",
+      "breakpoints": true
     }
   ]
 }

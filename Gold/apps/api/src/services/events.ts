@@ -299,6 +299,6 @@ export function resultSummary(e: CalendarEvent): { title: string; text: string }
       : `${e.short}: صدرت النتيجة`;
   const m = e.goldMovePct;
   const fast = e.rows.find((r) => r.k === 'أثره على الذهب')?.v.includes('دقائق');
-  const text = m === null ? 'تابع أثر النتيجة على الذهب في صفحة الأحداث' : `الذهب ${m < 0 ? 'هبط' : 'صعد'} ${fmtNum(Math.abs(m), 1)}% ${fast ? 'خلال دقائق من القرار' : 'يوم الحدث'}`;
+  const text = m === null ? 'تابع أثر النتيجة على الذهب في صفحة الأحداث' : `الذهب ${m < 0 ? 'هبط' : 'صعد'} ${fmtNum(Math.abs(m), 1)}% ${fast ? `خلال دقائق من ${e.type === 'fomc' ? 'القرار' : 'الصدور'}` : 'يوم الحدث'}`;
   return { title, text };
 }

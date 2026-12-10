@@ -16,9 +16,17 @@ import { widgetRoutes } from './routes/widgets';
 import { notificationRoutes } from './routes/notifications';
 import { startPush } from './services/push';
 import { alertEngineIdle, startAlertEngine } from './services/alerts';
+import { accessGate, redactKey } from './access';
 
 export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
-  const app = Fastify({ logger: opts.logger ? { level: ctx.env.LOG_LEVEL } : false, bodyLimit: 64 * 1024 });
+  const logger = opts.logger
+    ? {
+        level: ctx.env.LOG_LEVEL,
+        // مفتاح الرابط الخاص لا يُكتب في السجل
+        serializers: { req: (req: { method: string; url: string; ip?: string }) => ({ method: req.method, url: redactKey(req.url), remoteAddress: req.ip }) },
+      }
+    : false;
+  const app = Fastify({ logger, bodyLimit: 64 * 1024 });
 
   app.setErrorHandler((err, _req, reply) => {
     if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
@@ -35,6 +43,9 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
     if (!reply.getHeader('Cache-Control')) reply.header('Cache-Control', 'no-store');
     return payload;
   });
+
+  // رابط خاص قبل الإطلاق: يُفعَّل بضبط ACCESS_KEY
+  if (ctx.env.ACCESS_KEY) accessGate(app, ctx.env.ACCESS_KEY, ctx.cfg.app.access.cookieDays);
 
   priceRoutes(app, ctx);
   eventRoutes(app, ctx);
@@ -61,7 +72,7 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
 
   // تقييم التنبيهات السعرية مع كل سعر لحظي
   const stopAlerts = startAlertEngine(ctx, (err) => app.log.error({ err }, 'alert evaluation failed'));
-  // Web Push عند ضبط مفاتيح VAPID؛ وإلا تبقى الإشعارات داخل التطبيق وعبر البث المفتوح
+  // Web Push عند توفر مفاتيح VAPID (resolveVapid)؛ وإلا تبقى الإشعارات داخل التطبيق وعبر البث المفتوح
   const stopPush = startPush(ctx, { onError: (err) => app.log.warn({ err }, 'web push failed') });
   app.addHook('onClose', async () => {
     await alertEngineIdle(ctx);
