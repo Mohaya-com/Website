@@ -1,11 +1,14 @@
+import { useEffect } from 'react';
 import { Outlet } from 'react-router';
 import { BottomNav } from './BottomNav';
+import { startLive } from '../state/live';
 
 /**
  * إطار الشاشة: 390×844 كما في التصميم على الشاشات الكبيرة، ويملأ الشاشة على الجوال.
  * العنصر الجذري موضعي (relative) لأن لوحات التفاصيل تغطي الإطار كاملاً بما فيه الشريط السفلي.
  */
 export function Frame() {
+  useEffect(() => startLive(), []);
   return (
     <div className="flex min-h-dvh items-center justify-center sm:p-6">
       <div
