@@ -60,7 +60,8 @@ export interface MarketSnapshot {
   stocks: Record<string, StockQuote>;
   /** إغلاقات يومية لأسهم جدول الحساسية. */
   stockCloses: Record<string, DatedValue[]>;
-  indices: Record<string, { last: number | null; changePct: number | null }>;
+  /** المؤشرات: آخر قيمة، والتغير، ووقت آخر إغلاق أو تحديث. */
+  indices: Record<string, { last: number | null; changePct: number | null; asOf: number | null }>;
   /** صافي مراكز الشراء للمضاربين أسبوعياً. */
   cot: DatedValue[];
   fomc: { start: string; decision: string }[];

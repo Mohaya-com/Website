@@ -35,6 +35,7 @@
     "eventGain": 1.6,
     "eventDayDefensiveBonus": 6,
     "corrBlend": 0.5,
+    "corrWindowDays": 120,
     "stopAtrMult": 0.55,
     "minStopPct": 0.6,
     "defaultDailyVolPct": 2,
@@ -47,7 +48,8 @@
     "confMin": 40,
     "confMax": 80,
     "rsiSweetSpot": 57,
-    "topN": 10
+    "topN": 10,
+    "trends": { "windowDays": 20, "rates": 0.25, "fedWindowDays": 30, "fedStep": 0.25, "oil": 5, "dollar": 1.5 }
   },
   "signals": {
     "enterScore": 0.35,

@@ -4,7 +4,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
-import type { Bar, DatedValue, Metal, SectorProfile } from '@meyar/core';
+import { sessionWindow, type Bar, type DatedValue, type Metal, type SectorProfile } from '@meyar/core';
 import type { AppConfig } from '../config';
 import { emptySnapshot, type MarketSnapshot, type StockQuote, type Tick } from './types';
 
@@ -241,7 +241,13 @@ export function buildFixtureSnapshot(cfg: AppConfig, file: FixtureFile = readFix
     const last = s.stocks[id]?.last;
     if (prof && last) s.stockCloses[id] = stockCloses(prof, last, s.macro, r);
   }
-  for (const [k, v] of Object.entries(file.indices)) s.indices[k] = { last: v.last, changePct: v.changePct };
+  // آخر إغلاق لتداول قبل لحظة العينة
+  let close: number | null = null;
+  for (let d = 0; d < 10 && close === null; d++) {
+    const w = sessionWindow(cfg.app.sessions.sa, new Date(now - d * 86400_000));
+    if (w.isTradingDay && w.close.getTime() <= now) close = w.close.getTime();
+  }
+  for (const [k, v] of Object.entries(file.indices)) s.indices[k] = { last: v.last, changePct: v.changePct, asOf: close };
   s.fomc = file.fomc;
   for (const key of Object.keys(cfg.app.sources)) s.sources[key] = { key, ok: true, asOf: now };
   return { snapshot: s, now };

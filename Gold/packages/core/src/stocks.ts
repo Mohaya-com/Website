@@ -10,6 +10,11 @@ export type Market = 'sa' | 'us';
 export type Factor = 'rates' | 'oil' | 'dollar';
 export const FACTORS: Factor[] = ['rates', 'oil', 'dollar'];
 export const FACTOR_NAMES: Record<Factor, string> = { rates: 'الفائدة', oil: 'النفط', dollar: 'الدولار' };
+/** فعل الاتجاه بحسب جنس الاسم: الفائدة ترتفع، النفط يرتفع. */
+export function factorMove(f: Factor, up: boolean): string {
+  const fem = f === 'rates';
+  return `${FACTOR_NAMES[f]} ${up ? (fem ? 'ترتفع' : 'يرتفع') : fem ? 'تتراجع' : 'يتراجع'}`;
+}
 
 export interface SectorProfile {
   label: string;
@@ -53,6 +58,8 @@ export interface StockParams {
   eventGain: number;
   eventDayDefensiveBonus: number;
   corrBlend: number;
+  /** نافذة ارتباط السهم بالعوامل (أيام تداول). */
+  corrWindowDays: number;
   stopAtrMult: number;
   minStopPct: number;
   defaultDailyVolPct: number;
@@ -66,6 +73,7 @@ export interface StockParams {
   confMax: number;
   rsiSweetSpot: number;
   topN: number;
+  trends: TrendParams;
 }
 
 export interface ScoredStock extends StockInput {
@@ -145,7 +153,7 @@ function reasonsAndRisk(s: StockInput, profile: SectorProfile, exp: Record<Facto
   const best = contribs.find((x) => x.c >= 0.08);
   if (best) {
     const key = best.f + (macro[best.f] > 0 ? '+' : '-');
-    reasons.push(profile.why[key] ?? `${FACTOR_NAMES[best.f]} ${macro[best.f] > 0 ? 'يرتفع' : 'يتراجع'}، وهذا يدعم قطاع ${profile.label}`);
+    reasons.push(profile.why[key] ?? `${factorMove(best.f, macro[best.f] > 0)}، وهذا يدعم قطاع ${profile.label}`);
   }
   if (macro.eventToday && profile.defensive) reasons.push(profile.why.defensive ?? 'سهم دفاعي يناسب يوماً مليئاً بالأحداث');
   if (s.perfW !== null) {
@@ -160,7 +168,7 @@ function reasonsAndRisk(s: StockInput, profile: SectorProfile, exp: Record<Facto
   if (s.rsi !== null && s.rsi >= 68) risk = `مؤشر القوة النسبية عند ${Math.round(s.rsi)} يشير إلى تشبع شرائي، وقد يضغط جني الأرباح في الساعة الأولى.`;
   else if (macro.eventToday && Math.abs(exp.rates) >= 0.4) risk = `نتيجة ${macro.eventToday.title} قد تقلب اتجاه القطاع قبل الافتتاح.`;
   else if (plan.dailyVolPct >= 3) risk = `تذبذب يومي مرتفع (نحو ${fmtNum(plan.dailyVolPct, 1)}%)، فقد يُضرب الوقف سريعاً.`;
-  else if (worst) risk = `${FACTOR_NAMES[worst.f]} ${macro[worst.f] > 0 ? 'يرتفع' : 'يتراجع'} وقد يحدّ من الصعود.`;
+  else if (worst) risk = `${factorMove(worst.f, macro[worst.f] > 0)} وقد يحدّ من الصعود.`;
   else if (plan.dailyVolPct <= 1.2) risk = 'الحركة اليومية محدودة عادةً، فقد لا يبلغ الهدف قبل الإغلاق.';
   else risk = 'تراجع واسع في السوق قد يجرّ السهم رغم قوة إشاراته.';
   return { reasons: reasons.slice(0, 3), risk };
@@ -257,3 +265,43 @@ export function levelPrice(last: number, pctMove: number): number {
   return last * (1 + pctMove / 100);
 }
 
+
+export interface TrendParams {
+  /** عدد الملاحظات اليومية لقياس التغير. */
+  windowDays: number;
+  /** تغير عائد السندات (نقطة مئوية) المكافئ لاتجاه كامل. */
+  rates: number;
+  /** نافذة قرارات الفائدة (أيام تقويمية) ووحدة الخطوة. */
+  fedWindowDays: number;
+  fedStep: number;
+  /** نسبة تغير النفط والدولار (%) المكافئة لاتجاه كامل. */
+  oil: number;
+  dollar: number;
+}
+
+function changeOver(xs: { value: number }[], n: number): { abs: number; pct: number } | null {
+  if (xs.length < 2) return null;
+  const last = xs[xs.length - 1]!.value;
+  const base = xs[Math.max(0, xs.length - 1 - n)]!.value;
+  return { abs: last - base, pct: base ? ((last - base) / base) * 100 : 0 };
+}
+
+/**
+ * اتجاه الفائدة والنفط والدولار من −1 إلى +1 (tanh للتغير المعياري).
+ * الفائدة تجمع تغير عائد السندات لعشر سنوات وقرارات الفيدرالي الأخيرة.
+ */
+export function macroTrends(
+  input: { us10y: { date: string; value: number }[]; fedTarget: { date: string; upper: number }[]; brent: { value: number }[]; dollar: { value: number }[]; now: Date },
+  p: TrendParams,
+): Omit<MacroTrends, 'eventToday'> {
+  const y = changeOver(input.us10y, p.windowDays);
+  const since = new Date(input.now.getTime() - p.fedWindowDays * 86400_000).toISOString().slice(0, 10);
+  const fed = input.fedTarget.filter((f) => f.date <= input.now.toISOString().slice(0, 10));
+  const before = [...fed].reverse().find((f) => f.date < since);
+  const fedMove = before && fed.length ? fed[fed.length - 1]!.upper - before.upper : 0;
+  const ratesRaw = (y ? y.abs / p.rates : 0) + fedMove / p.fedStep;
+  const oil = changeOver(input.brent, p.windowDays);
+  const usd = changeOver(input.dollar, p.windowDays);
+  const t = (v: number) => Math.round(Math.tanh(v) * 100) / 100;
+  return { rates: t(ratesRaw), oil: t(oil ? oil.pct / p.oil : 0), dollar: t(usd ? usd.pct / p.dollar : 0) };
+}

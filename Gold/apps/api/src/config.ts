@@ -83,6 +83,11 @@ export interface AppConfig {
   portfolio: any;
   sentiment: any;
   assistant: { suggestions: { id: string; text: string }[] };
+  corporate: {
+    dividends: { stock: string; amount: number; currency: 'SAR' | 'USD'; announced: string; note?: string }[];
+    assemblies: { stock: string; date: string; note?: string }[];
+    rows: { kind: 'dividend' | 'assembly' | 'earnings'; title: string; sub: string }[];
+  };
 }
 
 export function loadConfig(dir: string): AppConfig {
@@ -104,5 +109,6 @@ export function loadConfig(dir: string): AppConfig {
     portfolio: read(dir, 'portfolio.json'),
     sentiment: read(dir, 'sentiment.json'),
     assistant: read(dir, 'assistant.json') as AppConfig['assistant'],
+    corporate: read(dir, 'corporate.json') as AppConfig['corporate'],
   };
 }

@@ -233,3 +233,53 @@ export interface AlertsDTO {
   quickPcts: number[];
   pushKey: string | null;
 }
+
+export interface SessionDTO {
+  market: 'sa' | 'us';
+  name: string;
+  /** "10:00 – 15:00" بتوقيت الرياض. */
+  label: string;
+  times: [string, string, string];
+  state: 'open' | 'later' | 'closed';
+  stateText: string;
+  note: string;
+}
+
+export interface StockDTO {
+  id: string;
+  rank: number;
+  name: string;
+  ticker: string;
+  market: 'sa' | 'us';
+  sector: string;
+  currency: 'SAR' | 'USD';
+  last: number | null;
+  score: number;
+  confidence: number;
+  expPct: number;
+  tgtPct: number;
+  stopPct: number;
+  rr: number;
+  tag: string;
+  reasons: string[];
+  risk: string;
+  parts: { event: number; momentum: number; plan: number };
+}
+
+export interface CorporateRowDTO {
+  kind: 'dividend' | 'assembly' | 'earnings';
+  title: string;
+  sub: string;
+}
+
+export interface StocksDTO {
+  meta: Meta;
+  sessions: SessionDTO[];
+  drivers: string[];
+  strong: string[];
+  weak: string[];
+  items: StockDTO[];
+  weights: { event: number; momentum: number; plan: number };
+  corporate: CorporateRowDTO[];
+  asOf: string | null;
+}

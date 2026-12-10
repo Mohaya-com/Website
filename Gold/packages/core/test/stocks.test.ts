@@ -112,3 +112,33 @@ describe('مطابقة التصميم', () => {
     expect(scoreRingColor(67)).toBe('#B8A37A');
   });
 });
+
+describe('اتجاهات العوامل للأسهم', () => {
+  const series = (start: number, step: number, n = 30) => Array.from({ length: n }, (_, i) => ({ date: `2026-11-${String(i + 1).padStart(2, '0')}`, value: start + step * i }));
+  const P = { windowDays: 20, rates: 0.25, fedWindowDays: 30, fedStep: 0.25, oil: 5, dollar: 1.5 };
+  it('ارتفاع العائد وقرار رفع يعطيان اتجاه فائدة موجباً قوياً', async () => {
+    const { macroTrends } = await import('../src');
+    const t = macroTrends(
+      { us10y: series(4.0, 0.01), fedTarget: [{ date: '2026-09-17', upper: 4.0 }, { date: '2026-11-25', upper: 4.25 }], brent: series(80, 0), dollar: series(100, 0), now: new Date('2026-11-30T12:00:00Z') },
+      P,
+    );
+    // Δ10y = 0.20 → 0.8، ورفعة واحدة → 1، المجموع 1.8 → tanh ≈ 0.95
+    expect(t.rates).toBeCloseTo(Math.round(Math.tanh(0.2 / 0.25 + 1) * 100) / 100, 2);
+    expect(t.oil).toBe(0);
+    expect(t.dollar).toBe(0);
+  });
+  it('هبوط النفط والدولار يعطي اتجاهين سالبين', async () => {
+    const { macroTrends } = await import('../src');
+    const t = macroTrends({ us10y: [], fedTarget: [], brent: series(80, -0.2), dollar: series(100, -0.05), now: new Date('2026-11-30T12:00:00Z') }, P);
+    expect(t.rates).toBe(0);
+    expect(t.oil).toBeLessThan(0);
+    expect(t.dollar).toBeLessThan(0);
+  });
+  it('مطابقة الفعل لجنس الاسم', async () => {
+    const { factorMove } = await import('../src');
+    expect(factorMove('rates', true)).toBe('الفائدة ترتفع');
+    expect(factorMove('rates', false)).toBe('الفائدة تتراجع');
+    expect(factorMove('oil', true)).toBe('النفط يرتفع');
+    expect(factorMove('dollar', false)).toBe('الدولار يتراجع');
+  });
+});
