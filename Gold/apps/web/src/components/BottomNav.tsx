@@ -1,4 +1,4 @@
-import { NavLink, useLocation } from 'react-router';
+import { Link, useLocation } from 'react-router';
 import type { ComponentType } from 'react';
 import { IconAsk, IconPrices, IconStocks, IconTarget, IconWallet } from './icons';
 
@@ -29,10 +29,9 @@ export function BottomNav() {
       {TABS.map(({ to, label, Icon }) => {
         const on = to === current;
         return (
-          <NavLink
+          <Link
             key={to}
             to={to}
-            end
             aria-current={on ? 'page' : undefined}
             className={`flex min-h-[50px] min-w-[62px] flex-col items-center justify-center gap-1 text-[11px] ${
               on ? 'font-bold text-gold hover:text-gold' : 'font-medium text-faint hover:text-ink-2'
@@ -40,7 +39,7 @@ export function BottomNav() {
           >
             <Icon size={22} />
             <span>{label}</span>
-          </NavLink>
+          </Link>
         );
       })}
     </nav>
