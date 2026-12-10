@@ -95,7 +95,7 @@ export interface Providers {
   tickKeepHours: number;
   tradingView: { scanUrl: string; spotMarket: string; spot: Record<'gold' | 'silver', string>; stockMarkets: Record<'sa' | 'us', string>; stockColumns: string[] };
   nasdaq: { historyUrl: string; funds: Record<'gold' | 'silver', string>; years: number };
-  yahoo: { chartUrl: string; intraday: Record<'gold' | 'silver', string>; intradayInterval: string; intradayRange: string; stockRange: string };
+  yahoo: { chartUrl: string; intraday: Record<'gold' | 'silver', string>; intradayInterval: string; intradayRange: string; stockRange: string; backfillGapMinutes: number; backfillMatchMinutes: number };
   fred: { csvUrl: string; years: number; fedYears: number; series: Record<'dollar' | 'realYield' | 'us10y' | 'brent' | 'gvz' | 'cpiCore' | 'cpiHeadline', string>; fedLower: string; fedUpper: string; fedProjection: string };
   cftc: { url: string; gold: string; weeks: number };
   fomc: { url: string };

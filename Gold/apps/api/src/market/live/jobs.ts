@@ -86,7 +86,7 @@ export const intradayJob: JobDef = {
     const y = ctx.cfg.app.providers.yahoo;
     const keep = ctx.cfg.app.providers.tickKeepHours * 3600_000;
     const now = ctx.clock.now();
-    const gapMs = 10 * MIN;
+    const gapMs = y.backfillGapMinutes * MIN;
     for (const metal of METALS) {
       const spot = ctx.store.get().spot[metal];
       if (!spot) continue;
@@ -99,7 +99,7 @@ export const intradayJob: JobDef = {
       if (!ref || !chart.points.length) continue;
       const factor = spot.price / ref;
       const digits = metal === 'gold' ? 2 : 4;
-      const near = (t: number) => ticks.some((x) => Math.abs(x.at - t) < 2.5 * MIN);
+      const near = (t: number) => ticks.some((x) => Math.abs(x.at - t) < y.backfillMatchMinutes * MIN);
       const add = chart.points
         .filter((p) => p.t >= now - keep && p.t < spot.at && !near(p.t))
         .map((p) => ({ at: p.t, price: Math.round(p.close * factor * 10 ** digits) / 10 ** digits }));

@@ -339,7 +339,10 @@
       },
       "intradayInterval": "5m",
       "intradayRange": "2d",
-      "stockRange": "1y"
+      "stockRange": "1y",
+      "$comment": "يُستكمل رسم اليوم من العقود الآجلة إذا وُجدت فجوة بين سعرين لحظيين تتجاوز backfillGapMinutes، ولا تُضاف نقطة على بُعد أقل من backfillMatchMinutes من سعر مسجل.",
+      "backfillGapMinutes": 10,
+      "backfillMatchMinutes": 2.5
     },
     "fred": {
       "csvUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={from}",
