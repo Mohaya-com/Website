@@ -2,6 +2,7 @@
   "$comment": "إعدادات التطبيق العامة. كل القيم هنا قابلة للتعديل دون تغيير الكود.",
   "timezone": "Asia/Riyadh",
   "usdSar": 3.75,
+  "launchDate": "2026-12-10",
   "refresh": {
     "spotSeconds": 20,
     "intradayMinutes": 15,
@@ -172,5 +173,28 @@
       "label": "بيانات ثابتة للعرض والاختبار",
       "delay": "ثابتة"
     }
+  },
+  "trackRecord": {
+    "$comment": "فترات سجل الأداء بالأيام التداولية، وعدد نقاط المنحنى وعدد آخر الإشارات المعروضة.",
+    "periods": [
+      {
+        "key": "q",
+        "label": "3 أشهر",
+        "days": 63
+      },
+      {
+        "key": "y",
+        "label": "سنة",
+        "days": 252
+      },
+      {
+        "key": "all",
+        "label": "منذ الإطلاق",
+        "days": null
+      }
+    ],
+    "curvePoints": 30,
+    "latestSignals": 6,
+    "backtestWarmupDays": 170
   }
 }

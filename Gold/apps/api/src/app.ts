@@ -7,6 +7,7 @@ import { HttpError } from './services/devices';
 import { priceRoutes } from './routes/prices';
 import { streamRoutes } from './routes/stream';
 import { eventRoutes } from './routes/events';
+import { modelRoutes } from './routes/model';
 
 export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ? { level: ctx.env.LOG_LEVEL } : false, bodyLimit: 64 * 1024 });
@@ -29,6 +30,7 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
 
   priceRoutes(app, ctx);
   eventRoutes(app, ctx);
+  modelRoutes(app, ctx);
   streamRoutes(app, ctx);
 
   app.setNotFoundHandler((req, reply) => {

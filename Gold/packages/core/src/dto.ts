@@ -122,3 +122,84 @@ export interface EventsDTO {
   remindMinutes: number;
   reminders: string[];
 }
+
+export interface DriverDTO {
+  id: string;
+  title: string;
+  dir: -1 | 0 | 1;
+  weight: number;
+  why: string;
+}
+
+export interface ForecastHorizonDTO {
+  key: 'week' | 'month' | 'q';
+  name: string;
+  days: number;
+  median: number;
+  lo50: number;
+  hi50: number;
+  lo80: number;
+  hi80: number;
+  score: number;
+  confidence: number;
+  label: string;
+  expPct: number;
+}
+
+export interface RegimeDTO {
+  kind: 'up' | 'down' | 'range';
+  label: string;
+  note: string;
+}
+
+export interface TrackSummaryDTO {
+  label: string;
+  hit: number;
+  pf: number | null;
+  maxDD: number;
+  n: number;
+}
+
+export interface ForecastDTO {
+  meta: Meta;
+  last: number;
+  hist: number[];
+  regime: RegimeDTO;
+  horizons: ForecastHorizonDTO[];
+  drivers: DriverDTO[];
+  track: TrackSummaryDTO | null;
+  updatedAt: string;
+}
+
+export interface TrackPeriodDTO {
+  key: 'q' | 'y' | 'all';
+  label: string;
+  from: string;
+  hit: number;
+  pf: number | null;
+  maxDD: number;
+  n: number;
+  strategy: number;
+  buyHold: number;
+  stCurve: number[];
+  bhCurve: number[];
+  insight: string;
+  backtestShare: number;
+}
+
+export interface TrackSignalDTO {
+  id: string;
+  title: string;
+  sub: string;
+  returnPct: number | null;
+  source: 'live' | 'backtest';
+}
+
+export interface TrackRecordDTO {
+  meta: Meta;
+  periods: TrackPeriodDTO[];
+  regimes: { kind: 'up' | 'down' | 'range'; name: string; hit: number | null; n: number }[];
+  signals: TrackSignalDTO[];
+  launchDate: string;
+  rules: { holdDays: number; stopAtr: number; targetAtr: number; costBps: number };
+}

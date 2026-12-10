@@ -22,6 +22,13 @@ const appSchema = z.object({
     xLabels: z.number().int().min(2),
   }),
   sources: z.record(z.string(), z.unknown()),
+  launchDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  trackRecord: z.object({
+    periods: z.array(z.object({ key: z.enum(['q', 'y', 'all']), label: z.string(), days: z.number().int().positive().nullable() })),
+    curvePoints: z.number().int().min(2),
+    latestSignals: z.number().int().positive(),
+    backtestWarmupDays: z.number().int().positive(),
+  }),
 }).passthrough();
 
 export interface SourceDef {

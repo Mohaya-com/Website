@@ -164,3 +164,8 @@ export function LoadState({ error, retry }: { error?: string | null; retry?: () 
     </div>
   );
 }
+
+/** وسم الامتثال: كل إشارة شراء أو بيع تُعرض كتحليل آلي لأغراض المعلومات، لا كتوصية. */
+export function SignalNote({ className = '' }: { className?: string }) {
+  return <p className={`mb-0 text-[10.5px] text-faint ${className}`}>تحليل آلي لأغراض المعلومات</p>;
+}
