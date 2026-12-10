@@ -1,0 +1,124 @@
+/** أشكال البيانات بين الخادم والواجهة. */
+import type { Metal } from './metals';
+import type { EventCategory, EventType } from './events';
+
+export type Timeframe = 'hour' | 'day' | 'week' | 'month' | 'year';
+export type DataMode = 'live' | 'fixture';
+
+export interface SourceRef {
+  key: string;
+  name: string;
+  label: string;
+  delay: string;
+  note?: string;
+  url?: string;
+  asOf: string | null;
+  ok: boolean;
+}
+
+export interface Meta {
+  mode: DataMode;
+  now: string;
+  sources: SourceRef[];
+}
+
+export interface SpotDTO {
+  metal: Metal;
+  price: number;
+  at: string;
+  prevClose: number | null;
+  changePct: number | null;
+}
+
+export interface LiveDTO {
+  mode: DataMode;
+  now: string;
+  usdSar: number;
+  gold: SpotDTO | null;
+  silver: SpotDTO | null;
+  ratio: number | null;
+  source: SourceRef;
+}
+
+export interface HistoryDTO {
+  metal: Metal;
+  tf: Timeframe;
+  label: string;
+  values: number[];
+  times: string[];
+  xLabels: string[];
+  event: { index: number; label: string } | null;
+  first: number;
+  last: number;
+  change: number;
+  changePct: number;
+  high: number;
+  low: number;
+  source: SourceRef;
+}
+
+export interface LevelDTO {
+  price: number;
+  kind: 'resistance' | 'support';
+  label: string;
+  strength: 1 | 2 | 3;
+  touches: number;
+}
+
+export interface BannerDTO {
+  kind: 'result' | 'upcoming';
+  title: string;
+  text: string;
+  eventId: string;
+}
+
+export interface HomeDTO {
+  meta: Meta;
+  headerDate: string;
+  banner: BannerDTO | null;
+  levels: Record<Metal, { resistance: LevelDTO | null; support: LevelDTO | null }>;
+  usdSar: number;
+  unread: number;
+}
+
+export interface EventRowDTO {
+  k: string;
+  v: string;
+}
+
+export interface EventScenarioDTO {
+  name: string;
+  note: string;
+  dir: -1 | 0 | 1;
+  strength: 1 | 2 | 3;
+}
+
+export interface EventDTO {
+  id: string;
+  type: EventType;
+  category: EventCategory;
+  impact: 1 | 2 | 3;
+  title: string;
+  short: string;
+  startsAt: string;
+  status: 'upcoming' | 'released';
+  day: string;
+  month: string;
+  when: string;
+  whenUtc: string;
+  rows: EventRowDTO[];
+  scenarios: EventScenarioDTO[];
+  note: string;
+  pricedMovePct: number | null;
+  typicalMovePct: number | null;
+  unusual: boolean;
+  goldMovePct: number | null;
+}
+
+export interface EventsDTO {
+  meta: Meta;
+  upcoming: EventDTO[];
+  past: EventDTO[];
+  remindMinutes: number;
+  reminders: string[];
+}

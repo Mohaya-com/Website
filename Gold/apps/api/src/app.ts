@@ -1,0 +1,48 @@
+/** بناء خادم Fastify بكل المسارات. يُستخدم في التشغيل وفي الاختبارات (inject). */
+import { existsSync } from 'node:fs';
+import Fastify, { type FastifyInstance } from 'fastify';
+import { ZodError } from 'zod';
+import type { Ctx } from './context';
+import { HttpError } from './services/devices';
+import { priceRoutes } from './routes/prices';
+import { streamRoutes } from './routes/stream';
+import { eventRoutes } from './routes/events';
+
+export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
+  const app = Fastify({ logger: opts.logger ? { level: ctx.env.LOG_LEVEL } : false, bodyLimit: 64 * 1024 });
+
+  app.setErrorHandler((err, _req, reply) => {
+    if (err instanceof HttpError) return reply.status(err.status).send({ error: err.message });
+    if (err instanceof ZodError) return reply.status(400).send({ error: 'بيانات غير صالحة', issues: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) });
+    const status = (err as { statusCode?: number }).statusCode;
+    if (status && status < 500) return reply.status(status).send({ error: (err as Error).message });
+    app.log.error(err);
+    return reply.status(500).send({ error: 'حدث خطأ غير متوقع' });
+  });
+
+  app.addHook('onSend', async (_req, reply, payload) => {
+    reply.header('X-Content-Type-Options', 'nosniff');
+    reply.header('Referrer-Policy', 'no-referrer');
+    if (!reply.getHeader('Cache-Control')) reply.header('Cache-Control', 'no-store');
+    return payload;
+  });
+
+  priceRoutes(app, ctx);
+  eventRoutes(app, ctx);
+  streamRoutes(app, ctx);
+
+  app.setNotFoundHandler((req, reply) => {
+    if (req.url.startsWith('/api/')) return reply.status(404).send({ error: 'غير موجود' });
+    return reply.status(404).send('Not found');
+  });
+
+  if (existsSync(ctx.env.WEB_DIST)) {
+    const fastifyStatic = (await import('@fastify/static')).default;
+    await app.register(fastifyStatic, { root: ctx.env.WEB_DIST, prefix: '/', wildcard: false });
+    app.setNotFoundHandler((req, reply) => {
+      if (req.url.startsWith('/api/')) return reply.status(404).send({ error: 'غير موجود' });
+      return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
+    });
+  }
+  return app;
+}

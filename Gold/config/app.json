@@ -13,13 +13,54 @@
     "alertsCheckSeconds": 60
   },
   "sessions": {
-    "sa": { "name": "تداول السعودية", "open": "10:00", "close": "15:00", "tz": "Asia/Riyadh", "days": [0, 1, 2, 3, 4], "indexName": "تاسي" },
-    "us": { "name": "السوق الأمريكية", "open": "09:30", "close": "16:00", "tz": "America/New_York", "days": [1, 2, 3, 4, 5] }
+    "sa": {
+      "name": "تداول السعودية",
+      "open": "10:00",
+      "close": "15:00",
+      "tz": "Asia/Riyadh",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "indexName": "تاسي"
+    },
+    "us": {
+      "name": "السوق الأمريكية",
+      "open": "09:30",
+      "close": "16:00",
+      "tz": "America/New_York",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
   },
-  "paper": { "virtualCapital": 100000 },
+  "paper": {
+    "virtualCapital": 100000
+  },
   "levels": {
-    "gold": { "step": 10, "roundStep": 50, "tolPct": 0.9, "lookbackDays": 160, "pivotWindow": 3, "minGapPct": 0.4 },
-    "silver": { "step": 0.25, "roundStep": 1, "tolPct": 1.4, "lookbackDays": 160, "pivotWindow": 3, "minGapPct": 0.6 }
+    "gold": {
+      "step": 10,
+      "roundStep": 50,
+      "tolPct": 0.9,
+      "lookbackDays": 160,
+      "pivotWindow": 3,
+      "minGapPct": 0.4
+    },
+    "silver": {
+      "step": 0.25,
+      "roundStep": 1,
+      "tolPct": 1.4,
+      "lookbackDays": 160,
+      "pivotWindow": 3,
+      "minGapPct": 0.6
+    }
   },
   "alerts": {
     "spikePct": 1,
@@ -29,10 +70,107 @@
     "picksLeadMinutes": 30
   },
   "chart": {
-    "hourPoints": 13,
-    "dayPoints": 24,
-    "weekPoints": 7,
-    "monthPoints": 17,
-    "yearPoints": 13
+    "$comment": "عدد نقاط الرسم ومدة كل فترة، والفترات التي يظهر فيها مؤشر الحدث.",
+    "timeframes": {
+      "hour": {
+        "points": 13,
+        "spanMinutes": 60,
+        "label": "آخر ساعة",
+        "axis": "time"
+      },
+      "day": {
+        "points": 24,
+        "spanMinutes": 1380,
+        "label": "آخر 24 ساعة",
+        "axis": "time"
+      },
+      "week": {
+        "points": 7,
+        "spanMinutes": 8640,
+        "label": "آخر 7 أيام",
+        "axis": "dayMonth"
+      },
+      "month": {
+        "points": 17,
+        "spanMinutes": 43200,
+        "label": "آخر 30 يوماً",
+        "axis": "dayMonth"
+      },
+      "year": {
+        "points": 13,
+        "spanMinutes": 525600,
+        "label": "آخر 12 شهراً",
+        "axis": "monthYear"
+      }
+    },
+    "eventMarker": [
+      "hour",
+      "day",
+      "week",
+      "month"
+    ],
+    "xLabels": 5
+  },
+  "sources": {
+    "$comment": "أسماء المصادر وتأخير بياناتها كما تُعرض في الواجهة.",
+    "spot": {
+      "name": "gold-api.com",
+      "label": "السعر الفوري العالمي",
+      "delay": "لحظي",
+      "note": "مصدر مجاني للتطوير؛ يلزم مزوّد مرخّص للإطلاق",
+      "url": "https://gold-api.com"
+    },
+    "metalsHistory": {
+      "name": "Nasdaq · صناديق GLD وSLV",
+      "label": "تاريخ الأسعار اليومي",
+      "delay": "إغلاق يومي",
+      "note": "محوّل إلى سعر الأونصة بنسبة الصندوق إلى السعر الفوري",
+      "url": "https://www.nasdaq.com"
+    },
+    "ticks": {
+      "name": "معيار",
+      "label": "أسعار لحظية مسجلة من المصدر الفوري",
+      "delay": "لحظي"
+    },
+    "saStocks": {
+      "name": "TradingView",
+      "label": "تداول السعودية",
+      "delay": "متأخر 15 دقيقة",
+      "url": "https://www.tradingview.com"
+    },
+    "usStocks": {
+      "name": "TradingView · Nasdaq",
+      "label": "الأسهم الأمريكية",
+      "delay": "متأخر 15 دقيقة",
+      "url": "https://www.nasdaq.com"
+    },
+    "macro": {
+      "name": "FRED",
+      "label": "الفائدة والدولار والنفط والعوائد وتذبذب الذهب",
+      "delay": "يومي",
+      "url": "https://fred.stlouisfed.org"
+    },
+    "cot": {
+      "name": "CFTC",
+      "label": "مراكز المضاربين",
+      "delay": "أسبوعي (بيانات الثلاثاء تُنشر الجمعة)",
+      "url": "https://publicreporting.cftc.gov"
+    },
+    "fomc": {
+      "name": "federalreserve.gov",
+      "label": "مواعيد اجتماعات الفيدرالي",
+      "delay": "عند النشر",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    "config": {
+      "name": "ملف الإعداد",
+      "label": "مواعيد التضخم والتوقعات ومعنويات البنوك المركزية",
+      "delay": "يُحدَّث يدوياً"
+    },
+    "fixture": {
+      "name": "عينة توضيحية",
+      "label": "بيانات ثابتة للعرض والاختبار",
+      "delay": "ثابتة"
+    }
   }
 }

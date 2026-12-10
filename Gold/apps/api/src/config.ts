@@ -1,0 +1,90 @@
+/** تحميل ملفات الإعداد القابلة للتعديل والتحقق من شكلها الأساسي. */
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { z } from 'zod';
+import type { DriverParams, ForecastParams, LevelParams, SectorProfile, StockParams, SessionDef } from '@meyar/core';
+
+const read = (dir: string, name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+
+const hm = z.string().regex(/^\d{2}:\d{2}$/);
+
+const appSchema = z.object({
+  timezone: z.string(),
+  usdSar: z.number().positive(),
+  refresh: z.record(z.string(), z.number().positive()),
+  sessions: z.object({ sa: z.object({ name: z.string(), open: hm, close: hm, tz: z.string(), days: z.array(z.number()), indexName: z.string() }), us: z.object({ name: z.string(), open: hm, close: hm, tz: z.string(), days: z.array(z.number()) }) }),
+  paper: z.object({ virtualCapital: z.number().positive() }),
+  levels: z.object({ gold: z.any(), silver: z.any() }),
+  alerts: z.object({ spikePct: z.number(), spikeWindowMinutes: z.number(), beforeEventMinutes: z.number(), morningTime: hm, picksLeadMinutes: z.number() }),
+  chart: z.object({
+    timeframes: z.record(z.string(), z.object({ points: z.number().int().min(2), spanMinutes: z.number().positive(), label: z.string(), axis: z.enum(['time', 'dayMonth', 'monthYear']) })),
+    eventMarker: z.array(z.string()),
+    xLabels: z.number().int().min(2),
+  }),
+  sources: z.record(z.string(), z.unknown()),
+}).passthrough();
+
+export interface SourceDef {
+  name: string;
+  label: string;
+  delay: string;
+  note?: string;
+  url?: string;
+}
+
+export interface UniverseStock {
+  id: string;
+  name: string;
+  short: string;
+  market: 'sa' | 'us';
+  sector: string;
+  tv: string;
+  nasdaq?: string;
+  yahoo?: string;
+  exchange?: string;
+}
+
+export interface AppConfig {
+  app: z.infer<typeof appSchema> & {
+    sessions: { sa: SessionDef & { name: string; indexName: string }; us: SessionDef & { name: string } };
+    levels: { gold: LevelParams; silver: LevelParams };
+    sources: Record<string, SourceDef>;
+  };
+  model: {
+    forecast: ForecastParams;
+    drivers: DriverParams;
+    regime: { window: number; trendEr: number; shockMultiple: number; shockLookback: number };
+    stocks: StockParams;
+    signals: { enterScore: number; holdDays: number; stopAtr: number; targetAtr: number; costBps: number; supportBouncePct: number };
+    sentiment: { weights: Record<string, number>; cotNeutralBand: [number, number]; markerScale: number; labels: { max: number; label: string }[] };
+    impliedMove: { unusualRatio: number; medianWindowDays: number };
+  };
+  sectors: Record<string, SectorProfile>;
+  universe: { stocks: UniverseStock[]; sensitivityRows: string[]; indices: Record<string, { tv: string; name: string; yahoo?: string }> };
+  events: any;
+  portfolio: any;
+  sentiment: any;
+  assistant: { suggestions: { id: string; text: string }[] };
+}
+
+export function loadConfig(dir: string): AppConfig {
+  const app = appSchema.parse(read(dir, 'app.json')) as AppConfig['app'];
+  const model = read(dir, 'model.json') as AppConfig['model'];
+  const { $comment: _c, ...sectors } = read(dir, 'sectors.json') as Record<string, unknown>;
+  const universe = read(dir, 'universe.json') as AppConfig['universe'];
+  const { $comment: _s, ...sources } = (app as { sources: Record<string, unknown> }).sources;
+  (app as { sources: unknown }).sources = sources;
+  for (const k of ['forecast', 'drivers', 'regime', 'stocks', 'signals', 'sentiment', 'impliedMove'] as const) {
+    if (!(k in model)) throw new Error(`model.json: القسم ${k} مفقود`);
+  }
+  return {
+    app,
+    model,
+    sectors: sectors as Record<string, SectorProfile>,
+    universe,
+    events: read(dir, 'events.json'),
+    portfolio: read(dir, 'portfolio.json'),
+    sentiment: read(dir, 'sentiment.json'),
+    assistant: read(dir, 'assistant.json') as AppConfig['assistant'],
+  };
+}
