@@ -30,13 +30,13 @@ function goldDayPct(ctx: Ctx): number | null {
 }
 
 function stance(ctx: Ctx) {
-  return fedStance(ctx.store.get().macro.fedTarget, new Date(ctx.clock.now()), 45);
+  return fedStance(ctx.store.get().macro.fedTarget, new Date(ctx.clock.now()), ctx.cfg.events.fomc.stanceMaxAgeDays);
 }
 
 /** نصوص الأسئلة المقترحة بعد تعويض حركة الذهب واتجاه الفائدة. */
 export function assistantView(ctx: Ctx): AssistantDTO {
   const d = goldDayPct(ctx);
-  const goldMove = d === null || Math.abs(d) < 0.05 ? 'تحرّك' : d < 0 ? 'نزل' : 'صعد';
+  const goldMove = d === null || Math.abs(d) < ctx.cfg.app.assistant.flatMovePct ? 'تحرّك' : d < 0 ? 'نزل' : 'صعد';
   const st = stance(ctx);
   const rateMove = st === 'hiking' ? 'رفع الفائدة' : st === 'cutting' ? 'خفض الفائدة' : 'قرار الفائدة';
   return {
@@ -100,7 +100,7 @@ function whyGold(ctx: Ctx): AssistantAnswerDTO {
     const a = dxy[dxy.length - 2]!.value;
     const b = dxy[dxy.length - 1]!.value;
     const p = (b / a - 1) * 100;
-    if (Math.abs(p) >= 0.05) parts.push(`${p > 0 ? 'ارتفع' : 'تراجع'} مؤشر الدولار ${fmtNum(Math.abs(p), 1)}% في آخر جلسة.`);
+    if (Math.abs(p) >= ctx.cfg.app.assistant.flatMovePct) parts.push(`${p > 0 ? 'ارتفع' : 'تراجع'} مؤشر الدولار ${fmtNum(Math.abs(p), 1)}% في آخر جلسة.`);
     keys.push('macro');
   }
   const before = ev ? priceBefore(ctx, ev.at) : null;

@@ -1,6 +1,6 @@
 /** تقويم الأحداث: اجتماعات الفيدرالي ومحاضرها وبيانات التضخم، بتوقيت الرياض مع الوقت الأصلي بـ UTC. */
 import {
-  etToUtc, fmtNum, fmtTime, fmtUtcTime, fmtWeekdayTime, impliedEventMovePct, lastFedChange, minutesRelease,
+  etToUtc, fmtNum, fmtTime, fmtUtcTime, fmtWeekdayTime, fedStance, impliedEventMovePct, minutesRelease,
   monthName, pct, rateRange, zonedParts, MONTHS_AR, type EventDTO, type EventsDTO, type EventType,
 } from '@meyar/core';
 import type { Ctx } from '../context';
@@ -272,12 +272,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
 }
 
 function fedStanceFor(ctx: Ctx): 'hiking' | 'cutting' | 'holding' {
-  const fed = ctx.store.get().macro.fedTarget;
-  const ch = lastFedChange(fed);
-  if (!ch) return 'holding';
-  const ageDays = (ctx.clock.now() - Date.parse(ch.date)) / 86400000;
-  if (ageDays > 180) return 'holding';
-  return ch.to.upper > ch.from.upper ? 'hiking' : 'cutting';
+  return fedStance(ctx.store.get().macro.fedTarget, new Date(ctx.clock.now()), ctx.cfg.events.fomc.stanceMaxAgeDays);
 }
 
 /** القادمة خلال horizonDays (أولها البطل) والتي صدرت خلال آخر recentDays. */

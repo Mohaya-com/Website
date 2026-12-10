@@ -8,7 +8,7 @@ type HorizonWeights = Record<HorizonKey, number>;
 export interface DriverParams {
   fedMove: { weight: number; lookbackDays: number; horizon: HorizonWeights };
   fedPath: { weight: number; horizon: HorizonWeights };
-  dollar: { weight: number; lookbackMonths: number; highPct: number; lowPct: number; horizon: HorizonWeights };
+  dollar: { weight: number; lookbackMonths: number; minSamples: number; highPct: number; lowPct: number; horizon: HorizonWeights };
   realYield: { weight: number; lookbackDays: number; thresholdPts: number; horizon: HorizonWeights };
   monthMove: { weight: number; thresholdPct: number; horizon: HorizonWeights };
   event: { weight: number; withinHours: number; horizon: HorizonWeights };
@@ -51,11 +51,12 @@ export function moveCountPhrase(n: number, hike: boolean): string {
   return n === 1 ? 'لخفض واحد' : n === 2 ? 'لخفضين' : `لـ${n} تخفيضات`;
 }
 
-export function fedStance(series: FedTargetPoint[], now: Date, lookbackDays: number): 'hiking' | 'cutting' | 'holding' {
+/** اتجاه الفيدرالي من آخر تغيير للفائدة؛ إن مضى عليه أكثر من maxAgeDays يُعدّ مثبّتاً. */
+export function fedStance(series: FedTargetPoint[], now: Date, maxAgeDays: number): 'hiking' | 'cutting' | 'holding' {
   const ch = lastFedChange(series);
   if (!ch) return 'holding';
   const age = (now.getTime() - Date.parse(ch.date)) / DAY;
-  if (age > lookbackDays * 4) return 'holding';
+  if (age > maxAgeDays) return 'holding';
   return ch.to.upper > ch.from.upper ? 'hiking' : 'cutting';
 }
 
@@ -114,7 +115,7 @@ export function buildGoldDrivers(input: GoldDriverInput, p: DriverParams): Drive
 
   // 3) الدولار
   const dollar = input.dollar.slice(-(p.dollar.lookbackMonths * 21));
-  if (dollar.length > 40) {
+  if (dollar.length > p.dollar.minSamples) {
     const last = dollar[dollar.length - 1]!.value;
     const values = dollar.map((d) => d.value);
     const rank = values.filter((v) => v < last).length / values.length;

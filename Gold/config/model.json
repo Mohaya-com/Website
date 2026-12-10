@@ -23,7 +23,7 @@
   "drivers": {
     "fedMove": { "weight": 90, "lookbackDays": 45, "horizon": { "week": 1, "month": 1, "q": 0.8 } },
     "fedPath": { "weight": 75, "horizon": { "week": 0.8, "month": 1, "q": 1 } },
-    "dollar": { "weight": 60, "lookbackMonths": 20, "highPct": 0.9, "lowPct": 0.1, "horizon": { "week": 1, "month": 1, "q": 0.8 } },
+    "dollar": { "weight": 60, "lookbackMonths": 20, "minSamples": 40, "highPct": 0.9, "lowPct": 0.1, "horizon": { "week": 1, "month": 1, "q": 0.8 } },
     "realYield": { "weight": 55, "lookbackDays": 20, "thresholdPts": 0.15, "horizon": { "week": 1, "month": 1, "q": 0.9 } },
     "monthMove": { "weight": 45, "thresholdPct": 5, "horizon": { "week": 0.6, "month": 1, "q": 1.4 } },
     "event": { "weight": 80, "withinHours": 36, "horizon": { "week": 1, "month": 0.4, "q": 0.2 } },
@@ -49,6 +49,12 @@
     "confMin": 40,
     "confMax": 80,
     "rsiSweetSpot": 57,
+    "momentum": { "perfWGain": 8, "aboveSma20": 15, "sma20AboveSma50": 10, "rsiPenalty": 3, "relVolBase": 40, "relVolGain": 40 },
+    "tag": { "ratesExposure": 0.4, "ratesTrend": 0.2, "reboundRsi": 40, "strongMomentum": 70 },
+    "sectorStrength": { "strong": 55, "weak": 45, "strongShown": 2, "weakShown": 3 },
+    "ringTiers": [80, 70],
+    "corrMinDays": 20,
+    "text": { "minContribution": 0.08, "relVolumeMention": 1.2, "liquidityTopRank": 0.8, "rsiOverbought": 68, "eventRateExposure": 0.4, "highVolPct": 3, "lowVolPct": 1.2 },
     "topN": 10,
     "trends": { "windowDays": 20, "rates": 0.25, "fedWindowDays": 30, "fedStep": 0.25, "oil": 5, "dollar": 1.5 }
   },

@@ -272,6 +272,8 @@ export interface StockDTO {
   currency: 'SAR' | 'USD';
   last: number | null;
   score: number;
+  /** مستوى الدرجة لحلقة التقييم (0 أعلاها)، من ringTiers في الإعداد. */
+  tier: number;
   confidence: number;
   expPct: number;
   tgtPct: number;

@@ -9,6 +9,7 @@ import { Bidi } from '../components/Bidi';
 import { IconNext, IconRecord, IconWave } from '../components/icons';
 import { Disclaimer, LoadState, SampleBadge, SectionNote, SectionTitle, Segmented, SignalNote, SubHeader } from '../components/ui';
 import { useApi } from '../lib/useApi';
+import { useElementWidth } from '../lib/useElementWidth';
 
 type HzKey = ForecastHorizonDTO['key'];
 
@@ -18,6 +19,9 @@ const PT = 10;
 const PB = 10;
 const TODAY_X = 180;
 const END_X = 262;
+const LABEL_GAP = 6;
+/** أقصى عرض لتسمية السعر بجانب نهاية النطاق. */
+const LABEL_W = 44;
 const STEPS = [0, 0.1, 0.25, 0.45, 0.7, 1];
 const f1 = (n: number) => n.toFixed(1);
 
@@ -37,18 +41,21 @@ const ARCS: { d: string; cap: boolean }[] = [
 ];
 const ARC_COLORS = ['#E87A4C', '#F0B48A', '#7E786C', '#9EDFC0', '#4FBF8E'];
 
-function useForecastGeometry(hist: number[], last: number, fc: ForecastHorizonDTO) {
+/** k: معامل العرض الأفقي (1 في إطار التصميم، وأقل على الشاشات الضيقة كي لا يخرج الرسم عنها). */
+function useForecastGeometry(hist: number[], last: number, fc: ForecastHorizonDTO, k: number) {
   return useMemo(() => {
+    const TX = TODAY_X * k;
+    const EX = END_X * k;
     const vmax = Math.max(...hist, fc.hi80);
     const vmin = Math.min(...hist, fc.lo80);
     const pad = (vmax - vmin) * 0.04;
     const top = vmax + pad;
     const bot = vmin - pad;
     const y = (v: number) => PT + ((top - v) / (top - bot)) * (H - PT - PB);
-    const pts: Pt[] = hist.map((v, i) => [(i * TODAY_X) / Math.max(1, hist.length - 1), y(v)]);
+    const pts: Pt[] = hist.map((v, i) => [(i * TX) / Math.max(1, hist.length - 1), y(v)]);
     const histLine = smoothPath(pts);
     const band = (hi: number, lo: number) => {
-      const at = (t: number, off: number) => [TODAY_X + t * (END_X - TODAY_X), y(last + (fc.median - last) * t + off * Math.sqrt(t))] as Pt;
+      const at = (t: number, off: number) => [TX + t * (EX - TX), y(last + (fc.median - last) * t + off * Math.sqrt(t))] as Pt;
       const up = STEPS.map((t) => at(t, hi - fc.median));
       const dn = STEPS.map((t) => at(t, -(fc.median - lo))).reverse();
       return 'M' + up.concat(dn).map((p) => f1(p[0]) + ',' + f1(p[1])).join(' L') + ' Z';
@@ -57,7 +64,10 @@ function useForecastGeometry(hist: number[], last: number, fc: ForecastHorizonDT
     const [hiTop, medTop, loTop] = spreadLabels(tag(fc.hi80), tag(fc.median), tag(fc.lo80), 18);
     return {
       histLine,
-      histArea: histLine + ' L' + TODAY_X + ',' + H + ' L0,' + H + ' Z',
+      tx: TX,
+      ex: EX,
+      w: W * k,
+      histArea: histLine + ' L' + f1(TX) + ',' + H + ' L0,' + H + ' Z',
       band80: band(fc.hi80, fc.lo80),
       band50: band(fc.hi50, fc.lo50),
       todayY: y(last),
@@ -66,15 +76,17 @@ function useForecastGeometry(hist: number[], last: number, fc: ForecastHorizonDT
       medTop,
       loTop,
     };
-  }, [hist, last, fc]);
+  }, [hist, last, fc, k]);
 }
 
 function ForecastChart({ hist, last, fc }: { hist: number[]; last: number; fc: ForecastHorizonDTO }) {
-  const g = useForecastGeometry(hist, last, fc);
+  const [ref, avail] = useElementWidth<HTMLDivElement>(W);
+  // في إطار التصميم يتسع الرسم كاملاً (k = 1)؛ على الشاشات الأضيق ينكمش أفقياً كي تبقى التسميات داخلها
+  const g = useForecastGeometry(hist, last, fc, Math.min(1, (avail - LABEL_GAP - LABEL_W) / END_X));
   const aria = `الرسم البياني للتنبؤ · ${fc.name}: المسار الأرجح ${fmtNum(fc.median)} دولار، ونطاق 80% بين ${fmtNum(fc.lo80)} و${fmtNum(fc.hi80)}`;
   return (
-    <div dir="ltr" className="relative mt-3.5 h-[186px]">
-      <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} className="block overflow-visible" role="img" aria-label={aria}>
+    <div ref={ref} dir="ltr" className="relative mt-3.5 h-[186px]">
+      <svg width={f1(g.w)} height={H} viewBox={`0 0 ${f1(g.w)} ${H}`} className="block overflow-visible" role="img" aria-label={aria}>
         <defs>
           <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#E2BE6A" stopOpacity="0.22" />
@@ -82,27 +94,27 @@ function ForecastChart({ hist, last, fc }: { hist: number[]; last: number; fc: F
           </linearGradient>
         </defs>
         {[30, 93, 156].map((gy) => (
-          <line key={gy} x1="0" y1={gy} x2={END_X} y2={gy} stroke="rgba(243,238,227,.06)" strokeDasharray="2 5" />
+          <line key={gy} x1="0" y1={gy} x2={f1(g.ex)} y2={gy} stroke="rgba(243,238,227,.06)" strokeDasharray="2 5" />
         ))}
         <path d={g.histArea} fill="url(#hf)" />
         <path d={g.band80} fill="rgba(226,190,106,.13)" data-testid="band80" />
         <path d={g.band50} fill="rgba(226,190,106,.24)" />
-        <line x1={TODAY_X} y1="0" x2={TODAY_X} y2={H} stroke="rgba(243,238,227,.22)" strokeDasharray="2 4" />
+        <line x1={f1(g.tx)} y1="0" x2={f1(g.tx)} y2={H} stroke="rgba(243,238,227,.22)" strokeDasharray="2 4" />
         <path d={g.histLine} fill="none" stroke="#E2BE6A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
-        <path d={`M${TODAY_X},${f1(g.todayY)} L${END_X},${f1(g.medY)}`} fill="none" stroke="#F3EEE3" strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round" />
-        <circle cx={TODAY_X} cy={f1(g.todayY)} r="4.5" fill="#E2BE6A" stroke="#13110D" strokeWidth="2" />
-        <circle cx={END_X} cy={f1(g.medY)} r="3.5" fill="#F3EEE3" />
+        <path d={`M${f1(g.tx)},${f1(g.todayY)} L${f1(g.ex)},${f1(g.medY)}`} fill="none" stroke="#F3EEE3" strokeWidth="1.8" strokeDasharray="5 4" strokeLinecap="round" />
+        <circle cx={f1(g.tx)} cy={f1(g.todayY)} r="4.5" fill="#E2BE6A" stroke="#13110D" strokeWidth="2" />
+        <circle cx={f1(g.ex)} cy={f1(g.medY)} r="3.5" fill="#F3EEE3" />
       </svg>
-      <div className="absolute -top-1 text-[10.5px] text-muted" style={{ left: TODAY_X - 30 }} dir="rtl">
+      <div className="absolute -top-1 text-[10.5px] text-muted" style={{ left: g.tx - 30 }} dir="rtl">
         اليوم
       </div>
-      <div className="tnum absolute left-[268px] text-[11px] font-semibold text-up" style={{ top: g.hiTop }}>
+      <div className="tnum absolute text-[11px] font-semibold text-up" style={{ top: g.hiTop, left: g.ex + LABEL_GAP }}>
         {fmtNum(fc.hi80)}
       </div>
-      <div className="tnum absolute left-[268px] text-xs font-bold text-ink" style={{ top: g.medTop }} data-testid="med-label">
+      <div className="tnum absolute text-xs font-bold text-ink" style={{ top: g.medTop, left: g.ex + LABEL_GAP }} data-testid="med-label">
         {fmtNum(fc.median)}
       </div>
-      <div className="tnum absolute left-[268px] text-[11px] font-semibold text-down" style={{ top: g.loTop }}>
+      <div className="tnum absolute text-[11px] font-semibold text-down" style={{ top: g.loTop, left: g.ex + LABEL_GAP }}>
         {fmtNum(fc.lo80)}
       </div>
     </div>
@@ -262,7 +274,7 @@ export default function ForecastScreen() {
             </span>
             <span className="flex items-center gap-1.5">
               <span className="h-2.5 w-3 rounded-[3px] bg-gold/28" />
-              نطاق 50% و80%
+              <Bidi text="نطاق 50% و80%" />
             </span>
           </div>
           <ForecastChart hist={data.hist} last={data.last} fc={fc} />
@@ -274,7 +286,9 @@ export default function ForecastScreen() {
               </div>
             </div>
             <div className="rounded-xl bg-bg p-2.5">
-              <div className="text-[10.5px] text-muted">نطاق 80%</div>
+              <div className="text-[10.5px] text-muted">
+                <Bidi text="نطاق 80%" />
+              </div>
               <div dir="ltr" className="tnum mt-[3px] text-right text-[13px] font-semibold">
                 {fmtNum(fc.lo80)}–{fmtNum(fc.hi80)}
               </div>

@@ -145,7 +145,7 @@ function sensitivity(ctx: Ctx): OpportunitiesDTO['sensitivity'] {
     const st = ctx.cfg.universe.stocks.find((x) => x.id === id);
     const closes = s.stockCloses[id];
     if (!st || !closes?.length) return [];
-    const c = factorCorrelations(closes, { oil: s.macro.brent, rates: s.macro.us10y, dollar: s.macro.dollar }, windowDays);
+    const c = factorCorrelations(closes, { oil: s.macro.brent, rates: s.macro.us10y, dollar: s.macro.dollar }, windowDays, ctx.cfg.model.stocks.corrMinDays);
     return [{ id, name: st.short, ...c }];
   });
   return { windowDays, rows };

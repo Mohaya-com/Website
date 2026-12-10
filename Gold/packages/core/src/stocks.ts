@@ -72,6 +72,43 @@ export interface StockParams {
   confMin: number;
   confMax: number;
   rsiSweetSpot: number;
+  /** معاملات درجة الزخم (0–100، ومركزها 50). */
+  momentum: {
+    /** نقاط لكل 1% من أداء الأسبوع. */
+    perfWGain: number;
+    /** نقاط فوق متوسط 20 يوماً أو تحته. */
+    aboveSma20: number;
+    /** نقاط حين يعلو متوسط 20 متوسط 50 أو ينخفض عنه. */
+    sma20AboveSma50: number;
+    /** نقاط تُخصم لكل نقطة بُعد عن rsiSweetSpot. */
+    rsiPenalty: number;
+    /** درجة السيولة عند حجم يساوي المتوسط، والنقاط لكل ضعف إضافي. */
+    relVolBase: number;
+    relVolGain: number;
+  };
+  /** وسم البطاقة: قطاع حساس للفائدة في يوم صعود عوائدها، أو ارتداد محتمل، أو زخم قوي. */
+  tag: { ratesExposure: number; ratesTrend: number; reboundRsi: number; strongMomentum: number };
+  /** درجة أثر الأحداث على القطاع التي يُعدّ فوقها قوياً أو تحتها ضعيفاً، وعدد ما يُعرض من كلٍّ. */
+  sectorStrength: { strong: number; weak: number; strongShown: number; weakShown: number };
+  /** حدود درجات حلقة التقييم من الأعلى للأدنى؛ ما دون آخرها هو المستوى الأخير. */
+  ringTiers: number[];
+  /** أقل عدد أيام مشتركة لحساب الارتباط بالعوامل. */
+  corrMinDays: number;
+  /** حدود اختيار الأسباب والمخاطر المكتوبة على البطاقة. */
+  text: {
+    /** أقل إسهام لعامل (التعرض × اتجاهه) كي يُذكر سبباً أو خطراً. */
+    minContribution: number;
+    /** يُذكر حجم التداول النسبي إن بلغ هذا المضاعف. */
+    relVolumeMention: number;
+    /** ترتيب السيولة (0–1) الذي يُعدّ من أعلى الأسهم سيولة. */
+    liquidityTopRank: number;
+    rsiOverbought: number;
+    /** أقل تعرض للفائدة كي يُعدّ حدث اليوم خطراً على القطاع. */
+    eventRateExposure: number;
+    /** التذبذب اليومي (%) الذي يُعدّ مرتفعاً أو محدوداً. */
+    highVolPct: number;
+    lowVolPct: number;
+  };
   topN: number;
   trends: TrendParams;
 }
@@ -112,11 +149,14 @@ export function eventScoreOf(exp: Record<Factor, number>, profile: SectorProfile
 }
 
 export function momentumScoreOf(s: StockInput, liquidityRank: number | null, p: StockParams): number {
+  const m = p.momentum;
   const parts: number[] = [];
-  if (s.perfW !== null) parts.push(clamp(50 + s.perfW * 8, 0, 100));
-  if (s.last !== null && s.sma20 !== null && s.sma50 !== null) parts.push(clamp(50 + (s.last > s.sma20 ? 15 : -15) + (s.sma20 > s.sma50 ? 10 : -10), 0, 100));
-  if (s.rsi !== null) parts.push(clamp(100 - Math.abs(s.rsi - p.rsiSweetSpot) * 3, 0, 100));
-  if (s.relVolume !== null) parts.push(clamp(40 + (s.relVolume - 1) * 40, 0, 100));
+  if (s.perfW !== null) parts.push(clamp(50 + s.perfW * m.perfWGain, 0, 100));
+  if (s.last !== null && s.sma20 !== null && s.sma50 !== null) {
+    parts.push(clamp(50 + (s.last > s.sma20 ? m.aboveSma20 : -m.aboveSma20) + (s.sma20 > s.sma50 ? m.sma20AboveSma50 : -m.sma20AboveSma50), 0, 100));
+  }
+  if (s.rsi !== null) parts.push(clamp(100 - Math.abs(s.rsi - p.rsiSweetSpot) * m.rsiPenalty, 0, 100));
+  if (s.relVolume !== null) parts.push(clamp(m.relVolBase + (s.relVolume - 1) * m.relVolGain, 0, 100));
   if (liquidityRank !== null) parts.push(clamp(liquidityRank * 100, 0, 100));
   return parts.length ? mean(parts) : 50;
 }
@@ -147,37 +187,39 @@ export function confidenceOf(score: number, p: StockParams): number {
   return Math.round(clamp(p.confBase + (p.confGain * (score - 50)) / 50, p.confMin, p.confMax));
 }
 
-function reasonsAndRisk(s: StockInput, profile: SectorProfile, exp: Record<Factor, number>, macro: MacroTrends, plan: TradePlan, liquidityRank: number | null) {
+function reasonsAndRisk(s: StockInput, profile: SectorProfile, exp: Record<Factor, number>, macro: MacroTrends, plan: TradePlan, liquidityRank: number | null, p: StockParams) {
+  const t = p.text;
   const reasons: string[] = [];
   const contribs = FACTORS.map((f) => ({ f, c: exp[f] * macro[f] })).sort((a, b) => Math.abs(b.c) - Math.abs(a.c));
-  const best = contribs.find((x) => x.c >= 0.08);
+  const best = contribs.find((x) => x.c >= t.minContribution);
   if (best) {
     const key = best.f + (macro[best.f] > 0 ? '+' : '-');
     reasons.push(profile.why[key] ?? `${factorMove(best.f, macro[best.f] > 0)}، وهذا يدعم قطاع ${profile.label}`);
   }
   if (macro.eventToday && profile.defensive) reasons.push(profile.why.defensive ?? 'سهم دفاعي يناسب يوماً مليئاً بالأحداث');
   if (s.perfW !== null) {
-    const vol = s.relVolume !== null && s.relVolume >= 1.2 ? `، والسيولة ${fmtNum(s.relVolume, 1)}× المتوسط` : '';
+    const vol = s.relVolume !== null && s.relVolume >= t.relVolumeMention ? `، والسيولة ${fmtNum(s.relVolume, 1)}× المتوسط` : '';
     reasons.push(`زخم ${s.perfW >= 0 ? 'إيجابي' : 'سلبي'}: ${pct(s.perfW)} خلال أسبوع${vol}`);
   }
-  if (liquidityRank !== null && liquidityRank >= 0.8) reasons.push('من أعلى الأسهم سيولة في القائمة، ومناسب للتداول اليومي');
+  if (liquidityRank !== null && liquidityRank >= t.liquidityTopRank) reasons.push('من أعلى الأسهم سيولة في القائمة، ومناسب للتداول اليومي');
   if (reasons.length < 2) reasons.push(`خطة الصفقة بعائد/مخاطرة ${fmtNum(plan.rr, 1)} ووقف عند ${pct(plan.stopPct)}`);
 
   let risk: string;
-  const worst = contribs.find((x) => x.c <= -0.08);
-  if (s.rsi !== null && s.rsi >= 68) risk = `مؤشر القوة النسبية عند ${Math.round(s.rsi)} يشير إلى تشبع شرائي، وقد يضغط جني الأرباح في الساعة الأولى.`;
-  else if (macro.eventToday && Math.abs(exp.rates) >= 0.4) risk = `نتيجة ${macro.eventToday.title} قد تقلب اتجاه القطاع قبل الافتتاح.`;
-  else if (plan.dailyVolPct >= 3) risk = `تذبذب يومي مرتفع (نحو ${fmtNum(plan.dailyVolPct, 1)}%)، فقد يُضرب الوقف سريعاً.`;
+  const worst = contribs.find((x) => x.c <= -t.minContribution);
+  if (s.rsi !== null && s.rsi >= t.rsiOverbought) risk = `مؤشر القوة النسبية عند ${Math.round(s.rsi)} يشير إلى تشبع شرائي، وقد يضغط جني الأرباح في الساعة الأولى.`;
+  else if (macro.eventToday && Math.abs(exp.rates) >= t.eventRateExposure) risk = `نتيجة ${macro.eventToday.title} قد تقلب اتجاه القطاع قبل الافتتاح.`;
+  else if (plan.dailyVolPct >= t.highVolPct) risk = `تذبذب يومي مرتفع (نحو ${fmtNum(plan.dailyVolPct, 1)}%)، فقد يُضرب الوقف سريعاً.`;
   else if (worst) risk = `${factorMove(worst.f, macro[worst.f] > 0)} وقد يحدّ من الصعود.`;
-  else if (plan.dailyVolPct <= 1.2) risk = 'الحركة اليومية محدودة عادةً، فقد لا يبلغ الهدف قبل الإغلاق.';
+  else if (plan.dailyVolPct <= t.lowVolPct) risk = 'الحركة اليومية محدودة عادةً، فقد لا يبلغ الهدف قبل الإغلاق.';
   else risk = 'تراجع واسع في السوق قد يجرّ السهم رغم قوة إشاراته.';
   return { reasons: reasons.slice(0, 3), risk };
 }
 
-function tagOf(s: StockInput, profile: SectorProfile, macro: MacroTrends, momentum: number): string {
-  if (profile.rates >= 0.4 && macro.rates > 0.2) return profile.tag;
-  if (s.rsi !== null && s.rsi < 40 && (s.perfW ?? 0) < 0) return 'ارتداد محتمل';
-  if (momentum >= 70) return 'زخم قوي';
+function tagOf(s: StockInput, profile: SectorProfile, macro: MacroTrends, momentum: number, p: StockParams): string {
+  const t = p.tag;
+  if (profile.rates >= t.ratesExposure && macro.rates > t.ratesTrend) return profile.tag;
+  if (s.rsi !== null && s.rsi < t.reboundRsi && (s.perfW ?? 0) < 0) return 'ارتداد محتمل';
+  if (momentum >= t.strongMomentum) return 'زخم قوي';
   return profile.tag;
 }
 
@@ -193,7 +235,7 @@ export function scoreStocks(inputs: StockInput[], sectors: Record<string, Sector
       const momentumScore = momentumScoreOf(s, liq, p);
       const plan = tradePlan(s, eventScore, momentumScore, p);
       const score = Math.round(p.weights.event * eventScore + p.weights.momentum * momentumScore + p.weights.plan * plan.planScore);
-      const { reasons, risk } = reasonsAndRisk(s, profile, exp, macro, plan, liq);
+      const { reasons, risk } = reasonsAndRisk(s, profile, exp, macro, plan, liq, p);
       return {
         ...s,
         score,
@@ -206,7 +248,7 @@ export function scoreStocks(inputs: StockInput[], sectors: Record<string, Sector
         rr: plan.rr,
         dailyVolPct: plan.dailyVolPct,
         confidence: confidenceOf(score, p),
-        tag: tagOf(s, profile, macro, momentumScore),
+        tag: tagOf(s, profile, macro, momentumScore, p),
         reasons,
         risk,
       } satisfies ScoredStock;
@@ -228,14 +270,24 @@ export function topPicks(scored: ScoredStock[], n: number): ScoredStock[] {
 export function sectorStrength(sectors: Record<string, SectorProfile>, macro: MacroTrends, p: StockParams): { strong: string[]; weak: string[] } {
   const rows = Object.entries(sectors).map(([, prof]) => ({ group: prof.group, e: eventScoreOf({ rates: prof.rates, oil: prof.oil, dollar: prof.dollar }, prof, macro, p) }));
   const sorted = rows.sort((a, b) => b.e - a.e);
+  const t = p.sectorStrength;
   return {
-    strong: sorted.filter((r) => r.e >= 55).slice(0, 2).map((r) => r.group),
-    weak: sorted.filter((r) => r.e <= 45).slice(-3).reverse().map((r) => r.group),
+    strong: sorted.filter((r) => r.e >= t.strong).slice(0, t.strongShown).map((r) => r.group),
+    weak: sorted.filter((r) => r.e <= t.weak).slice(-t.weakShown).reverse().map((r) => r.group),
   };
 }
 
-export function scoreRingColor(score: number): string {
-  return score >= 80 ? '#E2BE6A' : score >= 70 ? '#D9C08A' : '#B8A37A';
+/** ألوان حلقة التقييم من التصميم، من أعلى مستوى لأدناه. */
+export const SCORE_RING_COLORS = ['#E2BE6A', '#D9C08A', '#B8A37A'] as const;
+
+/** مستوى الدرجة: رقم أول حدّ تبلغه في ringTiers، أو عدد الحدود إن لم تبلغ أياً منها. */
+export function scoreTier(score: number, tiers: number[]): number {
+  const i = tiers.findIndex((t) => score >= t);
+  return i === -1 ? tiers.length : i;
+}
+
+export function scoreRingColor(tier: number): string {
+  return SCORE_RING_COLORS[Math.min(tier, SCORE_RING_COLORS.length - 1)]!;
 }
 
 /** هندسة رسم "المسار المتوقع خلال الجلسة" كما في التصميم (350×160، المنطقة المرسومة 290). */

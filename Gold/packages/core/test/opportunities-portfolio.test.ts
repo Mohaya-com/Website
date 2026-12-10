@@ -78,13 +78,13 @@ describe('جدول الحساسية', () => {
     const stock = days(120, (i) => 30 + noise(i) * 1.2);
     const dollar = days(120, (i) => 100 - noise(i) * 0.8);
     const rates = days(120, (i) => 4 + Math.sin(i * 2.3) * 0.05);
-    const c = factorCorrelations(stock, { oil, rates, dollar }, 90);
+    const c = factorCorrelations(stock, { oil, rates, dollar }, 90, 20);
     expect(c.oil!).toBeGreaterThan(0.8);
     expect(c.dollar!).toBeLessThan(-0.8);
     expect(Math.abs(c.rates!)).toBeLessThan(0.6);
   });
   it('بيانات قليلة لا تعطي رقماً', () => {
-    expect(factorCorrelations(days(5, (i) => i), { oil: days(5, (i) => i), rates: days(5, (i) => i), dollar: days(5, (i) => i) }, 90).oil).toBeNull();
+    expect(factorCorrelations(days(5, (i) => i), { oil: days(5, (i) => i), rates: days(5, (i) => i), dollar: days(5, (i) => i) }, 90, 20).oil).toBeNull();
   });
   it('لون الخلية', () => {
     expect(corrCellBg(0.5)).toBe('rgba(116,212,166,0.3)');

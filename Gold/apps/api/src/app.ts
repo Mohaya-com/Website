@@ -47,8 +47,15 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
   devRoutes(app, ctx);
   streamRoutes(app, ctx);
 
+  // واجهة الويب المبنية (إن وُجدت) تُخدم من نفس الخادم، وأي مسار غير معروف خارج /api يعيد index.html لتتولاه الواجهة
+  const webDist = existsSync(ctx.env.WEB_DIST);
+  if (webDist) {
+    const fastifyStatic = (await import('@fastify/static')).default;
+    await app.register(fastifyStatic, { root: ctx.env.WEB_DIST, prefix: '/', wildcard: false });
+  }
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith('/api/')) return reply.status(404).send({ error: 'غير موجود' });
+    if (webDist && req.method === 'GET') return reply.header('Cache-Control', 'no-cache').sendFile('index.html', { cacheControl: false });
     return reply.status(404).send('Not found');
   });
 
@@ -62,13 +69,5 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
     stopPush?.();
   });
 
-  if (existsSync(ctx.env.WEB_DIST)) {
-    const fastifyStatic = (await import('@fastify/static')).default;
-    await app.register(fastifyStatic, { root: ctx.env.WEB_DIST, prefix: '/', wildcard: false });
-    app.setNotFoundHandler((req, reply) => {
-      if (req.url.startsWith('/api/')) return reply.status(404).send({ error: 'غير موجود' });
-      return reply.header('Cache-Control', 'no-cache').sendFile('index.html');
-    });
-  }
   return app;
 }

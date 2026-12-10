@@ -46,11 +46,13 @@ function StockCard({ s, onOpen }: { s: StockDTO; onOpen: () => void }) {
       type="button"
       onClick={onOpen}
       aria-haspopup="dialog"
-      aria-label={`${s.rank}. ${s.name} · ${mkt} · تقييم ${s.score} · متوقع اليوم ${pct(s.expPct)} · هدف ${pct(s.tgtPct)} ووقف ${pct(s.stopPct)}`}
       className="mt-2.5 block w-full rounded-[18px] border border-ink/7 bg-card p-3.5 text-right text-inherit"
     >
       <span className="flex items-center gap-3">
-        <span className="w-[26px] shrink-0 text-center font-kufi text-[21px] font-semibold text-gold">{s.rank}</span>
+        <span className="w-[26px] shrink-0 text-center font-kufi text-[21px] font-semibold text-gold">
+          <span className="sr-only">المرتبة </span>
+          {s.rank}
+        </span>
         <span className="min-w-0 flex-1">
           <span className="flex items-center gap-1.5">
             <span className="text-[15px] font-semibold">{s.name}</span>
@@ -70,14 +72,17 @@ function StockCard({ s, onOpen }: { s: StockDTO; onOpen: () => void }) {
               cy="22"
               r="17"
               fill="none"
-              stroke={scoreRingColor(s.score)}
+              stroke={scoreRingColor(s.tier)}
               strokeWidth="4"
               strokeLinecap="round"
               strokeDasharray={`${((s.score / 100) * 106.8).toFixed(1)} 106.8`}
               transform="rotate(-90 22 22)"
             />
           </svg>
-          <span className="absolute inset-0 flex items-center justify-center text-[13px] font-bold">{s.score}</span>
+          <span className="absolute inset-0 flex items-center justify-center text-[13px] font-bold">
+            <span className="sr-only">تقييم </span>
+            {s.score}
+          </span>
         </span>
       </span>
       <span className="mt-3 flex items-center gap-2.5">
@@ -94,9 +99,15 @@ function StockCard({ s, onOpen }: { s: StockDTO; onOpen: () => void }) {
             <span className="flex-1" style={{ background: 'rgba(116,212,166,.7)' }} />
           </span>
           <span dir="ltr" className="tnum mt-[5px] flex justify-between text-[10.5px]">
-            <span className="text-down">{pct(s.stopPct)}</span>
+            <span className="text-down">
+              <span className="sr-only">الوقف </span>
+              {pct(s.stopPct)}
+            </span>
             <span className="text-muted">الدخول</span>
-            <span className="text-up">{pct(s.tgtPct, 1, '+')}</span>
+            <span className="text-up">
+              <span className="sr-only">الهدف </span>
+              {pct(s.tgtPct, 1, '+')}
+            </span>
           </span>
         </span>
       </span>
@@ -158,7 +169,12 @@ function StockSheet({ s, session, onClose }: { s: StockDTO; session: SessionDTO 
           </div>
           <div className="mt-0.5 text-xs text-muted">
             {s.ticker} · {s.sector}
-            {session ? <> · {session.label}</> : null}
+            {session ? (
+              <>
+                {' · '}
+                <Bidi text={session.label} />
+              </>
+            ) : null}
           </div>
         </div>
         <button
@@ -175,7 +191,7 @@ function StockSheet({ s, session, onClose }: { s: StockDTO; session: SessionDTO 
       <div className="mt-3.5 grid grid-cols-3 gap-2">
         <div className="rounded-[13px] bg-tile p-2.5 text-center">
           <div className="text-[10.5px] text-muted">تقييم معيار</div>
-          <div className="mt-0.5 text-xl font-bold" style={{ color: scoreRingColor(s.score) }}>
+          <div className="mt-0.5 text-xl font-bold" style={{ color: scoreRingColor(s.tier) }}>
             {s.score}
           </div>
         </div>

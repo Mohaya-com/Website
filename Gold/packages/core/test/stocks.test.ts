@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { FACTORS, scoreStocks, topPicks, tradePlan, stockPathGeometry, scoreRingColor, confidenceOf, sectorStrength, exposure, type StockInput, type MacroTrends } from '../src';
+import { FACTORS, scoreStocks, topPicks, tradePlan, stockPathGeometry, scoreRingColor, scoreTier, confidenceOf, sectorStrength, exposure, type StockInput, type MacroTrends } from '../src';
 import { sectorProfiles, stockParams } from './config';
 
 /** نسخة حرفية من حساب "المسار المتوقع" في Stocks.dc.html للمقارنة. */
@@ -106,10 +106,13 @@ describe('مطابقة التصميم', () => {
   it('هندسة "المسار المتوقع" مطابقة حرفياً لكل أسهم التصميم', () => {
     for (const x of DESIGN) expect(stockPathGeometry(x.exp, x.tgt, x.stop)).toEqual(designPath(x));
   });
-  it('لون حلقة الدرجة', () => {
-    expect(scoreRingColor(88)).toBe('#E2BE6A');
-    expect(scoreRingColor(74)).toBe('#D9C08A');
-    expect(scoreRingColor(67)).toBe('#B8A37A');
+  it('مستوى حلقة الدرجة ولونها من حدود الإعداد', () => {
+    const tiers = stockParams.ringTiers;
+    expect(scoreRingColor(scoreTier(tiers[0]! + 8, tiers))).toBe('#E2BE6A');
+    expect(scoreRingColor(scoreTier(tiers[0]!, tiers))).toBe('#E2BE6A');
+    expect(scoreRingColor(scoreTier(tiers[1]! + 4, tiers))).toBe('#D9C08A');
+    expect(scoreRingColor(scoreTier(tiers[1]! - 3, tiers))).toBe('#B8A37A');
+    expect(scoreTier(50, [])).toBe(0);
   });
 });
 

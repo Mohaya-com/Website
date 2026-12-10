@@ -86,10 +86,11 @@ export function factorCorrelations(
   stock: DatedValue[],
   factors: { oil: DatedValue[]; rates: DatedValue[]; dollar: DatedValue[] },
   windowDays: number,
+  minDays: number,
 ): { oil: number | null; rates: number | null; dollar: number | null } {
   const one = (series: DatedValue[], useDiff: boolean) => {
     const al = alignByDate(stock, series);
-    if (al.a.length < 20) return null;
+    if (al.a.length < minDays) return null;
     const ra = pctReturns(al.a).slice(-windowDays);
     const rb = (useDiff ? diffs(al.b) : pctReturns(al.b)).slice(-windowDays);
     const c = pearson(ra, rb);

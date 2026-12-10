@@ -3,7 +3,7 @@
  * الترتيب يعتمد على الفائدة والنفط والدولار والزخم والسيولة فقط — لا يدخل الذهب في أي حساب.
  */
 import {
-  factorCorrelations, fmtDayMonth, fmtNum, fmtTime, macroTrends, scoreStocks, sectorStrength, sessionWindow, topPicks, zonedParts,
+  factorCorrelations, fmtDayMonth, fmtNum, fmtTime, macroTrends, scoreStocks, scoreTier, sectorStrength, sessionWindow, topPicks, zonedParts,
   type CorporateRowDTO, type MacroTrends, type SessionDTO, type StockDTO, type StockInput, type StocksDTO,
 } from '@meyar/core';
 import type { Ctx } from '../context';
@@ -133,7 +133,7 @@ export function stocksView(ctx: Ctx): StocksDTO {
   const inputs: StockInput[] = ctx.cfg.universe.stocks.map((u) => {
     const q = s.stocks[u.id];
     const closes = s.stockCloses[u.id];
-    const corr = closes?.length ? factorCorrelations(closes, { oil: s.macro.brent, rates: s.macro.us10y, dollar: s.macro.dollar }, p.corrWindowDays) : null;
+    const corr = closes?.length ? factorCorrelations(closes, { oil: s.macro.brent, rates: s.macro.us10y, dollar: s.macro.dollar }, p.corrWindowDays, p.corrMinDays) : null;
     return {
       id: u.id,
       name: u.name,
@@ -164,6 +164,7 @@ export function stocksView(ctx: Ctx): StocksDTO {
     currency: x.market === 'sa' ? 'SAR' : 'USD',
     last: x.last,
     score: x.score,
+    tier: scoreTier(x.score, p.ringTiers),
     confidence: x.confidence,
     expPct: x.expPct,
     tgtPct: x.tgtPct,

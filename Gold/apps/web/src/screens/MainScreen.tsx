@@ -57,7 +57,7 @@ export default function MainScreen() {
         <div className="flex items-center gap-2.5">
           <Logo />
           <div>
-            <div className="font-kufi text-2xl leading-none font-semibold text-gold">معيار</div>
+            <h1 className="m-0 font-kufi text-2xl leading-none font-semibold text-gold">معيار</h1>
             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
               <span>{fmtHeaderDate(now)}</span>
               <SampleBadge show={mode === 'fixture'} className="!px-1.5 !py-0 !text-[9.5px]" />

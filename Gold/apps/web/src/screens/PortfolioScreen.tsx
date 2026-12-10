@@ -476,7 +476,7 @@ export default function PortfolioScreen() {
   };
 
   const header = (
-    <header className="flex items-center justify-between px-5 pt-[22px] pb-1.5">
+    <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-5 pt-[22px] pb-1.5">
       <div className="flex items-center gap-2">
         <h1 className="m-0 font-kufi text-[26px] leading-[1.2] font-semibold">المحفظة</h1>
         <SampleBadge show={data?.meta.mode === 'fixture'} />
@@ -564,7 +564,9 @@ export default function PortfolioScreen() {
                     <span className="h-2 w-2 rounded-[2px]" style={{ background: a.color }} />
                     {a.name}
                   </div>
-                  <div className="mt-0.5 text-[15px] font-bold">{a.pct}</div>
+                  <div className="mt-0.5 text-[15px] font-bold">
+                    <bdi dir="ltr">{a.pct}</bdi>
+                  </div>
                 </div>
               ))}
             </div>

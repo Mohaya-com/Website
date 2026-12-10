@@ -167,7 +167,7 @@ function AlertRow({ a, live, first, onFlip, onRemove }: { a: AlertDTO; live: num
           {NAME[a.metal]} {a.dir === 'up' ? 'فوق' : 'تحت'} <bdi dir="ltr">{money(a.metal, a.target)}</bdi>
         </span>
         <span className="mt-0.5 block text-[11.5px] text-muted" data-testid="alert-sub">
-          {sub}
+          <Bidi text={sub} />
         </span>
       </span>
       <Switch on={a.on} onToggle={onFlip} label={`تفعيل تنبيه ${title}`} />
@@ -194,7 +194,7 @@ function PrefRow({ p, first, onFlip }: { p: AlertPrefDTO; first: boolean; onFlip
       <span className="min-w-0 flex-1">
         <span className="block text-sm font-semibold">{p.title}</span>
         <span className="mt-0.5 block text-[11.5px] text-muted">
-          <bdi>{p.sub}</bdi>
+          <Bidi text={p.sub} />
         </span>
       </span>
       <Switch on={p.on} onToggle={onFlip} label={p.title} />
