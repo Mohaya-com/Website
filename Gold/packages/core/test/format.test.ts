@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { countdown, fmtHeaderDate, fmtNum, fmtTime, fmtUtcTime, pct, signed, zonedParts, zonedToUtc, axisLabel, fmtRelativeShort, MINUS } from '../src';
+import { countdown, fmtHeaderDate, fmtNum, fmtTime, fmtUtcTime, pct, signed, zonedParts, zonedToUtc, axisLabel, fmtRelativeShort, fmtCountdownClock, MINUS } from '../src';
 
 describe('تنسيق الأرقام', () => {
   it('أرقام لاتينية بفواصل الآلاف', () => {
@@ -43,5 +43,9 @@ describe('العد التنازلي', () => {
     expect(countdown(((2 * 24 + 3) * 3600 + 4 * 60 + 5) * 1000)).toEqual({ d: 2, h: 3, m: 4, s: 5 });
     expect(countdown(-5000)).toEqual({ d: 0, h: 0, m: 0, s: 0 });
     expect(fmtRelativeShort((16 * 60 + 29) * 60000)).toBe('بعد 16 س 29 د');
+    expect(fmtCountdownClock(((16 * 60 + 29) * 60 + 41) * 1000)).toBe('16:29:41');
+    expect(fmtCountdownClock(((16 * 60 + 29) * 60 + 41) * 1000, false)).toBe('16:29');
+    expect(fmtCountdownClock((26 * 60 + 5) * 60000 + 9000)).toBe('26:05:09');
+    expect(fmtCountdownClock(-5000)).toBe('00:00:00');
   });
 });

@@ -40,6 +40,11 @@ const appSchema = z.object({
     latestSignals: z.number().int().positive(),
     backtestWarmupDays: z.number().int().positive(),
   }),
+  widgets: z.object({
+    minImpact: z.number().int().min(1).max(3),
+    nearEventHours: z.number().positive(),
+    sparkTimeframe: z.enum(['hour', 'day', 'week', 'month', 'year']),
+  }),
 }).passthrough();
 
 export interface SourceDef {

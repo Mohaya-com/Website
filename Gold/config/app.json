@@ -256,5 +256,11 @@
     "curvePoints": 30,
     "latestSignals": 6,
     "backtestWarmupDays": 170
+  },
+  "widgets": {
+    "$comment": "معاينة الودجت: الحدث المعروض هو أقرب حدث قادم تأثيره minImpact فأعلى. تتحول حلقة الحدث للبرتقالي إذا بقي عليه nearEventHours ساعة أو أقل. الخط الصغير من رسم فترة sparkTimeframe. حلقة السعر = موقعه بين أقرب دعم وأقرب مقاومة.",
+    "minImpact": 3,
+    "nearEventHours": 24,
+    "sparkTimeframe": "day"
   }
 }

@@ -411,3 +411,38 @@ export interface AssistantAnswerDTO {
   sources: string[];
   action: { label: string; href: string } | null;
 }
+
+export interface WidgetMetalDTO {
+  metal: Metal;
+  price: number;
+  prevClose: number | null;
+  changePct: number | null;
+  /** قيم الخط الصغير (فترة sparkTimeframe). */
+  spark: number[];
+  /** أقرب دعم ومقاومة: حلقة شاشة القفل تعرض موقع السعر بينهما. */
+  support: number | null;
+  resistance: number | null;
+}
+
+export interface WidgetEventDTO {
+  id: string;
+  short: string;
+  label: string;
+  tag: string;
+  impact: 1 | 2 | 3;
+  startsAt: string;
+  /** وقت الصدور بتوقيت الرياض HH:MM. */
+  time: string;
+  expected: { label: string; value: string }[];
+  /** القيمة المتوقعة الرئيسية لساعة اليد، أو null إن لم تتوفر. */
+  primary: string | null;
+}
+
+export interface WidgetsDTO {
+  meta: Meta;
+  gold: WidgetMetalDTO | null;
+  silver: WidgetMetalDTO | null;
+  event: WidgetEventDTO | null;
+  nearEventHours: number;
+  updatedAt: string;
+}

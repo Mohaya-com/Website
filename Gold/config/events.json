@@ -1,5 +1,5 @@
 {
-  "$comment": "تقويم الأحداث. المواعيد بتوقيت المصدر الأصلي (نيويورك) وتُحوَّل إلى UTC والرياض في الخادم. التوقعات (consensus) تُحدَّث يدوياً لأنه لا يوجد مصدر مجاني لها. typicalMovePct: متوسط حركة الذهب التاريخية في يوم الحدث، للمقارنة بالحركة المسعّرة (معتاد/أعلى من المعتاد).",
+  "$comment": "تقويم الأحداث. المواعيد بتوقيت المصدر الأصلي (نيويورك) وتُحوَّل إلى UTC والرياض في الخادم. التوقعات (consensus) تُحدَّث يدوياً لأنه لا يوجد مصدر مجاني لها. typicalMovePct: متوسط حركة الذهب التاريخية في يوم الحدث، للمقارنة بالحركة المسعّرة (معتاد/أعلى من المعتاد). widget: اسم الحدث ووسمه وقيمه المتوقعة كما تظهر في الودجت (field من القيم الخام للحدث).",
   "horizonDays": 60,
   "recentDays": 7,
   "fomc": {
@@ -42,6 +42,21 @@
       "title": "مؤشر أسعار المستهلك CPI · {refMonth}",
       "short": "مؤشر أسعار المستهلك CPI",
       "topic": "التضخم",
+      "widget": {
+        "label": "بيانات التضخم CPI",
+        "tag": "CPI",
+        "expected": [
+          {
+            "field": "headlineMoM",
+            "label": "العام المتوقع"
+          },
+          {
+            "field": "coreMoM",
+            "label": "الأساسي المتوقع"
+          }
+        ],
+        "primary": "coreMoM"
+      },
       "moveMultiplier": 1.0,
       "typicalMovePct": 1.0,
       "scenarios": [
@@ -72,6 +87,12 @@
       "title": "محضر اجتماع الفيدرالي · {meetingMonth}",
       "short": "محضر اجتماع الفيدرالي",
       "topic": "الفيدرالي",
+      "widget": {
+        "label": "محضر الفيدرالي",
+        "tag": "المحضر",
+        "expected": [],
+        "primary": null
+      },
       "moveMultiplier": 0.5,
       "typicalMovePct": 0.7,
       "scenarios": [
@@ -102,6 +123,17 @@
       "title": "اجتماع الفيدرالي · قرار الفائدة",
       "short": "قرار الفيدرالي",
       "topic": "الفائدة",
+      "widget": {
+        "label": "قرار الفيدرالي",
+        "tag": "الفيدرالي",
+        "expected": [
+          {
+            "field": "decision",
+            "label": "المتوقع"
+          }
+        ],
+        "primary": "decision"
+      },
       "moveMultiplier": 1.6,
       "typicalMovePct": 1.5,
       "scenarios": {

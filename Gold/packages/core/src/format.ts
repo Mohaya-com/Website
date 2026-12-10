@@ -148,6 +148,13 @@ export function fmtRelativeShort(ms: number): string {
   return `بعد ${c.h} س ${c.m} د`;
 }
 
+/** عدّاد بالساعات الكلية: "16:29:41" أو "16:29" (يتجاوز 24 ساعة عند الحاجة). */
+export function fmtCountdownClock(ms: number, seconds = true): string {
+  const c = countdown(ms);
+  const hh = p2(c.d * 24 + c.h);
+  return seconds ? `${hh}:${p2(c.m)}:${p2(c.s)}` : `${hh}:${p2(c.m)}`;
+}
+
 /** تسمية محور زمني لنطاق معيّن (بتوقيت الرياض). */
 export function axisLabel(date: Date | number | string, kind: 'time' | 'dayMonth' | 'monthYear', yearOfNow?: number): string {
   const p = zonedParts(date);

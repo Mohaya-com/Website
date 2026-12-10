@@ -8,6 +8,8 @@ import { meta } from './meta';
 
 export interface CalendarEvent extends EventDTO {
   at: number;
+  /** القيم المتوقعة الخام (للودجت): headlineMoM/coreMoM للتضخم، وdecision لقرار الفيدرالي. */
+  expect: Record<string, number | string | null>;
 }
 
 interface TypeDef {
@@ -81,7 +83,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
   const nextFomc = decisions.find((d) => d.at > now);
   const lastFomc = [...decisions].reverse().find((d) => d.at <= now);
 
-  const base = (type: EventType, id: string, at: number, title: string, extra: Partial<EventDTO>): CalendarEvent => {
+  const base = (type: EventType, id: string, at: number, title: string, extra: Partial<CalendarEvent>): CalendarEvent => {
     const t = types[type];
     const p = zonedParts(at);
     const priced = gvz !== null ? impliedEventMovePct(gvz, t.moveMultiplier) : null;
@@ -106,6 +108,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
       typicalMovePct: t.typicalMovePct,
       unusual: priced !== null && priced > t.typicalMovePct * unusualRatio,
       goldMovePct: null,
+      expect: {},
       ...extra,
     };
   };
@@ -145,6 +148,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
           ],
           note: d.note ?? fomcT.note,
           goldMovePct: react?.pct ?? null,
+          expect: { decision: d.expected ?? null },
         }),
       );
     } else {
@@ -158,6 +162,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
           ],
           scenarios: scen,
           note: fomcT.note,
+          expect: { decision: d.expected ?? null },
         }),
       );
     }
@@ -211,6 +216,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
           ],
           note: fill(cpiT.note, { nextFomcMonth }),
           goldMovePct: react?.pct ?? null,
+          expect: { headlineMoM: r.consensus.headlineMoM, coreMoM: r.consensus.coreMoM },
         }),
       );
     } else {
@@ -227,6 +233,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
           ],
           scenarios: Array.isArray(cpiT.scenarios) ? cpiT.scenarios : [],
           note: fill(cpiT.note, { nextFomcMonth }),
+          expect: { headlineMoM: r.consensus.headlineMoM, coreMoM: r.consensus.coreMoM },
         }),
       );
     }
@@ -247,7 +254,7 @@ function fedStanceFor(ctx: Ctx): 'hiking' | 'cutting' | 'holding' {
 export function eventsView(ctx: Ctx, reminders: string[]): EventsDTO {
   const now = ctx.clock.now();
   const all = buildCalendar(ctx);
-  const strip = ({ at: _a, ...e }: CalendarEvent): EventDTO => e;
+  const strip = ({ at: _a, expect: _x, ...e }: CalendarEvent): EventDTO => e;
   return {
     meta: meta(ctx, ['fomc', 'config', 'macro', 'ticks']),
     upcoming: all.filter((e) => e.at > now && e.at - now <= ctx.cfg.events.horizonDays * 24 * HOUR).map(strip),

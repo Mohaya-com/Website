@@ -1,7 +1,8 @@
 /** التنبيهات: تنبيه سعري جديد (معدن/اتجاه/هدف وأزرار ±%)، قائمة التنبيهات، وتنبيهات الأحداث. */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { distancePct, fmtDayMonth, fmtNum, fmtTime, pct, quickTarget, type AlertDTO, type AlertPrefDTO, type AlertsDTO, type Metal } from '@meyar/core';
-import { IconTrash } from '../components/icons';
+import { Link } from 'react-router';
+import { IconNext, IconTrash } from '../components/icons';
 import { Disclaimer, LoadState, SubHeader, Switch } from '../components/ui';
 import { api, ApiError } from '../lib/api';
 import { askNotifyPermission, notifyPermission, type NotifyPermission } from '../lib/notify';
@@ -316,6 +317,13 @@ export default function AlertsScreen() {
           {perm === 'denied' ? ' إشعارات المتصفح محظورة حالياً؛ فعّلها من إعدادات المتصفح، وستجد التنبيهات داخل التطبيق.' : null}
           {perm === 'unsupported' ? ' هذا المتصفح لا يدعم الإشعارات، وستجد التنبيهات داخل التطبيق.' : null}
         </Disclaimer>
+        <Link to="/widgets" className="mt-4 flex items-center gap-3 rounded-[18px] border border-gold/22 bg-card p-3.5 text-ink hover:text-ink">
+          <span className="flex-1">
+            <span className="block text-sm font-bold">الودجت وشاشة القفل والساعة</span>
+            <span className="mt-0.5 block text-xs text-muted">السعر والحدث القادم بنظرة واحدة</span>
+          </span>
+          <IconNext size={18} stroke="#E2BE6A" strokeWidth={1.8} />
+        </Link>
       </main>
     </>
   );
