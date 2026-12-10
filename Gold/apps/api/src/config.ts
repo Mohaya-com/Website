@@ -82,7 +82,12 @@ export interface AppConfig {
   events: any;
   portfolio: any;
   sentiment: any;
-  assistant: { suggestions: { id: string; text: string }[] };
+  assistant: {
+    suggestions: { id: string; text: string }[];
+    intents: Record<string, string[][]>;
+    texts: { saPeg: string; fallback: string };
+    actions: Record<string, { label: string; href: string }>;
+  };
   corporate: {
     dividends: { stock: string; amount: number; currency: 'SAR' | 'USD'; announced: string; note?: string }[];
     assemblies: { stock: string; date: string; note?: string }[];

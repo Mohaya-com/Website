@@ -11,6 +11,7 @@ import { modelRoutes } from './routes/model';
 import { alertRoutes } from './routes/alerts';
 import { devRoutes } from './routes/dev';
 import { portfolioRoutes } from './routes/portfolio';
+import { assistantRoutes } from './routes/assistant';
 import { alertEngineIdle, startAlertEngine } from './services/alerts';
 
 export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
@@ -37,6 +38,7 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
   modelRoutes(app, ctx);
   alertRoutes(app, ctx);
   portfolioRoutes(app, ctx);
+  assistantRoutes(app, ctx);
   devRoutes(app, ctx);
   streamRoutes(app, ctx);
 

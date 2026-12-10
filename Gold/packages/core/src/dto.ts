@@ -399,3 +399,15 @@ export interface PortfolioDTO {
   pricesNote: string;
   updatedAt: string;
 }
+
+export interface AssistantDTO {
+  meta: Meta;
+  suggestions: { id: string; text: string }[];
+}
+
+export interface AssistantAnswerDTO {
+  intent: string | null;
+  text: string;
+  sources: string[];
+  action: { label: string; href: string } | null;
+}
