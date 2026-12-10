@@ -3,6 +3,8 @@ import { createContext } from './bootstrap';
 import { loadEnv } from './env';
 import { loadCache } from './market/live/persist';
 import { startScheduler } from './market/live/scheduler';
+import { startDispatcher } from './services/dispatch';
+import { loadSignals } from './services/signals';
 
 const env = loadEnv();
 const { ctx, dbh } = await createContext(env);
@@ -18,11 +20,18 @@ if (ctx.mode === 'live') {
   }
 }
 
+// سجل الإشارات الحية المحفوظ، ثم موزّع التنبيهات الدوري
+const recorded = await loadSignals(ctx);
+if (recorded) app.log.info(`سجل الإشارات الحية: ${recorded} إشارة`);
+const dispatcher = env.DISABLE_SCHEDULER ? null : startDispatcher(ctx, { onError: (err) => app.log.error({ err }, 'alert dispatch failed') });
+
 await app.listen({ port: env.PORT, host: env.HOST });
 app.log.info(`معيار يعمل على http://${env.HOST}:${env.PORT} · الوضع: ${ctx.mode === 'fixture' ? 'عينة توضيحية' : 'بيانات حية'} · القاعدة: ${dbh.kind}`);
 
 const shutdown = async () => {
   scheduler?.stop();
+  dispatcher?.stop();
+  await dispatcher?.idle();
   await app.close();
   await dbh.close();
   process.exit(0);

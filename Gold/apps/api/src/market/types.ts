@@ -39,6 +39,8 @@ export interface SourceStatus {
 export interface MacroData {
   fedTarget: FedTargetPoint[];
   fedProjection: { year: number; median: number } | null;
+  /** تاريخ آخر قيمة يومية لنطاق الفائدة (لمعرفة هل شمل المصدر قرار اليوم). */
+  fedAsOf: string | null;
   dollar: DatedValue[];
   realYield: DatedValue[];
   us10y: DatedValue[];
@@ -76,7 +78,7 @@ export function emptySnapshot(mode: MarketSnapshot['mode']): MarketSnapshot {
     spot: {},
     ticks: { gold: [], silver: [] },
     daily: { gold: [], silver: [] },
-    macro: { fedTarget: [], fedProjection: null, dollar: [], realYield: [], us10y: [], brent: [], gvz: [], cpiCore: [], cpiHeadline: [] },
+    macro: { fedTarget: [], fedProjection: null, fedAsOf: null, dollar: [], realYield: [], us10y: [], brent: [], gvz: [], cpiCore: [], cpiHeadline: [] },
     stocks: {},
     stockCloses: {},
     indices: {},

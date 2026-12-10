@@ -3,6 +3,12 @@ import { api } from './api';
 
 const cache = new Map<string, unknown>();
 
+/** يعدّل النسخة المخزنة لمسار دون إعادة جلب (مثل تصفير عداد غير المقروء). */
+export function patchCached<T>(path: string, fn: (d: T) => T) {
+  const d = cache.get(path) as T | undefined;
+  if (d !== undefined) cache.set(path, fn(d));
+}
+
 /** يمسح النسخ المخزنة لمسار يبدأ بـ prefix (بعد تعديل البيانات). */
 export function invalidate(prefix: string) {
   for (const k of cache.keys()) if (k.startsWith(prefix)) cache.delete(k);

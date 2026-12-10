@@ -1,5 +1,5 @@
 /** جداول PostgreSQL: الأجهزة، الأسعار المسجلة، السلاسل، التنبيهات، التذكيرات، الإشعارات، الإشارات والمحفظة. */
-import { boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from 'drizzle-orm/pg-core';
+import { bigserial, boolean, doublePrecision, index, integer, jsonb, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from 'drizzle-orm/pg-core';
 
 const ts = (name: string) => timestamp(name, { withTimezone: true, mode: 'date' });
 
@@ -96,19 +96,26 @@ export const eventReminders = pgTable(
   (t) => [primaryKey({ columns: [t.deviceId, t.eventId] })],
 );
 
-export const pushSubscriptions = pgTable('push_subscriptions', {
-  endpoint: text('endpoint').primaryKey(),
-  deviceId: text('device_id').notNull().references(() => devices.id, { onDelete: 'cascade' }),
-  p256dh: text('p256dh').notNull(),
-  auth: text('auth').notNull(),
-  createdAt: ts('created_at').notNull().defaultNow(),
-});
+/** اشتراكات Web Push لكل جهاز (قد يكون للجهاز أكثر من متصفح). */
+export const pushSubscriptions = pgTable(
+  'push_subscriptions',
+  {
+    endpoint: text('endpoint').primaryKey(),
+    deviceId: text('device_id').notNull().references(() => devices.id, { onDelete: 'cascade' }),
+    p256dh: text('p256dh').notNull(),
+    auth: text('auth').notNull(),
+    createdAt: ts('created_at').notNull().defaultNow(),
+  },
+  (t) => [index('push_device_idx').on(t.deviceId)],
+);
 
 /** صندوق الإشعارات داخل التطبيق (يعمل حتى دون إذن الإشعارات). */
 export const notifications = pgTable(
   'notifications',
   {
     id: uuid('id').primaryKey().defaultRandom(),
+    /** ترتيب الإنشاء (يفصل بين إشعارات الوقت نفسه). */
+    seq: bigserial('seq', { mode: 'number' }).notNull(),
     deviceId: text('device_id').notNull().references(() => devices.id, { onDelete: 'cascade' }),
     kind: text('kind').notNull(),
     dedupeKey: text('dedupe_key'),
@@ -118,7 +125,8 @@ export const notifications = pgTable(
     createdAt: ts('created_at').notNull().defaultNow(),
     readAt: ts('read_at'),
   },
-  (t) => [index('notifications_device_idx').on(t.deviceId, t.createdAt), index('notifications_dedupe_idx').on(t.deviceId, t.dedupeKey)],
+  // المفتاح فريد لكل جهاز: يمنع تكرار الإشعار حتى لو تزامن مصدران (التذكير وتنبيه الأحداث العام).
+  (t) => [index('notifications_device_idx').on(t.deviceId, t.createdAt), uniqueIndex('notifications_dedupe_uq').on(t.dedupeKey, t.deviceId)],
 );
 
 /** الإشارات الآلية وسجلها (live) ونتائج الاختبار الرجعي (backtest). */

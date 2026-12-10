@@ -2,7 +2,8 @@
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router';
 import { onNotification, type IncomingNotification } from '../state/live';
-import { notifyPermission } from '../lib/notify';
+import { notifyPermission, showSystemNotification } from '../lib/notify';
+import { Bidi } from './Bidi';
 import { IconBell, IconClose } from './icons';
 
 const SHOW_MS = 7000;
@@ -14,12 +15,7 @@ export function NotificationToast() {
   useEffect(() => {
     onNotification((x) => {
       if (document.visibilityState === 'hidden' && notifyPermission() === 'granted') {
-        const sys = new Notification(x.title, { body: x.body, tag: x.id, lang: 'ar', dir: 'rtl' });
-        sys.onclick = () => {
-          window.focus();
-          if (x.url) navigate(x.url);
-          sys.close();
-        };
+        void showSystemNotification(x, (url) => navigate(url));
       }
       setN(x);
     });
@@ -46,8 +42,12 @@ export function NotificationToast() {
             setN(null);
           }}
         >
-          <span className="block text-[13px] font-bold">{n.title}</span>
-          <span className="block text-[11.5px] text-muted">{n.body}</span>
+          <span className="block text-[13px] font-bold">
+            <Bidi text={n.title} />
+          </span>
+          <span className="block text-[11.5px] text-muted">
+            <Bidi text={n.body} />
+          </span>
         </button>
         <button type="button" aria-label="إغلاق الإشعار" onClick={() => setN(null)} className="flex h-9 w-9 shrink-0 items-center justify-center border-0 bg-transparent text-faint">
           <IconClose size={16} strokeWidth={1.8} />

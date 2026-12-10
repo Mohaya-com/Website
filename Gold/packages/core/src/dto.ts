@@ -225,6 +225,22 @@ export interface AlertPrefDTO {
   on: boolean;
 }
 
+/** إشعار في صندوق التطبيق. */
+export interface NotificationDTO {
+  id: string;
+  kind: string;
+  title: string;
+  body: string;
+  url: string | null;
+  createdAt: string;
+  read: boolean;
+}
+
+export interface NotificationsDTO {
+  items: NotificationDTO[];
+  unread: number;
+}
+
 export interface AlertsDTO {
   meta: Meta;
   prices: Partial<Record<Metal, number>>;

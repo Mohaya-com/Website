@@ -13,6 +13,8 @@ import { devRoutes } from './routes/dev';
 import { portfolioRoutes } from './routes/portfolio';
 import { assistantRoutes } from './routes/assistant';
 import { widgetRoutes } from './routes/widgets';
+import { notificationRoutes } from './routes/notifications';
+import { startPush } from './services/push';
 import { alertEngineIdle, startAlertEngine } from './services/alerts';
 
 export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
@@ -41,6 +43,7 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
   portfolioRoutes(app, ctx);
   assistantRoutes(app, ctx);
   widgetRoutes(app, ctx);
+  notificationRoutes(app, ctx);
   devRoutes(app, ctx);
   streamRoutes(app, ctx);
 
@@ -51,9 +54,12 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
 
   // تقييم التنبيهات السعرية مع كل سعر لحظي
   const stopAlerts = startAlertEngine(ctx, (err) => app.log.error({ err }, 'alert evaluation failed'));
+  // Web Push عند ضبط مفاتيح VAPID؛ وإلا تبقى الإشعارات داخل التطبيق وعبر البث المفتوح
+  const stopPush = startPush(ctx, { onError: (err) => app.log.warn({ err }, 'web push failed') });
   app.addHook('onClose', async () => {
     await alertEngineIdle(ctx);
     stopAlerts();
+    stopPush?.();
   });
 
   if (existsSync(ctx.env.WEB_DIST)) {

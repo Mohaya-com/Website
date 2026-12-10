@@ -7,6 +7,7 @@ import type { TickEvent } from '../market/store';
 import { HttpError } from './devices';
 import { meta } from './meta';
 import { createNotification } from './notify';
+import { pushKey } from './push';
 
 const NAME: Record<Metal, string> = { gold: 'الذهب', silver: 'الفضة' };
 const digits = (m: Metal) => (m === 'gold' ? 0 : 2);
@@ -35,14 +36,17 @@ function toDTO(ctx: Ctx, r: AlertRow): AlertDTO {
   };
 }
 
+/** مدة بالعربية: "ساعة"، "ساعتين"، "3 ساعات"، "45 دقيقة". */
+export function durText(min: number): string {
+  if (min % 60 !== 0) return `${min} دقيقة`;
+  const h = min / 60;
+  return h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : `${h} ساعات`;
+}
+
 /** نصوص التفضيلات من الإعداد مع تعويض القيم (مثل نسبة الحركة الحادة ووقت الملخص). */
 function prefText(ctx: Ctx, s: string): string {
   const a = ctx.cfg.app.alerts;
-  const dur = (min: number) => {
-    if (min % 60 !== 0) return `${min} دقيقة`;
-    const h = min / 60;
-    return h === 1 ? 'ساعة' : h === 2 ? 'ساعتين' : `${h} ساعات`;
-  };
+  const dur = durText;
   const before = a.beforeEventMinutes % 60 === 0 && a.beforeEventMinutes / 60 <= 2 ? 'ب' + dur(a.beforeEventMinutes) : `بـ ${dur(a.beforeEventMinutes)}`;
   return s
     .replace('{before}', before)
@@ -77,7 +81,7 @@ export async function alertsView(ctx: Ctx, deviceId: string | null): Promise<Ale
     prefs,
     activeCount: rows.filter((r) => r.enabled).length + prefs.filter((p) => p.on).length,
     quickPcts: ctx.cfg.app.alerts.quickPcts,
-    pushKey: ctx.env.VAPID_PUBLIC_KEY ?? null,
+    pushKey: pushKey(ctx),
   };
 }
 

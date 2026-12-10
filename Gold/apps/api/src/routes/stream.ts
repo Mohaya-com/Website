@@ -2,6 +2,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { Ctx } from '../context';
 import { notifyBus } from '../services/bus';
+import { ensureDevice } from '../services/devices';
 
 const DEVICE = /^[A-Za-z0-9-]{8,64}$/;
 
@@ -9,6 +10,8 @@ export function streamRoutes(app: FastifyInstance, ctx: Ctx) {
   app.get('/api/stream', (req, reply) => {
     const q = req.query as { device?: string };
     const device = q.device && DEVICE.test(q.device) ? q.device : null;
+    // الجهاز الذي يفتح التطبيق يُسجَّل نشطاً كي تصله تنبيهات الأحداث العامة
+    if (device) void ensureDevice(ctx, device).catch(() => {});
     reply.hijack();
     const res = reply.raw;
     res.writeHead(200, {

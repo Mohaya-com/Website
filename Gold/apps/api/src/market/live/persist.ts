@@ -96,7 +96,10 @@ export async function loadCache(ctx: Ctx): Promise<{ ticks: number; bars: number
     }
     const lo = bySeries.get(SERIES.fedLower);
     const up = bySeries.get(SERIES.fedUpper);
-    if (lo?.length && up?.length) s.macro.fedTarget = fedTargetPoints(lo, up);
+    if (lo?.length && up?.length) {
+      s.macro.fedTarget = fedTargetPoints(lo, up);
+      s.macro.fedAsOf = up.at(-1)?.date ?? null;
+    }
     const proj = bySeries.get(SERIES.fedProjection);
     if (proj?.length) s.macro.fedProjection = fedProjectionFrom(proj, now);
     const cot = bySeries.get(SERIES.cot);

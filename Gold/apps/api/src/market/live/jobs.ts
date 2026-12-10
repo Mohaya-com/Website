@@ -275,7 +275,10 @@ export const macroJob: JobDef = {
       }
       const lo = got.get(SERIES.fedLower);
       const up = got.get(SERIES.fedUpper);
-      if (lo && up) s.macro.fedTarget = fedTargetPoints(lo, up);
+      if (lo && up) {
+        s.macro.fedTarget = fedTargetPoints(lo, up);
+        s.macro.fedAsOf = up.at(-1)?.date ?? null;
+      }
       const proj = got.get(SERIES.fedProjection);
       if (proj) s.macro.fedProjection = fedProjectionFrom(proj, now);
     });

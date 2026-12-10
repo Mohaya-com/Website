@@ -3,11 +3,12 @@
   "horizonDays": 60,
   "recentDays": 7,
   "fomc": {
-    "$comment": "المواعيد تأتي آلياً من federalreserve.gov وهذه احتياطية. expected وvote تُضاف يدوياً لكل اجتماع (لا مصدر مجاني للتوقعات).",
+    "$comment": "المواعيد تأتي آلياً من federalreserve.gov وهذه احتياطية. expected وvote تُضاف يدوياً لكل اجتماع (لا مصدر مجاني للتوقعات). effectiveLagDays: أقصى عدد أيام بين القرار وتاريخ سريانه في سلسلة FRED (يسري عادة في اليوم التالي).",
     "decisionTimeET": "14:00",
     "pressTimeET": "14:30",
     "minutesLagDays": 21,
     "minutesTimeET": "14:00",
+    "effectiveLagDays": 3,
     "meetings": [
       {
         "start": "2026-12-08",

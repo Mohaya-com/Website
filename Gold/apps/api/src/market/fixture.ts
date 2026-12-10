@@ -227,6 +227,7 @@ export function buildFixtureSnapshot(cfg: AppConfig, file: FixtureFile = readFix
   s.macro = {
     fedTarget: file.macro.fedTarget,
     fedProjection: file.macro.fedProjection,
+    fedAsOf: file.macro.fedTarget.at(-1)?.date ?? null,
     dollar: series(ms.dollar.knots, ms.dollar.noisePct / Math.sqrt(21), times, r, 3),
     realYield: series(ms.realYield.knots, ms.realYield.noisePct / Math.sqrt(21), times, r, 3),
     us10y: series(ms.us10y.knots, ms.us10y.noisePct / Math.sqrt(21), times, r, 3),

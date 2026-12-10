@@ -2,7 +2,8 @@
 import { buyHoldCurve, exitText, fmtDayMonth, maxDrawdown, pct, regimeHitRates, trackMetrics, type TrackPeriodDTO, type TrackRecordDTO, type TrackSummaryDTO } from '@meyar/core';
 import type { Ctx } from '../context';
 import { meta } from './meta';
-import { backtest, type BacktestSignal } from './model';
+import type { BacktestSignal } from './model';
+import { trackSignals } from './signals';
 
 const REGIMES = [
   { kind: 'up', name: 'اتجاه صاعد' },
@@ -58,7 +59,7 @@ function periodOf(ctx: Ctx, sigs: BacktestSignal[], def: { key: 'q' | 'y' | 'all
 }
 
 export function trackView(ctx: Ctx): TrackRecordDTO {
-  const sigs = backtest(ctx);
+  const sigs = trackSignals(ctx);
   const p = ctx.cfg.model.signals;
   const periods = ctx.cfg.app.trackRecord.periods.map((d) => periodOf(ctx, sigs, d));
   const rates = regimeHitRates(sigs);
@@ -82,6 +83,6 @@ export function trackView(ctx: Ctx): TrackRecordDTO {
 export function trackSummary(ctx: Ctx, key: 'q' | 'y' | 'all' = 'y'): TrackSummaryDTO | null {
   const def = ctx.cfg.app.trackRecord.periods.find((p) => p.key === key);
   if (!def) return null;
-  const per = periodOf(ctx, backtest(ctx), def);
+  const per = periodOf(ctx, trackSignals(ctx), def);
   return { label: per.label, hit: per.hit, pf: per.pf, maxDD: per.maxDD, n: per.n };
 }

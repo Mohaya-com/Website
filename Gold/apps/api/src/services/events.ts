@@ -10,6 +10,8 @@ export interface CalendarEvent extends EventDTO {
   at: number;
   /** القيم المتوقعة الخام (للودجت): headlineMoM/coreMoM للتضخم، وdecision لقرار الفيدرالي. */
   expect: Record<string, number | string | null>;
+  /** القراءات الفعلية الخام بعد الصدور (headlineMoM/coreMoM للتضخم، مقرّبة كما تُنشر). */
+  actual: Record<string, number | null>;
 }
 
 interface TypeDef {
@@ -27,7 +29,8 @@ const fill = (s: string, vars: Record<string, string>) => s.replace(/\{(\w+)\}/g
 const ymMonth = (ym: string) => monthName(Number(ym.slice(5, 7)) - 1);
 const HOUR = 3600_000;
 
-function priceAt(ticks: { at: number; price: number }[], t: number): number | null {
+/** آخر سعر عند الوقت t أو قبله. */
+export function priceAt(ticks: { at: number; price: number }[], t: number): number | null {
   let v: number | null = null;
   for (const x of ticks) {
     if (x.at > t) break;
@@ -57,6 +60,9 @@ export function goldReaction(ctx: Ctx, at: number): { pct: number; text: string 
   }
   return null;
 }
+
+const addDays = (ymd: string, n: number) => new Date(Date.parse(ymd + 'T00:00:00Z') + n * 86400_000).toISOString().slice(0, 10);
+const round1 = (v: number | null) => (v === null ? null : Math.round(v * 10) / 10);
 
 function cpiMoM(series: { date: string; value: number }[], refMonth?: string): number | null {
   const idx = refMonth ? series.findIndex((p) => p.date.startsWith(refMonth)) : series.length - 1;
@@ -113,6 +119,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
       unusual: priced !== null && priced > t.typicalMovePct * unusualRatio,
       goldMovePct: null,
       expect: {},
+      actual: {},
       ...extra,
     };
   };
@@ -138,9 +145,20 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
     const pm = zonedParts(d.at);
     const press = etToUtc(d.decision, ctx.cfg.events.fomc.pressTimeET);
     if (released) {
-      const change = fed.find((f) => f.date === d.decision);
+      // FRED يؤرخ التغيير بيوم سريانه (اليوم التالي للقرار عادة)
+      const effBy = addDays(d.decision, cfg.fomc.effectiveLagDays);
+      const change = fed.find((f) => f.date >= d.decision && f.date <= effBy);
       const prev = change ? fed[fed.indexOf(change) - 1] : undefined;
-      const actual = change && prev ? `${change.upper > prev.upper ? 'رفع إلى' : change.upper < prev.upper ? 'خفض إلى' : 'تثبيت عند'} ${rateRange(change.lower, change.upper)}` : cur ? `تثبيت عند ${curRange}` : 'غير متاح';
+      const inForce = [...fed].reverse().find((f) => f.date <= d.decision);
+      const known = !!change || (s.macro.fedAsOf !== null && s.macro.fedAsOf > d.decision);
+      const actual =
+        change && prev
+          ? `${change.upper > prev.upper ? 'رفع إلى' : change.upper < prev.upper ? 'خفض إلى' : 'تثبيت عند'} ${rateRange(change.lower, change.upper)}`
+          : !inForce
+            ? 'غير متاح'
+            : known
+              ? `تثبيت عند ${rateRange(inForce.lower, inForce.upper)}`
+              : 'بانتظار المصدر';
       const react = goldReaction(ctx, d.at);
       out.push(
         base('fomc', `fomc-${d.decision}`, d.at, `قرار الفيدرالي · ${MONTHS_AR[pm.month - 1]}`, {
@@ -228,6 +246,7 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
           note: fill(cpiT.note, { nextFomcMonth }),
           goldMovePct: react?.pct ?? null,
           expect: { headlineMoM: r.consensus.headlineMoM, coreMoM: r.consensus.coreMoM },
+          actual: { headlineMoM: round1(actualHead), coreMoM: round1(actualCore) },
         }),
       );
     } else {
@@ -265,7 +284,7 @@ function fedStanceFor(ctx: Ctx): 'hiking' | 'cutting' | 'holding' {
 export function eventsView(ctx: Ctx, reminders: string[]): EventsDTO {
   const now = ctx.clock.now();
   const all = buildCalendar(ctx);
-  const strip = ({ at: _a, expect: _x, ...e }: CalendarEvent): EventDTO => e;
+  const strip = ({ at: _a, expect: _x, actual: _y, ...e }: CalendarEvent): EventDTO => e;
   return {
     meta: meta(ctx, ['fomc', 'config', 'macro', 'ticks']),
     upcoming: all.filter((e) => e.at > now && e.at - now <= ctx.cfg.events.horizonDays * 24 * HOUR).map(strip),
@@ -275,3 +294,16 @@ export function eventsView(ctx: Ctx, reminders: string[]): EventsDTO {
   };
 }
 
+
+/** عنوان النتيجة ونص أثرها على الذهب لحدث صدر (بطاقة الرئيسية وإشعار الصدور). */
+export function resultSummary(e: CalendarEvent): { title: string; text: string } {
+  const actual = e.rows.find((r) => r.k === 'الفعلي')?.v;
+  const title =
+    e.type === 'fomc' && actual
+      ? `الفيدرالي ${actual.replace(/^رفع إلى/, 'رفع الفائدة إلى').replace(/^خفض إلى/, 'خفض الفائدة إلى').replace(/^تثبيت عند/, 'ثبّت الفائدة عند')}`
+      : `${e.short}: صدرت النتيجة`;
+  const m = e.goldMovePct;
+  const fast = e.rows.find((r) => r.k === 'أثره على الذهب')?.v.includes('دقائق');
+  const text = m === null ? 'تابع أثر النتيجة على الذهب في صفحة الأحداث' : `الذهب ${m < 0 ? 'هبط' : 'صعد'} ${fmtNum(Math.abs(m), 1)}% ${fast ? 'خلال دقائق من القرار' : 'يوم الحدث'}`;
+  return { title, text };
+}

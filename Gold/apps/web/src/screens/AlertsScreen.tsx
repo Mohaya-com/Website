@@ -1,12 +1,16 @@
-/** التنبيهات: تنبيه سعري جديد (معدن/اتجاه/هدف وأزرار ±%)، قائمة التنبيهات، وتنبيهات الأحداث. */
+/** التنبيهات: آخر الإشعارات، تنبيه سعري جديد (معدن/اتجاه/هدف وأزرار ±%)، قائمة التنبيهات، وتنبيهات الأحداث. */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
-import { distancePct, fmtDayMonth, fmtNum, fmtTime, pct, quickTarget, type AlertDTO, type AlertPrefDTO, type AlertsDTO, type Metal } from '@meyar/core';
+import {
+  distancePct, fmtDayMonth, fmtNum, fmtTime, pct, quickTarget,
+  type AlertDTO, type AlertPrefDTO, type AlertsDTO, type HomeDTO, type Metal, type NotificationDTO, type NotificationsDTO,
+} from '@meyar/core';
 import { Link } from 'react-router';
+import { Bidi } from '../components/Bidi';
 import { IconNext, IconTrash } from '../components/icons';
 import { Disclaimer, LoadState, SubHeader, Switch } from '../components/ui';
 import { api, ApiError } from '../lib/api';
-import { askNotifyPermission, notifyPermission, type NotifyPermission } from '../lib/notify';
-import { useApi } from '../lib/useApi';
+import { askNotifyPermission, enablePush, notifyPermission, type NotifyPermission } from '../lib/notify';
+import { patchCached, useApi } from '../lib/useApi';
 import { useLive } from '../state/live';
 
 type Dir = 'up' | 'down';
@@ -27,6 +31,105 @@ const PREF_ICONS: Record<string, string> = {
   divs: 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.8c0 2.7-5 1.5-5 4.2 0 1 1 1.8 2.5 1.8s2.5-.6 2.5-1.6',
   morning: 'M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18',
 };
+
+const INBOX_SHOWN = 3;
+/** أيقونات إشعارات لا تقابل تفضيلاً بعينه. */
+const KIND_ICONS: Record<string, string> = {
+  price: 'M18 8a6 6 0 1 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0',
+};
+let pushTried = false;
+
+function InboxItem({ n, fresh, first }: { n: NotificationDTO; fresh: boolean; first: boolean }) {
+  const body = (
+    <>
+      <span className="relative flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[10px] bg-gold/10">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <path d={KIND_ICONS[n.kind] ?? PREF_ICONS[n.kind] ?? PREF_ICONS.before} />
+        </svg>
+        {fresh ? <span className="absolute -top-0.5 -left-0.5 h-2 w-2 rounded-full border-2 border-card bg-down" aria-hidden="true" /> : null}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block text-[13px] font-semibold text-ink">
+          {fresh ? <span className="sr-only">جديد: </span> : null}
+          <Bidi text={n.title} />
+        </span>
+        <span className="mt-0.5 block text-[11.5px] leading-snug text-muted">
+          <Bidi text={n.body} />
+        </span>
+        <span className="mt-1 block text-[10.5px] text-faint">
+          {fmtDayMonth(n.createdAt)} · <bdi dir="ltr">{fmtTime(n.createdAt)}</bdi>
+        </span>
+      </span>
+    </>
+  );
+  const cls = 'flex items-start gap-3 px-3.5 py-3';
+  return (
+    <li style={{ borderTop: first ? '0' : '1px solid rgba(243,238,227,.06)' }} data-testid="inbox-item" data-fresh={fresh || undefined}>
+      {n.url ? (
+        <Link to={n.url} className={`${cls} text-inherit hover:text-inherit`}>
+          {body}
+        </Link>
+      ) : (
+        <div className={cls}>{body}</div>
+      )}
+    </li>
+  );
+}
+
+/** آخر الإشعارات: تظهر فقط إن وُجدت، وتُعلَّم كمقروءة عند عرضها. */
+function Inbox() {
+  const { data, reload } = useApi<NotificationsDTO>('/api/notifications');
+  const lastNote = useLive((s) => s.lastNotification);
+  const [open, setOpen] = useState(false);
+  const [fresh, setFresh] = useState<Set<string>>(() => new Set());
+
+  useEffect(() => {
+    if (lastNote) void reload();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [lastNote?.id]);
+
+  useEffect(() => {
+    if (!data?.unread) return;
+    // نحتفظ بتمييز الجديد في هذه الزيارة ثم نصفّر العداد في الخادم والرئيسية
+    setFresh((f) => new Set([...f, ...data.items.filter((i) => !i.read).map((i) => i.id)]));
+    void api<{ unread: number }>('/api/notifications/read', { method: 'POST', json: {} })
+      .then(() => {
+        useLive.getState().setUnread(0);
+        patchCached<HomeDTO>('/api/home', (h) => ({ ...h, unread: 0 }));
+        patchCached<NotificationsDTO>('/api/notifications', (d) => ({ unread: 0, items: d.items.map((i) => ({ ...i, read: true })) }));
+      })
+      .catch(() => {});
+  }, [data]);
+
+  if (!data?.items.length) return null;
+  const items = open ? data.items : data.items.slice(0, INBOX_SHOWN);
+  const more = data.items.length - INBOX_SHOWN;
+  return (
+    <section className="mb-6" aria-labelledby="inbox-title">
+      <div className="mx-0.5 flex items-baseline justify-between">
+        <h3 id="inbox-title" className="m-0 text-[13px] font-semibold text-muted">
+          آخر الإشعارات
+        </h3>
+        {more > 0 ? (
+          <button
+            type="button"
+            aria-expanded={open}
+            aria-controls="inbox-list"
+            onClick={() => setOpen((v) => !v)}
+            className="border-0 bg-transparent p-0 text-xs font-semibold text-gold"
+          >
+            {open ? 'عرض أقل' : <>عرض الكل (<bdi dir="ltr">{data.items.length}</bdi>)</>}
+          </button>
+        ) : null}
+      </div>
+      <ul id="inbox-list" className="m-0 mt-2.5 list-none overflow-hidden rounded-[18px] border border-ink/6 bg-card p-0" aria-label="آخر الإشعارات">
+        {items.map((n, i) => (
+          <InboxItem key={n.id} n={n} fresh={fresh.has(n.id)} first={i === 0} />
+        ))}
+      </ul>
+    </section>
+  );
+}
 
 function Toggle2({ label, children, className = 'flex-1' }: { label: string; children: ReactNode; className?: string }) {
   return (
@@ -116,6 +219,13 @@ export default function AlertsScreen() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [lastNote?.id]);
 
+  // إذن ممنوح سابقاً: نجدد اشتراك Push مرة في الجلسة (إن كان الخادم يدعمه)
+  useEffect(() => {
+    if (pushTried || !data?.pushKey || notifyPermission() !== 'granted') return;
+    pushTried = true;
+    void enablePush(data.pushKey);
+  }, [data?.pushKey]);
+
   if (!data) {
     return (
       <>
@@ -130,7 +240,11 @@ export default function AlertsScreen() {
   const activeCount = data.alerts.filter((a) => a.on).length + data.prefs.filter((p) => p.on).length;
   const patch = (fn: (d: AlertsDTO) => AlertsDTO) => setData((d) => (d ? fn(d) : d));
   const fail = (e: unknown) => setMsg({ text: e instanceof ApiError ? e.message : 'تعذّر الحفظ، حاول مجدداً', ok: false });
-  const ensurePermission = async () => setPerm(await askNotifyPermission());
+  const ensurePermission = async () => {
+    const p = await askNotifyPermission();
+    setPerm(p);
+    if (p === 'granted') void enablePush(data.pushKey);
+  };
 
   const add = async (e?: FormEvent) => {
     e?.preventDefault();
@@ -217,6 +331,7 @@ export default function AlertsScreen() {
     <>
       <SubHeader title="التنبيهات" subtitle={subtitle} back="/" />
       <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7">
+        <Inbox />
         <section className="rounded-[22px] border border-gold/26 bg-card-2 p-4" aria-labelledby="new-alert">
           <h2 id="new-alert" className="m-0 text-[15px] font-bold">
             تنبيه سعري جديد
@@ -316,6 +431,7 @@ export default function AlertsScreen() {
           تصلك التنبيهات كإشعار فوري على الجوال، ويمكن إيقافها مؤقتاً في أي وقت.
           {perm === 'denied' ? ' إشعارات المتصفح محظورة حالياً؛ فعّلها من إعدادات المتصفح، وستجد التنبيهات داخل التطبيق.' : null}
           {perm === 'unsupported' ? ' هذا المتصفح لا يدعم الإشعارات، وستجد التنبيهات داخل التطبيق.' : null}
+          {perm === 'granted' && !data.pushKey ? ' الإشعارات الفورية تصل أثناء فتح التطبيق، وتُحفظ كلها في «آخر الإشعارات».' : null}
         </Disclaimer>
         <Link to="/widgets" className="mt-4 flex items-center gap-3 rounded-[18px] border border-gold/22 bg-card p-3.5 text-ink hover:text-ink">
           <span className="flex-1">

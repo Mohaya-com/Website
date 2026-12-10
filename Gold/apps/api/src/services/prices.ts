@@ -4,7 +4,7 @@ import {
   type HistoryDTO, type HomeDTO, type LevelDTO, type LiveDTO, type Metal, type SpotDTO, type Timeframe, type BannerDTO,
 } from '@meyar/core';
 import type { Ctx } from '../context';
-import { buildCalendar } from './events';
+import { buildCalendar, resultSummary } from './events';
 import { meta, sourceRef } from './meta';
 
 export const TIMEFRAMES: Timeframe[] = ['hour', 'day', 'week', 'month', 'year'];
@@ -126,10 +126,7 @@ export function homeBanner(ctx: Ctx): BannerDTO | null {
   const cal = buildCalendar(ctx);
   const recent = cal.filter((e) => e.status === 'released' && e.impact === 3 && now - e.at <= 24 * 3600_000).sort((a, b) => b.at - a.at)[0];
   if (recent) {
-    const actual = recent.rows.find((r) => r.k === 'الفعلي')?.v;
-    const title = recent.type === 'fomc' && actual ? `الفيدرالي ${actual.replace(/^رفع إلى/, 'رفع الفائدة إلى').replace(/^خفض إلى/, 'خفض الفائدة إلى').replace(/^تثبيت عند/, 'ثبّت الفائدة عند')}` : `${recent.short}: صدرت النتيجة`;
-    const m = recent.goldMovePct;
-    const text = m === null ? 'تابع أثر النتيجة على الذهب في صفحة الأحداث' : `الذهب ${m < 0 ? 'هبط' : 'صعد'} ${fmtNum(Math.abs(m), 1)}% ${recent.rows.find((r) => r.k === 'أثره على الذهب')?.v.includes('دقائق') ? 'خلال دقائق من القرار' : 'يوم الحدث'}`;
+    const { title, text } = resultSummary(recent);
     return { kind: 'result', title, text, eventId: recent.id };
   }
   const next = cal.find((e) => e.status === 'upcoming');
