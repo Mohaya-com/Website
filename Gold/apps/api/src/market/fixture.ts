@@ -186,7 +186,7 @@ function stockCloses(profile: SectorProfile, last: number, macro: MarketSnapshot
     const ro = oil[i]!.value / oil[i - 1]!.value - 1;
     const dr = rates[i]!.value - rates[i - 1]!.value;
     const ru = usd[i]!.value / usd[i - 1]!.value - 1;
-    rets.push(0.45 * profile.oil * ro + 0.06 * profile.rates * dr + 0.9 * profile.dollar * ru + gauss(r) * 0.006);
+    rets.push(0.45 * profile.oil * ro + 0.06 * profile.rates * dr + 0.9 * profile.dollar * ru + gauss(r) * 0.0015);
   }
   const out: DatedValue[] = [];
   let p = last;

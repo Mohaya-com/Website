@@ -283,3 +283,73 @@ export interface StocksDTO {
   corporate: CorporateRowDTO[];
   asOf: string | null;
 }
+
+export interface RadarDTO {
+  eventId: string;
+  tag: string;
+  when: string;
+  measure: string;
+  expected: number;
+  step: number;
+  maxAbs: number;
+  coefs: { name: string; perStep: number }[];
+  options: { value: number; label: string; sub: string }[];
+  defaultIndex: number;
+  footnote: string;
+}
+
+export interface ImpliedMoveDTO {
+  eventId: string;
+  name: string;
+  when: string;
+  pct: number;
+  unusual: boolean;
+  lo: number;
+  hi: number;
+  /** نصف عرض الشريط من منتصفه (% من العرض الكلي). */
+  halfWidth: number;
+}
+
+export interface ZoneDTO {
+  key: string;
+  kind: 'resistance' | 'support' | 'now';
+  label: string;
+  price: number;
+  strength: 0 | 1 | 2 | 3;
+  /** للصف الحالي: نص مثل "بعد قرار الفيدرالي"، ولغيره المسافة %. */
+  distPct: number | null;
+  sub: string | null;
+  dir: 'up' | 'down' | null;
+  alertId: string | null;
+}
+
+export interface SensitivityRowDTO {
+  id: string;
+  name: string;
+  oil: number | null;
+  rates: number | null;
+  dollar: number | null;
+}
+
+export interface SentimentItemDTO {
+  id: string;
+  name: string;
+  note: string;
+  value: string;
+  dir: -1 | 0 | 1;
+  asOf: string | null;
+  source: string;
+}
+
+export interface OpportunitiesDTO {
+  meta: Meta;
+  regime: { kind: 'up' | 'down' | 'range'; title: string; note: string };
+  radar: RadarDTO | null;
+  current: number | null;
+  moves: ImpliedMoveDTO[];
+  zones: ZoneDTO[];
+  sensitivity: { windowDays: number; rows: SensitivityRowDTO[] };
+  sentiment: { label: string; markerPct: number; items: SentimentItemDTO[] };
+  sourcesNote: string;
+  updatedAt: string;
+}

@@ -11,6 +11,17 @@ export function surpriseSteps(selected: number, expected: number, step: number):
   return Math.round((selected - expected) / step);
 }
 
+/** خيارات الرادار: المتوقع ± span خطوة، مرتبة تصاعدياً. */
+export function radarOptions(expected: number, step: number, span: number): { value: number; label: string; sub: string }[] {
+  const out: { value: number; label: string; sub: string }[] = [];
+  for (let k = -span; k <= span; k++) {
+    const value = Math.round((expected + k * step) * 1000) / 1000;
+    const digits = step < 0.1 ? 2 : 1;
+    out.push({ value, label: (value < 0 ? MINUS : '') + fmtNum(Math.abs(value), digits) + '%', sub: k === 0 ? 'المتوقع' : k < 0 ? 'أقل' : 'أعلى' });
+  }
+  return out;
+}
+
 export interface Reaction {
   name: string;
   value: number;

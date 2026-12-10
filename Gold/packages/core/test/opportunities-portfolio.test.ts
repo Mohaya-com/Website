@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  surpriseSteps, surpriseReactions, surpriseHeadline, impliedEventMovePct, isUnusualVol, cotSignal, sentimentComposite, sentimentLabel, sentimentMarkerPct,
+  radarOptions, surpriseSteps, surpriseReactions, surpriseHeadline, impliedEventMovePct, isUnusualVol, cotSignal, sentimentComposite, sentimentLabel, sentimentMarkerPct,
   factorCorrelations, corrCellBg, withLi, joinAr,
   portfolioTotals, allocationSegments, scenarioImpacts, exposureRange, positionSize, type ValuedHolding, type DatedValue,
 } from '../src';
@@ -9,8 +9,13 @@ import { events, model, portfolio } from './config';
 const radar = events.radar;
 
 describe('رادار المفاجأة', () => {
-  it('عدد الخطوات من القيمة المختارة والمتوقعة', () => {
-    expect(radar.options.map((o) => surpriseSteps(o, 0.3, radar.step))).toEqual([-2, -1, 0, 1, 2]);
+  it('الخيارات حول المتوقع وعدد الخطوات لكل خيار', () => {
+    const opts = radarOptions(0.3, radar.step, radar.span);
+    expect(opts.map((o) => o.label)).toEqual(['0.1%', '0.2%', '0.3%', '0.4%', '0.5%']);
+    expect(opts.map((o) => o.sub)).toEqual(['أقل', 'أقل', 'المتوقع', 'أعلى', 'أعلى']);
+    expect(opts.map((o) => surpriseSteps(o.value, 0.3, radar.step))).toEqual([-2, -1, 0, 1, 2]);
+    expect(radarOptions(0.1, 0.1, 2)[0]!.label).toBe('−0.1%');
+    expect(radarOptions(0.1, 0.1, 2)[1]!.label).toBe('0.0%');
   });
   it('ردود الفعل مطابقة لمعادلة التصميم', () => {
     const r = surpriseReactions(1, radar.coefs, radar.maxAbs);

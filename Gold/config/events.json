@@ -41,6 +41,7 @@
       "impact": 3,
       "title": "مؤشر أسعار المستهلك CPI · {refMonth}",
       "short": "مؤشر أسعار المستهلك CPI",
+      "topic": "التضخم",
       "moveMultiplier": 1.0,
       "typicalMovePct": 1.0,
       "scenarios": [
@@ -70,6 +71,7 @@
       "impact": 2,
       "title": "محضر اجتماع الفيدرالي · {meetingMonth}",
       "short": "محضر اجتماع الفيدرالي",
+      "topic": "الفيدرالي",
       "moveMultiplier": 0.5,
       "typicalMovePct": 0.7,
       "scenarios": [
@@ -99,6 +101,7 @@
       "impact": 3,
       "title": "اجتماع الفيدرالي · قرار الفائدة",
       "short": "قرار الفيدرالي",
+      "topic": "الفائدة",
       "moveMultiplier": 1.6,
       "typicalMovePct": 1.5,
       "scenarios": {
@@ -169,13 +172,10 @@
   "radar": {
     "event": "cpi",
     "measure": "التضخم الأساسي الشهري",
-    "options": [
-      0.1,
-      0.2,
-      0.3,
-      0.4,
-      0.5
-    ],
+    "measureShort": "التضخم الأساسي",
+    "tag": "CPI",
+    "span": 2,
+    "defaultOffset": 1,
     "step": 0.1,
     "maxAbs": 2.4,
     "coefs": [

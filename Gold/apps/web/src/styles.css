@@ -108,11 +108,13 @@
 .d3 { animation: dot 1.2s 0.3s infinite; }
 .msg { animation: pop 0.28s ease-out; }
 
-/* جدول الحساسية في شاشة الفرص */
-.corr { width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; border-radius: 14px; border: 1px solid rgba(243, 238, 227, 0.07); }
-.corr th, .corr td { padding: 0; border-top: 1px solid rgba(243, 238, 227, 0.06); }
-.corr thead th { border-top: 0; background: #16130e; }
-.corr td + td, .corr th + th, .corr th + td { border-right: 1px solid rgba(243, 238, 227, 0.06); }
+/* جدول الحساسية في شاشة الفرص (طبقة components كي تتقدم عليها أدوات Tailwind مثل الحشو) */
+@layer components {
+  .corr { width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; border-radius: 14px; border: 1px solid rgba(243, 238, 227, 0.07); }
+  .corr th, .corr td { padding: 0; border-top: 1px solid rgba(243, 238, 227, 0.06); }
+  .corr thead th { border-top: 0; background: #16130e; }
+  .corr td + td, .corr th + th, .corr th + td { border-right: 1px solid rgba(243, 238, 227, 0.06); }
+}
 
 @media (prefers-reduced-motion: reduce) {
   .live, .halo, .sheet, .backdrop, .tick, .d1, .d2, .d3, .msg { animation: none; }

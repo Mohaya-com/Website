@@ -29,13 +29,14 @@
     "event": { "weight": 80, "withinHours": 36, "horizon": { "week": 1, "month": 0.4, "q": 0.2 } },
     "maxShown": 5
   },
-  "regime": { "window": 20, "trendEr": 0.3, "shockMultiple": 2.5, "shockLookback": 60 },
+  "regime": { "window": 20, "trendEr": 0.3, "shockMultiple": 2.5, "shockLookback": 60, "shockEventHours": 72 },
   "stocks": {
     "weights": { "event": 0.35, "momentum": 0.35, "plan": 0.3 },
     "eventGain": 1.6,
     "eventDayDefensiveBonus": 6,
     "corrBlend": 0.5,
     "corrWindowDays": 120,
+    "sensitivityWindowDays": 90,
     "stopAtrMult": 0.55,
     "minStopPct": 0.6,
     "defaultDailyVolPct": 2,
@@ -71,5 +72,5 @@
       { "max": 1.01, "label": "إيجابية" }
     ]
   },
-  "impliedMove": { "unusualRatio": 1.1, "medianWindowDays": 252 }
+  "impliedMove": { "unusualRatio": 1.1, "medianWindowDays": 252, "barMaxPct": 2.5, "maxShown": 3 }
 }

@@ -71,11 +71,11 @@ export interface AppConfig {
   model: {
     forecast: ForecastParams;
     drivers: DriverParams;
-    regime: { window: number; trendEr: number; shockMultiple: number; shockLookback: number };
-    stocks: StockParams;
+    regime: { window: number; trendEr: number; shockMultiple: number; shockLookback: number; shockEventHours: number };
+    stocks: StockParams & { sensitivityWindowDays: number };
     signals: { enterScore: number; holdDays: number; stopAtr: number; targetAtr: number; costBps: number; supportBouncePct: number };
     sentiment: { weights: Record<string, number>; cotNeutralBand: [number, number]; markerScale: number; labels: { max: number; label: string }[] };
-    impliedMove: { unusualRatio: number; medianWindowDays: number };
+    impliedMove: { unusualRatio: number; medianWindowDays: number; barMaxPct: number; maxShown: number };
   };
   sectors: Record<string, SectorProfile>;
   universe: { stocks: UniverseStock[]; sensitivityRows: string[]; indices: Record<string, { tv: string; name: string; yahoo?: string }> };
