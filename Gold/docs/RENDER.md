@@ -24,6 +24,23 @@
    - **لحفظ البيانات بشكل دائم:** الصق رابط قاعدة بيانات (انظر [قاعدة البيانات](#قاعدة-البيانات)).
 5. اضغط **Apply**، وانتظر حتى تظهر حالة **Live**. البناء الأول يأخذ بضع دقائق.
 
+### إن أنشأت الخدمة يدوياً (New → Web Service)
+
+| الحقل | القيمة |
+| --- | --- |
+| Language | Docker |
+| Root Directory | فارغ |
+| Dockerfile Path | `./Gold/Dockerfile` |
+| Docker Build Context Directory | `./Gold` |
+| Health Check Path | `/api/health` |
+
+وفي **Environment** أضف `ACCESS_KEY` (16 حرفاً على الأقل)، و`DATABASE_URL` إن كانت لديك قاعدة. لا حاجة إلى `DATA_MODE` أو `PORT`، فالصورة تضبطهما.
+
+### أخطاء شائعة في سجل النشر
+
+- **`unknown instruction: services:`:** حقل Dockerfile Path يشير إلى `render.yaml`. اجعله `./Gold/Dockerfile`.
+- **`متغيرات البيئة غير صالحة`:** السطر الذي يليه يذكر المتغير والقيمة التي وصلت والقيم المقبولة. صحّح القيمة في **Environment** أو احذف المتغير. المسافات وحالة الأحرف والقيم الفارغة لا تسبب خطأ.
+
 ## الحصول على الرابط الخاص
 
 1. افتح خدمة `meyar` في Render. رابط الخدمة يظهر في أعلى الصفحة، مثل `https://meyar.onrender.com`، وقد يضيف Render حروفاً للاسم إن كان محجوزاً.
