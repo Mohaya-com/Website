@@ -54,8 +54,34 @@
 | Render Postgres | رابط قاعدة Render | الخطة المجانية في Render تسمح **بقاعدة مجانية واحدة فقط** في الحساب، ونظام الزوار يستخدمها. كما أن القاعدة المجانية تنتهي بعد 30 يوماً وتُحذف بعد 14 يوماً أخرى. لذلك استخدم هنا قاعدة مدفوعة |
 
 - **Neon:** انسخ رابط الاتصال كما يظهر، ومعه `sslmode=require`.
-- **Supabase:** استخدم رابط **Session pooler**، لأن الاتصال المباشر يحتاج IPv6.
+- **Supabase:** انظر الخطوات التالية.
 - **في كل الحالات:** تُنشأ الجداول تلقائياً عند التشغيل.
+
+### رابط قاعدة Supabase
+
+1. في مشروع Supabase افتح **Project Settings → Database**، واضغط **Reset database password**.
+2. اضغط **Generate a password**، ثم انسخ كلمة المرور قبل الحفظ. لا تكتبها في أي مكان عام.
+3. اضغط **Connect** في أعلى المشروع، واختر **Session pooler**، وانسخ الرابط. يبدأ هكذا:
+   ```
+   postgresql://postgres.<معرّف المشروع>:[YOUR-PASSWORD]@aws-…-eu-central-1.pooler.supabase.com:5432/postgres
+   ```
+4. ضع كلمة المرور مكان `[YOUR-PASSWORD]`، وأضف في آخر الرابط:
+   ```
+   ?uselibpqcompat=true&sslmode=require
+   ```
+   هذه الإضافة تجعل الاتصال مشفّراً. بدونها يرفض الخادم شهادة Supabase، أو يتصل دون تشفير.
+5. الصق الرابط كاملاً في `DATABASE_URL` في Render.
+
+ملاحظات:
+
+- **رابط Session pooler تحديداً:** الاتصال المباشر في Supabase يحتاج IPv6، ورابط Transaction pooler (المنفذ 6543) لا يناسب هذا الخادم.
+- **إيقاف المشروع:** Supabase يوقف المشاريع المجانية بعد أسبوع تقريباً بلا نشاط. إن حدث ذلك أعد تشغيله من لوحة Supabase.
+- **واجهة Supabase البرمجية:** Supabase ينشئ تلقائياً واجهة برمجية لجداول `public`. معيار لا يستخدمها، ويتصل مباشرة بصفته مالك القاعدة. لذلك امنع الأدوار العامة (`anon` و`authenticated`) من الوصول إلى جداوله، بتشغيل ما يلي مرة واحدة في **SQL Editor** قبل أول تشغيل:
+  ```sql
+  alter default privileges for role postgres in schema public revoke all on tables from anon, authenticated;
+  alter default privileges for role postgres in schema public revoke all on sequences from anon, authenticated;
+  alter default privileges for role postgres in schema public revoke all on functions from anon, authenticated;
+  ```
 
 لإضافة القاعدة لاحقاً: **Environment** ← `DATABASE_URL` ← الصق الرابط ← **Save**. تُعاد الخدمة تلقائياً.
 
