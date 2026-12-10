@@ -8,6 +8,9 @@ import { priceRoutes } from './routes/prices';
 import { streamRoutes } from './routes/stream';
 import { eventRoutes } from './routes/events';
 import { modelRoutes } from './routes/model';
+import { alertRoutes } from './routes/alerts';
+import { devRoutes } from './routes/dev';
+import { alertEngineIdle, startAlertEngine } from './services/alerts';
 
 export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promise<FastifyInstance> {
   const app = Fastify({ logger: opts.logger ? { level: ctx.env.LOG_LEVEL } : false, bodyLimit: 64 * 1024 });
@@ -31,11 +34,20 @@ export async function buildApp(ctx: Ctx, opts: { logger?: boolean } = {}): Promi
   priceRoutes(app, ctx);
   eventRoutes(app, ctx);
   modelRoutes(app, ctx);
+  alertRoutes(app, ctx);
+  devRoutes(app, ctx);
   streamRoutes(app, ctx);
 
   app.setNotFoundHandler((req, reply) => {
     if (req.url.startsWith('/api/')) return reply.status(404).send({ error: 'غير موجود' });
     return reply.status(404).send('Not found');
+  });
+
+  // تقييم التنبيهات السعرية مع كل سعر لحظي
+  const stopAlerts = startAlertEngine(ctx, (err) => app.log.error({ err }, 'alert evaluation failed'));
+  app.addHook('onClose', async () => {
+    await alertEngineIdle(ctx);
+    stopAlerts();
   });
 
   if (existsSync(ctx.env.WEB_DIST)) {

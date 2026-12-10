@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { Outlet } from 'react-router';
 import { BottomNav } from './BottomNav';
+import { NotificationToast } from './NotificationToast';
 import { startLive } from '../state/live';
 
 /**
@@ -16,6 +17,7 @@ export function Frame() {
         data-testid="frame"
         className="relative flex h-dvh w-full flex-col overflow-hidden bg-bg font-sans text-ink sm:h-[844px] sm:w-[390px] sm:rounded-[40px] sm:shadow-[0_0_0_1px_rgba(226,190,106,.14),0_30px_80px_rgba(0,0,0,.6)]"
       >
+        <NotificationToast />
         <div className="flex min-h-0 flex-1 flex-col">
           <Outlet />
         </div>

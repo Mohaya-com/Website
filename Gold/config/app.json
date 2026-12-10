@@ -64,11 +64,71 @@
     }
   },
   "alerts": {
+    "$comment": "spikePct خلال spikeWindowMinutes = حركة حادة. surpriseAbs: فرق القراءة عن المتوقع (نقطة مئوية) لاعتبارها مفاجأة. prefs: تنبيهات الأحداث وقيمها الافتراضية لجهاز جديد.",
     "spikePct": 1,
     "spikeWindowMinutes": 60,
     "beforeEventMinutes": 60,
     "morningTime": "08:00",
-    "picksLeadMinutes": 30
+    "picksLeadMinutes": 30,
+    "surpriseAbs": 0.2,
+    "quickPcts": [
+      -2,
+      -1,
+      1,
+      2
+    ],
+    "maxPerDevice": 50,
+    "maxTargetRatio": 3,
+    "prefs": [
+      {
+        "key": "before",
+        "title": "قبل الحدث {before}",
+        "sub": "للأحداث عالية التأثير فقط",
+        "default": true
+      },
+      {
+        "key": "release",
+        "title": "لحظة صدور النتيجة",
+        "sub": "مع الأثر الفوري على السعر",
+        "default": true
+      },
+      {
+        "key": "spike",
+        "title": "تحرّك حاد في السعر",
+        "sub": "عند تغيّر يتجاوز {spikePct}% خلال {spikeWindow}",
+        "default": true
+      },
+      {
+        "key": "surprise",
+        "title": "مفاجأة في البيانات",
+        "sub": "عند ابتعاد الرقم عن المتوقع بشكل كبير",
+        "default": true
+      },
+      {
+        "key": "zone",
+        "title": "دخول منطقة شراء أو بيع",
+        "sub": "مستويات الدعم والمقاومة في الفرص",
+        "default": true
+      },
+      {
+        "key": "picks",
+        "title": "قائمة الأسهم اليومية",
+        "sub": "قبل افتتاح تداول والسوق الأمريكية",
+        "default": true
+      },
+      {
+        "key": "divs",
+        "title": "إعلانات التوزيعات",
+        "sub": "لأسهم محفظتك وقائمة متابعتك",
+        "default": false
+      },
+      {
+        "key": "morning",
+        "title": "ملخص صباحي",
+        "sub": "كل يوم الساعة {morningTime} صباحاً",
+        "default": false
+      }
+    ]
   },
   "chart": {
     "$comment": "عدد نقاط الرسم ومدة كل فترة، والفترات التي يظهر فيها مؤشر الحدث.",

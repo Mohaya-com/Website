@@ -203,3 +203,33 @@ export interface TrackRecordDTO {
   launchDate: string;
   rules: { holdDays: number; stopAtr: number; targetAtr: number; costBps: number };
 }
+
+export interface AlertDTO {
+  id: string;
+  metal: Metal;
+  dir: 'up' | 'down';
+  target: number;
+  on: boolean;
+  createdAt: string;
+  triggeredAt: string | null;
+  triggeredPrice: number | null;
+  /** المسافة من السعر الحالي (%) أو null إن لم يتوفر السعر. */
+  distancePct: number | null;
+}
+
+export interface AlertPrefDTO {
+  key: string;
+  title: string;
+  sub: string;
+  on: boolean;
+}
+
+export interface AlertsDTO {
+  meta: Meta;
+  prices: Partial<Record<Metal, number>>;
+  alerts: AlertDTO[];
+  prefs: AlertPrefDTO[];
+  activeCount: number;
+  quickPcts: number[];
+  pushKey: string | null;
+}
