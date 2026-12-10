@@ -234,18 +234,25 @@ export function buildFixtureSnapshot(cfg: AppConfig, file: FixtureFile = readFix
   for (let t = day(file.cot.start); t <= riyadhToday; t += 7 * DAY) tuesdays.push(t);
   s.cot = series(file.cot.knots, file.cot.noisePct / 2, tuesdays, r, 0);
 
-  for (const [id, a] of Object.entries(file.stocks)) s.stocks[id] = quote(id, a, now);
+  // آخر إغلاق لكل سوق قبل لحظة العينة: أسعار الأسهم والمؤشر إغلاقات وليست لحظية
+  const lastClose = (market: 'sa' | 'us'): number => {
+    for (let d = 0; d < 10; d++) {
+      const w = sessionWindow(cfg.app.sessions[market], new Date(now - d * 86400_000));
+      if (w.isTradingDay && w.close.getTime() <= now) return w.close.getTime();
+    }
+    return now;
+  };
+  const close = lastClose('sa');
+  const usClose = lastClose('us');
+  for (const [id, a] of Object.entries(file.stocks)) {
+    const market = cfg.universe.stocks.find((u) => u.id === id)?.market ?? 'sa';
+    s.stocks[id] = quote(id, a, market === 'us' ? usClose : close);
+  }
   for (const id of cfg.universe.sensitivityRows) {
     const u = cfg.universe.stocks.find((x) => x.id === id);
     const prof = u && cfg.sectors[u.sector];
     const last = s.stocks[id]?.last;
     if (prof && last) s.stockCloses[id] = stockCloses(prof, last, s.macro, r);
-  }
-  // آخر إغلاق لتداول قبل لحظة العينة
-  let close: number | null = null;
-  for (let d = 0; d < 10 && close === null; d++) {
-    const w = sessionWindow(cfg.app.sessions.sa, new Date(now - d * 86400_000));
-    if (w.isTradingDay && w.close.getTime() <= now) close = w.close.getTime();
   }
   for (const [k, v] of Object.entries(file.indices)) s.indices[k] = { last: v.last, changePct: v.changePct, asOf: close };
   s.fomc = file.fomc;

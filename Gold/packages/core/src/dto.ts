@@ -1,6 +1,7 @@
 /** أشكال البيانات بين الخادم والواجهة. */
 import type { Metal } from './metals';
 import type { EventCategory, EventType } from './events';
+import type { Category, CategoryDef, ValuedHolding } from './portfolio';
 
 export type Timeframe = 'hour' | 'day' | 'week' | 'month' | 'year';
 export type DataMode = 'live' | 'fixture';
@@ -351,5 +352,50 @@ export interface OpportunitiesDTO {
   sensitivity: { windowDays: number; rows: SensitivityRowDTO[] };
   sentiment: { label: string; markerPct: number; items: SentimentItemDTO[] };
   sourcesNote: string;
+  updatedAt: string;
+}
+
+export type HoldingAsset = { type: 'metal'; metal: Metal; purity: number; unit: 'gram' | 'oz' } | { type: 'stock'; id: string } | { type: 'cash' };
+
+export interface HoldingDTO extends ValuedHolding {
+  category: Category;
+  asset: HoldingAsset;
+  qty: number;
+  /** سعر الوحدة بالريال (غرام أو سهم)، null للنقد أو عند غياب السعر. */
+  unitPrice: number | null;
+}
+
+export interface ScenarioDTO {
+  key: string;
+  label: string;
+  outcomes: string[];
+  sens: Record<string, number[]>;
+}
+
+export interface SizingInstrumentDTO {
+  key: 'gold' | 'stock';
+  label: string;
+  unit: string;
+  entry: number;
+  stop: number;
+  hint: string;
+}
+
+export interface PortfolioDTO {
+  meta: Meta;
+  mode: 'real' | 'paper';
+  /** أسعار الأونصة التي قُيّمت بها المعادن، كي تعيد الواجهة التقييم مع كل سعر لحظي. */
+  spot: { gold: number | null; silver: number | null };
+  holdings: HoldingDTO[];
+  categories: CategoryDef[];
+  exposure: { scenario: string; title: string; time: string; note: string } | null;
+  scenarios: ScenarioDTO[];
+  sizing: { riskPct: number; maxRiskWarnPct: number; instruments: SizingInstrumentDTO[] };
+  paper: { capital: number; cash: number; rank: number | null; of: number; tradePct: number } | null;
+  assets: {
+    metals: { key: string; label: string; short: string; metal: Metal; purity: number; unitPrice: number | null }[];
+    stocks: { id: string; name: string; market: 'sa' | 'us'; unitPrice: number | null }[];
+  };
+  pricesNote: string;
   updatedAt: string;
 }

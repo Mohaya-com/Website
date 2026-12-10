@@ -19,6 +19,16 @@ export interface ValuedHolding {
   sensKey: string;
 }
 
+/** وصف الكمية: "150 غرام"، "2 كغ"، "300 سهم". */
+export function qtyLabel(kind: 'metal' | 'stock', qty: number): string {
+  if (kind === 'stock') return `${fmtNum(qty, qty % 1 ? 2 : 0)} سهم`;
+  if (qty >= 1000) {
+    const kg = qty / 1000;
+    return `${fmtNum(kg, Number.isInteger(kg) ? 0 : Number.isInteger(kg * 10) ? 1 : 3)} كغ`;
+  }
+  return `${fmtNum(qty, qty % 1 ? 2 : 0)} غرام`;
+}
+
 export function portfolioTotals(hs: ValuedHolding[]) {
   const total = hs.reduce((a, h) => a + h.value, 0);
   const cost = hs.reduce((a, h) => a + h.cost, 0);

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   radarOptions, surpriseSteps, surpriseReactions, surpriseHeadline, impliedEventMovePct, isUnusualVol, cotSignal, sentimentComposite, sentimentLabel, sentimentMarkerPct,
   factorCorrelations, corrCellBg, withLi, joinAr,
-  portfolioTotals, allocationSegments, scenarioImpacts, exposureRange, positionSize, type ValuedHolding, type DatedValue,
+  portfolioTotals, allocationSegments, qtyLabel, scenarioImpacts, exposureRange, positionSize, type ValuedHolding, type DatedValue,
 } from '../src';
 import { events, model, portfolio } from './config';
 
@@ -95,6 +95,16 @@ describe('جدول الحساسية', () => {
 
 const H = (key: string, category: ValuedHolding['category'], value: number, cost: number, dayPct = 0, sensKey: string = category): ValuedHolding => ({
   id: key, key, label: key, category, qtyLabel: '', value, cost, dayPct, sensKey,
+});
+
+describe('وصف الكمية', () => {
+  it('غرام وكيلوغرام وأسهم', () => {
+    expect(qtyLabel('metal', 150)).toBe('150 غرام');
+    expect(qtyLabel('metal', 2000)).toBe('2 كغ');
+    expect(qtyLabel('metal', 1500)).toBe('1.5 كغ');
+    expect(qtyLabel('metal', 12.5)).toBe('12.50 غرام');
+    expect(qtyLabel('stock', 1000)).toBe('1,000 سهم');
+  });
 });
 
 describe('المحفظة', () => {
