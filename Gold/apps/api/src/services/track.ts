@@ -10,11 +10,12 @@ const REGIMES = [
   { kind: 'range', name: 'تذبذب عرضي' },
 ] as const;
 
-function insight(label: string, n: number, st: number, bh: number): string {
+function insight(def: { label: string; days: number | null }, n: number, st: number, bh: number): string {
   if (n === 0) return 'لا توجد إشارات مكتملة في هذه الفترة بعد.';
-  if (st >= bh && bh < 0) return `خلال ${label} تراجع فيها الذهب ${pct(bh)}، حققت الإشارات ${pct(st)} لأنها تجنبت جزءاً من الهبوط.`;
-  if (st >= bh) return `تفوقت الإشارات على الشراء والاحتفاظ خلال ${label}: ${pct(st)} مقابل ${pct(bh)}.`;
-  return `في هذه الفترة تأخرت الإشارات عن الشراء والاحتفاظ (${pct(st)} مقابل ${pct(bh)}). نعرض ذلك بوضوح لأن الشفافية أهم من الأرقام الجميلة.`;
+  const when = def.days ? `خلال ${def.label}` : def.label;
+  if (st >= bh && bh < 0) return `${when} تراجع الذهب ${pct(bh)}، بينما ${st >= 0 ? 'حققت' : 'سجّلت'} الإشارات ${pct(st)} لأنها خففت التعرض أثناء الهبوط.`;
+  if (st >= bh) return `${when} تفوقت الإشارات على الشراء والاحتفاظ: ${pct(st)} مقابل ${pct(bh)}.`;
+  return `${when} تأخرت الإشارات عن الشراء والاحتفاظ (${pct(st)} مقابل ${pct(bh)}). نعرض ذلك بوضوح لأن الشفافية أهم من الأرقام الجميلة.`;
 }
 
 function periodOf(ctx: Ctx, sigs: BacktestSignal[], def: { key: 'q' | 'y' | 'all'; label: string; days: number | null }): TrackPeriodDTO {
@@ -51,7 +52,7 @@ function periodOf(ctx: Ctx, sigs: BacktestSignal[], def: { key: 'q' | 'y' | 'all
     buyHold: bhTotal,
     stCurve: pick(stByDate),
     bhCurve: pick(bh),
-    insight: insight(def.label, m.n, st, bhTotal),
+    insight: insight(def, m.n, st, bhTotal),
     backtestShare: done.length ? done.filter((s) => s.source === 'backtest').length / done.length : 0,
   };
 }
