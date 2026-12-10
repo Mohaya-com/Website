@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import type { EventsDTO, HistoryDTO, HomeDTO, LiveDTO } from '@meyar/core';
+import { resultSummary, type CalendarEvent } from '../src/services/events';
 import { getJson, H, testApp } from './helpers';
 
 let t: Awaited<ReturnType<typeof testApp>>;
@@ -51,6 +52,12 @@ describe('الأسعار', () => {
     expect(h.levels.gold.resistance!.price).toBeGreaterThan(3724);
     expect(h.levels.gold.support!.price).toBeLessThan(3724);
     expect(h.unread).toBe(0);
+  });
+  it('نص أثر النتيجة: "من القرار" للفيدرالي و"من الصدور" للبيانات', () => {
+    const ev = (type: string, short: string) =>
+      ({ type, short, goldMovePct: -0.4, rows: [{ k: 'الفعلي', v: '0.3%' }, { k: 'أثره على الذهب', v: 'هبط 0.4% خلال دقائق' }] }) as unknown as CalendarEvent;
+    expect(resultSummary(ev('cpi', 'التضخم CPI'))).toEqual({ title: 'التضخم CPI: صدرت النتيجة', text: 'الذهب هبط 0.4% خلال دقائق من الصدور' });
+    expect(resultSummary(ev('fomc', 'الفيدرالي')).text).toBe('الذهب هبط 0.4% خلال دقائق من القرار');
   });
 });
 

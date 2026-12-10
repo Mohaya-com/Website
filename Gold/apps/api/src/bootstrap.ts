@@ -7,6 +7,7 @@ import { buildFixtureSnapshot, readFixtureOverlay } from './market/fixture';
 import { MarketStore } from './market/store';
 import { emptySnapshot } from './market/types';
 import type { Ctx } from './context';
+import { resolveVapid } from './services/push';
 
 export async function createContext(env: Env, opts: { clock?: Clock } = {}): Promise<{ ctx: Ctx; dbh: DbHandle }> {
   let cfg = loadConfig(env.CONFIG_DIR);
@@ -26,5 +27,6 @@ export async function createContext(env: Env, opts: { clock?: Clock } = {}): Pro
       s.sources.config = { key: 'config', ok: true, asOf };
     });
   }
-  return { ctx: { cfg, env, clock, store, db: dbh.db, mode: env.DATA_MODE }, dbh };
+  const vapid = await resolveVapid(env, dbh.db);
+  return { ctx: { cfg, env, clock, store, db: dbh.db, mode: env.DATA_MODE, vapid }, dbh };
 }

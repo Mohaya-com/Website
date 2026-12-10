@@ -171,3 +171,10 @@ export const holdings = pgTable(
   },
   (t) => [index('holdings_device_idx').on(t.deviceId, t.mode)],
 );
+
+/** إعدادات يولّدها الخادم مرة ويحفظها، مثل مفاتيح VAPID حين لا تُضبط في البيئة. */
+export const appSettings = pgTable('app_settings', {
+  key: text('key').primaryKey(),
+  value: jsonb('value').notNull(),
+  createdAt: ts('created_at').notNull().defaultNow(),
+});

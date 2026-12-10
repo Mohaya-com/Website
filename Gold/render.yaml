@@ -1,0 +1,27 @@
+# Render Blueprint لمعيار برابط خاص، منفصل عن render.yaml في جذر المستودع (نظام الزوار).
+# Render → New → Blueprint → المستودع، ثم اكتب في حقل Blueprint Path:  Gold/render.yaml
+# الخطوات كاملة: Gold/docs/RENDER.md
+services:
+  - type: web
+    name: meyar
+    runtime: docker
+    plan: free
+    region: frankfurt
+    # التغييرات خارج Gold لا تعيد بناء معيار
+    rootDir: Gold
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    envVars:
+      - key: DATA_MODE
+        value: live
+      # مفتاح الرابط الخاص، يولّده Render. الرابط: https://<رابط الخدمة>/?key=<ACCESS_KEY>
+      # تغييره من صفحة Environment يلغي كل الروابط والدخول المحفوظ في المتصفحات.
+      - key: ACCESS_KEY
+        generateValue: true
+      # اختياري: رابط PostgreSQL دائم (مثل Neon أو Supabase بخطة مجانية).
+      # فارغ = قاعدة مؤقتة داخل الخدمة تُمسح بياناتها عند كل إعادة تشغيل أو نشر.
+      - key: DATABASE_URL
+        sync: false
+      - key: LOG_LEVEL
+        value: info

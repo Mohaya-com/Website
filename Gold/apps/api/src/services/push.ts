@@ -1,11 +1,13 @@
 /**
  * Web Push: اشتراكات المتصفح وإرسال الإشعار لكل اشتراكات الجهاز.
- * يعمل فقط عند ضبط مفاتيح VAPID في البيئة (pnpm --filter @meyar/api vapid يولّدها).
+ * المفاتيح من البيئة إن ضُبطت، وإلا يولّدها الخادم في الوضع الحي مرة ويحفظها في القاعدة (انظر resolveVapid).
  */
 import { desc, eq } from 'drizzle-orm';
-import { sendNotification } from 'web-push';
+import { generateVAPIDKeys, sendNotification } from 'web-push';
 import type { Ctx } from '../context';
-import { pushSubscriptions } from '../db/schema';
+import type { Db } from '../db';
+import { appSettings, pushSubscriptions } from '../db/schema';
+import type { Env } from '../env';
 import { ensureDevice, HttpError } from './devices';
 import { addNotificationSender } from './notify';
 
@@ -17,8 +19,34 @@ export interface PushTarget {
 /** دالة الإرسال (قابلة للاستبدال في الاختبارات). ترمي خطأً فيه statusCode عند رفض الخدمة. */
 export type PushSend = (sub: PushTarget, payload: string, opts: { TTL: number }) => Promise<unknown>;
 
+export interface Vapid {
+  publicKey: string;
+  privateKey: string;
+  subject: string;
+}
+
+const VAPID_SETTING = 'vapid';
+
+/**
+ * مفاتيح VAPID: من البيئة إن ضُبط المفتاحان. وإلا، في الوضع الحي، تُقرأ من القاعدة أو تُولَّد مرة وتُحفظ فيها،
+ * فتبقى ثابتة ما بقيت القاعدة (الاشتراكات مرتبطة بالمفتاح العام). وضع العينة بلا مفاتيح البيئة يعمل دون Push.
+ */
+export async function resolveVapid(env: Env, db: Db): Promise<Vapid | null> {
+  const subject = env.VAPID_SUBJECT || env.RENDER_EXTERNAL_URL || 'mailto:admin@example.com';
+  if (env.VAPID_PUBLIC_KEY && env.VAPID_PRIVATE_KEY) return { publicKey: env.VAPID_PUBLIC_KEY, privateKey: env.VAPID_PRIVATE_KEY, subject };
+  if (env.DATA_MODE !== 'live') return null;
+  const read = async () => (await db.select().from(appSettings).where(eq(appSettings.key, VAPID_SETTING)))[0]?.value as Omit<Vapid, 'subject'> | undefined;
+  let keys = await read();
+  if (!keys) {
+    // إن سبقتنا نسخة أخرى من الخادم تبقى مفاتيحها
+    await db.insert(appSettings).values({ key: VAPID_SETTING, value: generateVAPIDKeys() }).onConflictDoNothing();
+    keys = await read();
+  }
+  return keys ? { publicKey: keys.publicKey, privateKey: keys.privateKey, subject } : null;
+}
+
 export function pushKey(ctx: Ctx): string | null {
-  return ctx.env.VAPID_PUBLIC_KEY && ctx.env.VAPID_PRIVATE_KEY ? ctx.env.VAPID_PUBLIC_KEY : null;
+  return ctx.vapid?.publicKey ?? null;
 }
 
 export async function subscribe(ctx: Ctx, deviceId: string, sub: PushTarget): Promise<void> {
@@ -48,9 +76,8 @@ export async function unsubscribe(ctx: Ctx, deviceId: string, endpoint: string):
  * الاشتراك الذي ترفضه الخدمة بـ 404 أو 410 (انتهى أو أُلغي) يُحذف.
  */
 export function startPush(ctx: Ctx, opts: { send?: PushSend; onError?: (err: unknown) => void } = {}): (() => void) | null {
-  const pub = pushKey(ctx);
-  if (!pub && !opts.send) return null;
-  const vapidDetails = pub ? { subject: ctx.env.VAPID_SUBJECT, publicKey: pub, privateKey: ctx.env.VAPID_PRIVATE_KEY! } : undefined;
+  if (!ctx.vapid && !opts.send) return null;
+  const vapidDetails = ctx.vapid ?? undefined;
   const send: PushSend = opts.send ?? ((sub, payload, o) => sendNotification(sub, payload, { ...o, vapidDetails, urgency: 'high', timeout: ctx.env.FETCH_TIMEOUT_MS }));
   return addNotificationSender(ctx, async (ctx, deviceId, n) => {
     const subs = await ctx.db.select().from(pushSubscriptions).where(eq(pushSubscriptions.deviceId, deviceId));

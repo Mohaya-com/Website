@@ -273,7 +273,7 @@ describe('Web Push', () => {
   });
 
   it('الاشتراك، الإرسال مع الإشعار، وحذف الاشتراك المنتهي (410)', async () => {
-    Object.assign(t.ctx.env, { VAPID_PUBLIC_KEY: 'BPublicKeyForTests', VAPID_PRIVATE_KEY: 'private' });
+    t.ctx.vapid = { publicKey: 'BPublicKeyForTests', privateKey: 'private', subject: 'mailto:test@example.com' };
     const sent: { sub: PushTarget; payload: Record<string, unknown>; TTL: number }[] = [];
     const stop = startPush(t.ctx, {
       send: async (s, payload, o) => {
@@ -309,7 +309,7 @@ describe('Web Push', () => {
   });
 
   it('يُبقي أحدث pushMaxPerDevice اشتراكات لكل جهاز', async () => {
-    Object.assign(t.ctx.env, { VAPID_PUBLIC_KEY: 'BPublicKeyForTests', VAPID_PRIVATE_KEY: 'private' });
+    t.ctx.vapid = { publicKey: 'BPublicKeyForTests', privateKey: 'private', subject: 'mailto:test@example.com' };
     const max = t.ctx.cfg.app.alerts.pushMaxPerDevice;
     for (let n = 0; n < max + 2; n++) {
       t.clock.advance(1000);

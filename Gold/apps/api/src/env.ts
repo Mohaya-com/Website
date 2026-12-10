@@ -19,9 +19,14 @@ const schema = z.object({
   CONFIG_DIR: z.string().default(resolve(root, 'config')),
   /** يقدّم الواجهة المبنية من apps/web/dist إن وُجد. */
   WEB_DIST: z.string().default(resolve(root, 'apps/web/dist')),
+  /** مفتاح الرابط الخاص: إن ضُبط لا يُفتح التطبيق إلا بالرابط ‎/?key=<ACCESS_KEY>. فارغ = التطبيق مفتوح. */
+  ACCESS_KEY: z.preprocess((v) => (v === '' ? undefined : v), z.string().min(16, 'ACCESS_KEY: 16 حرفاً على الأقل').optional()),
   VAPID_PUBLIC_KEY: z.string().optional(),
   VAPID_PRIVATE_KEY: z.string().optional(),
-  VAPID_SUBJECT: z.string().default('mailto:admin@example.com'),
+  /** جهة الاتصال في مفاتيح VAPID (mailto: أو https:). إن لم تُضبط يُستخدم رابط الخدمة على Render. */
+  VAPID_SUBJECT: z.string().optional(),
+  /** يضبطه Render تلقائياً برابط الخدمة العام. */
+  RENDER_EXTERNAL_URL: z.string().optional(),
   /** تعطيل الجدولة (للاختبارات). */
   DISABLE_SCHEDULER: z.stringbool().default(false),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),

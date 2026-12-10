@@ -1,3 +1,4 @@
+import type { Vapid } from './services/push';
 import type { DataMode } from '@meyar/core';
 import type { Clock } from './clock';
 import type { AppConfig } from './config';
@@ -12,4 +13,6 @@ export interface Ctx {
   store: MarketStore;
   db: Db;
   mode: DataMode;
+  /** مفاتيح Web Push، أو null إن لم تتوفر (انظر resolveVapid). */
+  vapid: Vapid | null;
 }
