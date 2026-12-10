@@ -511,11 +511,29 @@ export default function PortfolioScreen() {
   const cpi = data.exposure ? data.scenarios.find((s) => s.key === data.exposure!.scenario) : undefined;
   const range = cpi ? exposureRange(hs, cpi.sens, cpi.outcomes.length) : null;
   const editing = sheet?.type === 'edit' ? hs.find((h) => h.id === sheet.id) : undefined;
+  const empty = hs.length === 0;
 
   return (
     <>
       {header}
       <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7" aria-hidden={sheet ? true : undefined}>
+        {empty ? (
+          <section className="rounded-[22px] border border-gold/26 bg-card-2 p-[18px] text-center" data-testid="empty">
+            <h2 className="m-0 font-kufi text-lg font-semibold">محفظتك الحقيقية فارغة</h2>
+            <p className="mx-auto mt-1.5 mb-0 max-w-[280px] text-[12.5px] leading-[1.75] text-muted">
+              أضف ذهبك وفضتك وأسهمك ونقدك لتتابع قيمتها بالأسعار الحية وتعرف أثر الأحداث عليها.
+            </p>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => setSheet({ type: 'add' })}
+              className="mt-3.5 inline-flex h-11 items-center justify-center gap-1.5 rounded-[14px] border-0 bg-gold px-5 text-[13px] font-bold text-bg"
+            >
+              <IconPlus size={16} strokeWidth={2} />
+              إضافة أول مقتنى
+            </button>
+          </section>
+        ) : (
         <section className="rounded-[22px] border border-gold/26 bg-card-2 p-4" data-testid="total">
           <div className="text-xs text-muted">{mode === 'real' ? 'القيمة الإجمالية' : 'قيمة المحفظة التجريبية'}</div>
           <div className="mt-1 flex items-baseline gap-1.5">
@@ -552,6 +570,7 @@ export default function PortfolioScreen() {
             </div>
           </div>
         </section>
+        )}
 
         {data.paper ? (
           <div className="mt-3 flex items-center gap-3 rounded-2xl border border-blue/30 bg-blue/8 px-3.5 py-3" data-testid="paper-banner">
@@ -575,7 +594,7 @@ export default function PortfolioScreen() {
           </div>
         ) : null}
 
-        {data.exposure && range ? (
+        {!empty && data.exposure && range ? (
           <section className="mt-3.5 rounded-[18px] border border-ink/7 bg-card p-3.5" data-testid="exposure">
             <div className="flex items-center justify-between">
               <span className="text-[13px] font-bold">{data.exposure.title}</span>
@@ -599,15 +618,20 @@ export default function PortfolioScreen() {
           </section>
         ) : null}
 
-        <SectionTitle>محاكي «ماذا لو»</SectionTitle>
-        <SectionNote>اختر الحدث والنتيجة، وشاهد أثرها التقديري على محفظتك</SectionNote>
-        <WhatIf key={mode} data={data} hs={hs} total={t.total} />
+        {!empty ? (
+          <>
+            <SectionTitle>محاكي «ماذا لو»</SectionTitle>
+            <SectionNote>اختر الحدث والنتيجة، وشاهد أثرها التقديري على محفظتك</SectionNote>
+            <WhatIf key={mode} data={data} hs={hs} total={t.total} />
+          </>
+        ) : null}
 
         <SectionTitle>حاسبة حجم الصفقة</SectionTitle>
         <SectionNote>كم تشتري بحيث لا تخسر أكثر من النسبة التي تحددها</SectionNote>
         <Sizing data={data} total={t.total} />
 
-        <SectionTitle>المقتنيات</SectionTitle>
+        {!empty ? <SectionTitle>المقتنيات</SectionTitle> : null}
+        {!empty ? (
         <ul className="m-0 mt-2.5 list-none overflow-hidden rounded-[18px] border border-ink/7 bg-card p-0" aria-label="المقتنيات">
           {hs.map((h, i) => {
             const pl = h.cost ? ((h.value - h.cost) / h.cost) * 100 : 0;
@@ -644,6 +668,8 @@ export default function PortfolioScreen() {
             );
           })}
         </ul>
+        ) : null}
+        {!empty ? (
         <div className="mt-2.5 flex gap-2">
           <button
             type="button"
@@ -664,6 +690,7 @@ export default function PortfolioScreen() {
             </button>
           ) : null}
         </div>
+        ) : null}
         {actionError ? (
           <p role="alert" className="mx-1 mt-2 mb-0 text-[12px] text-down">
             {actionError}

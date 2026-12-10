@@ -65,6 +65,8 @@ export interface MarketSnapshot {
   /** صافي مراكز الشراء للمضاربين أسبوعياً. */
   cot: DatedValue[];
   fomc: { start: string; decision: string }[];
+  /** مواعيد صدور التضخم من جدول BLS (الشهر المرجعي YYYY-MM). */
+  cpiReleases: { date: string; refMonth: string }[];
   sources: Record<string, SourceStatus>;
 }
 
@@ -80,6 +82,7 @@ export function emptySnapshot(mode: MarketSnapshot['mode']): MarketSnapshot {
     indices: {},
     cot: [],
     fomc: [],
+    cpiReleases: [],
     sources: {},
   };
 }

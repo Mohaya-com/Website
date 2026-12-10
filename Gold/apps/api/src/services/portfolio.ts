@@ -36,6 +36,7 @@ interface MetalDef {
 }
 
 interface PortfolioCfg {
+  seedSample: boolean;
   sample: Record<Mode, SampleHolding[]>;
   categories: CategoryDef[];
   scenarios: Record<string, { label: string; outcomes: string[]; sens: Record<string, number[]> }>;
@@ -104,9 +105,20 @@ async function rowsFor(ctx: Ctx, deviceId: string, mode: Mode): Promise<Row[]> {
   return ctx.db.select().from(holdings).where(and(eq(holdings.deviceId, deviceId), eq(holdings.mode, mode))).orderBy(asc(holdings.sort));
 }
 
-/** أول استخدام لكل جهاز: تُنسخ محفظة العينة من ملف الإعداد. */
+/** المحفظة الابتدائية: النموذجية في وضع العينة، وإلا حقيقية فارغة وتجريبية بالنقد الافتراضي فقط. */
+function initialHoldings(ctx: Ctx, mode: Mode): SampleHolding[] {
+  const cfg = pcfg(ctx);
+  if (cfg.seedSample) return cfg.sample[mode];
+  if (mode === 'real') return [];
+  const cap = ctx.cfg.app.paper.virtualCapital;
+  const [label, qtyLabel] = cfg.cashLabels.paper;
+  return [{ key: 'cash', label, category: 'cash', asset: { type: 'cash' }, qty: cap, qtyLabel, cost: cap }];
+}
+
+/** أول استخدام لكل جهاز. */
 async function seed(ctx: Ctx, deviceId: string, mode: Mode): Promise<Row[]> {
-  const sample = pcfg(ctx).sample[mode];
+  const sample = initialHoldings(ctx, mode);
+  if (!sample.length) return [];
   await ctx.db.insert(holdings).values(sample.map((h, i) => ({ deviceId, mode, key: h.key, label: h.label, category: h.category, asset: h.asset, qty: h.qty, qtyLabel: h.qtyLabel, cost: h.cost, sort: i * 10 })));
   return rowsFor(ctx, deviceId, mode);
 }
@@ -238,7 +250,7 @@ export async function portfolioView(ctx: Ctx, deviceId: string | null, mode: Mod
   const cfg = pcfg(ctx);
   const rows = deviceId
     ? await ensureRows(ctx, deviceId, mode)
-    : cfg.sample[mode].map((h, i) => ({ id: h.key, key: h.key, label: h.label, category: h.category, asset: h.asset, qty: h.qty, qtyLabel: h.qtyLabel, cost: h.cost, sort: i }));
+    : initialHoldings(ctx, mode).map((h, i) => ({ id: h.key, key: h.key, label: h.label, category: h.category, asset: h.asset, qty: h.qty, qtyLabel: h.qtyLabel, cost: h.cost, sort: i }));
   const hs = rows.map((r) => value(ctx, r));
   const cal = buildCalendar(ctx);
   const s = ctx.store.get();

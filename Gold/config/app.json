@@ -175,11 +175,11 @@
   "sources": {
     "$comment": "أسماء المصادر وتأخير بياناتها كما تُعرض في الواجهة.",
     "spot": {
-      "name": "gold-api.com",
+      "name": "TradingView · TVC:GOLD وTVC:SILVER",
       "label": "السعر الفوري العالمي",
-      "delay": "لحظي",
+      "delay": "لحظي تقريباً",
       "note": "مصدر مجاني للتطوير؛ يلزم مزوّد مرخّص للإطلاق",
-      "url": "https://gold-api.com"
+      "url": "https://www.tradingview.com"
     },
     "metalsHistory": {
       "name": "Nasdaq · صناديق GLD وSLV",
@@ -191,7 +191,8 @@
     "ticks": {
       "name": "معيار",
       "label": "أسعار لحظية مسجلة من المصدر الفوري",
-      "delay": "لحظي"
+      "delay": "لحظي",
+      "note": "عند بدء التشغيل يُستكمل آخر يوم من عقود Yahoo Finance الآجلة (GC=F وSI=F) بعد معايرتها على السعر الفوري"
     },
     "saStocks": {
       "name": "TradingView",
@@ -204,6 +205,13 @@
       "label": "الأسهم الأمريكية",
       "delay": "متأخر 15 دقيقة",
       "url": "https://www.nasdaq.com"
+    },
+    "stockHistory": {
+      "name": "Yahoo Finance",
+      "label": "إغلاقات الأسهم اليومية لجدول الحساسية",
+      "delay": "إغلاق يومي",
+      "note": "مصدر مجاني غير رسمي للتطوير",
+      "url": "https://finance.yahoo.com"
     },
     "macro": {
       "name": "FRED",
@@ -222,6 +230,12 @@
       "label": "مواعيد اجتماعات الفيدرالي",
       "delay": "عند النشر",
       "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    "bls": {
+      "name": "مكتب إحصاءات العمل الأمريكي BLS",
+      "label": "مواعيد صدور بيانات التضخم",
+      "delay": "عند النشر",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
     },
     "config": {
       "name": "ملف الإعداد",
@@ -262,5 +276,81 @@
     "minImpact": 3,
     "nearEventHours": 24,
     "sparkTimeframe": "day"
+  },
+  "providers": {
+    "$comment": "عناوين المصادر المجانية ورموزها. {x} تُستبدل وقت الطلب. يمكن تبديل أي رمز أو سلسلة دون تغيير الكود.",
+    "userAgent": "meyar/1.0",
+    "tickKeepHours": 30,
+    "tradingView": {
+      "scanUrl": "https://scanner.tradingview.com/{market}/scan",
+      "spotMarket": "global",
+      "spot": {
+        "gold": "TVC:GOLD",
+        "silver": "TVC:SILVER"
+      },
+      "stockMarkets": {
+        "sa": "ksa",
+        "us": "america"
+      },
+      "stockColumns": [
+        "close",
+        "change",
+        "update_time",
+        "ATR",
+        "RSI",
+        "Perf.W",
+        "relative_volume_10d_calc",
+        "average_volume_10d_calc",
+        "SMA20",
+        "SMA50",
+        "dividends_yield_current"
+      ]
+    },
+    "nasdaq": {
+      "historyUrl": "https://api.nasdaq.com/api/quote/{symbol}/historical?assetclass=etf&fromdate={from}&todate={to}&limit=9999",
+      "funds": {
+        "gold": "GLD",
+        "silver": "SLV"
+      },
+      "years": 5
+    },
+    "yahoo": {
+      "chartUrl": "https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?interval={interval}&range={range}",
+      "intraday": {
+        "gold": "GC=F",
+        "silver": "SI=F"
+      },
+      "intradayInterval": "5m",
+      "intradayRange": "2d",
+      "stockRange": "1y"
+    },
+    "fred": {
+      "csvUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={from}",
+      "years": 3,
+      "fedYears": 10,
+      "series": {
+        "dollar": "DTWEXBGS",
+        "realYield": "DFII10",
+        "us10y": "DGS10",
+        "brent": "DCOILBRENTEU",
+        "gvz": "GVZCLS",
+        "cpiCore": "CPILFESL",
+        "cpiHeadline": "CPIAUCSL"
+      },
+      "fedLower": "DFEDTARL",
+      "fedUpper": "DFEDTARU",
+      "fedProjection": "FEDTARMD"
+    },
+    "cftc": {
+      "url": "https://publicreporting.cftc.gov/resource/6dca-aqww.json?cftc_contract_market_code={code}&$order=report_date_as_yyyy_mm_dd%20DESC&$limit={limit}&$select=report_date_as_yyyy_mm_dd,noncomm_positions_long_all,noncomm_positions_short_all",
+      "gold": "088691",
+      "weeks": 200
+    },
+    "fomc": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    "bls": {
+      "cpiUrl": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    }
   }
 }

@@ -32,19 +32,20 @@ export class MarketStore {
     this.bus.emit('update');
   }
 
-  /** يضيف سعراً لحظياً ويقص السجل القديم (أقدم من keepMs). */
-  pushTick(metal: Metal, price: number, at: number, source: string, keepMs = 30 * 3600_000): TickEvent {
+  /** يضيف سعراً لحظياً ويقص السجل القديم (أقدم من keepMs). prevClose من المصدر إن توفر، وإلا يبقى السابق. */
+  pushTick(metal: Metal, price: number, at: number, source: string, keepMs = 30 * 3600_000, prevClose?: number | null): TickEvent {
     const s = this.snap;
     const prev = s.spot[metal];
+    const pc = prevClose !== undefined && prevClose !== null ? prevClose : prev?.prevClose ?? null;
     const ticks: Tick[] = s.ticks[metal];
     const last = ticks[ticks.length - 1];
     if (!last || at > last.at) ticks.push({ at, price });
     else if (at === last.at) last.price = price;
     const cutoff = at - keepMs;
     while (ticks.length && ticks[0]!.at < cutoff) ticks.shift();
-    s.spot[metal] = { price, at, prevClose: prev?.prevClose ?? null, source };
+    s.spot[metal] = { price, at, prevClose: pc, source };
     this.version++;
-    const ev: TickEvent = { metal, price, at, prevPrice: prev?.price ?? null, prevClose: prev?.prevClose ?? null };
+    const ev: TickEvent = { metal, price, at, prevPrice: prev?.price ?? null, prevClose: pc };
     this.bus.emit('tick', ev);
     return ev;
   }

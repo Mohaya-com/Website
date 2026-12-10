@@ -76,9 +76,13 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
   const cur = fed[fed.length - 1];
   const curRange = cur ? rateRange(cur.lower, cur.upper) : 'غير متاح';
 
-  const meetings: { start: string; decision: string; expected?: string | null; vote?: string | null; note?: string | null }[] = (s.fomc.length ? s.fomc : cfg.fomc.meetings).map(
-    (m: { start: string; decision: string }) => ({ ...cfg.fomc.meetings.find((c: { decision: string }) => c.decision === m.decision), ...m }),
-  );
+  // مواعيد الموقع الرسمي أولاً، ثم ما في الإعداد ولم يظهر فيه؛ والتوقعات والتصويت من الإعداد لكل اجتماع.
+  type CfgMeeting = { start: string; decision: string; expected?: string | null; vote?: string | null; note?: string | null };
+  const cfgMeetings = cfg.fomc.meetings as CfgMeeting[];
+  const meetings: CfgMeeting[] = [...s.fomc, ...cfgMeetings.filter((c) => !s.fomc.some((m) => m.decision === c.decision))].map((m) => ({
+    ...cfgMeetings.find((c) => c.decision === m.decision),
+    ...m,
+  }));
   const decisions = meetings.map((m) => ({ ...m, at: etToUtc(m.decision, cfg.fomc.decisionTimeET).getTime() })).sort((a, b) => a.at - b.at);
   const nextFomc = decisions.find((d) => d.at > now);
   const lastFomc = [...decisions].reverse().find((d) => d.at <= now);
@@ -191,7 +195,14 @@ export function buildCalendar(ctx: Ctx): CalendarEvent[] {
 
   // التضخم
   const cpiT = types.cpi;
-  for (const r of cfg.cpi.releases as { date: string; refMonth: string; consensus: { headlineMoM: number | null; coreMoM: number | null }; actual?: { headlineMoM: number; coreMoM: number } }[]) {
+  // مواعيد BLS (الحي) ثم ما في الإعداد ولم يظهر فيها؛ والتوقعات والقراءات اليدوية من الإعداد لكل تاريخ.
+  type CfgRelease = { date: string; refMonth: string; consensus?: { headlineMoM: number | null; coreMoM: number | null }; actual?: { headlineMoM: number; coreMoM: number } };
+  const cfgReleases = cfg.cpi.releases as CfgRelease[];
+  const releases = [...s.cpiReleases, ...cfgReleases.filter((c) => !s.cpiReleases.some((b) => b.date === c.date))].map((r) => {
+    const c = cfgReleases.find((x) => x.date === r.date);
+    return { ...c, ...r, consensus: c?.consensus ?? { headlineMoM: null, coreMoM: null }, actual: c?.actual };
+  });
+  for (const r of releases) {
     const at = etToUtc(r.date, cfg.cpi.releaseTimeET).getTime();
     const refMonth = ymMonth(r.refMonth);
     const nextFomcMonth = nextFomc ? MONTHS_AR[zonedParts(nextFomc.at).month - 1]! : '';

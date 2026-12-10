@@ -1,10 +1,30 @@
 /** تحميل ملفات الإعداد القابلة للتعديل والتحقق من شكلها الأساسي. */
-import { readFileSync } from 'node:fs';
+import { readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { z } from 'zod';
 import type { DriverParams, ForecastParams, LevelParams, SectorProfile, StockParams, SessionDef } from '@meyar/core';
 
 const read = (dir: string, name: string): unknown => JSON.parse(readFileSync(join(dir, name), 'utf8'));
+
+export const CONFIG_FILES = ['app.json', 'model.json', 'sectors.json', 'universe.json', 'events.json', 'portfolio.json', 'sentiment.json', 'assistant.json', 'corporate.json'];
+
+/** آخر تعديل لملفات الإعداد (يظهر وقتاً لمصدر "ملف الإعداد"). */
+export function configMtime(dir: string): number {
+  return Math.max(...CONFIG_FILES.map((f) => statSync(join(dir, f)).mtimeMs));
+}
+
+const isObj = (v: unknown): v is Record<string, unknown> => typeof v === 'object' && v !== null && !Array.isArray(v);
+
+/** يدمج طبقة فوق الإعداد: الكائنات تُدمج بعمق والمصفوفات والقيم تُستبدل. */
+export function mergeDeep<T>(base: T, over: unknown): T {
+  if (!isObj(base) || !isObj(over)) return (over === undefined ? base : over) as T;
+  const out: Record<string, unknown> = { ...base };
+  for (const [k, v] of Object.entries(over)) {
+    if (k === '$comment') continue;
+    out[k] = isObj(v) && isObj(out[k]) ? mergeDeep(out[k], v) : v;
+  }
+  return out as T;
+}
 
 const hm = z.string().regex(/^\d{2}:\d{2}$/);
 
@@ -55,6 +75,19 @@ export interface SourceDef {
   url?: string;
 }
 
+/** عناوين المصادر المجانية ورموزها (config/app.json → providers). */
+export interface Providers {
+  userAgent: string;
+  tickKeepHours: number;
+  tradingView: { scanUrl: string; spotMarket: string; spot: Record<'gold' | 'silver', string>; stockMarkets: Record<'sa' | 'us', string>; stockColumns: string[] };
+  nasdaq: { historyUrl: string; funds: Record<'gold' | 'silver', string>; years: number };
+  yahoo: { chartUrl: string; intraday: Record<'gold' | 'silver', string>; intradayInterval: string; intradayRange: string; stockRange: string };
+  fred: { csvUrl: string; years: number; fedYears: number; series: Record<'dollar' | 'realYield' | 'us10y' | 'brent' | 'gvz' | 'cpiCore' | 'cpiHeadline', string>; fedLower: string; fedUpper: string; fedProjection: string };
+  cftc: { url: string; gold: string; weeks: number };
+  fomc: { url: string };
+  bls: { cpiUrl: string };
+}
+
 export interface UniverseStock {
   id: string;
   name: string;
@@ -72,6 +105,7 @@ export interface AppConfig {
     sessions: { sa: SessionDef & { name: string; indexName: string }; us: SessionDef & { name: string } };
     levels: { gold: LevelParams; silver: LevelParams };
     sources: Record<string, SourceDef>;
+    providers: Providers;
   };
   model: {
     forecast: ForecastParams;

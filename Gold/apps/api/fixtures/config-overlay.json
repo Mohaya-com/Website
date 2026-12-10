@@ -1,0 +1,65 @@
+{
+  "$comment": "قيم العينة التوضيحية (أرقام التصميم) التي لا تصح كبيانات حقيقية. تُدمج فوق ملفات config/ في وضع العينة فقط؛ المصفوفات تُستبدل والكائنات تُدمج.",
+  "events": {
+    "fomc": {
+      "meetings": [
+        {
+          "start": "2026-12-08",
+          "decision": "2026-12-09",
+          "expected": "رفع 0.25%",
+          "vote": "12–0 بالإجماع"
+        },
+        {
+          "start": "2027-01-26",
+          "decision": "2027-01-27",
+          "expected": null,
+          "vote": null
+        }
+      ]
+    },
+    "cpi": {
+      "releases": [
+        {
+          "date": "2026-12-10",
+          "refMonth": "2026-11",
+          "consensus": {
+            "headlineMoM": -0.1,
+            "coreMoM": 0.3
+          }
+        }
+      ]
+    }
+  },
+  "sentiment": {
+    "centralBanks": {
+      "name": "مشتريات البنوك المركزية",
+      "dir": 1,
+      "value": "قوية",
+      "note": "وتيرة شراء فوق المتوسط",
+      "asOf": "2026-09-30",
+      "source": "مجلس الذهب العالمي"
+    },
+    "etfFlows": {
+      "name": "تدفقات صناديق الذهب",
+      "dir": -1,
+      "value": "خروج",
+      "note": "خروج طفيف بعد قرار الفائدة",
+      "asOf": "2026-12-09",
+      "source": "مجلس الذهب العالمي"
+    }
+  },
+  "corporate": {
+    "dividends": [
+      {
+        "stock": "7010",
+        "amount": 0.55,
+        "currency": "SAR",
+        "announced": "2026-10-28",
+        "note": "توزيع ربع سنوي"
+      }
+    ]
+  },
+  "portfolio": {
+    "seedSample": true
+  }
+}

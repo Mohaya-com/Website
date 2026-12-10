@@ -40,6 +40,12 @@ export interface FixtureFile {
 
 export const FIXTURE_PATH = fileURLToPath(new URL('../../fixtures/sample.json', import.meta.url));
 
+export const FIXTURE_OVERLAY_PATH = fileURLToPath(new URL('../../fixtures/config-overlay.json', import.meta.url));
+
+export function readFixtureOverlay(path = FIXTURE_OVERLAY_PATH): unknown {
+  return JSON.parse(readFileSync(path, 'utf8'));
+}
+
 export function readFixture(path = FIXTURE_PATH): FixtureFile {
   return JSON.parse(readFileSync(path, 'utf8')) as FixtureFile;
 }

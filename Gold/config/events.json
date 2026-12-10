@@ -3,6 +3,7 @@
   "horizonDays": 60,
   "recentDays": 7,
   "fomc": {
+    "$comment": "المواعيد تأتي آلياً من federalreserve.gov وهذه احتياطية. expected وvote تُضاف يدوياً لكل اجتماع (لا مصدر مجاني للتوقعات).",
     "decisionTimeET": "14:00",
     "pressTimeET": "14:30",
     "minutesLagDays": 21,
@@ -11,8 +12,8 @@
       {
         "start": "2026-12-08",
         "decision": "2026-12-09",
-        "expected": "رفع 0.25%",
-        "vote": "12–0 بالإجماع"
+        "expected": null,
+        "vote": null
       },
       {
         "start": "2027-01-26",
@@ -23,14 +24,63 @@
     ]
   },
   "cpi": {
+    "$comment": "المواعيد تأتي آلياً من جدول BLS، وهذه القائمة احتياطية لها. التوقعات (consensus) لا مصدر مجانياً لها: أضفها يدوياً لكل إصدار (نسبة شهرية %) وإلا تظهر \"غير متاح\".",
     "releaseTimeET": "08:30",
     "releases": [
       {
         "date": "2026-12-10",
         "refMonth": "2026-11",
         "consensus": {
-          "headlineMoM": -0.1,
-          "coreMoM": 0.3
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-01-13",
+        "refMonth": "2026-12",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-02-11",
+        "refMonth": "2027-01",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-03-10",
+        "refMonth": "2027-02",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-04-13",
+        "refMonth": "2027-03",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-05-12",
+        "refMonth": "2027-04",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-06-10",
+        "refMonth": "2027-05",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
         }
       }
     ]
