@@ -1,0 +1,37 @@
+{
+  "$comment": "قائمة الأسهم التي يرتّبها النموذج. tv: رمز TradingView، nasdaq: رمز Nasdaq، yahoo: رمز Yahoo. الترتيب لا يستخدم الذهب.",
+  "stocks": [
+    { "id": "1120", "name": "مصرف الراجحي", "short": "الراجحي", "market": "sa", "sector": "banks", "tv": "TADAWUL:1120", "yahoo": "1120.SR" },
+    { "id": "1180", "name": "البنك الأهلي السعودي", "short": "الأهلي", "market": "sa", "sector": "banks", "tv": "TADAWUL:1180", "yahoo": "1180.SR" },
+    { "id": "1010", "name": "بنك الرياض", "short": "بنك الرياض", "market": "sa", "sector": "banks", "tv": "TADAWUL:1010", "yahoo": "1010.SR" },
+    { "id": "1150", "name": "مصرف الإنماء", "short": "الإنماء", "market": "sa", "sector": "banks", "tv": "TADAWUL:1150", "yahoo": "1150.SR" },
+    { "id": "2222", "name": "أرامكو السعودية", "short": "أرامكو", "market": "sa", "sector": "energy", "tv": "TADAWUL:2222", "yahoo": "2222.SR" },
+    { "id": "2010", "name": "سابك", "short": "سابك", "market": "sa", "sector": "petrochem", "tv": "TADAWUL:2010", "yahoo": "2010.SR" },
+    { "id": "7010", "name": "stc", "short": "stc", "market": "sa", "sector": "telecom", "tv": "TADAWUL:7010", "yahoo": "7010.SR" },
+    { "id": "2082", "name": "أكوا باور", "short": "أكوا باور", "market": "sa", "sector": "utilities", "tv": "TADAWUL:2082", "yahoo": "2082.SR" },
+    { "id": "5110", "name": "السعودية للكهرباء", "short": "الكهرباء", "market": "sa", "sector": "utilities", "tv": "TADAWUL:5110", "yahoo": "5110.SR" },
+    { "id": "1211", "name": "معادن", "short": "معادن", "market": "sa", "sector": "materials", "tv": "TADAWUL:1211", "yahoo": "1211.SR" },
+    { "id": "4013", "name": "مجموعة د. سليمان الحبيب", "short": "الحبيب", "market": "sa", "sector": "healthcare", "tv": "TADAWUL:4013", "yahoo": "4013.SR" },
+    { "id": "2280", "name": "المراعي", "short": "المراعي", "market": "sa", "sector": "staples", "tv": "TADAWUL:2280", "yahoo": "2280.SR" },
+    { "id": "4300", "name": "دار الأركان", "short": "دار الأركان", "market": "sa", "sector": "realestate", "tv": "TADAWUL:4300", "yahoo": "4300.SR" },
+    { "id": "JPM", "name": "جي بي مورغان", "short": "جي بي مورغان", "market": "us", "sector": "banks", "tv": "NYSE:JPM", "nasdaq": "JPM", "yahoo": "JPM" },
+    { "id": "BAC", "name": "بنك أوف أمريكا", "short": "بنك أوف أمريكا", "market": "us", "sector": "banks", "tv": "NYSE:BAC", "nasdaq": "BAC", "yahoo": "BAC" },
+    { "id": "WFC", "name": "ويلز فارغو", "short": "ويلز فارغو", "market": "us", "sector": "banks", "tv": "NYSE:WFC", "nasdaq": "WFC", "yahoo": "WFC" },
+    { "id": "BRK.B", "name": "بيركشاير هاثاواي", "short": "بيركشاير", "market": "us", "sector": "insurance", "tv": "NYSE:BRK.B", "nasdaq": "BRK.B", "yahoo": "BRK-B" },
+    { "id": "LLY", "name": "إيلي ليلي", "short": "إيلي ليلي", "market": "us", "sector": "healthcare", "tv": "NYSE:LLY", "nasdaq": "LLY", "yahoo": "LLY" },
+    { "id": "JNJ", "name": "جونسون آند جونسون", "short": "جونسون", "market": "us", "sector": "healthcare", "tv": "NYSE:JNJ", "nasdaq": "JNJ", "yahoo": "JNJ" },
+    { "id": "WMT", "name": "وولمارت", "short": "وولمارت", "market": "us", "sector": "staples", "tv": "NASDAQ:WMT", "nasdaq": "WMT", "yahoo": "WMT" },
+    { "id": "PG", "name": "بروكتر آند غامبل", "short": "بروكتر", "market": "us", "sector": "staples", "tv": "NYSE:PG", "nasdaq": "PG", "yahoo": "PG" },
+    { "id": "KO", "name": "كوكاكولا", "short": "كوكاكولا", "market": "us", "sector": "staples", "tv": "NYSE:KO", "nasdaq": "KO", "yahoo": "KO" },
+    { "id": "XOM", "name": "إكسون موبيل", "short": "إكسون", "market": "us", "sector": "energy", "tv": "NYSE:XOM", "nasdaq": "XOM", "yahoo": "XOM" },
+    { "id": "NEE", "name": "نكست إيرا إنرجي", "short": "نكست إيرا", "market": "us", "sector": "utilities", "tv": "NYSE:NEE", "nasdaq": "NEE", "yahoo": "NEE" },
+    { "id": "MSFT", "name": "مايكروسوفت", "short": "مايكروسوفت", "market": "us", "sector": "tech", "tv": "NASDAQ:MSFT", "nasdaq": "MSFT", "yahoo": "MSFT" },
+    { "id": "NVDA", "name": "إنفيديا", "short": "إنفيديا", "market": "us", "sector": "tech", "tv": "NASDAQ:NVDA", "nasdaq": "NVDA", "yahoo": "NVDA" },
+    { "id": "AAPL", "name": "أبل", "short": "أبل", "market": "us", "sector": "tech", "tv": "NASDAQ:AAPL", "nasdaq": "AAPL", "yahoo": "AAPL" },
+    { "id": "CAT", "name": "كاتربيلر", "short": "كاتربيلر", "market": "us", "sector": "industrials", "tv": "NYSE:CAT", "nasdaq": "CAT", "yahoo": "CAT" }
+  ],
+  "sensitivityRows": ["1120", "1180", "2222", "2010", "2082", "JPM"],
+  "indices": {
+    "tasi": { "name": "تاسي", "tv": "TADAWUL:TASI", "yahoo": "^TASI.SR" }
+  }
+}

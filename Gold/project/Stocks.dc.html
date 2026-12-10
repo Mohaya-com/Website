@@ -1,0 +1,346 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معيار — الأسهم</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050504}
+a{color:#E2BE6A;text-decoration:none}a:hover{color:#F0D58F}
+button{font-family:inherit;cursor:pointer}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+@keyframes rise{from{transform:translateY(40px);opacity:0}to{transform:translateY(0);opacity:1}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+.sheet{animation:rise .32s cubic-bezier(.2,.8,.2,1)}
+.backdrop{animation:fade .25s ease-out}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0907; color: #F3EEE3; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+<header style="padding: 22px 20px 6px; display: flex; align-items: flex-start; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Reem Kufi', serif; font-size: 26px; font-weight: 600; line-height: 1.2">الأسهم</h1>
+<p style="margin: 4px 0 0; font-size: 12px; color: #A39C8E">أفضل 10 فرص شراء اليوم · السعودية وأمريكا</p>
+</div>
+<span style="margin-top: 6px; padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(226,190,106,.45); color: #E2BE6A; font-size: 10.5px; font-weight: 600; white-space: nowrap">عينة توضيحية</span>
+</header>
+
+<main class="scroll" style="flex: 1; overflow-y: auto; padding: 10px 20px 28px">
+
+<div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px">
+<div style="padding: 12px; border-radius: 16px; background: #13110D; border: 1px solid rgba(243,238,227,.07)">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700"><span style="width: 7px; height: 7px; border-radius: 50%; background: #74D4A6"></span>تداول السعودية</div>
+<div style="font-size: 11.5px; color: #A39C8E; margin-top: 4px">الجلسة 10:00 – 15:00</div>
+<div style="font-size: 11px; color: #8C8577; margin-top: 2px">تاسي 10,190 · إغلاق 6 ديسمبر</div>
+</div>
+<div style="padding: 12px; border-radius: 16px; background: #13110D; border: 1px solid rgba(243,238,227,.07)">
+<div style="display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700"><span style="width: 7px; height: 7px; border-radius: 50%; background: #E2BE6A"></span>السوق الأمريكية</div>
+<div style="font-size: 11.5px; color: #A39C8E; margin-top: 4px">الجلسة 17:30 – 00:00</div>
+<div style="font-size: 11px; color: #8C8577; margin-top: 2px">بتوقيت الرياض</div>
+</div>
+</div>
+
+<section style="margin-top: 12px; padding: 14px; border-radius: 18px; background: #15120C; border: 1px solid rgba(226,190,106,.26)">
+<div style="font-size: 13px; font-weight: 700">محركات جلسة اليوم</div>
+<div style="display: flex; flex-direction: column; gap: 8px; margin-top: 10px">
+<div style="display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; line-height: 1.65; color: #D9D2C3"><span style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #E2BE6A; margin-top: 8px"></span>بيانات التضخم الأمريكية 16:30، قبل افتتاح السوق الأمريكية بساعة</div>
+<div style="display: flex; gap: 10px; align-items: flex-start; font-size: 12.5px; line-height: 1.65; color: #D9D2C3"><span style="width: 6px; height: 6px; flex-shrink: 0; border-radius: 50%; background: #E2BE6A; margin-top: 8px"></span>أثر رفع الفائدة أمس: البنوك أقوى، والقطاعات كثيفة الاقتراض تحت الضغط</div>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 12px; flex-wrap: wrap">
+<span style="padding: 5px 10px; border-radius: 10px; background: rgba(116,212,166,.1); color: #74D4A6; font-size: 11.5px; font-weight: 600">أقوى: البنوك · الدفاعية</span>
+<span style="padding: 5px 10px; border-radius: 10px; background: rgba(242,146,95,.1); color: #F2925F; font-size: 11.5px; font-weight: 600">أضعف: المرافق · العقار · التقنية عالية النمو</span>
+</div>
+</section>
+
+<div role="group" aria-label="السوق" style="display: flex; gap: 4px; margin-top: 18px; padding: 4px; background: #13110D; border-radius: 14px; border: 1px solid rgba(226,190,106,.1)">
+<sc-for list="{{mkts}}" as="t" hint-placeholder-count="3">
+<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; height: 40px; border: 0; border-radius: 10px; font-size: 13px; font-weight: {{t.weight}}; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 16px">
+<h2 style="margin: 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">{{listTitle}}</h2>
+<div style="display: flex; gap: 6px">
+<button onClick="{{toggleHow}}" aria-expanded="{{how}}" aria-label="كيف نرتّب" style="width: 36px; height: 36px; border-radius: 10px; border: 1px solid rgba(226,190,106,.25); background: transparent; color: #E2BE6A; font-size: 15px; font-weight: 700">؟</button>
+</div>
+</div>
+<sc-if value="{{how}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 10px; padding: 12px 14px; border-radius: 14px; background: rgba(226,190,106,.06); border: 1px solid rgba(226,190,106,.16); font-size: 12px; line-height: 1.8; color: #D9D2C3">يرتّب النموذج الأسهم بدرجة من 100 تجمع: أثر أحداث اليوم على القطاع (35%)، والزخم والسيولة قبل الجلسة (35%)، ونسبة العائد إلى المخاطرة في خطة الصفقة (30%). الخطة تبدأ من سعر الافتتاح.</div>
+</sc-if>
+
+<sc-for list="{{items}}" as="s" hint-placeholder-count="10">
+<button onClick="{{s.open}}" style="width: 100%; margin-top: 10px; padding: 14px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.07); color: inherit; text-align: right; display: block">
+<span style="display: flex; align-items: center; gap: 12px">
+<span style="width: 26px; flex-shrink: 0; font-family: 'Reem Kufi', serif; font-size: 21px; font-weight: 600; color: #E2BE6A; text-align: center">{{s.rank}}</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: flex; align-items: center; gap: 6px">
+<span style="font-size: 15px; font-weight: 600">{{s.name}}</span>
+<span style="padding: 1px 7px; border-radius: 6px; font-size: 10px; font-weight: 700; background: {{s.mktBg}}; color: {{s.mktFg}}">{{s.mkt}}</span>
+</span>
+<span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 2px">{{s.tk}} · {{s.sector}}</span>
+</span>
+<span dir="ltr" style="position: relative; width: 44px; height: 44px; flex-shrink: 0">
+<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="17" fill="none" stroke="rgba(243,238,227,.08)" stroke-width="4"></circle><circle cx="22" cy="22" r="17" fill="none" stroke="{{s.ringColor}}" stroke-width="4" stroke-linecap="round" stroke-dasharray="{{s.dash}}" transform="rotate(-90 22 22)"></circle></svg>
+<span style="position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-size: 13px; font-weight: 700">{{s.score}}</span>
+</span>
+</span>
+<span style="display: flex; align-items: center; gap: 10px; margin-top: 12px">
+<span style="flex-shrink: 0; padding: 6px 9px; border-radius: 10px; background: rgba(116,212,166,.08); text-align: center">
+<span dir="ltr" style="display: block; font-size: 14px; font-weight: 700; color: #74D4A6">{{s.expTxt}}</span>
+<span style="display: block; font-size: 10px; color: #A39C8E">متوقع اليوم</span>
+</span>
+<span style="flex: 1; min-width: 0">
+<span dir="ltr" style="display: flex; height: 8px; border-radius: 5px; overflow: hidden; background: rgba(243,238,227,.06)">
+<span style="width: {{s.stopW}}%; background: rgba(242,146,95,.7)"></span>
+<span style="width: 3px; background: #F3EEE3"></span>
+<span style="flex: 1; background: rgba(116,212,166,.7)"></span>
+</span>
+<span dir="ltr" style="display: flex; justify-content: space-between; margin-top: 5px; font-size: 10.5px; font-variant-numeric: tabular-nums"><span style="color: #F2925F">{{s.stopTxt}}</span><span style="color: #A39C8E">الدخول</span><span style="color: #74D4A6">{{s.tgtTxt}}</span></span>
+</span>
+</span>
+<span style="display: flex; align-items: center; gap: 6px; margin-top: 10px; flex-wrap: wrap">
+<span style="padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 600; background: rgba(243,238,227,.07); color: #D9D2C3">{{s.tag}}</span>
+<span style="font-size: 11px; color: #8C8577">ثقة {{s.conf}}% · عائد/مخاطرة {{s.rr}}</span>
+</span>
+</button>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 10px; padding: 22px 16px; border-radius: 18px; background: #13110D; text-align: center; font-size: 13px; color: #A39C8E">لا توجد أسهم بهذه التصفية اليوم</div>
+</sc-if>
+
+<h2 style="margin: 24px 2px 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">توزيعات وجمعيات قادمة</h2>
+<div style="margin-top: 10px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.07); overflow: hidden">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px">
+<span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: rgba(116,212,166,.1); color: #74D4A6; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.8c0 2.7-5 1.5-5 4.2 0 1 1 1.8 2.5 1.8s2.5-.6 2.5-1.6"></path></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13.5px; font-weight: 600">stc · توزيع نقدي 0.55 ريال للسهم</span><span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 1px">أُعلن 28 أكتوبر 2026 · توزيع ربع سنوي</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid rgba(243,238,227,.06)">
+<span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: rgba(226,190,106,.1); color: #E2BE6A; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3"></circle><circle cx="17" cy="9" r="2.4"></circle><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5M14.5 14.6c2.5-.3 4.8 1.4 5.5 4.4"></path></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13.5px; font-weight: 600">الجمعيات العمومية</span><span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 1px">تظهر هنا تلقائياً فور إعلانها على تداول</span></span>
+</div>
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: 1px solid rgba(243,238,227,.06)">
+<span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: rgba(143,184,222,.12); color: #8FB8DE; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></svg></span>
+<span style="flex: 1; min-width: 0"><span style="display: block; font-size: 13.5px; font-weight: 600">أرباح الشركات الأمريكية</span><span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 1px">مواعيد النتائج الفصلية وتوزيعات أسهم قائمتك</span></span>
+</div>
+</div>
+
+<p style="margin: 14px 4px 0; font-size: 11px; line-height: 1.7; color: #8C8577">القائمة والدرجات والخطط مخرجات نموذج تحليلي توضيحية، وليست توصية بالبيع أو الشراء. التداول اليومي عالي المخاطر.</p>
+
+</main>
+
+<nav aria-label="التنقل الرئيسي" style="flex-shrink: 0; display: flex; justify-content: space-around; padding: 8px 6px 22px; background: #0D0C09; border-top: 1px solid rgba(226,190,106,.12)">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"></path><path d="M15 7h5v5"></path></svg>
+<span>الأسعار</span>
+</a>
+<a href="Stocks.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #E2BE6A; font-size: 11px; font-weight: 700">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v17M17 3.5v17"></path><rect x="4.5" y="8" width="5" height="7.5" rx="1.2"></rect><rect x="14.5" y="6" width="5" height="9" rx="1.2"></rect></svg>
+<span>الأسهم</span>
+</a>
+<a href="Opportunities.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor"></circle></svg>
+<span>الفرص</span>
+</a>
+<a href="Portfolio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13.5" rx="3"></rect><path d="M3 10.5h18M7 6V4.5h10V6"></path><circle cx="16.5" cy="15" r="1.2" fill="currentColor"></circle></svg>
+<span>المحفظة</span>
+</a>
+<a href="Assistant.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-6 4.5z"></path><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="currentColor"></path></svg>
+<span>اسأل معيار</span>
+</a>
+</nav>
+
+<sc-if value="{{hasSel}}" hint-placeholder-val="{{ false }}">
+<button class="backdrop" onClick="{{close}}" aria-label="إغلاق التفاصيل" style="position: absolute; inset: 0; z-index: 10; border: 0; padding: 0; background: rgba(0,0,0,.62)"></button>
+<div class="sheet scroll" role="dialog" aria-label="{{sel.name}}" style="position: absolute; left: 0; right: 0; bottom: 0; height: 724px; z-index: 20; box-sizing: border-box; overflow-y: auto; padding: 10px 20px 28px; border-radius: 28px 28px 0 0; background: #12100C; border-top: 1px solid rgba(226,190,106,.35)">
+<div style="width: 40px; height: 4px; border-radius: 4px; background: rgba(243,238,227,.2); margin: 0 auto"></div>
+<div style="display: flex; align-items: flex-start; justify-content: space-between; margin-top: 12px">
+<div>
+<div style="display: flex; align-items: center; gap: 8px">
+<span style="font-family: 'Reem Kufi', serif; font-size: 23px; font-weight: 600; line-height: 1.25">{{sel.name}}</span>
+<span style="padding: 2px 8px; border-radius: 6px; font-size: 10.5px; font-weight: 700; background: {{sel.mktBg}}; color: {{sel.mktFg}}">{{sel.mkt}}</span>
+</div>
+<div style="font-size: 12px; color: #A39C8E; margin-top: 2px">{{sel.tk}} · {{sel.sector}} · {{sel.session}}</div>
+</div>
+<button onClick="{{close}}" aria-label="إغلاق" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 14px; border: 1px solid rgba(243,238,227,.12); background: #1B1813; color: #D9D2C3; display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"></path></svg>
+</button>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 14px">
+<div style="padding: 10px; border-radius: 13px; background: #1A1712; text-align: center">
+<div style="font-size: 10.5px; color: #A39C8E">تقييم معيار</div>
+<div style="font-size: 20px; font-weight: 700; margin-top: 2px; color: {{sel.ringColor}}">{{sel.score}}</div>
+</div>
+<div style="padding: 10px; border-radius: 13px; background: #1A1712; text-align: center">
+<div style="font-size: 10.5px; color: #A39C8E">ثقة التنبؤ</div>
+<div style="font-size: 20px; font-weight: 700; margin-top: 2px">{{sel.conf}}%</div>
+</div>
+<div style="padding: 10px; border-radius: 13px; background: #1A1712; text-align: center">
+<div style="font-size: 10.5px; color: #A39C8E">عائد/مخاطرة</div>
+<div dir="ltr" style="font-size: 20px; font-weight: 700; margin-top: 2px; color: #E2BE6A">{{sel.rr}}</div>
+</div>
+</div>
+
+<h3 style="margin: 20px 0 0; font-size: 15px; font-weight: 700">المسار المتوقع خلال الجلسة</h3>
+<div dir="ltr" style="position: relative; margin-top: 12px; height: 160px">
+<svg width="350" height="160" viewBox="0 0 350 160" style="display: block; overflow: visible" role="img" aria-label="المسار المتوقع للسهم خلال الجلسة">
+<line x1="0" y1="{{yTgt}}" x2="290" y2="{{yTgt}}" stroke="#74D4A6" stroke-dasharray="4 4" stroke-width="1.4"></line>
+<line x1="0" y1="{{yEntry}}" x2="290" y2="{{yEntry}}" stroke="rgba(243,238,227,.35)" stroke-dasharray="2 4"></line>
+<line x1="0" y1="{{yStop}}" x2="290" y2="{{yStop}}" stroke="#F2925F" stroke-dasharray="4 4" stroke-width="1.4"></line>
+<path d="{{b80}}" fill="rgba(226,190,106,.12)"></path>
+<path d="{{b50}}" fill="rgba(226,190,106,.24)"></path>
+<path d="{{med}}" fill="none" stroke="#E2BE6A" stroke-width="2.2" stroke-linecap="round"></path>
+<circle cx="0" cy="{{yEntry}}" r="4.5" fill="#F3EEE3" stroke="#12100C" stroke-width="2"></circle>
+</svg>
+<div style="position: absolute; left: 298px; top: {{tTgt}}px; font-size: 11px; font-weight: 700; color: #74D4A6">{{sel.tgtTxt}}</div>
+<div style="position: absolute; left: 298px; top: {{tEntry}}px; font-size: 11px; font-weight: 600; color: #A39C8E" dir="rtl">الدخول</div>
+<div style="position: absolute; left: 298px; top: {{tStop}}px; font-size: 11px; font-weight: 700; color: #F2925F">{{sel.stopTxt}}</div>
+</div>
+<div dir="ltr" style="display: flex; justify-content: space-between; width: 290px; margin-top: 6px; font-size: 10.5px; color: #8C8577"><span>{{sel.t0}}</span><span>{{sel.t1}}</span><span>{{sel.t2}}</span></div>
+
+<div style="margin-top: 16px; border-radius: 16px; background: #1A1712; overflow: hidden">
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px">
+<span style="font-size: 13px; color: #D9D2C3">الدخول</span>
+<span style="font-size: 13px; font-weight: 700">{{sel.entryTxt}}</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-top: 1px solid rgba(243,238,227,.06)">
+<span style="font-size: 13px; color: #D9D2C3">الهدف</span>
+<span style="font-size: 13px; font-weight: 700; color: #74D4A6">{{sel.tgtFull}}</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; padding: 12px 14px; border-top: 1px solid rgba(243,238,227,.06)">
+<span style="font-size: 13px; color: #D9D2C3">وقف الخسارة</span>
+<span style="font-size: 13px; font-weight: 700; color: #F2925F">{{sel.stopFull}}</span>
+</div>
+</div>
+
+<h3 style="margin: 20px 0 0; font-size: 15px; font-weight: 700">لماذا في القائمة اليوم؟</h3>
+<sc-for list="{{sel.reasons}}" as="r" hint-placeholder-count="2">
+<div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 10px">
+<span style="width: 22px; height: 22px; flex-shrink: 0; border-radius: 7px; background: rgba(226,190,106,.12); display: flex; align-items: center; justify-content: center; margin-top: 1px">
+<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"></path></svg>
+</span>
+<span style="font-size: 13px; line-height: 1.75; color: #D9D2C3">{{r}}</span>
+</div>
+</sc-for>
+<div style="display: flex; gap: 10px; align-items: flex-start; margin-top: 12px; padding: 12px; border-radius: 13px; background: rgba(242,146,95,.07)">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#F2925F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 2px" aria-hidden="true"><path d="M12 4l9 16H3z"></path><path d="M12 10v4M12 17h.01"></path></svg>
+<span style="font-size: 12.5px; line-height: 1.7; color: #D9D2C3">{{sel.risk}}</span>
+</div>
+
+<div style="display: flex; gap: 8px; margin-top: 18px">
+<a href="Alerts.dc.html" style="flex: 1; height: 46px; border-radius: 14px; background: #E2BE6A; color: #0A0907; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">تنبيه عند الدخول</a>
+<a href="Portfolio.dc.html" style="flex: 1; height: 46px; box-sizing: border-box; border-radius: 14px; border: 1px solid #8FB8DE; color: #8FB8DE; font-size: 14px; font-weight: 700; display: flex; align-items: center; justify-content: center">جرّبها تجريبياً</a>
+</div>
+<p style="margin: 14px 2px 0; font-size: 11px; line-height: 1.7; color: #8C8577">تحليل آلي لأغراض المعلومات، وليس توصية استثمارية. راجع مستشاراً مرخصاً قبل أي قرار.</p>
+</div>
+</sc-if>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const st = this.state || {};
+    const mkt = st.mkt || 'all';
+    const how = !!st.how;
+    const selId = st.sel || null;
+    const bankWhy = 'رفع الفائدة أمس يوسّع هامش ربح البنوك من الإقراض';
+    const L = [
+      { id: 'rajhi', name: 'مصرف الراجحي', tk: '1120', m: 'sa', sector: 'بنوك', score: 88, exp: 1.6, tgt: 2.2, stop: -1.0, conf: 66, last: 61.30, sh: 'متوافق', tag: 'مستفيد من الفائدة',
+        why: [bankWhy, 'الريال مربوط بالدولار، فيتبع البنك المركزي السعودي قرارات الفيدرالي عادةً', 'أعلى درجة في النموذج لجلسة اليوم'], risk: 'جني أرباح بعد صعود البنوك قد يضغط على السهم في الساعة الأولى.' },
+      { id: 'jpm', name: 'جي بي مورغان', tk: 'JPM', m: 'us', sector: 'بنوك', score: 86, exp: 1.9, tgt: 2.6, stop: -1.2, conf: 63, last: null, sh: 'غير متوافق', tag: 'مستفيد من الفائدة',
+        why: ['فائدة أعلى لفترة أطول تدعم دخل الإقراض لدى البنوك الأمريكية', 'تضخم أعلى من المتوقع اليوم يعزز هذا الاتجاه'], risk: 'تضخم أقل من المتوقع قد يقلب اتجاه البنوك قبل الافتتاح.' },
+      { id: 'snb', name: 'البنك الأهلي السعودي', tk: '1180', m: 'sa', sector: 'بنوك', score: 84, exp: 1.4, tgt: 2.0, stop: -0.9, conf: 62, last: 37.40, sh: 'قيد المراجعة', tag: 'مستفيد من الفائدة',
+        why: [bankWhy, 'أكبر بنك في المملكة من حيث الأصول، وسيولته عالية للتداول اليومي'], risk: 'حركة السهم أبطأ من البنوك الأصغر، فقد لا يبلغ الهدف قبل الإغلاق.' },
+      { id: 'bac', name: 'بنك أوف أمريكا', tk: 'BAC', m: 'us', sector: 'بنوك', score: 82, exp: 1.8, tgt: 2.5, stop: -1.2, conf: 60, last: null, sh: 'غير متوافق', tag: 'حساس للفائدة',
+        why: ['من أكثر البنوك الأمريكية حساسية لأسعار الفائدة بسبب قاعدة ودائعه الكبيرة', 'يستفيد إن جاء التضخم أعلى من المتوقع'], risk: 'تذبذب أعلى من المعتاد حول صدور بيانات التضخم.' },
+      { id: 'brk', name: 'بيركشاير هاثاواي', tk: 'BRK.B', m: 'us', sector: 'قابضة وتأمين', score: 79, exp: 1.0, tgt: 1.5, stop: -0.7, conf: 64, last: null, sh: 'غير متوافق', tag: 'دفاعي',
+        why: ['سيولتها النقدية الضخمة تعود بعائد أعلى مع ارتفاع الفائدة', 'سهم منخفض التذبذب يناسب يوماً مليئاً بالأحداث'], risk: 'الحركة اليومية محدودة عادةً، فالعائد المتوقع صغير.' },
+      { id: 'aramco', name: 'أرامكو السعودية', tk: '2222', m: 'sa', sector: 'طاقة', score: 76, exp: 0.9, tgt: 1.4, stop: -0.7, conf: 61, last: 26.90, sh: 'متوافق', tag: 'دفاعي',
+        why: ['سهم دفاعي بتوزيعات نقدية منتظمة في يوم متقلب', 'وزنه الكبير في تاسي يجعل سيولته مرتفعة'], risk: 'دولار أقوى قد يضغط على أسعار النفط ويحدّ من الصعود.' },
+      { id: 'lly', name: 'إيلي ليلي', tk: 'LLY', m: 'us', sector: 'رعاية صحية', score: 74, exp: 1.5, tgt: 2.4, stop: -1.3, conf: 55, last: null, sh: 'قيد المراجعة', tag: 'قطاع دفاعي',
+        why: ['قطاع الرعاية الصحية يجذب السيولة في أيام التقلب', 'أقل تأثراً بقرارات الفائدة من قطاع التقنية'], risk: 'تقييم مرتفع يجعله عرضة لموجات بيع حادة في السوق الأمريكية.' },
+      { id: 'wmt', name: 'وولمارت', tk: 'WMT', m: 'us', sector: 'سلع أساسية', score: 72, exp: 0.8, tgt: 1.3, stop: -0.7, conf: 58, last: null, sh: 'قيد المراجعة', tag: 'قطاع دفاعي',
+        why: ['السلع الأساسية أقل تأثراً بارتفاع الفائدة', 'تضخم أعلى قد يدفع المستهلكين لمتاجر الخصومات الكبيرة'], risk: 'تراجع واسع في السوق قد يجرّ السهم رغم طبيعته الدفاعية.' },
+      { id: 'sabic', name: 'سابك', tk: '2010', m: 'sa', sector: 'بتروكيماويات', score: 69, exp: 1.2, tgt: 2.0, stop: -1.1, conf: 52, last: 49.00, sh: 'قيد المراجعة', tag: 'ارتداد محتمل',
+        why: ['ارتداد فني محتمل بعد تراجعه 1% في آخر جلسة', 'صندوق النقد يتوقع تسارع نمو الاقتصاد السعودي إلى 5.5% في 2027'], risk: 'فائدة أعلى قد تبطئ الطلب العالمي على البتروكيماويات.' },
+      { id: 'stc', name: 'stc', tk: '7010', m: 'sa', sector: 'اتصالات', score: 67, exp: 0.8, tgt: 1.4, stop: -0.8, conf: 57, last: null, sh: 'قيد المراجعة', tag: 'تقييمات شراء',
+        why: ['تقييم «شراء» من 4 جهات بحثية، آخرها BSF Capital في 7 ديسمبر', 'توزيعات ربع سنوية منتظمة'], risk: 'قطاع الاتصالات بطيء الحركة يومياً، والهدف قد يحتاج أكثر من جلسة.' }
+    ];
+    const ringOf = (sc) => (sc >= 80 ? '#E2BE6A' : sc >= 70 ? '#D9C08A' : '#B8A37A');
+    const mktTag = (m) => (m === 'sa' ? ['تداول', 'rgba(116,212,166,.12)', '#74D4A6'] : ['أمريكي', 'rgba(226,190,106,.13)', '#E2BE6A']);
+    const p = (v) => (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%';
+    const filtered = L.filter((x) => mkt === 'all' || x.m === mkt);
+    const items = filtered.map((x, i) => {
+      const mt = mktTag(x.m);
+      return {
+        rank: String(L.indexOf(x) + 1), name: x.name, tk: x.tk, sector: x.sector,
+        mkt: mt[0], mktBg: mt[1], mktFg: mt[2],
+        score: x.score, ringColor: ringOf(x.score), dash: (x.score / 100 * 106.8).toFixed(1) + ' 106.8',
+        expTxt: p(x.exp), stopTxt: p(x.stop), tgtTxt: p(x.tgt),
+        stopW: (Math.abs(x.stop) / (Math.abs(x.stop) + x.tgt) * 100).toFixed(1),
+        tag: x.tag, conf: x.conf, rr: (x.tgt / Math.abs(x.stop)).toFixed(1),
+        open: () => this.setState({ sel: x.id })
+      };
+    });
+    const counts = { all: L.length, sa: L.filter((x) => x.m === 'sa').length, us: L.filter((x) => x.m === 'us').length };
+    const mkts = [['all', 'الكل'], ['sa', 'السعودي'], ['us', 'الأمريكي']].map((t) => ({
+      label: t[1] + ' (' + counts[t[0]] + ')', on: t[0] === mkt,
+      pick: () => this.setState({ mkt: t[0] }),
+      bg: t[0] === mkt ? '#E2BE6A' : 'transparent', fg: t[0] === mkt ? '#0A0907' : '#A39C8E', weight: t[0] === mkt ? 700 : 500
+    }));
+    const out = {
+      mkts, items, empty: items.length === 0, how,
+      listTitle: mkt === 'all' ? 'أفضل 10 للشراء اليوم' : mkt === 'sa' ? 'أفضل الأسهم السعودية اليوم' : 'أفضل الأسهم الأمريكية اليوم',
+      toggleHow: () => this.setState({ how: !how }),
+      hasSel: false, close: () => this.setState({ sel: null }),
+      sel: { name: '', mkt: '', mktBg: '', mktFg: '', tk: '', sector: '', session: '', ringColor: '', score: 0, conf: 0, rr: '', tgtTxt: '', stopTxt: '', t0: '', t1: '', t2: '', entryTxt: '', tgtFull: '', stopFull: '', reasons: [], risk: '' },
+      yTgt: 0, yEntry: 0, yStop: 0, tTgt: 0, tEntry: 0, tStop: 0, b80: '', b50: '', med: ''
+    };
+    const x = L.find((q) => q.id === selId);
+    if (!x) return out;
+    const mt = mktTag(x.m);
+    const top = x.tgt + 0.6, bot = x.stop - 0.6;
+    const y = (v) => 8 + (top - v) / (top - bot) * 144;
+    const f1 = (n) => n.toFixed(1);
+    const steps = [0, 0.15, 0.35, 0.6, 0.8, 1];
+    const sig = (x.tgt - x.stop) * 0.42;
+    const band = (w) => {
+      const up = steps.map((t) => [t * 290, y(x.exp * t + w * sig * Math.sqrt(t))]);
+      const dn = steps.map((t) => [t * 290, y(x.exp * t - w * sig * Math.sqrt(t))]).reverse();
+      return 'M' + up.concat(dn).map((q) => f1(q[0]) + ',' + f1(q[1])).join(' L') + ' Z';
+    };
+    const medPts = steps.map((t) => [t * 290, y(x.exp * Math.pow(t, 0.8))]);
+    const lvl = (pct) => (x.last ? ((x.last * (1 + pct / 100)).toFixed(2) + ' ر.س · ') : '') + p(pct);
+    let tT = Math.round(y(x.tgt) - 8), tE = Math.round(y(0) - 8), tS = Math.round(y(x.stop) - 8);
+    if (tE - tT < 16) tT = tE - 16;
+    if (tS - tE < 16) tS = tE + 16;
+    return Object.assign(out, {
+      hasSel: true,
+      sel: {
+        name: x.name, mkt: mt[0], mktBg: mt[1], mktFg: mt[2], tk: x.tk, sector: x.sector,
+        session: x.m === 'sa' ? 'الجلسة 10:00 – 15:00' : 'الجلسة 17:30 – 00:00',
+        ringColor: ringOf(x.score), score: x.score, conf: x.conf, rr: (x.tgt / Math.abs(x.stop)).toFixed(1),
+        tgtTxt: p(x.tgt), stopTxt: p(x.stop),
+        t0: x.m === 'sa' ? '10:00' : '17:30', t1: x.m === 'sa' ? '12:30' : '20:45', t2: x.m === 'sa' ? '15:00' : '00:00',
+        entryTxt: x.last ? 'قرب الافتتاح · آخر إغلاق ' + x.last.toFixed(2) + ' ر.س' : 'قرب سعر الافتتاح',
+        tgtFull: lvl(x.tgt), stopFull: lvl(x.stop),
+        reasons: x.why, risk: x.risk
+      },
+      yTgt: f1(y(x.tgt)), yEntry: f1(y(0)), yStop: f1(y(x.stop)),
+      tTgt: tT, tEntry: tE, tStop: tS,
+      b80: band(1.28), b50: band(0.67),
+      med: 'M' + medPts.map((q) => f1(q[0]) + ',' + f1(q[1])).join(' L')
+    });
+  }
+}
+</script>
+</body>
+</html>

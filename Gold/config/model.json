@@ -1,0 +1,82 @@
+{
+  "$comment": "معاملات النماذج التحليلية. تغييرها يغيّر الدرجات والإشارات دون تعديل الكود.",
+  "forecast": {
+    "horizons": [
+      { "key": "week", "name": "أسبوع", "days": 5 },
+      { "key": "month", "name": "شهر", "days": 21 },
+      { "key": "q", "name": "3 أشهر", "days": 63 }
+    ],
+    "beta": 0.35,
+    "tradingDays": 252,
+    "volBlend": { "realized": 0.5, "implied": 0.5 },
+    "confidence": { "base": 50, "scoreGain": 45, "horizonDecay": 0.12, "rangePenalty": 0.9, "min": 30, "max": 85 },
+    "labels": [
+      { "max": -0.6, "label": "بيع قوي" },
+      { "max": -0.35, "label": "يميل للبيع" },
+      { "max": -0.15, "label": "محايد يميل للبيع" },
+      { "max": 0.15, "label": "محايد" },
+      { "max": 0.35, "label": "محايد يميل للشراء" },
+      { "max": 0.6, "label": "يميل للشراء" },
+      { "max": 1.01, "label": "شراء قوي" }
+    ]
+  },
+  "drivers": {
+    "fedMove": { "weight": 90, "lookbackDays": 45, "horizon": { "week": 1, "month": 1, "q": 0.8 } },
+    "fedPath": { "weight": 75, "horizon": { "week": 0.8, "month": 1, "q": 1 } },
+    "dollar": { "weight": 60, "lookbackMonths": 20, "minSamples": 40, "highPct": 0.9, "lowPct": 0.1, "horizon": { "week": 1, "month": 1, "q": 0.8 } },
+    "realYield": { "weight": 55, "lookbackDays": 20, "thresholdPts": 0.15, "horizon": { "week": 1, "month": 1, "q": 0.9 } },
+    "monthMove": { "weight": 45, "thresholdPct": 5, "horizon": { "week": 0.6, "month": 1, "q": 1.4 } },
+    "event": { "weight": 80, "withinHours": 36, "horizon": { "week": 1, "month": 0.4, "q": 0.2 } },
+    "maxShown": 5
+  },
+  "regime": { "window": 20, "trendEr": 0.3, "shockMultiple": 2.5, "shockLookback": 60, "shockEventHours": 72 },
+  "stocks": {
+    "weights": { "event": 0.35, "momentum": 0.35, "plan": 0.3 },
+    "eventGain": 1.6,
+    "eventDayDefensiveBonus": 6,
+    "corrBlend": 0.5,
+    "corrWindowDays": 120,
+    "sensitivityWindowDays": 90,
+    "stopAtrMult": 0.55,
+    "minStopPct": 0.6,
+    "defaultDailyVolPct": 2,
+    "rrMin": 1.3,
+    "rrMax": 2.6,
+    "expBase": 0.45,
+    "expGain": 0.3,
+    "confBase": 52,
+    "confGain": 18,
+    "confMin": 40,
+    "confMax": 80,
+    "rsiSweetSpot": 57,
+    "momentum": { "perfWGain": 8, "aboveSma20": 15, "sma20AboveSma50": 10, "rsiPenalty": 3, "relVolBase": 40, "relVolGain": 40 },
+    "tag": { "ratesExposure": 0.4, "ratesTrend": 0.2, "reboundRsi": 40, "strongMomentum": 70 },
+    "sectorStrength": { "strong": 55, "weak": 45, "strongShown": 2, "weakShown": 3 },
+    "ringTiers": [80, 70],
+    "corrMinDays": 20,
+    "text": { "minContribution": 0.08, "relVolumeMention": 1.2, "liquidityTopRank": 0.8, "rsiOverbought": 68, "eventRateExposure": 0.4, "highVolPct": 3, "lowVolPct": 1.2 },
+    "topN": 10,
+    "trends": { "windowDays": 20, "rates": 0.25, "fedWindowDays": 30, "fedStep": 0.25, "oil": 5, "dollar": 1.5 }
+  },
+  "signals": {
+    "enterScore": 0.35,
+    "holdDays": 5,
+    "stopAtr": 1.5,
+    "targetAtr": 2.5,
+    "costBps": 8,
+    "supportBouncePct": 0.6
+  },
+  "sentiment": {
+    "weights": { "centralBanks": 0.4, "etfFlows": 0.3, "speculators": 0.3 },
+    "cotNeutralBand": [0.3, 0.7],
+    "markerScale": 0.8,
+    "labels": [
+      { "max": -0.5, "label": "سلبية" },
+      { "max": -0.15, "label": "محايدة تميل للسلبية" },
+      { "max": 0.05, "label": "محايدة" },
+      { "max": 0.5, "label": "محايدة تميل للإيجابية" },
+      { "max": 1.01, "label": "إيجابية" }
+    ]
+  },
+  "impliedMove": { "unusualRatio": 1.1, "medianWindowDays": 252, "barMaxPct": 2.5, "maxShown": 3 }
+}

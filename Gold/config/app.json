@@ -1,0 +1,376 @@
+{
+  "$comment": "إعدادات التطبيق العامة. كل القيم هنا قابلة للتعديل دون تغيير الكود.",
+  "timezone": "Asia/Riyadh",
+  "usdSar": 3.75,
+  "launchDate": "2026-12-10",
+  "refresh": {
+    "spotSeconds": 20,
+    "intradayMinutes": 15,
+    "dailyHistoryHours": 6,
+    "macroHours": 6,
+    "stocksMinutes": 5,
+    "eventsHours": 6,
+    "cotHours": 24,
+    "alertsCheckSeconds": 60
+  },
+  "sessions": {
+    "sa": {
+      "name": "تداول السعودية",
+      "open": "10:00",
+      "close": "15:00",
+      "tz": "Asia/Riyadh",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "indexName": "تاسي"
+    },
+    "us": {
+      "name": "السوق الأمريكية",
+      "open": "09:30",
+      "close": "16:00",
+      "tz": "America/New_York",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    }
+  },
+  "paper": {
+    "virtualCapital": 100000
+  },
+  "levels": {
+    "gold": {
+      "step": 10,
+      "roundStep": 50,
+      "tolPct": 0.9,
+      "lookbackDays": 160,
+      "pivotWindow": 3,
+      "minGapPct": 0.4
+    },
+    "silver": {
+      "step": 0.25,
+      "roundStep": 1,
+      "tolPct": 1.4,
+      "lookbackDays": 160,
+      "pivotWindow": 3,
+      "minGapPct": 0.6
+    }
+  },
+  "alerts": {
+    "$comment": "spikePct خلال spikeWindowMinutes = حركة حادة. surpriseAbs: فرق القراءة عن المتوقع (نقطة مئوية) لاعتبارها مفاجأة. prefs: تنبيهات الأحداث وقيمها الافتراضية لجهاز جديد. releaseDelayMinutes: انتظار قياس أثر النتيجة على السعر قبل إشعار الصدور، وreleaseWindowMinutes: آخر موعد لإرساله. zoneEnterPct: قرب السعر من مستوى دعم/مقاومة (قوته zoneMinStrength فأعلى) ليُعد دخولاً للمنطقة. morningWindowMinutes: مدة نافذة الملخص الصباحي. divsLookbackDays: أحدث التوزيعات المعلنة. newSignalHours: الإشارات الأحدث من ذلك فقط تُرسل كإشعار. inboxLimit: عدد الإشعارات المعروضة في صندوق التطبيق، وinboxKeepDays: مدة الاحتفاظ بها. activeDeviceDays: تُرسل تنبيهات الأحداث العامة للأجهزة التي فُتح منها التطبيق خلال هذه المدة فقط. pushTtlMinutes: مدة صلاحية الإشعار في خدمة Push إن كان الجهاز غير متصل. pushMaxPerDevice: أقصى عدد متصفحات مشتركة لكل جهاز (يُحذف الأقدم). picksShown: عدد الأسهم المذكورة في إشعار القائمة اليومية.",
+    "spikePct": 1,
+    "spikeWindowMinutes": 60,
+    "beforeEventMinutes": 60,
+    "morningTime": "08:00",
+    "picksLeadMinutes": 30,
+    "surpriseAbs": 0.2,
+    "releaseDelayMinutes": 10,
+    "releaseWindowMinutes": 360,
+    "zoneEnterPct": 0.3,
+    "zoneMinStrength": 2,
+    "morningWindowMinutes": 120,
+    "divsLookbackDays": 7,
+    "newSignalHours": 36,
+    "inboxLimit": 30,
+    "inboxKeepDays": 30,
+    "activeDeviceDays": 30,
+    "pushTtlMinutes": 120,
+    "pushMaxPerDevice": 5,
+    "picksShown": 3,
+    "quickPcts": [
+      -2,
+      -1,
+      1,
+      2
+    ],
+    "maxPerDevice": 50,
+    "maxTargetRatio": 3,
+    "prefs": [
+      {
+        "key": "before",
+        "title": "قبل الحدث {before}",
+        "sub": "للأحداث عالية التأثير فقط",
+        "default": true
+      },
+      {
+        "key": "release",
+        "title": "لحظة صدور النتيجة",
+        "sub": "مع الأثر الفوري على السعر",
+        "default": true
+      },
+      {
+        "key": "spike",
+        "title": "تحرّك حاد في السعر",
+        "sub": "عند تغيّر يتجاوز {spikePct}% خلال {spikeWindow}",
+        "default": true
+      },
+      {
+        "key": "surprise",
+        "title": "مفاجأة في البيانات",
+        "sub": "عند ابتعاد الرقم عن المتوقع بشكل كبير",
+        "default": true
+      },
+      {
+        "key": "zone",
+        "title": "دخول منطقة شراء أو بيع",
+        "sub": "مستويات الدعم والمقاومة في الفرص",
+        "default": true
+      },
+      {
+        "key": "picks",
+        "title": "قائمة الأسهم اليومية",
+        "sub": "قبل افتتاح تداول والسوق الأمريكية",
+        "default": true
+      },
+      {
+        "key": "divs",
+        "title": "إعلانات التوزيعات",
+        "sub": "لأسهم محفظتك وقائمة متابعتك",
+        "default": false
+      },
+      {
+        "key": "morning",
+        "title": "ملخص صباحي",
+        "sub": "كل يوم الساعة {morningTime} صباحاً",
+        "default": false
+      }
+    ]
+  },
+  "chart": {
+    "$comment": "عدد نقاط الرسم ومدة كل فترة، والفترات التي يظهر فيها مؤشر الحدث.",
+    "timeframes": {
+      "hour": {
+        "points": 13,
+        "spanMinutes": 60,
+        "label": "آخر ساعة",
+        "axis": "time"
+      },
+      "day": {
+        "points": 24,
+        "spanMinutes": 1380,
+        "label": "آخر 24 ساعة",
+        "axis": "time"
+      },
+      "week": {
+        "points": 7,
+        "spanMinutes": 8640,
+        "label": "آخر 7 أيام",
+        "axis": "dayMonth"
+      },
+      "month": {
+        "points": 17,
+        "spanMinutes": 43200,
+        "label": "آخر 30 يوماً",
+        "axis": "dayMonth"
+      },
+      "year": {
+        "points": 13,
+        "spanMinutes": 525600,
+        "label": "آخر 12 شهراً",
+        "axis": "monthYear"
+      }
+    },
+    "eventMarker": [
+      "hour",
+      "day",
+      "week",
+      "month"
+    ],
+    "xLabels": 5
+  },
+  "sources": {
+    "$comment": "أسماء المصادر وتأخير بياناتها كما تُعرض في الواجهة.",
+    "spot": {
+      "name": "TradingView · TVC:GOLD وTVC:SILVER",
+      "label": "السعر الفوري العالمي",
+      "delay": "لحظي تقريباً",
+      "note": "مصدر مجاني للتطوير؛ يلزم مزوّد مرخّص للإطلاق",
+      "url": "https://www.tradingview.com"
+    },
+    "metalsHistory": {
+      "name": "Nasdaq · صناديق GLD وSLV",
+      "label": "تاريخ الأسعار اليومي",
+      "delay": "إغلاق يومي",
+      "note": "محوّل إلى سعر الأونصة بنسبة الصندوق إلى السعر الفوري",
+      "url": "https://www.nasdaq.com"
+    },
+    "ticks": {
+      "name": "معيار",
+      "label": "أسعار لحظية مسجلة من المصدر الفوري",
+      "delay": "لحظي",
+      "note": "عند بدء التشغيل يُستكمل آخر يوم من عقود Yahoo Finance الآجلة (GC=F وSI=F) بعد معايرتها على السعر الفوري"
+    },
+    "saStocks": {
+      "name": "TradingView",
+      "label": "تداول السعودية",
+      "delay": "متأخر 15 دقيقة",
+      "url": "https://www.tradingview.com"
+    },
+    "usStocks": {
+      "name": "TradingView · Nasdaq",
+      "label": "الأسهم الأمريكية",
+      "delay": "متأخر 15 دقيقة",
+      "url": "https://www.nasdaq.com"
+    },
+    "stockHistory": {
+      "name": "Yahoo Finance",
+      "label": "إغلاقات الأسهم اليومية لجدول الحساسية",
+      "delay": "إغلاق يومي",
+      "note": "مصدر مجاني غير رسمي للتطوير",
+      "url": "https://finance.yahoo.com"
+    },
+    "macro": {
+      "name": "FRED",
+      "label": "الفائدة والدولار والنفط والعوائد وتذبذب الذهب",
+      "delay": "يومي",
+      "url": "https://fred.stlouisfed.org"
+    },
+    "cot": {
+      "name": "CFTC",
+      "label": "مراكز المضاربين",
+      "delay": "أسبوعي (بيانات الثلاثاء تُنشر الجمعة)",
+      "url": "https://publicreporting.cftc.gov"
+    },
+    "fomc": {
+      "name": "federalreserve.gov",
+      "label": "مواعيد اجتماعات الفيدرالي",
+      "delay": "عند النشر",
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    "bls": {
+      "name": "مكتب إحصاءات العمل الأمريكي BLS",
+      "label": "مواعيد صدور بيانات التضخم",
+      "delay": "عند النشر",
+      "url": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    },
+    "config": {
+      "name": "ملف الإعداد",
+      "label": "مواعيد التضخم والتوقعات ومعنويات البنوك المركزية",
+      "delay": "يُحدَّث يدوياً"
+    },
+    "fixture": {
+      "name": "عينة توضيحية",
+      "label": "بيانات ثابتة للعرض والاختبار",
+      "delay": "ثابتة"
+    }
+  },
+  "assistant": {
+    "$comment": "حركة أصغر من flatMovePct (%) تُوصف بأنها تحرّك دون اتجاه في نصوص المساعد.",
+    "flatMovePct": 0.05
+  },
+  "trackRecord": {
+    "$comment": "فترات سجل الأداء بالأيام التداولية، وعدد نقاط المنحنى وعدد آخر الإشارات المعروضة.",
+    "periods": [
+      {
+        "key": "q",
+        "label": "3 أشهر",
+        "days": 63
+      },
+      {
+        "key": "y",
+        "label": "سنة",
+        "days": 252
+      },
+      {
+        "key": "all",
+        "label": "منذ الإطلاق",
+        "days": null
+      }
+    ],
+    "curvePoints": 30,
+    "latestSignals": 6,
+    "backtestWarmupDays": 170
+  },
+  "widgets": {
+    "$comment": "معاينة الودجت: الحدث المعروض هو أقرب حدث قادم تأثيره minImpact فأعلى. تتحول حلقة الحدث للبرتقالي إذا بقي عليه nearEventHours ساعة أو أقل. الخط الصغير من رسم فترة sparkTimeframe. حلقة السعر = موقعه بين أقرب دعم وأقرب مقاومة.",
+    "minImpact": 3,
+    "nearEventHours": 24,
+    "sparkTimeframe": "day"
+  },
+  "providers": {
+    "$comment": "عناوين المصادر المجانية ورموزها. {x} تُستبدل وقت الطلب. يمكن تبديل أي رمز أو سلسلة دون تغيير الكود.",
+    "userAgent": "meyar/1.0",
+    "tickKeepHours": 30,
+    "tradingView": {
+      "scanUrl": "https://scanner.tradingview.com/{market}/scan",
+      "spotMarket": "global",
+      "spot": {
+        "gold": "TVC:GOLD",
+        "silver": "TVC:SILVER"
+      },
+      "stockMarkets": {
+        "sa": "ksa",
+        "us": "america"
+      },
+      "stockColumns": [
+        "close",
+        "change",
+        "update_time",
+        "ATR",
+        "RSI",
+        "Perf.W",
+        "relative_volume_10d_calc",
+        "average_volume_10d_calc",
+        "SMA20",
+        "SMA50",
+        "dividends_yield_current"
+      ]
+    },
+    "nasdaq": {
+      "historyUrl": "https://api.nasdaq.com/api/quote/{symbol}/historical?assetclass=etf&fromdate={from}&todate={to}&limit=9999",
+      "funds": {
+        "gold": "GLD",
+        "silver": "SLV"
+      },
+      "years": 5
+    },
+    "yahoo": {
+      "chartUrl": "https://query2.finance.yahoo.com/v8/finance/chart/{symbol}?interval={interval}&range={range}",
+      "intraday": {
+        "gold": "GC=F",
+        "silver": "SI=F"
+      },
+      "intradayInterval": "5m",
+      "intradayRange": "2d",
+      "stockRange": "1y",
+      "$comment": "يُستكمل رسم اليوم من العقود الآجلة إذا وُجدت فجوة بين سعرين لحظيين تتجاوز backfillGapMinutes، ولا تُضاف نقطة على بُعد أقل من backfillMatchMinutes من سعر مسجل.",
+      "backfillGapMinutes": 10,
+      "backfillMatchMinutes": 2.5
+    },
+    "fred": {
+      "csvUrl": "https://fred.stlouisfed.org/graph/fredgraph.csv?id={id}&cosd={from}",
+      "years": 3,
+      "fedYears": 10,
+      "series": {
+        "dollar": "DTWEXBGS",
+        "realYield": "DFII10",
+        "us10y": "DGS10",
+        "brent": "DCOILBRENTEU",
+        "gvz": "GVZCLS",
+        "cpiCore": "CPILFESL",
+        "cpiHeadline": "CPIAUCSL"
+      },
+      "fedLower": "DFEDTARL",
+      "fedUpper": "DFEDTARU",
+      "fedProjection": "FEDTARMD"
+    },
+    "cftc": {
+      "url": "https://publicreporting.cftc.gov/resource/6dca-aqww.json?cftc_contract_market_code={code}&$order=report_date_as_yyyy_mm_dd%20DESC&$limit={limit}&$select=report_date_as_yyyy_mm_dd,noncomm_positions_long_all,noncomm_positions_short_all",
+      "gold": "088691",
+      "weeks": 200
+    },
+    "fomc": {
+      "url": "https://www.federalreserve.gov/monetarypolicy/fomccalendars.htm"
+    },
+    "bls": {
+      "cpiUrl": "https://www.bls.gov/schedule/news_release/cpi.htm"
+    }
+  }
+}

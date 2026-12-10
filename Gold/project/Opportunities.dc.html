@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معيار — الفرص</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050504}
+a{color:#E2BE6A;text-decoration:none}a:hover{color:#F0D58F}
+button{font-family:inherit;cursor:pointer}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+.corr{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border-radius:14px;border:1px solid rgba(243,238,227,.07)}
+.corr th,.corr td{padding:0;border-top:1px solid rgba(243,238,227,.06)}
+.corr thead th{border-top:0;background:#16130E}
+.corr td+td,.corr th+th,.corr th+td{border-right:1px solid rgba(243,238,227,.06)}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0907; color: #F3EEE3; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="padding: 22px 20px 6px; display: flex; align-items: flex-start; justify-content: space-between">
+<div>
+<h1 style="margin: 0; font-family: 'Reem Kufi', serif; font-size: 26px; font-weight: 600; line-height: 1.2">الفرص</h1>
+<p style="margin: 4px 0 0; font-size: 12px; color: #A39C8E">ما يستحق انتباهك قبل أن يتحرك السوق</p>
+</div>
+<span style="margin-top: 6px; padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(226,190,106,.45); color: #E2BE6A; font-size: 10.5px; font-weight: 600; white-space: nowrap">عينة توضيحية</span>
+</header>
+
+<main class="scroll" style="flex: 1; overflow-y: auto; padding: 10px 20px 28px">
+
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #13110D; border: 1px solid rgba(243,238,227,.07)">
+<span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 12px; background: rgba(226,190,106,.12); display: flex; align-items: center; justify-content: center">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3-4 5-2"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 13px; font-weight: 600">حالة سوق الذهب: تذبذب بعد صدمة الفائدة</span>
+<span style="display: block; font-size: 11.5px; line-height: 1.6; color: #A39C8E; margin-top: 2px">إشارات الاتجاه أقل موثوقية الآن، وإشارات الارتداد من الدعم أقوى</span>
+</span>
+</div>
+
+<section style="margin-top: 14px; padding: 16px; border-radius: 22px; background: #15120C; border: 1px solid rgba(226,190,106,.28)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="display: flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; background: rgba(226,190,106,.14); color: #E2BE6A; font-size: 11px; font-weight: 700">
+<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 12l6-4"></path></svg>
+رادار المفاجأة</span>
+<span style="font-size: 11.5px; color: #A39C8E">CPI · اليوم 16:30</span>
+</div>
+<h2 style="margin: 12px 0 0; font-size: 16px; font-weight: 700; line-height: 1.5">ماذا لو جاء التضخم الأساسي الشهري...</h2>
+<div role="group" aria-label="نتيجة افتراضية" style="display: flex; gap: 4px; margin-top: 12px; padding: 4px; border-radius: 13px; background: #0A0907; border: 1px solid rgba(243,238,227,.08)" dir="ltr">
+<sc-for list="{{sv}}" as="o" hint-placeholder-count="5">
+<button onClick="{{o.pick}}" aria-pressed="{{o.on}}" style="flex: 1; height: 44px; border: 0; border-radius: 10px; font-size: 13px; font-weight: 700; background: {{o.bg}}; color: {{o.fg}}; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.2">{{o.label}}<span style="font-size: 9.5px; font-weight: 600; opacity: .8" dir="rtl">{{o.sub}}</span></button>
+</sc-for>
+</div>
+<div style="margin-top: 12px; font-size: 12.5px; font-weight: 600; color: {{svColor}}">{{svTitle}}</div>
+<div style="margin-top: 10px; display: flex; flex-direction: column; gap: 10px">
+<sc-for list="{{react}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 10px">
+<span style="width: 92px; flex-shrink: 0; font-size: 12.5px; color: #D9D2C3">{{r.name}}</span>
+<span dir="ltr" style="flex: 1; display: flex; height: 10px; border-radius: 6px; background: rgba(243,238,227,.06); overflow: hidden">
+<span style="flex: 1; display: flex; justify-content: flex-end"><span style="height: 100%; width: {{r.neg}}%; background: #F2925F; border-radius: 6px 0 0 6px; transition: width .35s"></span></span>
+<span style="width: 2px; background: rgba(243,238,227,.25)"></span>
+<span style="flex: 1; display: flex"><span style="height: 100%; width: {{r.pos}}%; background: #74D4A6; border-radius: 0 6px 6px 0; transition: width .35s"></span></span>
+</span>
+<span dir="ltr" style="width: 50px; flex-shrink: 0; text-align: left; font-size: 12.5px; font-weight: 700; color: {{r.color}}; font-variant-numeric: tabular-nums">{{r.txt}}</span>
+</div>
+</sc-for>
+</div>
+<p style="margin: 12px 0 0; font-size: 11px; line-height: 1.7; color: #8C8577">متوسط حركة الساعة الأولى بعد مفاجآت مماثلة في السنوات الماضية. المتوقع للتضخم الأساسي +0.3%.</p>
+</section>
+
+<h2 style="margin: 24px 2px 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">الحركة التي يسعّرها السوق</h2>
+<p style="margin: 4px 2px 0; font-size: 12px; color: #A39C8E">نطاق تحرك الذهب المتوقع حول كل حدث، من أسعار عقود الخيارات</p>
+<div style="margin-top: 10px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.07); overflow: hidden">
+<sc-for list="{{moves}}" as="m" hint-placeholder-count="3">
+<div style="padding: 13px 14px; border-top: {{m.border}}">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 13.5px; font-weight: 600">{{m.name}}</span>
+<span dir="ltr" style="font-size: 15px; font-weight: 700; color: #E2BE6A">{{m.pct}}</span>
+</div>
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 2px; font-size: 11.5px; color: #A39C8E">
+<span>{{m.when}}</span>
+<span style="padding: 1px 8px; border-radius: 999px; font-size: 10.5px; font-weight: 700; background: {{m.vsBg}}; color: {{m.vsFg}}">{{m.vs}}</span>
+</div>
+<div dir="ltr" style="position: relative; height: 22px; margin-top: 10px">
+<div style="position: absolute; top: 9px; left: 0; right: 0; height: 4px; border-radius: 4px; background: rgba(243,238,227,.06)"></div>
+<div style="position: absolute; top: 6px; left: {{m.l}}%; width: {{m.w}}%; height: 10px; border-radius: 6px; background: rgba(226,190,106,.3); border: 1px solid rgba(226,190,106,.6); box-sizing: border-box"></div>
+<div style="position: absolute; top: 3px; left: 50%; width: 2px; height: 16px; margin-left: -1px; background: #F3EEE3"></div>
+</div>
+<div dir="ltr" style="display: flex; justify-content: space-between; font-size: 11px; color: #8C8577; font-variant-numeric: tabular-nums"><span>{{m.lo}}</span><span style="color: #D9D2C3">3,724</span><span>{{m.hi}}</span></div>
+</div>
+</sc-for>
+</div>
+
+<h2 style="margin: 24px 2px 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">مناطق الدخول · الذهب</h2>
+<p style="margin: 4px 2px 0; font-size: 12px; color: #A39C8E">اضغط الجرس لتصلك إشارة عند وصول السعر للمستوى</p>
+<div style="margin-top: 10px; padding: 6px 14px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.07)">
+<sc-for list="{{levels}}" as="lv" hint-placeholder-count="6">
+<div style="display: flex; align-items: center; gap: 12px; min-height: 52px; border-top: {{lv.border}}">
+<span style="width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; background: {{lv.dot}}; box-shadow: 0 0 0 4px {{lv.halo}}"></span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 13px; font-weight: {{lv.weight}}; color: {{lv.color}}">{{lv.label}}</span>
+<span style="display: flex; gap: 3px; margin-top: 4px" aria-label="{{lv.strengthAria}}">
+<span style="width: 14px; height: 3px; border-radius: 2px; background: {{lv.color}}; opacity: {{lv.s1}}"></span>
+<span style="width: 14px; height: 3px; border-radius: 2px; background: {{lv.color}}; opacity: {{lv.s2}}"></span>
+<span style="width: 14px; height: 3px; border-radius: 2px; background: {{lv.color}}; opacity: {{lv.s3}}"></span>
+</span>
+</span>
+<span style="text-align: left">
+<span dir="ltr" style="display: block; font-size: 15px; font-weight: 600; font-variant-numeric: tabular-nums">{{lv.price}}</span>
+<span dir="ltr" style="display: block; font-size: 11px; color: #8C8577">{{lv.dist}}</span>
+</span>
+<sc-if value="{{lv.canAlert}}" hint-placeholder-val="{{ true }}">
+<button onClick="{{lv.toggle}}" aria-pressed="{{lv.on}}" aria-label="{{lv.aria}}" style="width: 44px; height: 44px; flex-shrink: 0; border-radius: 13px; border: 1px solid {{lv.bellBd}}; background: {{lv.bellBg}}; color: {{lv.bellFg}}; display: flex; align-items: center; justify-content: center">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+</button>
+</sc-if>
+<sc-if value="{{lv.isNow}}" hint-placeholder-val="{{ false }}">
+<span style="width: 44px; flex-shrink: 0"></span>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<h2 style="margin: 24px 2px 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">حساسية الأسهم للعوامل الكبرى</h2>
+<p style="margin: 4px 2px 0; font-size: 12px; color: #A39C8E">كم يتحرك كل سهم مع النفط والفائدة والدولار · آخر 90 يوماً</p>
+<table class="corr" style="margin-top: 10px; font-size: 12.5px">
+<thead>
+<tr>
+<th scope="col" style="width: 34%; padding: 10px 12px; text-align: right; font-weight: 600; color: #A39C8E; font-size: 11.5px"><span>السهم</span></th>
+<th scope="col" style="width: 22%; padding: 10px 6px; text-align: center; font-weight: 700; color: #D9D2C3"><span>النفط</span></th>
+<th scope="col" style="width: 22%; padding: 10px 6px; text-align: center; font-weight: 700; color: #D9D2C3"><span>الفائدة</span></th>
+<th scope="col" style="width: 22%; padding: 10px 6px; text-align: center; font-weight: 700; color: #D9D2C3"><span>الدولار</span></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<th scope="row" style="padding: 11px 12px; text-align: right; font-weight: 600"><span>الراجحي</span></th>
+<td style="text-align: center; background: rgba(116,212,166,0.15)"><span dir="ltr">0.25</span></td>
+<td style="text-align: center; background: rgba(116,212,166,0.33); font-weight: 700"><span dir="ltr">0.55</span></td>
+<td style="text-align: center; background: rgba(116,212,166,0.06)"><span dir="ltr">0.10</span></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 11px 12px; text-align: right; font-weight: 600"><span>الأهلي</span></th>
+<td style="text-align: center; background: rgba(116,212,166,0.18)"><span dir="ltr">0.30</span></td>
+<td style="text-align: center; background: rgba(116,212,166,0.3); font-weight: 700"><span dir="ltr">0.50</span></td>
+<td style="text-align: center; background: rgba(116,212,166,0.05)"><span dir="ltr">0.08</span></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 11px 12px; text-align: right; font-weight: 600"><span>أرامكو</span></th>
+<td style="text-align: center; background: rgba(116,212,166,0.42); font-weight: 700"><span dir="ltr">0.70</span></td>
+<td style="text-align: center; background: rgba(242,146,95,0.06)"><span dir="ltr">−0.10</span></td>
+<td style="text-align: center; background: rgba(242,146,95,0.12)"><span dir="ltr">−0.20</span></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 11px 12px; text-align: right; font-weight: 600"><span>سابك</span></th>
+<td style="text-align: center; background: rgba(116,212,166,0.36); font-weight: 700"><span dir="ltr">0.60</span></td>
+<td style="text-align: center; background: rgba(242,146,95,0.15)"><span dir="ltr">−0.25</span></td>
+<td style="text-align: center; background: rgba(242,146,95,0.09)"><span dir="ltr">−0.15</span></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 11px 12px; text-align: right; font-weight: 600"><span>أكوا باور</span></th>
+<td style="text-align: center; background: rgba(116,212,166,0.12)"><span dir="ltr">0.20</span></td>
+<td style="text-align: center; background: rgba(242,146,95,0.27); font-weight: 700"><span dir="ltr">−0.45</span></td>
+<td style="text-align: center; background: rgba(242,146,95,0.03)"><span dir="ltr">−0.05</span></td>
+</tr>
+<tr>
+<th scope="row" style="padding: 11px 12px; text-align: right; font-weight: 600"><span>جي بي مورغان</span></th>
+<td style="text-align: center; background: rgba(116,212,166,0.09)"><span dir="ltr">0.15</span></td>
+<td style="text-align: center; background: rgba(116,212,166,0.36); font-weight: 700"><span dir="ltr">0.60</span></td>
+<td style="text-align: center; background: rgba(116,212,166,0.12)"><span dir="ltr">0.20</span></td>
+</tr>
+</tbody>
+</table>
+<div style="display: flex; align-items: center; gap: 14px; margin-top: 8px; font-size: 11px; color: #A39C8E">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(116,212,166,.4)"></span>يتحرك معه</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 12px; border-radius: 3px; background: rgba(242,146,95,.4)"></span>يتحرك عكسه</span>
+</div>
+
+<h2 style="margin: 24px 2px 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">معنويات سوق الذهب</h2>
+<div style="margin-top: 10px; padding: 14px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.07)">
+<div style="display: flex; align-items: center; justify-content: space-between">
+<span style="font-size: 13px; color: #A39C8E">المحصلة</span>
+<span style="font-size: 14px; font-weight: 700; color: #E2BE6A">محايدة تميل للإيجابية</span>
+</div>
+<div dir="ltr" style="position: relative; height: 8px; margin-top: 10px; border-radius: 8px; background: rgba(243,238,227,.06)">
+<div style="position: absolute; inset: 0; border-radius: 8px; display: flex; overflow: hidden"><span style="flex: 1; background: rgba(242,146,95,.45)"></span><span style="flex: 1; background: rgba(243,238,227,.14)"></span><span style="flex: 1; background: rgba(116,212,166,.45)"></span></div>
+<div style="position: absolute; top: -4px; left: 58%; width: 4px; height: 16px; margin-left: -2px; border-radius: 2px; background: #F3EEE3"></div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 12px; margin-top: 16px">
+<sc-for list="{{sent}}" as="se" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px">
+<span style="width: 30px; height: 30px; flex-shrink: 0; border-radius: 9px; background: {{se.bg}}; color: {{se.color}}; display: flex; align-items: center; justify-content: center">
+<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{se.rot}}deg)" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 13px; font-weight: 600">{{se.name}}</span>
+<span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 1px">{{se.note}}</span>
+</span>
+<span style="font-size: 12.5px; font-weight: 700; color: {{se.color}}">{{se.val}}</span>
+</div>
+</sc-for>
+</div>
+</div>
+
+<a href="Events.dc.html" style="margin-top: 18px; height: 50px; border-radius: 16px; border: 1px solid #E2BE6A; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 14px; font-weight: 700">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="3"></rect><path d="M8 3v4M16 3v4M3.5 10h17"></path></svg>
+التقويم الكامل للأحداث</a>
+<p style="margin: 12px 4px 0; font-size: 11px; line-height: 1.7; color: #8C8577">المصادر في التطبيق الفعلي: بورصة CME للخيارات، وهيئة CFTC لمراكز المضاربين، ومجلس الذهب العالمي للبنوك المركزية والصناديق.</p>
+
+</main>
+
+<nav aria-label="التنقل الرئيسي" style="flex-shrink: 0; display: flex; justify-content: space-around; padding: 8px 6px 22px; background: #0D0C09; border-top: 1px solid rgba(226,190,106,.12)">
+<a href="Main.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"></path><path d="M15 7h5v5"></path></svg>
+<span>الأسعار</span>
+</a>
+<a href="Stocks.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v17M17 3.5v17"></path><rect x="4.5" y="8" width="5" height="7.5" rx="1.2"></rect><rect x="14.5" y="6" width="5" height="9" rx="1.2"></rect></svg>
+<span>الأسهم</span>
+</a>
+<a href="Opportunities.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #E2BE6A; font-size: 11px; font-weight: 700">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor"></circle></svg>
+<span>الفرص</span>
+</a>
+<a href="Portfolio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13.5" rx="3"></rect><path d="M3 10.5h18M7 6V4.5h10V6"></path><circle cx="16.5" cy="15" r="1.2" fill="currentColor"></circle></svg>
+<span>المحفظة</span>
+</a>
+<a href="Assistant.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-6 4.5z"></path><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="currentColor"></path></svg>
+<span>اسأل معيار</span>
+</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const si = s.si === undefined ? 3 : s.si;
+    const lvOn = s.lvOn || { 3800: true };
+    const opts = [0.1, 0.2, 0.3, 0.4, 0.5];
+    const sv = opts.map((v, i) => ({
+      label: v.toFixed(1) + '%', sub: i === 2 ? 'المتوقع' : (v < 0.3 ? 'أقل' : 'أعلى'), on: i === si,
+      pick: () => this.setState({ si: i }),
+      bg: i === si ? '#E2BE6A' : 'transparent', fg: i === si ? '#0A0907' : '#A39C8E'
+    }));
+    const surprise = Math.round((opts[si] - 0.3) * 10);
+    const per = [['الذهب', -0.6], ['الفضة', -1.1], ['البنوك السعودية', 0.4], ['الدولار', 0.3]];
+    const maxAbs = 2.4;
+    const react = per.map((p) => {
+      const v = p[1] * surprise;
+      return {
+        name: p[0],
+        neg: v < 0 ? Math.min(100, Math.abs(v) / maxAbs * 100) : 0,
+        pos: v > 0 ? Math.min(100, v / maxAbs * 100) : 0,
+        txt: v === 0 ? '≈ 0%' : (v > 0 ? '+' : '−') + Math.abs(v).toFixed(1) + '%',
+        color: v > 0 ? '#74D4A6' : v < 0 ? '#F2925F' : '#A39C8E'
+      };
+    });
+    const svTitle = surprise === 0 ? 'مطابق للتوقعات: حركة محدودة غالباً' : surprise > 0 ? 'أعلى من المتوقع بـ ' + (surprise / 10).toFixed(1) + ': ضغط على الذهب ودعم للدولار والبنوك' : 'أقل من المتوقع بـ ' + (Math.abs(surprise) / 10).toFixed(1) + ': دعم للذهب والفضة';
+    const svColor = surprise === 0 ? '#D9D2C3' : surprise > 0 ? '#F2925F' : '#74D4A6';
+    const MV = [['مؤشر أسعار المستهلك CPI', 'اليوم · 16:30', 1.2, 'أعلى من المعتاد'], ['محضر اجتماع الفيدرالي', '30 ديسمبر · 22:00', 0.6, 'معتاد'], ['اجتماع الفيدرالي · قرار الفائدة', '27 يناير · 22:00', 1.9, 'أعلى من المعتاد']];
+    const fmt = (n) => Math.round(n).toLocaleString('en-US');
+    const moves = MV.map((m, i) => {
+      const w = m[2] / 2.5 * 50;
+      return {
+        name: m[0], when: m[1], pct: '±' + m[2].toFixed(1) + '%',
+        vs: m[3], vsBg: m[3] === 'معتاد' ? 'rgba(243,238,227,.07)' : 'rgba(242,146,95,.13)', vsFg: m[3] === 'معتاد' ? '#D9D2C3' : '#F2925F',
+        l: 50 - w, w: w * 2,
+        lo: fmt(3724 * (1 - m[2] / 100)), hi: fmt(3724 * (1 + m[2] / 100)),
+        border: i === 0 ? '0' : '1px solid rgba(243,238,227,.06)'
+      };
+    });
+    const LV = [['مقاومة قوية', 3850, 'r', 3], ['مقاومة', 3800, 'r', 2], ['السعر الآن', 3724, 'now', 0], ['دعم', 3650, 's', 2], ['دعم', 3580, 's', 2], ['دعم رئيسي', 3500, 's', 3]];
+    const levels = LV.map((l, i) => {
+      const isNow = l[2] === 'now';
+      const on = !!lvOn[l[1]];
+      const color = isNow ? '#E2BE6A' : l[2] === 'r' ? '#F2925F' : '#74D4A6';
+      const d = (l[1] - 3724) / 3724 * 100;
+      return {
+        label: l[0], price: fmt(l[1]), color, isNow, canAlert: !isNow, on,
+        weight: isNow ? 700 : 600,
+        dist: isNow ? 'بعد قرار الفيدرالي' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(1) + '%',
+        dot: isNow ? '#E2BE6A' : 'transparent',
+        halo: isNow ? 'rgba(226,190,106,.25)' : (l[2] === 'r' ? 'rgba(242,146,95,.5)' : 'rgba(116,212,166,.5)'),
+        s1: isNow ? 0 : 1, s2: l[3] >= 2 ? 1 : 0.2, s3: l[3] >= 3 ? 1 : 0.2,
+        strengthAria: isNow ? '' : 'قوة المستوى ' + l[3] + ' من 3',
+        toggle: () => this.setState({ lvOn: Object.assign({}, lvOn, { [l[1]]: !on }) }),
+        aria: 'تنبيه عند ' + fmt(l[1]),
+        bellBg: on ? '#E2BE6A' : 'transparent', bellFg: on ? '#0A0907' : '#A39C8E', bellBd: on ? '#E2BE6A' : 'rgba(243,238,227,.12)',
+        border: i === 0 ? '0' : '1px solid rgba(243,238,227,.06)'
+      };
+    });
+    const sent = [
+      ['مشتريات البنوك المركزية', 'وتيرة شراء فوق المتوسط', 'قوية', 1],
+      ['تدفقات صناديق الذهب', 'خروج طفيف بعد قرار الفائدة', 'خروج', -1],
+      ['مراكز المضاربين', 'صافي الشراء قرب متوسطه', 'محايدة', 0]
+    ].map((x) => ({
+      name: x[0], note: x[1], val: x[2],
+      color: x[3] > 0 ? '#74D4A6' : x[3] < 0 ? '#F2925F' : '#D9D2C3',
+      bg: x[3] > 0 ? 'rgba(116,212,166,.12)' : x[3] < 0 ? 'rgba(242,146,95,.12)' : 'rgba(243,238,227,.07)',
+      rot: x[3] > 0 ? 0 : x[3] < 0 ? 180 : 90
+    }));
+    return {
+      sv, react, svTitle, svColor, moves, levels,
+      sent
+    };
+  }
+}
+</script>
+</body>
+</html>

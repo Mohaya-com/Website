@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معيار — التنبؤ والإشارة</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050504}
+a{color:#E2BE6A;text-decoration:none}a:hover{color:#F0D58F}
+button{font-family:inherit;cursor:pointer}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0907; color: #F3EEE3; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="padding: 18px 20px 6px; display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; box-sizing: border-box; flex-shrink: 0; border-radius: 14px; border: 1px solid rgba(226,190,106,.2); background: #13110D; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"></path></svg></a>
+<div style="flex: 1; min-width: 0">
+<h1 style="margin: 0; font-family: 'Reem Kufi', serif; font-size: 26px; font-weight: 600; line-height: 1.2">التنبؤ والإشارة</h1>
+<p style="margin: 4px 0 0; font-size: 12px; color: #A39C8E">الذهب · نماذج إحصائية تتحدث مع كل حدث</p>
+</div>
+<span style="margin-top: 6px; padding: 4px 10px; border-radius: 999px; border: 1px dashed rgba(226,190,106,.45); color: #E2BE6A; font-size: 10.5px; font-weight: 600; white-space: nowrap">عينة توضيحية</span>
+</header>
+
+<main class="scroll" style="flex: 1; overflow-y: auto; padding: 10px 20px 28px">
+
+<div role="group" aria-label="أفق التنبؤ" style="display: flex; gap: 4px; padding: 4px; background: #13110D; border-radius: 14px; border: 1px solid rgba(226,190,106,.1)">
+<sc-for list="{{hz}}" as="h" hint-placeholder-count="3">
+<button onClick="{{h.pick}}" aria-pressed="{{h.on}}" style="flex: 1; height: 40px; border: 0; border-radius: 10px; font-size: 13px; font-weight: {{h.weight}}; background: {{h.bg}}; color: {{h.fg}}">{{h.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: flex; align-items: center; gap: 8px; margin-top: 10px; padding: 9px 12px; border-radius: 12px; background: rgba(242,146,95,.08); border: 1px solid rgba(242,146,95,.25); font-size: 12px; color: #D9D2C3"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#F2925F" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 12c2.5-5 5-5 7.5 0s5 5 7.5 0 3-4 5-2"></path></svg><span>حالة السوق: <b style="color: #F2925F">تذبذب</b> · إشارات الاتجاه أقل موثوقية الآن</span></div>
+
+<section style="margin-top: 14px; padding: 16px 14px 12px; border-radius: 22px; background: #13110D; border: 1px solid rgba(226,190,106,.14)">
+<div style="display: flex; align-items: center; gap: 14px; font-size: 11px; color: #A39C8E">
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 2px; background: #E2BE6A"></span>السعر</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 14px; height: 0; border-top: 2px dashed #F3EEE3"></span>المسار الأرجح</span>
+<span style="display: flex; align-items: center; gap: 6px"><span style="width: 12px; height: 10px; border-radius: 3px; background: rgba(226,190,106,.28)"></span>نطاق 50% و80%</span>
+</div>
+<div dir="ltr" style="position: relative; margin-top: 14px; height: 186px">
+<svg width="322" height="186" viewBox="0 0 322 186" style="display: block; overflow: visible" role="img" aria-label="الرسم البياني للتنبؤ">
+<defs><linearGradient id="hf" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#E2BE6A" stop-opacity="0.22"></stop><stop offset="100%" stop-color="#E2BE6A" stop-opacity="0"></stop></linearGradient></defs>
+<line x1="0" y1="30" x2="262" y2="30" stroke="rgba(243,238,227,.06)" stroke-dasharray="2 5"></line>
+<line x1="0" y1="93" x2="262" y2="93" stroke="rgba(243,238,227,.06)" stroke-dasharray="2 5"></line>
+<line x1="0" y1="156" x2="262" y2="156" stroke="rgba(243,238,227,.06)" stroke-dasharray="2 5"></line>
+<path d="{{histArea}}" fill="url(#hf)"></path>
+<path d="{{band80}}" fill="rgba(226,190,106,.13)"></path>
+<path d="{{band50}}" fill="rgba(226,190,106,.24)"></path>
+<line x1="{{todayX}}" y1="0" x2="{{todayX}}" y2="186" stroke="rgba(243,238,227,.22)" stroke-dasharray="2 4"></line>
+<path d="{{histLine}}" fill="none" stroke="#E2BE6A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+<path d="{{medLine}}" fill="none" stroke="#F3EEE3" stroke-width="1.8" stroke-dasharray="5 4" stroke-linecap="round"></path>
+<circle cx="{{todayX}}" cy="{{todayY}}" r="4.5" fill="#E2BE6A" stroke="#13110D" stroke-width="2"></circle>
+<circle cx="{{endX}}" cy="{{medY}}" r="3.5" fill="#F3EEE3"></circle>
+</svg>
+<div style="position: absolute; top: -4px; left: {{todayLabelX}}px; font-size: 10.5px; color: #A39C8E" dir="rtl">اليوم</div>
+<div style="position: absolute; left: 268px; top: {{hiTop}}px; font-size: 11px; color: #74D4A6; font-weight: 600; font-variant-numeric: tabular-nums">{{hiTxt}}</div>
+<div style="position: absolute; left: 268px; top: {{medTop}}px; font-size: 12px; color: #F3EEE3; font-weight: 700; font-variant-numeric: tabular-nums">{{medTxt}}</div>
+<div style="position: absolute; left: 268px; top: {{loTop}}px; font-size: 11px; color: #F2925F; font-weight: 600; font-variant-numeric: tabular-nums">{{loTxt}}</div>
+</div>
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+<div style="padding: 10px; border-radius: 12px; background: #0A0907">
+<div style="font-size: 10.5px; color: #A39C8E">المسار الأرجح</div>
+<div dir="ltr" style="text-align: right; font-size: 14px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums">{{medFull}}</div>
+</div>
+<div style="padding: 10px; border-radius: 12px; background: #0A0907">
+<div style="font-size: 10.5px; color: #A39C8E">نطاق 80%</div>
+<div dir="ltr" style="text-align: right; font-size: 13px; font-weight: 600; margin-top: 3px; font-variant-numeric: tabular-nums">{{rangeTxt}}</div>
+</div>
+<div style="padding: 10px; border-radius: 12px; background: #0A0907">
+<div style="font-size: 10.5px; color: #A39C8E">التغير المتوقع</div>
+<div dir="ltr" style="text-align: right; font-size: 14px; font-weight: 600; margin-top: 3px; color: {{expColor}}">{{expTxt}}</div>
+</div>
+</div>
+</section>
+
+<section style="margin-top: 14px; padding: 18px 16px 16px; border-radius: 22px; background: #15120C; border: 1px solid rgba(226,190,106,.24); text-align: center">
+<div style="font-size: 12px; color: #A39C8E">مؤشر الاتجاه · {{hzName}}</div>
+<div dir="ltr" style="position: relative; width: 260px; height: 140px; margin: 8px auto 0">
+<svg width="260" height="140" viewBox="0 0 260 140" role="img" aria-label="{{gaugeAria}}">
+<path d="M30,130 A100,100 0 0 1 47.1,74.1" fill="none" stroke="#E87A4C" stroke-width="14" stroke-linecap="round" opacity="{{g1}}"></path>
+<path d="M49.1,71.2 A100,100 0 0 1 95.8,36" fill="none" stroke="#F0B48A" stroke-width="14" opacity="{{g2}}"></path>
+<path d="M99.1,34.9 A100,100 0 0 1 160.9,34.9" fill="none" stroke="#7E786C" stroke-width="14" opacity="{{g3}}"></path>
+<path d="M164.2,36 A100,100 0 0 1 210.9,71.2" fill="none" stroke="#9EDFC0" stroke-width="14" opacity="{{g4}}"></path>
+<path d="M212.9,74.1 A100,100 0 0 1 230,130" fill="none" stroke="#4FBF8E" stroke-width="14" stroke-linecap="round" opacity="{{g5}}"></path>
+<g style="transform: rotate({{needleDeg}}deg); transform-origin: 130px 130px; transition: transform .7s cubic-bezier(.2,.8,.2,1)">
+<path d="M127,130 L130,46 L133,130 Z" fill="#F3EEE3"></path>
+</g>
+<circle cx="130" cy="130" r="9" fill="#15120C" stroke="#F3EEE3" stroke-width="2.5"></circle>
+</svg>
+<div style="position: absolute; left: 0; bottom: -18px; font-size: 10.5px; color: #E87A4C" dir="rtl">بيع قوي</div>
+<div style="position: absolute; right: 0; bottom: -18px; font-size: 10.5px; color: #4FBF8E" dir="rtl">شراء قوي</div>
+</div>
+<div style="margin-top: 24px; font-family: 'Reem Kufi', serif; font-size: 24px; font-weight: 600; color: {{sigColor}}">{{sigLabel}}</div>
+<div style="display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 8px">
+<span style="font-size: 12px; color: #A39C8E">درجة الثقة</span>
+<span style="width: 110px; height: 6px; border-radius: 6px; background: rgba(243,238,227,.08); overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{conf}}%; border-radius: 6px; background: #E2BE6A; transition: width .5s"></span></span>
+<span style="font-size: 13px; font-weight: 700; font-variant-numeric: tabular-nums">{{conf}}%</span>
+</div>
+</section>
+
+<h2 style="margin: 24px 2px 0; font-family: 'Reem Kufi', serif; font-size: 18px; font-weight: 600">لماذا هذه الإشارة؟</h2>
+<p style="margin: 4px 2px 0; font-size: 12px; color: #A39C8E">العوامل التي يزنها النموذج الآن · اضغط لمعرفة السبب</p>
+<div style="margin-top: 10px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.06); overflow: hidden">
+<sc-for list="{{drivers}}" as="dv" hint-placeholder-count="5">
+<div style="border-top: {{dv.border}}">
+<button onClick="{{dv.toggle}}" aria-expanded="{{dv.open}}" style="width: 100%; display: flex; align-items: center; gap: 12px; padding: 13px 14px; background: transparent; border: 0; color: inherit; text-align: right">
+<span style="width: 32px; height: 32px; flex-shrink: 0; border-radius: 10px; display: flex; align-items: center; justify-content: center; background: {{dv.bg}}; color: {{dv.color}}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{dv.rot}}deg)" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 13.5px; font-weight: 600; line-height: 1.45">{{dv.title}}</span>
+<span style="display: flex; align-items: center; gap: 8px; margin-top: 6px">
+<span style="font-size: 11px; font-weight: 600; color: {{dv.color}}; min-width: 58px">{{dv.tag}}</span>
+<span style="flex: 1; height: 4px; border-radius: 4px; background: rgba(243,238,227,.08); overflow: hidden; display: block"><span style="display: block; height: 100%; width: {{dv.w}}%; border-radius: 4px; background: {{dv.color}}"></span></span>
+</span>
+</span>
+</button>
+<sc-if value="{{dv.open}}" hint-placeholder-val="{{ false }}">
+<p style="margin: 0; padding: 0 58px 14px 14px; font-size: 12.5px; line-height: 1.75; color: #D9D2C3">{{dv.why}}</p>
+</sc-if>
+</div>
+</sc-for>
+</div>
+
+<a href="TrackRecord.dc.html" style="display: flex; gap: 12px; align-items: center; margin-top: 14px; padding: 14px; border-radius: 18px; background: #13110D; border: 1px solid rgba(226,190,106,.22); color: #F3EEE3">
+<span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: rgba(226,190,106,.12); display: flex; align-items: center; justify-content: center">
+<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"></path><path d="M17 17l2 2 3-4"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 14px; font-weight: 700">سجل الأداء الكامل</span>
+<span style="display: block; font-size: 12px; color: #A39C8E; margin-top: 3px">صدق 58% · عامل الربح 1.4 · أكبر تراجع <span dir="ltr">−6.2%</span> · سنة</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"></path></svg>
+</a>
+<p style="margin: 14px 4px 0; font-size: 11px; line-height: 1.7; color: #8C8577">آخر تحديث للنموذج 00:00 · البيانات: الأسعار الفورية وعقود الفائدة الآجلة. إشارات تحليلية مبنية على نماذج إحصائية، وليست توصية بالبيع أو الشراء.</p>
+
+</main>
+
+<nav aria-label="التنقل الرئيسي" style="flex-shrink: 0; display: flex; justify-content: space-around; padding: 8px 6px 22px; background: #0D0C09; border-top: 1px solid rgba(226,190,106,.12)">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #E2BE6A; font-size: 11px; font-weight: 700">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"></path><path d="M15 7h5v5"></path></svg>
+<span>الأسعار</span>
+</a>
+<a href="Stocks.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v17M17 3.5v17"></path><rect x="4.5" y="8" width="5" height="7.5" rx="1.2"></rect><rect x="14.5" y="6" width="5" height="9" rx="1.2"></rect></svg>
+<span>الأسهم</span>
+</a>
+<a href="Opportunities.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor"></circle></svg>
+<span>الفرص</span>
+</a>
+<a href="Portfolio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13.5" rx="3"></rect><path d="M3 10.5h18M7 6V4.5h10V6"></path><circle cx="16.5" cy="15" r="1.2" fill="currentColor"></circle></svg>
+<span>المحفظة</span>
+</a>
+<a href="Assistant.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-6 4.5z"></path><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="currentColor"></path></svg>
+<span>اسأل معيار</span>
+</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const hz = s.hz || 'week';
+    const openD = s.openD === undefined ? 0 : s.openD;
+    const hist = [3810,3772,3745,3701,3668,3640,3590,3530,3579,3605,3628,3647,3667,3679,3712,3757,3724];
+    const F = {
+      week: { name: 'أسبوع', med: 3705, hi: 3800, lo: 3610, hi5: 3755, lo5: 3655, score: -0.25, conf: 62, label: 'محايد يميل للبيع' },
+      month: { name: 'شهر', med: 3680, hi: 3890, lo: 3480, hi5: 3785, lo5: 3580, score: -0.45, conf: 55, label: 'يميل للبيع' },
+      q: { name: '3 أشهر', med: 3760, hi: 4150, lo: 3350, hi5: 3950, lo5: 3560, score: 0.05, conf: 41, label: 'محايد' }
+    };
+    const fc = F[hz];
+    const H = 186, pt = 10, pb = 10, todayX = 180, endX = 262;
+    const vmax = Math.max(Math.max.apply(null, hist), fc.hi), vmin = Math.min(Math.min.apply(null, hist), fc.lo);
+    const pad = (vmax - vmin) * 0.04;
+    const top = vmax + pad, bot = vmin - pad;
+    const y = (v) => pt + (top - v) / (top - bot) * (H - pt - pb);
+    const f = (n) => n.toFixed(1);
+    const hp = hist.map((v, i) => [i * todayX / (hist.length - 1), y(v)]);
+    let hl = 'M' + f(hp[0][0]) + ',' + f(hp[0][1]);
+    for (let i = 0; i < hp.length - 1; i++) {
+      const p0 = hp[i - 1] || hp[i], p1 = hp[i], p2 = hp[i + 1], p3 = hp[i + 2] || p2;
+      hl += ' C' + f(p1[0] + (p2[0] - p0[0]) / 6) + ',' + f(p1[1] + (p2[1] - p0[1]) / 6) + ' ' + f(p2[0] - (p3[0] - p1[0]) / 6) + ',' + f(p2[1] - (p3[1] - p1[1]) / 6) + ' ' + f(p2[0]) + ',' + f(p2[1]);
+    }
+    const histArea = hl + ' L' + todayX + ',' + H + ' L0,' + H + ' Z';
+    const last = hist[hist.length - 1];
+    const steps = [0, 0.1, 0.25, 0.45, 0.7, 1];
+    const band = (hi, lo) => {
+      const upPts = steps.map((t) => { const c = last + (fc.med - last) * t; return [todayX + t * (endX - todayX), y(c + (hi - fc.med) * Math.sqrt(t))]; });
+      const dnPts = steps.map((t) => { const c = last + (fc.med - last) * t; return [todayX + t * (endX - todayX), y(c - (fc.med - lo) * Math.sqrt(t))]; }).reverse();
+      return 'M' + upPts.concat(dnPts).map((p) => f(p[0]) + ',' + f(p[1])).join(' L') + ' Z';
+    };
+    const fmt = (n) => n.toLocaleString('en-US', { maximumFractionDigits: 0 });
+    const exp = (fc.med - last) / last * 100;
+    const hzList = [['week', 'أسبوع'], ['month', 'شهر'], ['q', '3 أشهر']].map((h) => ({
+      label: h[1], on: h[0] === hz,
+      pick: () => this.setState({ hz: h[0] }),
+      bg: h[0] === hz ? '#E2BE6A' : 'transparent',
+      fg: h[0] === hz ? '#0A0907' : '#A39C8E',
+      weight: h[0] === hz ? 700 : 500
+    }));
+    const seg = Math.min(4, Math.max(0, Math.floor((fc.score + 1) / 2 * 5)));
+    const sigColor = ['#E87A4C', '#F0B48A', '#D9D2C3', '#9EDFC0', '#4FBF8E'][seg];
+    const DR = [
+      ['رفع الفائدة إلى 4.00–4.25%', -1, 90, 'الذهب لا يدرّ عائداً، فارتفاع الفائدة يرفع كلفة الاحتفاظ به مقارنة بالودائع والسندات.'],
+      ['إشارة لرفعتين إضافيتين في 2027', -1, 75, 'توقع فائدة أعلى لفترة أطول يُبقي الضغط على المعادن التي لا تدرّ عائداً.'],
+      ['الدولار قرب أعلى مستوى في 20 شهراً', -1, 60, 'الدولار القوي يرفع سعر الذهب على حاملي العملات الأخرى فيضعف الطلب.'],
+      ['تراجع الذهب 6.4% خلال نوفمبر', 1, 45, 'الهبوط السابق جعل الأسعار أكثر جاذبية لمن يشتري عند الانخفاض.'],
+      ['بيانات التضخم اليوم 16:30', 0, 80, 'قراءة أقل من المتوقع قد تقلب الإشارة إلى محايد أو شراء خلال ساعات.']
+    ];
+    const drivers = DR.map((d, i) => {
+      const color = d[1] > 0 ? '#74D4A6' : d[1] < 0 ? '#F2925F' : '#E2BE6A';
+      return {
+        title: d[0], w: d[2], why: d[3], color,
+        tag: d[1] > 0 ? 'داعم للذهب' : d[1] < 0 ? 'ضاغط' : 'غير محسوم',
+        rot: d[1] > 0 ? 0 : d[1] < 0 ? 180 : 90,
+        bg: d[1] > 0 ? 'rgba(116,212,166,.12)' : d[1] < 0 ? 'rgba(242,146,95,.12)' : 'rgba(226,190,106,.12)',
+        open: openD === i,
+        toggle: () => this.setState({ openD: openD === i ? -1 : i }),
+        border: i === 0 ? '0' : '1px solid rgba(243,238,227,.06)'
+      };
+    });
+    const tagTop = (v) => Math.round(y(v) - 8);
+    let hiTop = tagTop(fc.hi), medTop = tagTop(fc.med), loTop = tagTop(fc.lo);
+    if (medTop - hiTop < 18) hiTop = medTop - 18;
+    if (loTop - medTop < 18) loTop = medTop + 18;
+    return {
+      hz: hzList, hzName: 'أفق ' + fc.name,
+      histLine: hl, histArea,
+      band80: band(fc.hi, fc.lo), band50: band(fc.hi5, fc.lo5),
+      medLine: 'M' + todayX + ',' + f(y(last)) + ' L' + endX + ',' + f(y(fc.med)),
+      todayX, todayY: f(y(last)), endX, medY: f(y(fc.med)),
+      todayLabelX: todayX - 30,
+      hiTop, medTop, loTop,
+      hiTxt: fmt(fc.hi), medTxt: fmt(fc.med), loTxt: fmt(fc.lo),
+      medFull: '$' + fmt(fc.med),
+      rangeTxt: fmt(fc.lo) + '–' + fmt(fc.hi),
+      expTxt: (exp >= 0 ? '+' : '−') + Math.abs(exp).toFixed(1) + '%',
+      expColor: exp >= 0 ? '#74D4A6' : '#F2925F',
+      needleDeg: Math.round(fc.score * 90),
+      g1: seg === 0 ? 1 : 0.35, g2: seg === 1 ? 1 : 0.35, g3: seg === 2 ? 1 : 0.35, g4: seg === 3 ? 1 : 0.35, g5: seg === 4 ? 1 : 0.35,
+      gaugeAria: 'مؤشر الاتجاه: ' + fc.label,
+      sigLabel: fc.label, sigColor,
+      conf: fc.conf,
+      drivers
+    };
+  }
+}
+</script>
+</body>
+</html>

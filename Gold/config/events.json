@@ -1,0 +1,285 @@
+{
+  "$comment": "تقويم الأحداث. المواعيد بتوقيت المصدر الأصلي (نيويورك) وتُحوَّل إلى UTC والرياض في الخادم. التوقعات (consensus) تُحدَّث يدوياً لأنه لا يوجد مصدر مجاني لها. typicalMovePct: متوسط حركة الذهب التاريخية في يوم الحدث، للمقارنة بالحركة المسعّرة (معتاد/أعلى من المعتاد). widget: اسم الحدث ووسمه وقيمه المتوقعة كما تظهر في الودجت (field من القيم الخام للحدث).",
+  "horizonDays": 60,
+  "recentDays": 7,
+  "fomc": {
+    "$comment": "المواعيد تأتي آلياً من federalreserve.gov وهذه احتياطية. expected وvote تُضاف يدوياً لكل اجتماع (لا مصدر مجاني للتوقعات). effectiveLagDays: أقصى عدد أيام بين القرار وتاريخ سريانه في سلسلة FRED (يسري عادة في اليوم التالي). stanceMaxAgeDays: يُعدّ الفيدرالي في دورة رفع أو خفض ما دام آخر تغيير خلال هذه المدة، وبعدها يُعدّ مثبّتاً.",
+    "decisionTimeET": "14:00",
+    "pressTimeET": "14:30",
+    "minutesLagDays": 21,
+    "minutesTimeET": "14:00",
+    "effectiveLagDays": 3,
+    "stanceMaxAgeDays": 180,
+    "meetings": [
+      {
+        "start": "2026-12-08",
+        "decision": "2026-12-09",
+        "expected": null,
+        "vote": null
+      },
+      {
+        "start": "2027-01-26",
+        "decision": "2027-01-27",
+        "expected": null,
+        "vote": null
+      }
+    ]
+  },
+  "cpi": {
+    "$comment": "المواعيد تأتي آلياً من جدول BLS، وهذه القائمة احتياطية لها. التوقعات (consensus) لا مصدر مجانياً لها: أضفها يدوياً لكل إصدار (نسبة شهرية %) وإلا تظهر \"غير متاح\".",
+    "releaseTimeET": "08:30",
+    "releases": [
+      {
+        "date": "2026-12-10",
+        "refMonth": "2026-11",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-01-13",
+        "refMonth": "2026-12",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-02-11",
+        "refMonth": "2027-01",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-03-10",
+        "refMonth": "2027-02",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-04-13",
+        "refMonth": "2027-03",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-05-12",
+        "refMonth": "2027-04",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      },
+      {
+        "date": "2027-06-10",
+        "refMonth": "2027-05",
+        "consensus": {
+          "headlineMoM": null,
+          "coreMoM": null
+        }
+      }
+    ]
+  },
+  "types": {
+    "cpi": {
+      "category": "cpi",
+      "impact": 3,
+      "title": "مؤشر أسعار المستهلك CPI · {refMonth}",
+      "short": "مؤشر أسعار المستهلك CPI",
+      "topic": "التضخم",
+      "widget": {
+        "label": "بيانات التضخم CPI",
+        "tag": "CPI",
+        "expected": [
+          {
+            "field": "headlineMoM",
+            "label": "العام المتوقع"
+          },
+          {
+            "field": "coreMoM",
+            "label": "الأساسي المتوقع"
+          }
+        ],
+        "primary": "coreMoM"
+      },
+      "moveMultiplier": 1.0,
+      "typicalMovePct": 1.0,
+      "scenarios": [
+        {
+          "name": "أعلى من المتوقع",
+          "note": "يعزز رهانات تشديد جديد في الاجتماع القادم",
+          "dir": -1,
+          "strength": 3
+        },
+        {
+          "name": "مطابق للتوقعات",
+          "note": "حركة محدودة والتركيز يعود للدولار",
+          "dir": 0,
+          "strength": 1
+        },
+        {
+          "name": "أقل من المتوقع",
+          "note": "يخفف الضغط وقد يدعم ارتداد الذهب",
+          "dir": 1,
+          "strength": 3
+        }
+      ],
+      "note": "أول قراءة للتضخم بعد قرار الفائدة الأخير، وستحدد اتجاه التوقعات قبل اجتماع {nextFomcMonth}."
+    },
+    "minutes": {
+      "category": "fed",
+      "impact": 2,
+      "title": "محضر اجتماع الفيدرالي · {meetingMonth}",
+      "short": "محضر اجتماع الفيدرالي",
+      "topic": "الفيدرالي",
+      "widget": {
+        "label": "محضر الفيدرالي",
+        "tag": "المحضر",
+        "expected": [],
+        "primary": null
+      },
+      "moveMultiplier": 0.5,
+      "typicalMovePct": 0.7,
+      "scenarios": [
+        {
+          "name": "نبرة متشددة",
+          "note": "تأكيد مسار التشديد يضغط على الذهب",
+          "dir": -1,
+          "strength": 2
+        },
+        {
+          "name": "انقسام واضح",
+          "note": "تذبذب أعلى في الاتجاهين",
+          "dir": 0,
+          "strength": 1
+        },
+        {
+          "name": "ميل للتريث",
+          "note": "دعم للذهب والفضة",
+          "dir": 1,
+          "strength": 2
+        }
+      ],
+      "note": "يوضح المحضر مدى اقتناع الأعضاء بمسار الفائدة المتوقع، وأي تردد فيه قد يغيّر التوقعات."
+    },
+    "fomc": {
+      "category": "fed",
+      "impact": 3,
+      "title": "اجتماع الفيدرالي · قرار الفائدة",
+      "short": "قرار الفيدرالي",
+      "topic": "الفائدة",
+      "widget": {
+        "label": "قرار الفيدرالي",
+        "tag": "الفيدرالي",
+        "expected": [
+          {
+            "field": "decision",
+            "label": "المتوقع"
+          }
+        ],
+        "primary": "decision"
+      },
+      "moveMultiplier": 1.6,
+      "typicalMovePct": 1.5,
+      "scenarios": {
+        "hiking": [
+          {
+            "name": "رفع ربع نقطة",
+            "note": "ضغط هبوطي جديد على الذهب",
+            "dir": -1,
+            "strength": 3
+          },
+          {
+            "name": "تثبيت الفائدة",
+            "note": "ارتياح نسبي وارتداد محتمل",
+            "dir": 1,
+            "strength": 2
+          },
+          {
+            "name": "تلميح بنهاية الرفع",
+            "note": "دعم صعودي أقوى للمعادن",
+            "dir": 1,
+            "strength": 3
+          }
+        ],
+        "cutting": [
+          {
+            "name": "خفض ربع نقطة",
+            "note": "دعم صعودي للذهب",
+            "dir": 1,
+            "strength": 3
+          },
+          {
+            "name": "تثبيت الفائدة",
+            "note": "خيبة أمل نسبية وضغط محتمل",
+            "dir": -1,
+            "strength": 2
+          },
+          {
+            "name": "تلميح بنهاية الخفض",
+            "note": "ضغط هبوطي أقوى على المعادن",
+            "dir": -1,
+            "strength": 3
+          }
+        ],
+        "holding": [
+          {
+            "name": "رفع ربع نقطة",
+            "note": "مفاجأة متشددة تضغط على الذهب",
+            "dir": -1,
+            "strength": 3
+          },
+          {
+            "name": "تثبيت الفائدة",
+            "note": "حركة محدودة غالباً",
+            "dir": 0,
+            "strength": 1
+          },
+          {
+            "name": "خفض ربع نقطة",
+            "note": "دعم صعودي للمعادن",
+            "dir": 1,
+            "strength": 3
+          }
+        ]
+      },
+      "note": "يحدد القرار وتوجيهات الفيدرالي مسار الفائدة في الأشهر القادمة."
+    }
+  },
+  "radar": {
+    "event": "cpi",
+    "measure": "التضخم الأساسي الشهري",
+    "measureShort": "التضخم الأساسي",
+    "tag": "CPI",
+    "span": 2,
+    "defaultOffset": 1,
+    "step": 0.1,
+    "maxAbs": 2.4,
+    "coefs": [
+      {
+        "name": "الذهب",
+        "perStep": -0.6
+      },
+      {
+        "name": "الفضة",
+        "perStep": -1.1
+      },
+      {
+        "name": "البنوك السعودية",
+        "perStep": 0.4
+      },
+      {
+        "name": "الدولار",
+        "perStep": 0.3
+      }
+    ],
+    "basis": "متوسط حركة الساعة الأولى بعد مفاجآت مماثلة في السنوات الماضية"
+  }
+}
