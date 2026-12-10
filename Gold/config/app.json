@@ -1,0 +1,38 @@
+{
+  "$comment": "إعدادات التطبيق العامة. كل القيم هنا قابلة للتعديل دون تغيير الكود.",
+  "timezone": "Asia/Riyadh",
+  "usdSar": 3.75,
+  "refresh": {
+    "spotSeconds": 20,
+    "intradayMinutes": 15,
+    "dailyHistoryHours": 6,
+    "macroHours": 6,
+    "stocksMinutes": 5,
+    "eventsHours": 6,
+    "cotHours": 24,
+    "alertsCheckSeconds": 60
+  },
+  "sessions": {
+    "sa": { "name": "تداول السعودية", "open": "10:00", "close": "15:00", "tz": "Asia/Riyadh", "days": [0, 1, 2, 3, 4], "indexName": "تاسي" },
+    "us": { "name": "السوق الأمريكية", "open": "09:30", "close": "16:00", "tz": "America/New_York", "days": [1, 2, 3, 4, 5] }
+  },
+  "paper": { "virtualCapital": 100000 },
+  "levels": {
+    "gold": { "step": 10, "roundStep": 50, "tolPct": 0.9, "lookbackDays": 160, "pivotWindow": 3, "minGapPct": 0.4 },
+    "silver": { "step": 0.25, "roundStep": 1, "tolPct": 1.4, "lookbackDays": 160, "pivotWindow": 3, "minGapPct": 0.6 }
+  },
+  "alerts": {
+    "spikePct": 1,
+    "spikeWindowMinutes": 60,
+    "beforeEventMinutes": 60,
+    "morningTime": "08:00",
+    "picksLeadMinutes": 30
+  },
+  "chart": {
+    "hourPoints": 13,
+    "dayPoints": 24,
+    "weekPoints": 7,
+    "monthPoints": 17,
+    "yearPoints": 13
+  }
+}
