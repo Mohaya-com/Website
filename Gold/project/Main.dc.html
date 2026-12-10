@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معيار — الأسعار الحية</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050504}
+a{color:#E2BE6A;text-decoration:none}a:hover{color:#F0D58F}
+button{font-family:inherit;cursor:pointer}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(116,212,166,.55)}70%{box-shadow:0 0 0 7px rgba(116,212,166,0)}100%{box-shadow:0 0 0 0 rgba(116,212,166,0)}}
+@keyframes glow{0%,100%{opacity:.25}50%{opacity:.8}}
+.live{animation:pulse 2s infinite}
+.halo{animation:glow 2.4s ease-in-out infinite}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0907; color: #F3EEE3; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden; position: relative">
+
+<header style="display: flex; align-items: center; justify-content: space-between; padding: 20px 20px 8px">
+<div style="display: flex; align-items: center; gap: 10px">
+<svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="0.5" y="0.5" width="33" height="33" rx="11" fill="#15120C" stroke="rgba(226,190,106,.3)"></rect><path d="M11 13h12l4 7H7z" fill="none" stroke="#E2BE6A" stroke-width="1.4" stroke-linejoin="round"></path><path d="M7 20h20l-1.6 3.4H8.6z" fill="#E2BE6A"></path></svg>
+<div>
+<div style="font-family: 'Reem Kufi', serif; font-size: 24px; font-weight: 600; color: #E2BE6A; line-height: 1">معيار</div>
+<div style="font-size: 11px; color: #A39C8E; margin-top: 4px">الخميس 10 ديسمبر · 00:00 الرياض</div>
+</div>
+</div>
+<a href="Alerts.dc.html" aria-label="التنبيهات" style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 14px; border: 1px solid rgba(226,190,106,.2); background: #13110D; display: flex; align-items: center; justify-content: center; position: relative">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>
+<span style="position: absolute; top: 10px; left: 11px; width: 7px; height: 7px; border-radius: 50%; background: #F2925F; border: 2px solid #13110D"></span>
+</a>
+</header>
+
+<main class="scroll" style="flex: 1; overflow-y: auto; padding: 8px 20px 28px">
+
+<div style="display: flex; align-items: center; justify-content: space-between">
+<div role="group" aria-label="المعدن" style="display: flex; gap: 4px; padding: 4px; border-radius: 16px; background: #13110D; border: 1px solid rgba(226,190,106,.12)">
+<button onClick="{{pickGold}}" aria-pressed="{{isGold}}" style="width: 78px; height: 40px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 700; background: {{goldBg}}; color: {{goldFg}}">ذهب</button>
+<button onClick="{{pickSilver}}" aria-pressed="{{isSilver}}" style="width: 78px; height: 40px; border: 0; border-radius: 12px; font-size: 14px; font-weight: 700; background: {{silverBg}}; color: {{silverFg}}">فضة</button>
+</div>
+<div style="text-align: left">
+<div style="font-size: 11px; color: #A39C8E">نسبة الذهب إلى الفضة</div>
+<div style="font-size: 16px; font-weight: 600; margin-top: 2px; font-variant-numeric: tabular-nums">{{ratio}}</div>
+</div>
+</div>
+
+<section style="margin-top: 22px">
+<div style="display: flex; align-items: center; gap: 8px; font-size: 12px; color: #A39C8E">
+<span class="live" style="width: 7px; height: 7px; border-radius: 50%; background: #74D4A6; flex-shrink: 0"></span>
+<span>مباشر · {{metalName}} · السعر الفوري للأونصة</span>
+</div>
+<div dir="ltr" style="text-align: right; font-size: 52px; font-weight: 300; letter-spacing: -1.5px; line-height: 1.1; margin-top: 8px; font-variant-numeric: tabular-nums"><span style="font-size: 24px; color: {{accent}}; vertical-align: 20px; margin-right: 6px; letter-spacing: 0">$</span>{{priceInt}}<span style="color: #8C8577; font-size: 30px">.{{priceDec}}</span></div>
+<div style="display: flex; align-items: center; gap: 10px; margin-top: 8px">
+<span dir="ltr" style="padding: 5px 11px; border-radius: 999px; font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; background: {{chgBg}}; color: {{chgColor}}">{{chgAbs}} ({{chgPct}})</span>
+<span style="font-size: 12px; color: #A39C8E">{{tfLabel}}</span>
+</div>
+<div style="display: flex; align-items: center; gap: 6px; margin-top: 10px; font-size: 11px; color: #8C8577"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7v5l3 2"></path></svg>المصدر: السعر الفوري العالمي · آخر تحديث 00:00 · لحظي</div>
+</section>
+
+<a href="Events.dc.html" style="margin-top: 18px; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #15120C; border: 1px solid rgba(226,190,106,.22)">
+<span style="width: 38px; height: 38px; border-radius: 12px; background: rgba(226,190,106,.12); display: flex; align-items: center; justify-content: center; flex-shrink: 0">
+<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9.5 12 4l9 5.5"></path><path d="M5.5 10.5v7M10 10.5v7M14 10.5v7M18.5 10.5v7"></path><path d="M3 20h18"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 13px; color: #F3EEE3; font-weight: 600">الفيدرالي رفع الفائدة إلى 4.00–4.25%</span>
+<span style="display: block; font-size: 12px; color: #A39C8E; margin-top: 2px">الذهب هبط 1.6% خلال دقائق من القرار</span>
+</span>
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 6l-6 6 6 6"></path></svg>
+</a>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px">
+<a href="Forecast.dc.html" style="padding: 11px 6px; border-radius: 14px; background: #13110D; border: 1px solid rgba(243,238,227,.08); display: flex; flex-direction: column; align-items: center; gap: 6px; color: #F3EEE3; font-size: 12px; font-weight: 600; text-align: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18c4-1 5-8 9-8"></path><path d="M12 10c3 0 5-3 9-5" stroke-dasharray="2 2.6"></path><circle cx="12" cy="10" r="1.6" fill="#E2BE6A"></circle></svg><span>التنبؤ والإشارة</span></a>
+<a href="Opportunities.dc.html" style="padding: 11px 6px; border-radius: 14px; background: #13110D; border: 1px solid rgba(243,238,227,.08); display: flex; flex-direction: column; align-items: center; gap: 6px; color: #F3EEE3; font-size: 12px; font-weight: 600; text-align: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="#E2BE6A"></circle></svg><span>مناطق الدخول</span></a>
+<a href="TrackRecord.dc.html" style="padding: 11px 6px; border-radius: 14px; background: #13110D; border: 1px solid rgba(243,238,227,.08); display: flex; flex-direction: column; align-items: center; gap: 6px; color: #F3EEE3; font-size: 12px; font-weight: 600; text-align: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16M4 12h16M4 19h10"></path><path d="M17 17l2 2 3-4"></path></svg><span>سجل الأداء</span></a>
+</div>
+
+<div dir="ltr" style="margin-top: 14px; position: relative; padding-top: 30px">
+<div style="position: absolute; top: 2px; left: {{evLeft}}px; opacity: {{evOpacity}}; padding: 3px 9px; border-radius: 8px; background: rgba(242,146,95,.14); border: 1px solid rgba(242,146,95,.4); color: #F2925F; font-size: 11px; font-weight: 600; white-space: nowrap" dir="rtl">قرار الفيدرالي</div>
+<div style="position: absolute; left: 0; top: {{resTop}}px; opacity: {{resOp}}; padding: 0 5px; border-radius: 5px; background: #0A0907; color: #F2925F; font-size: 10px; font-weight: 600" dir="rtl">مقاومة {{resTxt}}</div>
+<div style="position: absolute; left: 0; top: {{supTop}}px; opacity: {{supOp}}; padding: 0 5px; border-radius: 5px; background: #0A0907; color: #74D4A6; font-size: 10px; font-weight: 600" dir="rtl">دعم {{supTxt}}</div>
+<svg width="350" height="160" viewBox="0 0 350 160" style="display: block; overflow: visible" role="img" aria-label="الرسم البياني للسعر">
+<defs><linearGradient id="fillG" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="{{accent}}" stop-opacity="0.3"></stop><stop offset="100%" stop-color="{{accent}}" stop-opacity="0"></stop></linearGradient></defs>
+<line x1="0" y1="20" x2="350" y2="20" stroke="rgba(243,238,227,.07)" stroke-dasharray="2 5"></line>
+<line x1="0" y1="66" x2="350" y2="66" stroke="rgba(243,238,227,.07)" stroke-dasharray="2 5"></line>
+<line x1="0" y1="112" x2="350" y2="112" stroke="rgba(243,238,227,.07)" stroke-dasharray="2 5"></line>
+<line x1="0" y1="{{resY}}" x2="350" y2="{{resY}}" stroke="#F2925F" stroke-dasharray="6 4" opacity="{{resOp}}"></line>
+<line x1="0" y1="{{supY}}" x2="350" y2="{{supY}}" stroke="#74D4A6" stroke-dasharray="6 4" opacity="{{supOp}}"></line>
+<path d="{{areaPath}}" fill="url(#fillG)"></path>
+<path d="{{linePath}}" fill="none" stroke="{{accent}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></path>
+<line x1="{{evX}}" y1="-4" x2="{{evX}}" y2="160" stroke="#F2925F" stroke-dasharray="3 3" opacity="{{evOpacity}}"></line>
+<circle cx="{{evX}}" cy="{{evY}}" r="4.5" fill="#0A0907" stroke="#F2925F" stroke-width="2" opacity="{{evOpacity}}"></circle>
+<circle class="halo" cx="{{endX}}" cy="{{endY}}" r="10" fill="{{accent}}"></circle>
+<circle cx="{{endX}}" cy="{{endY}}" r="4.5" fill="{{accent}}" stroke="#0A0907" stroke-width="2"></circle>
+</svg>
+<div style="display: flex; justify-content: space-between; margin-top: 8px; font-size: 11px; color: #8C8577; font-variant-numeric: tabular-nums">
+<sc-for list="{{xLabels}}" as="x" hint-placeholder-count="5"><span>{{x}}</span></sc-for>
+</div>
+</div>
+
+<div role="group" aria-label="الفترة الزمنية" style="display: flex; gap: 4px; margin-top: 14px; padding: 4px; background: #13110D; border-radius: 14px; border: 1px solid rgba(226,190,106,.1)">
+<sc-for list="{{tfs}}" as="t" hint-placeholder-count="5">
+<button onClick="{{t.pick}}" aria-pressed="{{t.on}}" style="flex: 1; height: 40px; border: 0; border-radius: 10px; font-size: 13px; font-weight: {{t.weight}}; background: {{t.bg}}; color: {{t.fg}}">{{t.label}}</button>
+</sc-for>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 12px">
+<div style="padding: 11px 12px; border-radius: 14px; background: #13110D; border: 1px solid rgba(243,238,227,.06)">
+<div style="font-size: 11px; color: #A39C8E">الأعلى</div>
+<div dir="ltr" style="text-align: right; font-size: 14px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums">{{hi}}</div>
+</div>
+<div style="padding: 11px 12px; border-radius: 14px; background: #13110D; border: 1px solid rgba(243,238,227,.06)">
+<div style="font-size: 11px; color: #A39C8E">الأدنى</div>
+<div dir="ltr" style="text-align: right; font-size: 14px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums">{{lo}}</div>
+</div>
+<div style="padding: 11px 12px; border-radius: 14px; background: #13110D; border: 1px solid rgba(243,238,227,.06)">
+<div style="font-size: 11px; color: #A39C8E">نطاق التذبذب</div>
+<div dir="ltr" style="text-align: right; font-size: 14px; font-weight: 600; margin-top: 4px; font-variant-numeric: tabular-nums">{{range}}</div>
+</div>
+</div>
+
+<div style="display: flex; align-items: center; justify-content: space-between; margin-top: 26px">
+<h2 style="margin: 0; font-family: 'Reem Kufi', serif; font-size: 19px; font-weight: 600">{{listTitle}}</h2>
+<div role="group" aria-label="العملة" style="display: flex; gap: 2px; padding: 3px; border-radius: 12px; background: #13110D; border: 1px solid rgba(226,190,106,.12)">
+<button onClick="{{pickSar}}" aria-pressed="{{isSar}}" style="min-width: 48px; height: 36px; border: 0; border-radius: 9px; font-size: 12px; font-weight: 600; background: {{sarBg}}; color: {{sarFg}}">ريال</button>
+<button onClick="{{pickUsd}}" aria-pressed="{{isUsd}}" style="min-width: 48px; height: 36px; border: 0; border-radius: 9px; font-size: 12px; font-weight: 600; background: {{usdBg}}; color: {{usdFg}}">دولار</button>
+</div>
+</div>
+
+<div style="margin-top: 12px; border-radius: 18px; background: #13110D; border: 1px solid rgba(226,190,106,.12); overflow: hidden">
+<sc-for list="{{rows}}" as="r" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 13px 16px; border-top: {{r.border}}">
+<div style="width: 44px; height: 44px; box-sizing: border-box; border-radius: 13px; border: 1px solid {{accentSoft}}; background: {{accentTint}}; display: flex; align-items: center; justify-content: center; font-family: 'Reem Kufi', serif; font-size: 14px; font-weight: 600; color: {{accent}}">{{r.badge}}</div>
+<div style="flex: 1; min-width: 0">
+<div style="font-size: 14px; font-weight: 600">{{r.label}}</div>
+<div style="height: 3px; border-radius: 3px; background: rgba(243,238,227,.08); margin-top: 8px; overflow: hidden"><div style="height: 100%; width: {{r.bar}}%; background: {{accent}}; border-radius: 3px"></div></div>
+</div>
+<div style="text-align: left; min-width: 92px">
+<div dir="ltr" style="font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums">{{r.price}}</div>
+<div style="font-size: 11px; color: #8C8577; margin-top: 2px">{{r.unit}}</div>
+</div>
+</div>
+</sc-for>
+</div>
+<p style="margin: 12px 4px 0; font-size: 11px; line-height: 1.7; color: #8C8577">سعر السوق قبل المصنعية والضريبة · سعر الصرف 3.75 ريال للدولار</p>
+
+</main>
+
+<nav aria-label="التنقل الرئيسي" style="flex-shrink: 0; display: flex; justify-content: space-around; padding: 8px 6px 22px; background: #0D0C09; border-top: 1px solid rgba(226,190,106,.12)">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #E2BE6A; font-size: 11px; font-weight: 700">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"></path><path d="M15 7h5v5"></path></svg>
+<span>الأسعار</span>
+</a>
+<a href="Stocks.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v17M17 3.5v17"></path><rect x="4.5" y="8" width="5" height="7.5" rx="1.2"></rect><rect x="14.5" y="6" width="5" height="9" rx="1.2"></rect></svg>
+<span>الأسهم</span>
+</a>
+<a href="Opportunities.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor"></circle></svg>
+<span>الفرص</span>
+</a>
+<a href="Portfolio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13.5" rx="3"></rect><path d="M3 10.5h18M7 6V4.5h10V6"></path><circle cx="16.5" cy="15" r="1.2" fill="currentColor"></circle></svg>
+<span>المحفظة</span>
+</a>
+<a href="Assistant.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-6 4.5z"></path><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="currentColor"></path></svg>
+<span>اسأل معيار</span>
+</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"gold":{"editor":"color","default":"#E2BE6A","options":["#E2BE6A","#D4AF37","#F0CF85"],"section":"الهوية"},"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const metal = s.metal || 'gold';
+    const tf = s.tf || 'hour';
+    const cur = s.cur || 'SAR';
+    const gold = this.props.gold ?? '#E2BE6A';
+    const silver = '#C8CDD4';
+    const accent = metal === 'gold' ? gold : silver;
+    const D = {
+      gold: {
+        hour: { v: [3786,3788,3785,3787,3784,3786,3752,3731,3724,3730,3727,3722,3724], x: ['21:30','21:45','22:00','22:15','22:30'], ev: 6 },
+        day: { v: [3757,3760,3765,3771,3779,3777,3780,3778,3782,3779,3784,3781,3785,3783,3786,3784,3787,3785,3786,3784,3786,3786,3729,3724], x: ['01:00','07:00','13:00','19:00','00:00'], ev: 21 },
+        week: { v: [3667,3679,3670,3712,3757,3786,3724], x: ['2 ديس','4 ديس','6 ديس','8 ديس','10 ديس'], ev: 5 },
+        month: { v: [3810,3772,3745,3701,3668,3640,3590,3530,3579,3605,3628,3647,3667,3679,3712,3757,3724], x: ['10 نوف','17 نوف','24 نوف','1 ديس','10 ديس'], ev: 15 },
+        year: { v: [4300,4950,4700,4520,4380,4250,4100,4020,3950,3880,3876,3628,3724], x: ['ديس 25','مارس','يونيو','سبتمبر','ديس 26'], ev: -1 }
+      },
+      silver: {
+        hour: { v: [45.58,45.61,45.57,45.6,45.56,45.59,45.21,45.02,44.96,45.08,45.04,45,45.06], x: ['21:30','21:45','22:00','22:15','22:30'], ev: 6 },
+        day: { v: [44.96,45.02,45.1,45.18,45.3,45.26,45.35,45.31,45.42,45.38,45.47,45.44,45.52,45.49,45.58,45.55,45.61,45.57,45.6,45.56,45.59,45.59,45.12,45.06], x: ['01:00','07:00','13:00','19:00','00:00'], ev: 21 },
+        week: { v: [44.52,46.18,44.45,44.9,45.2,45.59,45.06], x: ['2 ديس','4 ديس','6 ديس','8 ديس','10 ديس'], ev: 5 },
+        month: { v: [48.9,47.6,46.4,45.1,43.8,42.9,42,41.6,42.27,42.9,43,43.83,44.52,46.18,44.45,45.59,45.06], x: ['10 نوف','17 نوف','24 نوف','1 ديس','10 ديس'], ev: 15 },
+        year: { v: [71,103,88,79,72,66,61,57,54,50,49,43,45.06], x: ['ديس 25','مارس','يونيو','سبتمبر','ديس 26'], ev: -1 }
+      }
+    };
+    const set = D[metal][tf];
+    const v = set.v;
+    const W = 350, H = 160, pt = 14, pb = 14;
+    const max = Math.max.apply(null, v), min = Math.min.apply(null, v), span = (max - min) || 1;
+    const pts = v.map((y, i) => [i * W / (v.length - 1), pt + (max - y) / span * (H - pt - pb)]);
+    const f = (n) => n.toFixed(1);
+    let d = 'M' + f(pts[0][0]) + ',' + f(pts[0][1]);
+    for (let i = 0; i < pts.length - 1; i++) {
+      const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+      const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+      const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+      d += ' C' + f(c1x) + ',' + f(c1y) + ' ' + f(c2x) + ',' + f(c2y) + ' ' + f(p2[0]) + ',' + f(p2[1]);
+    }
+    const area = d + ' L' + W + ',' + H + ' L0,' + H + ' Z';
+    const fmt = (n, k) => n.toLocaleString('en-US', { minimumFractionDigits: k, maximumFractionDigits: k });
+    const last = v[v.length - 1], first = v[0];
+    const chg = last - first, pct = chg / first * 100;
+    const up = chg >= 0;
+    const sign = up ? '+' : '−';
+    const parts = fmt(last, 2).split('.');
+    const evOn = set.ev >= 0;
+    const ev = evOn ? pts[set.ev] : [0, 0];
+    const tfDefs = [['hour', 'ساعة', 'آخر ساعة · حول قرار الفيدرالي'], ['day', 'يوم', 'آخر 24 ساعة'], ['week', 'أسبوع', 'آخر 7 أيام'], ['month', 'شهر', 'آخر 30 يوماً'], ['year', 'سنة', 'آخر 12 شهراً']];
+    const tfs = tfDefs.map((t) => ({
+      label: t[1], on: t[0] === tf,
+      pick: () => this.setState({ tf: t[0] }),
+      bg: t[0] === tf ? accent : 'transparent',
+      fg: t[0] === tf ? '#0A0907' : '#A39C8E',
+      weight: t[0] === tf ? 700 : 500
+    }));
+    const tfLabel = tfDefs.find((t) => t[0] === tf)[2];
+    const lastOf = (m) => D[m].day.v[D[m].day.v.length - 1];
+    const ratio = (lastOf('gold') / lastOf('silver')).toFixed(1);
+    const gram = last * 3.75 / 31.1035;
+    const k = cur === 'SAR' ? 1 : 1 / 3.75;
+    const curTag = cur === 'SAR' ? ' ر.س' : '';
+    const pre = cur === 'SAR' ? '' : '$';
+    const rowsDef = metal === 'gold'
+      ? [['24', 'ذهب عيار 24', gram, 100, 'للغرام'], ['22', 'ذهب عيار 22', gram * 22 / 24, 91.7, 'للغرام'], ['21', 'ذهب عيار 21', gram * 21 / 24, 87.5, 'للغرام'], ['18', 'ذهب عيار 18', gram * 0.75, 75, 'للغرام']]
+      : [['999', 'فضة نقاء 999', gram * 0.999, 99.9, 'للغرام'], ['925', 'فضة إسترليني 925', gram * 0.925, 92.5, 'للغرام'], ['1oz', 'أونصة فضة 999', last * 3.75 * 0.999, 99.9, 'للأونصة'], ['1kg', 'سبيكة 1 كغ', gram * 1000 * 0.999, 99.9, 'للسبيكة']];
+    const rows = rowsDef.map((r, i) => ({
+      badge: r[0], label: r[1], bar: r[3], unit: r[4],
+      price: pre + fmt(r[2] * k, r[2] * k > 1000 ? 0 : 2) + curTag,
+      border: i === 0 ? '0' : '1px solid rgba(243,238,227,.06)'
+    }));
+    const LV = metal === 'gold' ? [3800, 3650] : [47, 44];
+    const yOf = (val) => pt + (max - val) / span * (H - pt - pb);
+    const inR = (val) => val <= max + span * 0.02 && val >= min - span * 0.02;
+    const lvFmt = (val) => (metal === 'gold' ? val.toLocaleString('en-US') : val.toFixed(2));
+    const isGold = metal === 'gold';
+    return {
+      accent,
+      accentSoft: isGold ? 'rgba(226,190,106,.32)' : 'rgba(200,205,212,.32)',
+      accentTint: isGold ? 'rgba(226,190,106,.07)' : 'rgba(200,205,212,.07)',
+      isGold, isSilver: !isGold,
+      pickGold: () => this.setState({ metal: 'gold' }),
+      pickSilver: () => this.setState({ metal: 'silver' }),
+      goldBg: isGold ? gold : 'transparent', goldFg: isGold ? '#0A0907' : '#A39C8E',
+      silverBg: isGold ? 'transparent' : silver, silverFg: isGold ? '#A39C8E' : '#0A0907',
+      metalName: isGold ? 'الذهب' : 'الفضة',
+      ratio,
+      priceInt: parts[0], priceDec: parts[1],
+      chgAbs: sign + fmt(Math.abs(chg), 2), chgPct: sign + Math.abs(pct).toFixed(2) + '%',
+      chgBg: up ? 'rgba(116,212,166,.13)' : 'rgba(242,146,95,.13)',
+      chgColor: up ? '#74D4A6' : '#F2925F',
+      tfLabel,
+      linePath: d, areaPath: area,
+      endX: f(pts[pts.length - 1][0]), endY: f(pts[pts.length - 1][1]),
+      evX: f(ev[0]), evY: f(ev[1]), evOpacity: evOn ? 1 : 0,
+      evLeft: Math.max(0, Math.min(262, ev[0] - 44)),
+      xLabels: set.x,
+      tfs,
+      hi: fmt(max, 2), lo: fmt(min, 2), range: ((max - min) / min * 100).toFixed(2) + '%',
+      listTitle: isGold ? 'أسعار الذهب اليوم' : 'أسعار الفضة اليوم',
+      isSar: cur === 'SAR', isUsd: cur !== 'SAR',
+      pickSar: () => this.setState({ cur: 'SAR' }),
+      pickUsd: () => this.setState({ cur: 'USD' }),
+      sarBg: cur === 'SAR' ? '#2A241A' : 'transparent', sarFg: cur === 'SAR' ? '#F3EEE3' : '#A39C8E',
+      usdBg: cur !== 'SAR' ? '#2A241A' : 'transparent', usdFg: cur !== 'SAR' ? '#F3EEE3' : '#A39C8E',
+      rows,
+      resY: f(yOf(LV[0])), resOp: inR(LV[0]) ? 0.9 : 0, resTop: Math.round(30 + yOf(LV[0]) - 15), resTxt: lvFmt(LV[0]),
+      supY: f(yOf(LV[1])), supOp: inR(LV[1]) ? 0.9 : 0, supTop: Math.round(30 + yOf(LV[1]) + 3), supTxt: lvFmt(LV[1])
+    };
+  }
+}
+</script>
+</body>
+</html>

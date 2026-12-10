@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>معيار — التنبيهات</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#050504}
+a{color:#E2BE6A;text-decoration:none}a:hover{color:#F0D58F}
+button,input{font-family:inherit}button{cursor:pointer}
+.scroll{scrollbar-width:none}.scroll::-webkit-scrollbar{display:none}
+input::-webkit-outer-spin-button,input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+input[type=number]{-moz-appearance:textfield}
+input:focus{outline:2px solid #E2BE6A;outline-offset:1px}
+</style>
+</helmet>
+<div dir="rtl" style="width: 390px; height: 844px; box-sizing: border-box; background: #0A0907; color: #F3EEE3; font-family: 'IBM Plex Sans Arabic', system-ui, sans-serif; display: flex; flex-direction: column; overflow: hidden">
+
+<header style="padding: 18px 20px 6px; display: flex; align-items: center; gap: 12px">
+<a href="Main.dc.html" aria-label="رجوع" style="width: 44px; height: 44px; box-sizing: border-box; flex-shrink: 0; border-radius: 14px; border: 1px solid rgba(226,190,106,.2); background: #13110D; display: flex; align-items: center; justify-content: center"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 6l6 6-6 6"></path></svg></a>
+<div>
+<h1 style="margin: 0; font-family: 'Reem Kufi', serif; font-size: 26px; font-weight: 600; line-height: 1.2">التنبيهات</h1>
+<p style="margin: 4px 0 0; font-size: 12px; color: #A39C8E">{{activeCount}} تنبيهات نشطة · الذهب الآن $3,724 · الفضة $45.06</p>
+</div>
+</header>
+
+<main class="scroll" style="flex: 1; overflow-y: auto; padding: 10px 20px 28px">
+
+<section style="padding: 16px; border-radius: 22px; background: #15120C; border: 1px solid rgba(226,190,106,.26)">
+<h2 style="margin: 0; font-size: 15px; font-weight: 700">تنبيه سعري جديد</h2>
+<div style="display: flex; gap: 8px; margin-top: 12px">
+<div role="group" aria-label="المعدن" style="flex: 1; display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #0A0907; border: 1px solid rgba(243,238,227,.08)">
+<button onClick="{{fGold}}" aria-pressed="{{isFGold}}" style="flex: 1; height: 38px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 700; background: {{fGoldBg}}; color: {{fGoldFg}}">ذهب</button>
+<button onClick="{{fSilver}}" aria-pressed="{{isFSilver}}" style="flex: 1; height: 38px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 700; background: {{fSilverBg}}; color: {{fSilverFg}}">فضة</button>
+</div>
+<div role="group" aria-label="الاتجاه" style="flex: 1.25; display: flex; gap: 3px; padding: 3px; border-radius: 12px; background: #0A0907; border: 1px solid rgba(243,238,227,.08)">
+<button onClick="{{fUp}}" aria-pressed="{{isUp}}" style="flex: 1; height: 38px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 700; background: {{upBg}}; color: {{upFg}}">فوق</button>
+<button onClick="{{fDown}}" aria-pressed="{{isDown}}" style="flex: 1; height: 38px; border: 0; border-radius: 9px; font-size: 13px; font-weight: 700; background: {{downBg}}; color: {{downFg}}">تحت</button>
+</div>
+</div>
+<label for="target" style="display: block; margin-top: 14px; font-size: 12px; color: #A39C8E">السعر المستهدف · دولار للأونصة</label>
+<div style="display: flex; gap: 8px; margin-top: 6px">
+<input id="target" type="number" step="0.01" value="{{draft}}" onChange="{{onDraft}}" placeholder="{{placeholder}}" dir="ltr" style="flex: 1; min-width: 0; height: 48px; box-sizing: border-box; padding: 0 14px; border-radius: 13px; border: 1px solid rgba(226,190,106,.28); background: #0A0907; color: #F3EEE3; font-size: 18px; font-weight: 600; text-align: left; font-variant-numeric: tabular-nums">
+<button onClick="{{add}}" style="height: 48px; padding: 0 18px; border: 0; border-radius: 13px; background: #E2BE6A; color: #0A0907; font-size: 14px; font-weight: 700; white-space: nowrap">إضافة</button>
+</div>
+<div style="display: flex; gap: 6px; margin-top: 10px">
+<sc-for list="{{quick}}" as="q" hint-placeholder-count="4">
+<button onClick="{{q.pick}}" style="flex: 1; height: 36px; border-radius: 10px; border: 1px solid rgba(243,238,227,.1); background: transparent; color: {{q.color}}; font-size: 12.5px; font-weight: 600" dir="ltr">{{q.label}}</button>
+</sc-for>
+</div>
+<sc-if value="{{hasMsg}}" hint-placeholder-val="{{ false }}">
+<div style="margin-top: 10px; font-size: 12px; color: {{msgColor}}">{{msg}}</div>
+</sc-if>
+</section>
+
+<h3 style="margin: 24px 2px 0; font-size: 13px; font-weight: 600; color: #A39C8E">تنبيهات الأسعار</h3>
+<div style="margin-top: 10px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.06); overflow: hidden">
+<sc-for list="{{alerts}}" as="a" hint-placeholder-count="3">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: {{a.border}}; opacity: {{a.dim}}">
+<span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: 1px solid {{a.ring}}; color: {{a.tone}}">
+<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="transform: rotate({{a.rot}}deg)" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 14px; font-weight: 600">{{a.title}}</span>
+<span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 2px">{{a.sub}}</span>
+</span>
+<button onClick="{{a.flip}}" role="switch" aria-checked="{{a.on}}" aria-label="{{a.aria}}" style="width: 52px; height: 44px; flex-shrink: 0; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+<span style="width: 46px; height: 28px; box-sizing: border-box; border-radius: 999px; padding: 3px; display: flex; background: {{a.track}}; transition: background .2s">
+<span style="width: 22px; height: 22px; border-radius: 50%; background: {{a.knob}}; transform: translateX({{a.knobX}}px); transition: transform .2s"></span>
+</span>
+</button>
+<button onClick="{{a.remove}}" aria-label="{{a.delAria}}" style="width: 36px; height: 44px; flex-shrink: 0; border: 0; background: transparent; color: #8C8577; display: flex; align-items: center; justify-content: center">
+<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13"></path></svg>
+</button>
+</div>
+</sc-for>
+<sc-if value="{{empty}}" hint-placeholder-val="{{ false }}">
+<div style="padding: 22px 16px; text-align: center; font-size: 13px; color: #A39C8E">لا توجد تنبيهات سعرية · أضف أول تنبيه من الأعلى</div>
+</sc-if>
+</div>
+
+<h3 style="margin: 24px 2px 0; font-size: 13px; font-weight: 600; color: #A39C8E">تنبيهات الأحداث</h3>
+<div style="margin-top: 10px; border-radius: 18px; background: #13110D; border: 1px solid rgba(243,238,227,.06); overflow: hidden">
+<sc-for list="{{evs}}" as="e" hint-placeholder-count="4">
+<div style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-top: {{e.border}}">
+<span style="width: 38px; height: 38px; flex-shrink: 0; border-radius: 11px; background: rgba(226,190,106,.1); display: flex; align-items: center; justify-content: center">
+<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#E2BE6A" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="{{e.icon}}"></path></svg>
+</span>
+<span style="flex: 1; min-width: 0">
+<span style="display: block; font-size: 14px; font-weight: 600">{{e.title}}</span>
+<span style="display: block; font-size: 11.5px; color: #A39C8E; margin-top: 2px">{{e.sub}}</span>
+</span>
+<button onClick="{{e.flip}}" role="switch" aria-checked="{{e.on}}" aria-label="{{e.title}}" style="width: 52px; height: 44px; flex-shrink: 0; border: 0; padding: 0; background: transparent; display: flex; align-items: center; justify-content: center">
+<span style="width: 46px; height: 28px; box-sizing: border-box; border-radius: 999px; padding: 3px; display: flex; background: {{e.track}}; transition: background .2s">
+<span style="width: 22px; height: 22px; border-radius: 50%; background: {{e.knob}}; transform: translateX({{e.knobX}}px); transition: transform .2s"></span>
+</span>
+</button>
+</div>
+</sc-for>
+</div>
+<p style="margin: 14px 4px 0; font-size: 11px; line-height: 1.7; color: #8C8577">تصلك التنبيهات كإشعار فوري على الجوال، ويمكن إيقافها مؤقتاً في أي وقت.</p>
+
+</main>
+
+<nav aria-label="التنقل الرئيسي" style="flex-shrink: 0; display: flex; justify-content: space-around; padding: 8px 6px 22px; background: #0D0C09; border-top: 1px solid rgba(226,190,106,.12)">
+<a href="Main.dc.html" aria-current="page" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #E2BE6A; font-size: 11px; font-weight: 700">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 17l5-5 4 3 8-8"></path><path d="M15 7h5v5"></path></svg>
+<span>الأسعار</span>
+</a>
+<a href="Stocks.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 3.5v17M17 3.5v17"></path><rect x="4.5" y="8" width="5" height="7.5" rx="1.2"></rect><rect x="14.5" y="6" width="5" height="9" rx="1.2"></rect></svg>
+<span>الأسهم</span>
+</a>
+<a href="Opportunities.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><circle cx="12" cy="12" r="4.5"></circle><circle cx="12" cy="12" r="1.2" fill="currentColor"></circle></svg>
+<span>الفرص</span>
+</a>
+<a href="Portfolio.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="13.5" rx="3"></rect><path d="M3 10.5h18M7 6V4.5h10V6"></path><circle cx="16.5" cy="15" r="1.2" fill="currentColor"></circle></svg>
+<span>المحفظة</span>
+</a>
+<a href="Assistant.dc.html" style="display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 62px; min-height: 50px; color: #8C8577; font-size: 11px; font-weight: 500">
+<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5h16v10.5H10l-6 4.5z"></path><path d="M12 8.2l.9 1.9 1.9.9-1.9.9-.9 1.9-.9-1.9-1.9-.9 1.9-.9z" fill="currentColor"></path></svg>
+<span>اسأل معيار</span>
+</a>
+</nav>
+
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+  renderVals() {
+    const s = this.state || {};
+    const NOW = { gold: 3724, silver: 45.06 };
+    const alertsData = s.alerts || [
+      { id: 1, metal: 'gold', dir: 'up', price: 3800, on: true },
+      { id: 2, metal: 'gold', dir: 'down', price: 3650, on: true },
+      { id: 3, metal: 'silver', dir: 'up', price: 47, on: false }
+    ];
+    const evData = s.evs || { before: true, release: true, morning: false, spike: true, surprise: true, zone: true, picks: true, divs: false };
+    const fMetal = s.fMetal || 'gold';
+    const fDir = s.fDir || 'up';
+    const draft = s.draft === undefined ? '' : s.draft;
+    const fmt = (n, m) => n.toLocaleString('en-US', { minimumFractionDigits: m === 'gold' ? 0 : 2, maximumFractionDigits: m === 'gold' ? 0 : 2 });
+    const gold = '#E2BE6A', silver = '#C8CDD4';
+    const sw = (on) => ({ track: on ? gold : 'rgba(243,238,227,.14)', knob: on ? '#0A0907' : '#D9D2C3', knobX: on ? -18 : 0 });
+    const alerts = alertsData.map((a, i) => {
+      const cur = NOW[a.metal];
+      const dist = (a.price - cur) / cur * 100;
+      const name = a.metal === 'gold' ? 'الذهب' : 'الفضة';
+      return Object.assign({
+        title: name + (a.dir === 'up' ? ' فوق $' : ' تحت $') + fmt(a.price, a.metal),
+        sub: 'يبعد ' + (dist >= 0 ? '+' : '−') + Math.abs(dist).toFixed(1) + '% عن السعر الحالي',
+        on: a.on, dim: a.on ? 1 : 0.6,
+        tone: a.metal === 'gold' ? gold : silver,
+        ring: a.metal === 'gold' ? 'rgba(226,190,106,.4)' : 'rgba(200,205,212,.4)',
+        rot: a.dir === 'up' ? 0 : 180,
+        aria: 'تفعيل تنبيه ' + name,
+        delAria: 'حذف تنبيه ' + name + ' ' + fmt(a.price, a.metal),
+        border: i === 0 ? '0' : '1px solid rgba(243,238,227,.06)',
+        flip: () => this.setState({ alerts: alertsData.map((x) => (x.id === a.id ? Object.assign({}, x, { on: !x.on }) : x)) }),
+        remove: () => this.setState({ alerts: alertsData.filter((x) => x.id !== a.id) })
+      }, sw(a.on));
+    });
+    const EVD = [
+      ['before', 'قبل الحدث بساعة', 'للأحداث عالية التأثير فقط', 'M12 8v4l2.5 2.5M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18z'],
+      ['release', 'لحظة صدور النتيجة', 'مع الأثر الفوري على السعر', 'M13 3L5 13.5h6L10 21l8-10.5h-6z'],
+      ['spike', 'تحرّك حاد في السعر', 'عند تغيّر يتجاوز 1% خلال ساعة', 'M3 17l5-5 4 3 8-8M15 7h5v5'],
+      ['surprise', 'مفاجأة في البيانات', 'عند ابتعاد الرقم عن المتوقع بشكل كبير', 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 12l6-4'],
+      ['zone', 'دخول منطقة شراء أو بيع', 'مستويات الدعم والمقاومة في الفرص', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z'],
+      ['picks', 'قائمة الأسهم اليومية', 'قبل افتتاح تداول والسوق الأمريكية', 'M7 3.5v17M17 3.5v17M4.5 8h5v7.5h-5zM14.5 6h5v9h-5z'],
+      ['divs', 'إعلانات التوزيعات', 'لأسهم محفظتك وقائمة متابعتك', 'M12 3.5a8.5 8.5 0 1 0 0 17 8.5 8.5 0 0 0 0-17zM12 7v10M9.5 9.5c0-1 1-1.5 2.5-1.5s2.5.7 2.5 1.8c0 2.7-5 1.5-5 4.2 0 1 1 1.8 2.5 1.8s2.5-.6 2.5-1.6'],
+      ['morning', 'ملخص صباحي', 'كل يوم الساعة 8:00 صباحاً', 'M12 3v2M5.6 5.6l1.4 1.4M3 12h2M19 12h2M17 7l1.4-1.4M7 16a5 5 0 0 1 10 0M3 20h18']
+    ];
+    const evs = EVD.map((e, i) => Object.assign({
+      title: e[1], sub: e[2], icon: e[3], on: !!evData[e[0]],
+      border: i === 0 ? '0' : '1px solid rgba(243,238,227,.06)',
+      flip: () => this.setState({ evs: Object.assign({}, evData, { [e[0]]: !evData[e[0]] }) })
+    }, sw(!!evData[e[0]])));
+    const base = NOW[fMetal];
+    const quick = [-2, -1, 1, 2].map((p) => ({
+      label: (p > 0 ? '+' : '−') + Math.abs(p) + '%',
+      color: p > 0 ? '#74D4A6' : '#F2925F',
+      pick: () => this.setState({ draft: String(fMetal === 'gold' ? Math.round(base * (1 + p / 100)) : (base * (1 + p / 100)).toFixed(2)), fDir: p > 0 ? 'up' : 'down', msg: null })
+    }));
+    const add = () => {
+      const v = parseFloat(draft);
+      if (!isFinite(v) || v <= 0) { this.setState({ msg: 'أدخل سعراً صحيحاً بالدولار', msgOk: false }); return; }
+      const id = Date.now();
+      this.setState({ alerts: [{ id, metal: fMetal, dir: fDir, price: v, on: true }].concat(alertsData), draft: '', msg: 'تمت إضافة التنبيه وسيصلك إشعار فور تحققه', msgOk: true });
+    };
+    const seg = (on, metalTone) => ({ bg: on ? (metalTone || '#2A241A') : 'transparent', fg: on ? (metalTone ? '#0A0907' : '#F3EEE3') : '#A39C8E' });
+    const g = seg(fMetal === 'gold', gold), sv = seg(fMetal === 'silver', silver);
+    const u = seg(fDir === 'up'), dn = seg(fDir === 'down');
+    return {
+      activeCount: alertsData.filter((a) => a.on).length + Object.keys(evData).filter((k) => evData[k]).length,
+      fGold: () => this.setState({ fMetal: 'gold', draft: '', msg: null }),
+      fSilver: () => this.setState({ fMetal: 'silver', draft: '', msg: null }),
+      isFGold: fMetal === 'gold', isFSilver: fMetal === 'silver',
+      fGoldBg: g.bg, fGoldFg: g.fg, fSilverBg: sv.bg, fSilverFg: sv.fg,
+      fUp: () => this.setState({ fDir: 'up' }), fDown: () => this.setState({ fDir: 'down' }),
+      isUp: fDir === 'up', isDown: fDir === 'down',
+      upBg: u.bg, upFg: fDir === 'up' ? '#74D4A6' : '#A39C8E', downBg: dn.bg, downFg: fDir === 'down' ? '#F2925F' : '#A39C8E',
+      draft,
+      onDraft: (e) => this.setState({ draft: e.target.value, msg: null }),
+      placeholder: fmt(base, fMetal),
+      add, quick,
+      hasMsg: !!s.msg, msg: s.msg || '', msgColor: s.msgOk ? '#74D4A6' : '#F2925F',
+      alerts, empty: alerts.length === 0,
+      evs
+    };
+  }
+}
+</script>
+</body>
+</html>

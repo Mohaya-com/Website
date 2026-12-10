@@ -1,0 +1,119 @@
+@import 'tailwindcss';
+
+/* قيم التصميم كما في ملفات project/*.dc.html */
+@theme {
+  --color-page: #050504;
+  --color-bg: #0a0907;
+  --color-card: #13110d;
+  --color-card-2: #15120c;
+  --color-sheet: #12100c;
+  --color-tile: #1a1712;
+  --color-tile-2: #1b1813;
+  --color-nav: #0d0c09;
+  --color-chip: #2a241a;
+  --color-gold: #e2be6a;
+  --color-gold-hover: #f0d58f;
+  --color-silver: #c8cdd4;
+  --color-up: #74d4a6;
+  --color-down: #f2925f;
+  --color-blue: #8fb8de;
+  --color-ink: #f3eee3;
+  --color-ink-2: #d9d2c3;
+  --color-muted: #a39c8e;
+  --color-faint: #8c8577;
+  --color-cash: #6b6457;
+  --color-g-strong-sell: #e87a4c;
+  --color-g-sell: #f0b48a;
+  --color-g-neutral: #7e786c;
+  --color-g-buy: #9edfc0;
+  --color-g-strong-buy: #4fbf8e;
+
+  --font-sans: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --font-kufi: 'Reem Kufi', serif;
+}
+
+@layer base {
+  html,
+  body {
+    margin: 0;
+    background: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--color-gold);
+    text-decoration: none;
+  }
+  a:hover {
+    color: var(--color-gold-hover);
+  }
+  button,
+  input {
+    font-family: inherit;
+  }
+  button {
+    cursor: pointer;
+  }
+  input::-webkit-outer-spin-button,
+  input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  input[type='number'] {
+    -moz-appearance: textfield;
+  }
+  input:focus {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 1px;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+}
+
+.scroll {
+  scrollbar-width: none;
+}
+.scroll::-webkit-scrollbar {
+  display: none;
+}
+.tnum {
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes pulse-live {
+  0% { box-shadow: 0 0 0 0 rgba(116, 212, 166, 0.55); }
+  70% { box-shadow: 0 0 0 7px rgba(116, 212, 166, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(116, 212, 166, 0); }
+}
+@keyframes glow { 0%, 100% { opacity: 0.25; } 50% { opacity: 0.8; } }
+@keyframes rise { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+@keyframes fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes tickfade { 0% { opacity: 0.55; } 100% { opacity: 1; } }
+@keyframes dot {
+  0%, 80%, 100% { opacity: 0.25; transform: translateY(0); }
+  40% { opacity: 1; transform: translateY(-3px); }
+}
+@keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.live { animation: pulse-live 2s infinite; }
+.halo { animation: glow 2.4s ease-in-out infinite; }
+.sheet { animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.backdrop { animation: fade 0.25s ease-out; }
+.tick { animation: tickfade 0.5s ease-out; }
+.d1 { animation: dot 1.2s infinite; }
+.d2 { animation: dot 1.2s 0.15s infinite; }
+.d3 { animation: dot 1.2s 0.3s infinite; }
+.msg { animation: pop 0.28s ease-out; }
+
+/* جدول الحساسية في شاشة الفرص */
+.corr { width: 100%; border-collapse: separate; border-spacing: 0; overflow: clip; border-radius: 14px; border: 1px solid rgba(243, 238, 227, 0.07); }
+.corr th, .corr td { padding: 0; border-top: 1px solid rgba(243, 238, 227, 0.06); }
+.corr thead th { border-top: 0; background: #16130e; }
+.corr td + td, .corr th + th, .corr th + td { border-right: 1px solid rgba(243, 238, 227, 0.06); }
+
+@media (prefers-reduced-motion: reduce) {
+  .live, .halo, .sheet, .backdrop, .tick, .d1, .d2, .d3, .msg { animation: none; }
+}
