@@ -7,7 +7,17 @@ import { startDispatcher } from './services/dispatch';
 import { loadSignals } from './services/signals';
 
 const env = loadEnv();
-const { ctx, dbh } = await createContext(env);
+// سطر قبل فتح القاعدة: إن توقف التشغيل بعده يُعرف أن السبب الاتصال بالقاعدة أو الذاكرة.
+const dbLabel = env.DATABASE_URL ? 'PostgreSQL من DATABASE_URL' : 'PGlite داخل الخدمة';
+console.log(`معيار: بدء التشغيل · فتح القاعدة (${dbLabel})…`);
+const { ctx, dbh } = await createContext(env).catch((err: unknown) => {
+  // Drizzle يغلّف خطأ الاتصال؛ السبب الفعلي (رفض، مهلة، كلمة مرور) في cause.
+  const cause = err instanceof Error && err.cause instanceof Error ? err.cause : err;
+  const msg = cause instanceof Error ? cause.message || (cause as NodeJS.ErrnoException).code || cause.name : String(cause);
+  console.error(`معيار: تعذّر فتح القاعدة (${dbLabel}): ${msg}`);
+  if (env.DATABASE_URL) console.error('راجع DATABASE_URL: كلمة المرور، واسم المستخدم، والمنفذ، وأن القاعدة غير متوقفة. انظر docs/RENDER.md.');
+  process.exit(1);
+});
 const app = await buildApp(ctx, { logger: true });
 
 // الوضع الحي: نحمّل آخر بيانات محفوظة فوراً ثم نبدأ الجلب الدوري من المصادر.

@@ -13,7 +13,7 @@ export async function createContext(env: Env, opts: { clock?: Clock } = {}): Pro
   let cfg = loadConfig(env.CONFIG_DIR);
   // وضع العينة: أرقام التصميم التي لا تصح كبيانات حقيقية (توقعات، معنويات، توزيعات، محفظة نموذجية) تأتي من طبقة العينة.
   if (env.DATA_MODE === 'fixture') cfg = mergeDeep<AppConfig>(cfg, readFixtureOverlay());
-  const dbh = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR });
+  const dbh = await openDb({ url: env.DATABASE_URL, pgliteDir: env.PGLITE_DIR, connectTimeoutMs: cfg.app.db.connectTimeoutSeconds * 1000 });
   let clock = opts.clock ?? systemClock;
   let store: MarketStore;
   if (env.DATA_MODE === 'fixture') {

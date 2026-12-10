@@ -26,7 +26,8 @@ COPY packages/core ./packages/core
 COPY apps/api ./apps/api
 COPY config ./config
 COPY --from=build /app/apps/web/dist ./apps/web/dist
-RUN mkdir -p .data && chown -R node:node /app
+# قاعدة PGlite جاهزة داخل الصورة (تُستخدم حين لا يُضبط DATABASE_URL): إنشاؤها عند التشغيل يتجاوز ذاكرة الخطة المجانية.
+RUN cd apps/api && DATABASE_URL= node --import tsx src/db/migrate.ts && chown -R node:node /app
 
 ENV NODE_ENV=production HOST=0.0.0.0 PORT=10000 DATA_MODE=live
 USER node

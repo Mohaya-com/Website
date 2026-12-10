@@ -15,11 +15,11 @@ export interface DbHandle {
   close(): Promise<void>;
 }
 
-export async function openDb(opts: { url?: string; pgliteDir: string; migrate?: boolean }): Promise<DbHandle> {
+export async function openDb(opts: { url?: string; pgliteDir: string; migrate?: boolean; connectTimeoutMs?: number }): Promise<DbHandle> {
   if (opts.url) {
     const { Pool } = (await import('pg')).default;
     const { drizzle } = await import('drizzle-orm/node-postgres');
-    const pool = new Pool({ connectionString: opts.url, max: 10 });
+    const pool = new Pool({ connectionString: opts.url, max: 10, connectionTimeoutMillis: opts.connectTimeoutMs });
     const db = drizzle(pool, { schema });
     if (opts.migrate !== false) {
       const { migrate } = await import('drizzle-orm/node-postgres/migrator');
