@@ -39,27 +39,23 @@ For a new environment, in this order:
    functions), keep the default JWT expiry, add the Pages URL to *Site URL* / *Redirect URLs*.
 7. Admin accounts must enrol MFA (TOTP) at first sign-in; admin data is refused without it.
 
-## 2. Cloudflare Pages (owner action)
-1. Cloudflare dashboard → **Workers & Pages** → **Create** → **Pages** → **Connect to Git** → choose
-   `mohaya-com/website`.
-2. Build settings:
-   - Production branch: the branch to publish (e.g. `main` after PR 19 merges, or `claude/project-thread-opgijl`
-     for a preview).
-   - Framework preset: **None**. Root directory: `mohaya-compound`.
-   - Build command: `npm run build`. Output directory: `dist`.
-   - Build watch paths → include `mohaya-compound/*` so other folders don't trigger builds.
-3. Environment variables (Production and Preview), all public by design:
-   - `NODE_VERSION` = `22`
-   - `VITE_SUPABASE_URL` = `https://pwhbdkrtgtnmjthktvbu.supabase.co`
-   - `VITE_SUPABASE_ANON_KEY` = the project's **publishable/anon** key (Supabase → Project Settings → API).
-     Never the service-role key.
+## 2. Cloudflare Workers (current staging setup)
+Staging runs as the Cloudflare Worker **website** with Workers Builds connected to `mohaya-com/website`:
+https://website.ahmad-j-abubaker.workers.dev
+1. Worker → **Settings → Build**: branch `claude/project-thread-opgijl` (or `main` after PR 19 merges), root
+   directory `mohaya-compound`, build command `npm run build`, deploy command `npx wrangler deploy`.
+2. `wrangler.jsonc` serves `./dist` as static assets with single-page fallback; `public/_headers` sets the CSP.
+3. **Build** variables (Settings → Build → Variables and secrets, not the runtime variables), public by design:
+   - `VITE_SUPABASE_URL` = `https://pwhbdkrtgtnmjthktvbu.supabase.co` (no trailing slash)
+   - `VITE_SUPABASE_ANON_KEY` = the project's **publishable** key. Never the service-role key.
    - `VITE_COMPOUND_MAPS_URL` = the compound's map link (optional).
-4. Save and deploy. Single-page routing works without extra rules: Pages serves `index.html` for unknown
-   paths when the build has no `404.html`.
-5. Security headers come from `public/_headers` (copied to `dist/_headers`). It points at the staging Supabase
-   origin; change it when deploying against another project.
-6. Add the resulting `https://<project>.pages.dev` URL to the `ALLOWED_ORIGINS` secret (step 1.5), otherwise
-   sign-in requests are blocked by CORS.
+   Vite inlines these at build time, so change them and then rebuild.
+4. The repo root is a pnpm workspace, so Cloudflare runs `pnpm install` there, which skips this app.
+   `scripts/ensure-deps.mjs` (prebuild) runs `npm ci` in this folder when its `node_modules` is missing.
+5. Add the Worker URL to the `ALLOWED_ORIGINS` Edge Function secret (comma separated, keep
+   `http://localhost:5173`), otherwise sign-in requests are blocked by CORS.
+
+Cloudflare Pages works the same way (root `mohaya-compound`, output `dist`, same variables) if preferred.
 
 ## 3. Check the deployment
 - Open the Pages URL on a phone: home page loads in Arabic, the language switch works, no console errors.
