@@ -3,7 +3,7 @@
 Smart residential management system: visitor invitations and QR passes, express delivery entry/exit,
 maintenance requests, notifications and admin reporting. Arabic (default, RTL) and English.
 
-> Status: **Phase 2 of 10 complete** (setup, design system, database, RLS, auth functions). See [docs/PROGRESS.md](docs/PROGRESS.md).
+> Status: **Phase 3 of 10 complete** (setup, design system, database, auth, homepage, login, registration, role dashboards; free staging project with synthetic data). See [docs/PROGRESS.md](docs/PROGRESS.md).
 > Not production ready. Synthetic data only.
 
 ## Quick start

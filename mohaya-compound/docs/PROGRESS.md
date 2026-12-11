@@ -6,8 +6,8 @@ and each page is built only after its design screenshot is approved.
 | # | Phase | Status |
 |---|---|---|
 | 1 | Architecture, requirements, design system, project setup | ✅ Done (approved 2026-12-11) |
-| 2 | Database, authentication, authorization | ✅ Done — awaiting approval to start Phase 3 |
-| 3 | Homepage, login, registration, role dashboards | ⏳ |
+| 2 | Database, authentication, authorization | ✅ Done (approved 2026-12-11) |
+| 3 | Homepage, login, registration, role dashboards | ✅ Done — awaiting approval to start Phase 4 |
 | 4 | Delivery management, express entry/exit | ⏳ |
 | 5 | Visitor invitations, QR management | ⏳ |
 | 6 | Maintenance management | ⏳ |
@@ -15,6 +15,51 @@ and each page is built only after its design screenshot is approved.
 | 8 | Admin reporting and analytics | ⏳ |
 | 9 | Security, responsive, accessibility, performance testing | ⏳ |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 3 — 2026-12-11
+
+### Delivered
+- Pages (each design approved before build; screenshots in the project's `designs/phase1` and `designs/phase3`):
+  homepage, login (role selector, remember me, password recovery guidance), resident registration
+  (consent, pending screen), MFA enrol/verify, resident / guard / admin dashboards.
+- Session handling: role-guarded routes, admin forced to MFA (AAL2), session-expired notice, logout.
+- App shell: bottom navigation on phones (resident, guard), icon rail on tablets, sidebar on desktop,
+  admin drawer with 14 modules (modules from later phases show a "later phase" placeholder).
+- RPCs: `resident_dashboard`, `guard_dashboard`, `admin_dashboard`, `respond_to_delivery`
+  (received / not mine; never checks the worker out), `check_out_visit` (one tap, flags missing
+  confirmation, resolves overdue alerts), `update_alert`.
+- Free staging project `mohaya-compound-staging` (Supabase free plan, eu-central-1), synthetic data only:
+  6 migrations applied, seed loaded (identity HMACs left empty because the staging HMAC key is a secret
+  this agent never sees), `auth-login` and `auth-register` Edge Functions deployed.
+  The owner's other project "meyar" was paused (owner's decision) to free the free-plan slot.
+
+### Tests (run 2026-12-11)
+- `npm run typecheck` — pass. `npm test` — 35 tests pass. `npm run test:db` — 58 tests pass.
+- `npm run test:e2e` — 84 tests pass on 320 / 390 / 768 / 1440 px: public pages in ar/en without
+  horizontal scroll, login validation and error handling, resident sign-in, admin redirected to MFA,
+  registration flow, route protection, delivery confirmation, guard check-out, admin dashboard.
+  These use a mocked backend (`tests/e2e/mock-backend.ts`); authorization itself is covered by the DB tests.
+- Against the real staging project:
+  - `auth-login`: villa 12, guard G-1001 and admin sign in; admin gets `mfa_required`; villa 45 →
+    ACCOUNT_PENDING; villa 60 → ACCOUNT_SUSPENDED.
+  - Browser (local dev server → staging): resident and guard log in and see live dashboards.
+  - Admin: dashboard refused at AAL1, TOTP enrolment + verify succeeded, dashboard allowed at AAL2
+    (test factor removed afterwards).
+  - Role checks via SQL with simulated JWTs: resident → admin/guard dashboards refused, suspended
+    resident refused, resident can't read identity columns, `anon` can execute no RPC.
+  - Security advisor: only expected findings (definer RPCs callable by signed-in users, each checks
+    the role inside; two service-only tables without policies).
+
+### Issues found and fixed
+- Guard dashboard overflowed horizontally at 320px after a check-out (grid columns sized to content). Fixed.
+- Hosted Supabase Auth could not sign in seeded users (NULL token columns and identity timestamps). Seed fixed.
+
+### Open items
+- `IDENTITY_HMAC_KEY` (and optionally `IDENTITY_ENC_KEY`) must be set by the owner in the Supabase
+  dashboard before registration works on staging. `admin-create-staff` is deployed with the admin screens (Phase 8).
+- Leaked-password protection needs a paid Supabase plan; not enabled.
 
 ---
 
