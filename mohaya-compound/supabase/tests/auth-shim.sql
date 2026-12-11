@@ -28,7 +28,11 @@ create table if not exists auth.users (
   confirmation_token text default '',
   recovery_token text default '',
   email_change text default '',
-  email_change_token_new text default ''
+  email_change_token_new text default '',
+  email_change_token_current text default '',
+  phone_change text default '',
+  phone_change_token text default '',
+  reauthentication_token text default ''
 );
 
 create table if not exists auth.identities (

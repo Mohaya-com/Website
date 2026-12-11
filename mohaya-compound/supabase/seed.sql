@@ -52,14 +52,16 @@ insert into seed_users values
   ('10000000-0000-4000-8000-000000000060', 'villa60@accounts.mohaya.invalid', 'فهد التجريبي', '+966500000060', null, null, 'suspended', 'RESIDENT', '60', '9000000060');
 
 insert into auth.users (id, instance_id, aud, role, email, encrypted_password, email_confirmed_at,
-  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new)
+  raw_app_meta_data, raw_user_meta_data, created_at, updated_at, confirmation_token, recovery_token, email_change, email_change_token_new,
+  email_change_token_current, phone_change, phone_change_token, reauthentication_token)
+-- Hosted Supabase Auth cannot read NULL token columns: every token column must be ''.
 select id, '00000000-0000-0000-0000-000000000000', 'authenticated', 'authenticated', email,
   extensions.crypt('Mohaya!2026', extensions.gen_salt('bf')), now(),
-  '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', ''
+  '{"provider":"email","providers":["email"]}', '{}', now(), now(), '', '', '', '', '', '', '', ''
 from seed_users;
 
-insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at)
-select id::text, id, jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), 'email', now()
+insert into auth.identities (provider_id, user_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+select id::text, id, jsonb_build_object('sub', id::text, 'email', email, 'email_verified', true), 'email', now(), now(), now()
 from seed_users;
 
 insert into public.profiles (id, full_name, mobile, username, employee_id, national_id_hmac, national_id_last4, status)
