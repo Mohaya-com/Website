@@ -125,7 +125,6 @@ const en: Shape<typeof ar> = {
     notifications: "Notifications",
     unread: "{{count}} unread",
     account: "Account",
-    later: "This service becomes available in a later development phase.",
     nav: {
       home: "Home", visitors: "My visitors", deliveries: "Deliveries", requests: "My requests", profile: "Profile",
       deliveryEntry: "Delivery entry", visitorEntry: "Visitor entry", checkout: "Check-out", inside: "Inside",

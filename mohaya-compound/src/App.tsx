@@ -41,10 +41,10 @@ const AdminVillasPage = lazy(() => import("@/pages/admin/villas"));
 const AdminResidentsPage = lazy(() => import("@/pages/admin/residents"));
 const AdminStaffPage = lazy(() => import("@/pages/admin/staff"));
 const AdminSettingsPage = lazy(() => import("@/pages/admin/settings"));
-const LaterPage = lazy(() => import("@/pages/later"));
 
 const guarded = (role: LoginRole, el: ReactNode) => <RequireRole role={role}>{el}</RequireRole>;
-const later = (role: LoginRole, path: string) => ({ path, element: guarded(role, <LaterPage role={role} />) });
+/** Unknown paths inside a role area go back to that role's home. */
+const roleFallback = (role: LoginRole, path: string, home: string) => ({ path, element: guarded(role, <Navigate to={home} replace />) });
 
 const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
@@ -64,14 +64,14 @@ const router = createBrowserRouter([
   { path: "/resident/requests/:id", element: guarded("RESIDENT", <ResidentRequestDetailPage />) },
   { path: "/resident/notifications", element: guarded("RESIDENT", <NotificationsPage role="RESIDENT" />) },
   { path: "/resident/profile", element: guarded("RESIDENT", <ResidentProfilePage />) },
-  later("RESIDENT", "/resident/*"),
+  roleFallback("RESIDENT", "/resident/*", "/resident"),
   { path: "/guard", element: guarded("SECURITY_GUARD", <GuardDashboard />) },
   { path: "/guard/visitor", element: guarded("SECURITY_GUARD", <VisitorEntryPage />) },
   { path: "/guard/delivery", element: guarded("SECURITY_GUARD", <DeliveryEntryPage />) },
   { path: "/guard/checkout", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="checkout" />) },
   { path: "/guard/inside", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="inside" />) },
   { path: "/guard/notifications", element: guarded("SECURITY_GUARD", <NotificationsPage role="SECURITY_GUARD" />) },
-  later("SECURITY_GUARD", "/guard/*"),
+  roleFallback("SECURITY_GUARD", "/guard/*", "/guard"),
   { path: "/admin", element: guarded("ADMIN", <AdminDashboard />) },
   { path: "/admin/maintenance", element: guarded("ADMIN", <AdminMaintenancePage />) },
   { path: "/admin/maintenance/:id", element: guarded("ADMIN", <AdminMaintenanceDetailPage />) },
@@ -87,7 +87,7 @@ const router = createBrowserRouter([
   { path: "/admin/guards", element: guarded("ADMIN", <AdminStaffPage />) },
   { path: "/admin/settings", element: guarded("ADMIN", <AdminSettingsPage />) },
   { path: "/admin/notifications", element: guarded("ADMIN", <NotificationsPage role="ADMIN" />) },
-  later("ADMIN", "/admin/*"),
+  roleFallback("ADMIN", "/admin/*", "/admin"),
 
   { path: "*", element: <Navigate to="/" replace /> },
 ]);

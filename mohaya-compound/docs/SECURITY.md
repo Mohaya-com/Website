@@ -66,5 +66,10 @@ processing, and the data-hosting location. The stack is portable to self-hosted 
 
 ## Secrets checklist
 - [x] `.env*` ignored by git
-- [ ] Edge Function secrets set via `supabase secrets set`
-- [ ] Rotation procedure documented in `DEPLOYMENT.md`
+- [x] Edge Function secrets live only in Supabase (see `DEPLOYMENT.md` §1.5); Web Push keys are generated in the database
+- [x] Staging demo passwords rotated away from the public seed password (2026-12-11), refresh tokens revoked
+- [ ] `IDENTITY_HMAC_KEY` / `IDENTITY_ENC_KEY` set on staging (only needed before identity capture is approved)
+- [ ] Staging admin enrols MFA at next sign-in
+- [ ] Rotation: to rotate a function secret, set the new value in Supabase → Edge Functions → Secrets (functions
+  pick it up on the next cold start). Rotating `IDENTITY_HMAC_KEY` invalidates identity lookups and needs a
+  re-hash plan, so do it only with a migration.

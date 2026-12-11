@@ -8,3 +8,4 @@ playwright-report
 *.tsbuildinfo
 supabase/.temp
 public/ocr/
+backups/

@@ -14,7 +14,37 @@ and each page is built only after its design screenshot is approved.
 | 7 | Notifications, PWA, synthetic-data OCR | ✅ Done (approved 2026-12-11) |
 | 8 | Admin reporting and analytics, plus admin management screens | ✅ Done (approved 2026-12-11) |
 | 9 | Security, responsive, accessibility, performance testing | ✅ Done (2026-12-11); real-device checks open |
-| 10 | Free-tier staging deployment and documentation | ⏳ |
+| 10 | Free-tier staging deployment and documentation | ✅ Done (2026-12-11) except the Cloudflare Pages connection, which needs the owner's account |
+
+---
+
+## Phase 10 — Free-tier staging deployment and documentation — 2026-12-11
+
+Approved 2026-12-11 (together with the profile and privacy designs).
+
+### Delivered
+- **Staging deployment guide** (`docs/DEPLOYMENT.md`): Supabase setup, Edge Function `verify_jwt` settings and
+  secrets, Cloudflare Pages build settings (root `mohaya-compound`, `npm run build`, output `dist`, env vars),
+  CORS step, post-deploy checklist, cron jobs, free-tier limits (checked against Cloudflare's and Supabase's
+  documentation on 2026-12-11).
+- **CI**: `.github/workflows/mohaya-compound.yml` runs typecheck, unit tests, `npm audit`, the database tests
+  (PostgreSQL 16 service) and the e2e suite, and fails on any CSP violation. Free GitHub-hosted runners, no secrets.
+- **Backup and restore** (`docs/BACKUP.md`, `scripts/backup.sh`, `scripts/restore-test.sh`): logical dumps of
+  `public` + `app` and the auth accounts with a row-count manifest; restore test into a throw-away database that
+  checks row counts, the audit hash chain, RLS and anon grants. Run 2026-12-11 on the synthetic database:
+  24 tables matched, audit chain ok, 0 tables without RLS, 0 anon grants, **passed**.
+- **Guides**: local installation (README), administrator, resident and security-guard quick reference
+  (`docs/guides/`, Arabic and English), security documentation updated (`docs/SECURITY.md`).
+- **Final quality review** (`docs/QUALITY-REVIEW.md`, §34): scores per area with evidence, weakest areas, and the
+  critical/high list. Fixed in this phase: role-area placeholder pages removed (unknown paths now return to
+  the role's home), staging demo passwords rotated (repository is public; owner decision), refresh tokens revoked.
+
+### Not yet / owner actions
+- **Cloudflare Pages**: connect the repository in the owner's Cloudflare account (`docs/DEPLOYMENT.md` §2), then
+  add the `pages.dev` URL to the `ALLOWED_ORIGINS` Edge Function secret (Claude can set it once the URL exists).
+- Enrol MFA for the staging admin at first sign-in. New staging passwords are in the project's private files.
+- Take a backup of the staging project from an approved machine (`scripts/backup.sh`) and run the restore test.
+- Before production: PDPL approval, real-device tests, independent security review, managed backups.
 
 ---
 
@@ -479,7 +509,10 @@ Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
   identity capture disabled, admin MFA required), demo admin/2 guards/4 residents (active, pending,
   suspended), 3 delivery workers, 2 visits, 3 technicians. All data fictitious (IDs start with 9).
 
-### Demo accounts (synthetic, password `Mohaya!2026`)
+### Demo accounts (synthetic, seed password `Mohaya!2026`)
+
+> Since 2026-12-11 the **staging** accounts use different random passwords (the repository is public). Ask the
+> project owner; they are not in git. `Mohaya!2026` only applies to local databases built from `seed.sql`.
 | Role | Login |
 |---|---|
 | Admin | username `admin.demo` (MFA enrolment required on first login) |

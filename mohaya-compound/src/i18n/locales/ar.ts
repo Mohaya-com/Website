@@ -121,7 +121,6 @@ const ar = {
     notifications: "الإشعارات",
     unread: "{{count}} غير مقروءة",
     account: "الحساب",
-    later: "تتوفر هذه الخدمة في مرحلة قادمة من التطوير.",
     nav: {
       home: "الرئيسية", visitors: "زواري", deliveries: "التوصيل", requests: "طلباتي", profile: "حسابي",
       deliveryEntry: "دخول توصيل", visitorEntry: "دخول زائر", checkout: "تسجيل خروج", inside: "داخل المجمع",
