@@ -138,6 +138,28 @@ test.describe("ID scan (synthetic cards only)", () => {
     expect(uploads).toEqual([]); // no image or upload sent anywhere (only the typed-ID lookup)
   });
 
+  test("reads a synthetic Premium Residency card: Latin name, Arabic-Indic ID and expiry", async ({ page }) => {
+    test.setTimeout(120_000);
+    await openNewWorker(page, true);
+    const dialog = page.getByRole("dialog");
+    await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/synthetic-premium-residency.png");
+    await expect(dialog.getByRole("heading", { name: "Check the details" })).toBeVisible({ timeout: 90_000 });
+    await expect(dialog.getByLabel("Full name")).toHaveValue(/^FARIS TAJRIBA SAMPLE NAMOOTHA/);
+    await expect(dialog.getByLabel("ID number")).toHaveValue("2123456788");
+    await expect(dialog.getByLabel("Expiry date")).toHaveValue("2030-05-31");
+  });
+
+  test("reads a second synthetic Premium Residency card (other font, striped background, lower resolution)", async ({ page }) => {
+    test.setTimeout(120_000);
+    await openNewWorker(page, true);
+    const dialog = page.getByRole("dialog");
+    await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/synthetic-premium-residency-2.png");
+    await expect(dialog.getByRole("heading", { name: "Check the details" })).toBeVisible({ timeout: 90_000 });
+    await expect(dialog.getByLabel("Full name")).toHaveValue("SALEM IKHTIBAR WAHMI");
+    await expect(dialog.getByLabel("ID number")).toHaveValue("1963852742");
+    await expect(dialog.getByLabel("Expiry date")).toHaveValue("2029-09-14");
+  });
+
   test("manual entry is always available", async ({ page }) => {
     await openNewWorker(page, true);
     await page.getByRole("dialog").getByRole("button", { name: "Enter manually" }).click();

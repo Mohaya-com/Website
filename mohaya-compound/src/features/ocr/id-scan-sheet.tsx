@@ -8,6 +8,7 @@ import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { parseIdText, type ParsedId } from "./parse";
 import { preloadOcr, recognize } from "./engine";
+import { refineText } from "./refine";
 
 export interface ScannedDetails {
   name: string;
@@ -96,7 +97,13 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
     stopCamera();
     setPhase("reading");
     try {
-      const text = await recognize(canvas);
+      const ocr = await recognize(canvas);
+      let text = ocr.text;
+      try {
+        if (ocr.lines.length) text = refineText(canvas, ocr.lines);
+      } catch {
+        // keep Tesseract's own text if the digit pass fails
+      }
       const p = parseIdText(text);
       setParsed(p);
       setForm({ name: p.name.value, idNumber: p.idNumber.value, expiry: p.expiry.value });

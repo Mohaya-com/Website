@@ -591,3 +591,10 @@ Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
 - After the guard taps check-in, a wa.me chat with the villa owner (primary resident, else first resident with a valid mobile) opens automatically with a prefilled message (villa, courier name, time, link to /resident/deliveries). Free: the guard presses send in WhatsApp; no paid API.
 - The done screen lists residents with WhatsApp + call buttons as a fallback when the browser blocks the automatic open (expected on some iOS Safari setups; needs real-device check).
 - Tests: unit 67 pass; e2e phase4 + phase7 pass (phase7 ID-scan tests updated for the auto-opening scan sheet).
+
+### ID scan fix: Premium Residency layout and Arabic-Indic digits (2026-12-12)
+- Cause: Tesseract's Arabic model turns Arabic-Indic digits (٠-٩) into wrong Latin digits, and the parser took the employer line as the name.
+- New on-device digit pass (`src/features/ocr/digits.ts`, `refine.ts`): each number word is re-read glyph by glyph against templates drawn in the browser (upscaled, tooth count settles ٢/٣); the ID is recovered through the Saudi checksum, dates through date validation.
+- Parser now anchors on labels: ID after "رقم الهوية" (ignores employer ID / version), expiry after "تاريخ الانتهاء" (two fields per row), name from the Latin capitals line, never from labelled fields.
+- Synthetic fixtures: `tests/fixtures/synthetic-premium-residency(-2).{html,png}`. A rotated, blurred, striped variant was also read correctly (ID and expiry) in a local check.
+- Tests: unit 73 pass; e2e phase7 40 pass, 4 skipped. Real-card accuracy still needs real-device testing (synthetic data only in tests).
