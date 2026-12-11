@@ -11,10 +11,55 @@ and each page is built only after its design screenshot is approved.
 | 4 | Delivery management, express entry/exit | ✅ Done (approved 2026-12-11) |
 | 5 | Visitor invitations, QR management | ✅ Done (approved 2026-12-11) |
 | 6 | Maintenance management | ✅ Done (approved 2026-12-11) |
-| 7 | Notifications, PWA, synthetic-data OCR | ✅ Done — awaiting approval to start Phase 8 |
-| 8 | Admin reporting and analytics | ⏳ |
+| 7 | Notifications, PWA, synthetic-data OCR | ✅ Done (approved 2026-12-11) |
+| 8 | Admin reporting and analytics | ✅ Done — management screens next, then Phase 9 |
 | 9 | Security, responsive, accessibility, performance testing | ⏳ |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 8 — 2026-12-11
+
+Scope (product owner decision): reports and charts, visitor and delivery logs, security alerts, audit log
+and CSV export. Villas, residents, guard accounts (with `admin-create-staff`), the registration approval
+center and settings follow as their own step before Phase 9. Designs approved 2026-12-11
+(`/mnt/project-files/designs/phase8/`, 8 screens).
+
+### Delivered
+- **Reports** (`/admin/reports`): date presets (today, 7 days, 30 days, this month) and a validated custom
+  range (Riyadh calendar days, max 366). KPI cards (visitors, deliveries, technicians, overdue, average
+  delivery and visit time, unconfirmed deliveries, alerts, maintenance created/completed/urgent, average
+  resolution time, satisfaction). Stacked daily chart, 24-hour pattern with the peak highlighted,
+  maintenance by category, top villas. Charts are plain SVG/CSS with a screen-reader table.
+- **Visitor log** and **delivery log** (`/admin/visitors`, `/admin/deliveries`): search by name or villa,
+  filters (inside, exited, overdue; unconfirmed for deliveries), kind chips, server-side pagination,
+  duration and resident response.
+- **Security alerts** (`/admin/alerts`): open / acknowledged / resolved tabs, acknowledge and resolve through
+  the existing `update_alert` function; success is shown only after the server confirms.
+- **Audit log** (`/admin/audit`): hash-chain integrity banner (`verify_audit_chain`), area filter, details
+  reduced to safe keys in the database (identity, mobile, token and secret keys never leave it).
+- **CSV export** on every screen: fixed column lists defined in the database (no mobile numbers or identity
+  data can be exported), max 5000 rows, every export written to the audit log, cells guarded against
+  formula injection, UTF-8 BOM for Excel.
+- All report functions are admin-only (ADMIN role + MFA) and not callable by `anon`. New migration
+  `20261211001100_reports.sql` with two supporting indexes.
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 101 pass (7 new: access control for resident/guard/no-MFA admin, range rules, KPI and
+  series values, log filters/search/pagination, export columns and audit entry, sanitized audit details and
+  integrity, alert counts).
+- `npm test` — 56 pass (5 new: CSV quoting, BOM/CRLF, formula-injection guard). `npm run typecheck` — pass.
+- `npm run test:e2e` — 232 pass, 4 skipped by design (24 new across 4 viewports: report KPIs/charts/range/
+  CSV without contact data, visitor log filters and paging, delivery log unconfirmed filter, resolve alert
+  after confirmation, audit integrity and area filter, broken chain warning).
+- Staging (live, synthetic): migration applied. As the synthetic admin with MFA: report over 30 days
+  returned KPIs and a 24-hour series; delivery log, alerts, audit log (27 entries) and integrity (intact)
+  returned data; a visits export returned 3 rows and wrote a `report.export` audit entry. Resident, guard
+  and admin without MFA get `FORBIDDEN`; `anon` cannot execute the export. Security advisors: only the
+  expected findings (admin functions are callable by signed-in users and check the role inside).
+
+### Not yet / notes
+- Management screens (villas, residents, guard accounts, registration approvals, settings) are the next step.
 
 ---
 
