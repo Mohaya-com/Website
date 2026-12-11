@@ -17,7 +17,7 @@ export function SampleBadge({ show, label = 'عينة توضيحية', className
 /** ترويسة شاشة رئيسية (الأسهم، الفرص...). */
 export function TabHeader({ title, subtitle, aside }: { title: string; subtitle?: ReactNode; aside?: ReactNode }) {
   return (
-    <header className="flex items-start justify-between px-5 pt-[22px] pb-1.5">
+    <header className="page-x flex items-start justify-between pt-[22px] pb-1.5 lg:pt-8 lg:pb-3">
       <div>
         <h1 className="m-0 font-kufi text-[26px] leading-[1.2] font-semibold">{title}</h1>
         {subtitle ? <p className="mt-1 mb-0 text-xs text-muted">{subtitle}</p> : null}
@@ -30,7 +30,7 @@ export function TabHeader({ title, subtitle, aside }: { title: string; subtitle?
 /** ترويسة شاشة فرعية بزر رجوع. */
 export function SubHeader({ title, subtitle, back, aside }: { title: string; subtitle?: ReactNode; back: string; aside?: ReactNode }) {
   return (
-    <header className="flex items-center gap-3 px-5 pt-[18px] pb-1.5">
+    <header className="page-x flex items-center gap-3 pt-[18px] pb-1.5 lg:pt-8 lg:pb-3">
       <Link
         to={back}
         aria-label="رجوع"
@@ -48,7 +48,7 @@ export function SubHeader({ title, subtitle, back, aside }: { title: string; sub
 }
 
 export function ScrollMain({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <main className={`scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7 ${className}`}>{children}</main>;
+  return <main className={`scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12 ${className}`}>{children}</main>;
 }
 
 export type SegOption<K extends string> = { key: K; label: ReactNode; sub?: ReactNode };

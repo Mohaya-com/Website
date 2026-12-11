@@ -23,8 +23,9 @@ export function BottomNav() {
   const current = activeTab(pathname);
   return (
     <nav
+      data-testid="bottom-nav"
       aria-label="التنقل الرئيسي"
-      className="flex shrink-0 justify-around border-t border-gold/12 bg-nav px-1.5 pt-2 pb-[max(22px,env(safe-area-inset-bottom))]"
+      className="flex shrink-0 justify-around border-t border-gold/12 bg-nav px-1.5 pt-2 pb-[max(22px,env(safe-area-inset-bottom))] lg:hidden"
     >
       {TABS.map(({ to, label, Icon }) => {
         const on = to === current;

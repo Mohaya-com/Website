@@ -129,7 +129,10 @@ export default function EventsScreen() {
   return (
     <>
       <SubHeader title="تقويم الأحداث" subtitle="ما قد يحرّك الذهب والفضة · بتوقيت الرياض" back="/opportunities" aside={<SampleBadge show={isFixture} />} />
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7">
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12">
+        {/* على الشاشات العريضة: الحدث القادم ثابت يميناً أثناء التمرير، والتقويم بجانبه */}
+        <div className="xl:grid xl:grid-cols-[minmax(340px,420px)_minmax(0,1fr)] xl:items-start xl:gap-x-8">
+        <div className="xl:sticky xl:top-0">
         {hero ? (
           <section className="relative overflow-hidden rounded-3xl border border-gold/28 bg-card-2 p-[18px]" aria-label="الحدث القادم">
             <svg width="180" height="180" viewBox="0 0 180 180" className="absolute -top-[70px] -left-[60px]" aria-hidden="true">
@@ -222,8 +225,10 @@ export default function EventsScreen() {
         ) : (
           <p className="text-sm text-muted">لا توجد أحداث قادمة في التقويم.</p>
         )}
+        </div>
 
-        <div role="group" aria-label="تصفية الأحداث" className="scroll mt-5 flex gap-2 overflow-x-auto">
+        <div>
+        <div role="group" aria-label="تصفية الأحداث" className="scroll mt-5 flex gap-2 overflow-x-auto xl:mt-0">
           {CHIPS.map((c) => {
             const on = c.key === filter;
             return (
@@ -254,6 +259,8 @@ export default function EventsScreen() {
         <p className="mx-1 mt-4 mb-0 text-[11px] leading-[1.7] text-faint">
           المصادر: {data.meta.sources.map((s) => s.name).join('، ')}. المواعيد بتوقيت الرياض مع الوقت الأصلي بتوقيت UTC. الحركة المسعّرة تقدير من مؤشر تذبذب الذهب GVZ، وتوقعات المحللين تُحدَّث يدوياً.
         </p>
+        </div>
+        </div>
       </main>
     </>
   );

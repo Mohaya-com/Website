@@ -219,7 +219,7 @@ function StockSheet({ s, session, onClose }: { s: StockDTO; session: SessionDTO 
       <h3 className="mt-5 mb-0 text-[15px] font-bold">المسار المتوقع خلال الجلسة</h3>
       <PathChart s={s} />
       {session ? (
-        <div dir="ltr" className="mt-1.5 flex w-[290px] justify-between text-[10.5px] text-faint">
+        <div dir="ltr" className="mt-1.5 flex justify-between text-[10.5px] text-faint" style={{ width: `calc(100% - ${PATH_LABELS_W}px)` }}>
           {session.times.map((t) => (
             <span key={t}>{t}</span>
           ))}
@@ -318,7 +318,9 @@ export default function StocksScreen() {
         subtitle={`أفضل ${data.items.length} فرص شراء اليوم · السعودية وأمريكا`}
         aside={<SampleBadge show={data.meta.mode === 'fixture'} />}
       />
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7" aria-hidden={sel ? true : undefined}>
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12" aria-hidden={sel ? true : undefined}>
+        {/* على الحاسوب: الجلستان ومحركات اليوم جنباً إلى جنب، والقائمة بطاقتان أو ثلاث في الصف */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] xl:items-stretch xl:gap-3">
         <div className="grid grid-cols-2 gap-2">
           {data.sessions.map((ss) => (
             <div key={ss.market} className="rounded-2xl border border-ink/7 bg-card p-3" data-testid={`session-${ss.market}`}>
@@ -337,7 +339,7 @@ export default function StocksScreen() {
         </div>
 
         {data.drivers.length || data.strong.length || data.weak.length ? (
-          <section className="mt-3 rounded-[18px] border border-gold/26 bg-card-2 p-3.5" aria-labelledby="drivers-title">
+          <section className="mt-3 rounded-[18px] border border-gold/26 bg-card-2 p-3.5 xl:mt-0" aria-labelledby="drivers-title">
             <h2 id="drivers-title" className="m-0 text-[13px] font-bold">
               محركات جلسة اليوم
             </h2>
@@ -359,10 +361,11 @@ export default function StocksScreen() {
             </div>
           </section>
         ) : null}
+        </div>
 
         <Segmented
           label="السوق"
-          className="mt-[18px]"
+          className="mt-[18px] lg:max-w-[560px]"
           value={mkt}
           onChange={setMkt}
           options={[
@@ -392,7 +395,7 @@ export default function StocksScreen() {
           </div>
         ) : null}
 
-        <div data-testid="stock-list">
+        <div data-testid="stock-list" className="lg:grid lg:grid-cols-2 lg:gap-x-3 2xl:grid-cols-3">
           {items.map((s) => (
             <StockCard key={s.id} s={s} onOpen={() => setSelId(s.id)} />
           ))}
