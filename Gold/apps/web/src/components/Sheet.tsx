@@ -51,7 +51,7 @@ export function Sheet({ label, onClose, children, height = 724 }: { label: strin
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="sheet scroll absolute inset-x-0 bottom-0 z-20 box-border max-h-[calc(100%-40px)] overflow-y-auto rounded-t-[28px] border-t border-gold/35 bg-sheet px-5 pt-2.5 pb-7 outline-none"
+        className="sheet scroll absolute inset-x-0 bottom-0 z-20 box-border max-h-[calc(100%-40px-env(safe-area-inset-top))] overflow-y-auto rounded-t-[28px] border-t border-gold/35 bg-sheet px-5 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] outline-none"
         style={{ height }}
       >
         <div className="mx-auto h-1 w-10 rounded bg-ink/20" />

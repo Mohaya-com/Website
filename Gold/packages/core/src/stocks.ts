@@ -291,7 +291,8 @@ export function scoreRingColor(tier: number): string {
 }
 
 /** هندسة رسم "المسار المتوقع خلال الجلسة" كما في التصميم (350×160، المنطقة المرسومة 290). */
-export function stockPathGeometry(expPct: number, tgtPct: number, stopPct: number) {
+/** plotW: عرض منطقة الرسم بالبكسل (290 في إطار التصميم بعرض 350)، ليتسع الرسم لعرض الشاشة. */
+export function stockPathGeometry(expPct: number, tgtPct: number, stopPct: number, plotW = 290) {
   const top = tgtPct + 0.6;
   const bot = stopPct - 0.6;
   const y = (v: number) => 8 + ((top - v) / (top - bot)) * 144;
@@ -299,11 +300,11 @@ export function stockPathGeometry(expPct: number, tgtPct: number, stopPct: numbe
   const steps = [0, 0.15, 0.35, 0.6, 0.8, 1];
   const sig = (tgtPct - stopPct) * 0.42;
   const band = (w: number) => {
-    const up = steps.map((t) => [t * 290, y(expPct * t + w * sig * Math.sqrt(t))] as const);
-    const dn = steps.map((t) => [t * 290, y(expPct * t - w * sig * Math.sqrt(t))] as const).reverse();
+    const up = steps.map((t) => [t * plotW, y(expPct * t + w * sig * Math.sqrt(t))] as const);
+    const dn = steps.map((t) => [t * plotW, y(expPct * t - w * sig * Math.sqrt(t))] as const).reverse();
     return 'M' + up.concat(dn).map((q) => f1(q[0]) + ',' + f1(q[1])).join(' L') + ' Z';
   };
-  const med = 'M' + steps.map((t) => f1(t * 290) + ',' + f1(y(expPct * Math.pow(t, 0.8)))).join(' L');
+  const med = 'M' + steps.map((t) => f1(t * plotW) + ',' + f1(y(expPct * Math.pow(t, 0.8)))).join(' L');
   let tT = Math.round(y(tgtPct) - 8);
   const tE = Math.round(y(0) - 8);
   let tS = Math.round(y(stopPct) - 8);

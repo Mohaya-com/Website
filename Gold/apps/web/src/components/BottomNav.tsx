@@ -24,7 +24,7 @@ export function BottomNav() {
   return (
     <nav
       aria-label="التنقل الرئيسي"
-      className="flex shrink-0 justify-around border-t border-gold/12 bg-nav px-1.5 pt-2 pb-[22px]"
+      className="flex shrink-0 justify-around border-t border-gold/12 bg-nav px-1.5 pt-2 pb-[max(22px,env(safe-area-inset-bottom))]"
     >
       {TABS.map(({ to, label, Icon }) => {
         const on = to === current;

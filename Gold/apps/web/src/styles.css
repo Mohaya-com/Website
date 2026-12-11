@@ -1,5 +1,9 @@
 @import 'tailwindcss';
 
+/* إطار الجوال 390×844 كما في التصميم يظهر على شاشات الحاسوب فقط (مؤشر فأرة). أجهزة اللمس، ومنها
+   الأجهزة القابلة للطي والأجهزة اللوحية، يملأ التطبيق شاشتها مهما كان عرضها. */
+@custom-variant desktop (@media (min-width: 640px) and (hover: hover) and (pointer: fine));
+
 /* قيم التصميم كما في ملفات project/*.dc.html */
 @theme {
   --color-page: #050504;

@@ -10,6 +10,7 @@ import { IconCheck, IconClose, IconWarning } from '../components/icons';
 import { Sheet } from '../components/Sheet';
 import { Disclaimer, LoadState, SampleBadge, Segmented, TabHeader } from '../components/ui';
 import { useApi } from '../lib/useApi';
+import { useElementWidth } from '../lib/useElementWidth';
 
 type MarketKey = 'all' | 'sa' | 'us';
 
@@ -121,33 +122,39 @@ function StockCard({ s, onOpen }: { s: StockDTO; onOpen: () => void }) {
   );
 }
 
+/** مساحة التسميات يمين الرسم (الهدف، الدخول، الوقف): 60 من عرض التصميم 350. */
+const PATH_LABELS_W = 60;
+
 function PathChart({ s }: { s: StockDTO }) {
-  const g = useMemo(() => stockPathGeometry(s.expPct, s.tgtPct, s.stopPct), [s.expPct, s.tgtPct, s.stopPct]);
+  const [ref, W] = useElementWidth<HTMLDivElement>(350);
+  const plotW = W - PATH_LABELS_W;
+  const g = useMemo(() => stockPathGeometry(s.expPct, s.tgtPct, s.stopPct, plotW), [s.expPct, s.tgtPct, s.stopPct, plotW]);
+  const labelX = plotW + 8;
   return (
-    <div dir="ltr" className="relative mt-3 h-40">
+    <div ref={ref} dir="ltr" className="relative mt-3 h-40">
       <svg
-        width="350"
+        width={W}
         height="160"
-        viewBox="0 0 350 160"
+        viewBox={`0 0 ${W} 160`}
         className="block max-w-full overflow-visible"
         role="img"
         aria-label={`المسار المتوقع للسهم خلال الجلسة: الأرجح ${pct(s.expPct, 1, '+')}، الهدف ${pct(s.tgtPct, 1, '+')}، الوقف ${pct(s.stopPct)}`}
       >
-        <line x1="0" y1={g.yTgt} x2="290" y2={g.yTgt} stroke="#74D4A6" strokeDasharray="4 4" strokeWidth="1.4" />
-        <line x1="0" y1={g.yEntry} x2="290" y2={g.yEntry} stroke="rgba(243,238,227,.35)" strokeDasharray="2 4" />
-        <line x1="0" y1={g.yStop} x2="290" y2={g.yStop} stroke="#F2925F" strokeDasharray="4 4" strokeWidth="1.4" />
+        <line x1="0" y1={g.yTgt} x2={plotW} y2={g.yTgt} stroke="#74D4A6" strokeDasharray="4 4" strokeWidth="1.4" />
+        <line x1="0" y1={g.yEntry} x2={plotW} y2={g.yEntry} stroke="rgba(243,238,227,.35)" strokeDasharray="2 4" />
+        <line x1="0" y1={g.yStop} x2={plotW} y2={g.yStop} stroke="#F2925F" strokeDasharray="4 4" strokeWidth="1.4" />
         <path d={g.b80} fill="rgba(226,190,106,.12)" />
         <path d={g.b50} fill="rgba(226,190,106,.24)" />
         <path d={g.med} fill="none" stroke="#E2BE6A" strokeWidth="2.2" strokeLinecap="round" />
         <circle cx="0" cy={g.yEntry} r="4.5" fill="#F3EEE3" stroke="#12100C" strokeWidth="2" />
       </svg>
-      <div className="absolute left-[298px] text-[11px] font-bold text-up" style={{ top: g.tTgt }}>
+      <div className="absolute text-[11px] font-bold text-up" style={{ top: g.tTgt, left: labelX }}>
         {pct(s.tgtPct, 1, '+')}
       </div>
-      <div className="absolute left-[298px] text-[11px] font-semibold text-muted" style={{ top: g.tEntry }} dir="rtl">
+      <div className="absolute text-[11px] font-semibold text-muted" style={{ top: g.tEntry, left: labelX }} dir="rtl">
         الدخول
       </div>
-      <div className="absolute left-[298px] text-[11px] font-bold text-down" style={{ top: g.tStop }}>
+      <div className="absolute text-[11px] font-bold text-down" style={{ top: g.tStop, left: labelX }}>
         {pct(s.stopPct)}
       </div>
     </div>

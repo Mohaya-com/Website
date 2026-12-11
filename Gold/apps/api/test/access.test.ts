@@ -18,6 +18,7 @@ describe('الرابط الخاص (ACCESS_KEY)', () => {
     writeFileSync(join(dir, 'sw.js'), 'self.addEventListener("push", () => {})');
     writeFileSync(join(dir, 'manifest.webmanifest'), '{"name":"معيار"}');
     writeFileSync(join(dir, 'icon.svg'), '<svg xmlns="http://www.w3.org/2000/svg"/>');
+    writeFileSync(join(dir, 'apple-touch-icon.png'), 'png');
     t = await testApp(FIXTURE_NOW, { webDist: dir, env: { ACCESS_KEY: KEY } });
   });
   afterAll(async () => {
@@ -39,7 +40,7 @@ describe('الرابط الخاص (ACCESS_KEY)', () => {
   });
 
   it('فحص الصحة والملفات التي يطلبها المتصفح دون ملفات تعريف تبقى مفتوحة', async () => {
-    for (const url of ['/api/health', '/sw.js', '/manifest.webmanifest', '/icon.svg']) {
+    for (const url of ['/api/health', '/sw.js', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png']) {
       const r = await t.app.inject({ method: 'GET', url });
       expect(r.statusCode, url).toBe(200);
     }

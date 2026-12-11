@@ -4,7 +4,7 @@
  */
 import { memo, useId, useMemo } from 'react';
 import { areaPath, chartPoints, smoothPath, fmtNum, type HistoryDTO, type LevelDTO, type Metal } from '@meyar/core';
-import { useElementWidth } from '../lib/useElementWidth';
+import { useBoxWidth, useElementWidth } from '../lib/useElementWidth';
 
 const H = 160;
 const PT = 14;
@@ -25,6 +25,7 @@ const Static = memo(function Static({ d, area, W, grad, accent }: { d: string; a
 
 export function PriceChart({ history, live, levels, metal, accent }: { history: HistoryDTO; live: number | null; levels: { resistance: LevelDTO | null; support: LevelDTO | null }; metal: Metal; accent: string }) {
   const [ref, W] = useElementWidth<HTMLDivElement>(350);
+  const [evRef, evW] = useBoxWidth<HTMLDivElement>(88);
   const grad = useId().replace(/:/g, '');
   const geo = useMemo(() => {
     const sc = chartPoints(history.values, W, H, PT, PB);
@@ -47,9 +48,12 @@ export function PriceChart({ history, live, levels, metal, accent }: { history: 
     <div ref={ref} dir="ltr" className="relative mt-3.5 pt-[30px]">
       {ev && history.event ? (
         <div
+          ref={evRef}
           dir="rtl"
+          data-testid="chart-event"
           className="absolute top-0.5 rounded-lg border border-down/40 bg-down/14 px-[9px] py-[3px] text-[11px] font-semibold whitespace-nowrap text-down"
-          style={{ left: Math.max(0, Math.min(W - 88, ev[0] - 44)) }}
+          // متمركزة فوق خط الحدث، ومحصورة داخل عرض الرسم مهما طال نصها
+          style={{ left: Math.max(0, Math.min(W - evW, ev[0] - evW / 2)) }}
         >
           {history.event.label}
         </div>

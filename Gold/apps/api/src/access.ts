@@ -7,7 +7,7 @@ import { createHash, timingSafeEqual } from 'node:crypto';
 import type { FastifyInstance, FastifyRequest } from 'fastify';
 
 export const ACCESS_COOKIE = 'meyar_access';
-const OPEN_PATHS = new Set(['/api/health', '/manifest.webmanifest', '/icon.svg', '/sw.js']);
+const OPEN_PATHS = new Set(['/api/health', '/manifest.webmanifest', '/icon.svg', '/apple-touch-icon.png', '/sw.js']);
 const KEY_PARAM = /([?&]key=)[^&#]*/g;
 
 const sha = (s: string) => createHash('sha256').update(s).digest();
