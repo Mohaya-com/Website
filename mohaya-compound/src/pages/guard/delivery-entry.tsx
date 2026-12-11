@@ -112,6 +112,7 @@ export default function DeliveryEntryPage() {
   }
 
   function choose(w: WorkerMatch) {
+    setKnown(null);
     setWorker(w);
     setStep("villa");
   }
@@ -123,6 +124,56 @@ export default function DeliveryEntryPage() {
   const [newErrors, setNewErrors] = useState<{ name?: string; id?: string; server?: string }>({});
   const [newBusy, setNewBusy] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
+  // Scan opened automatically on arrival: a read card goes to lookup, a cancelled scan goes to manual entry.
+  const [scanAuto, setScanAuto] = useState(false);
+  const autoOpened = useRef(false);
+  const [known, setKnown] = useState<WorkerMatch | null>(null);
+  const [scanBusy, setScanBusy] = useState(false);
+
+  useEffect(() => {
+    if (captureEnabled && step === "worker" && !autoOpened.current) {
+      autoOpened.current = true;
+      setScanAuto(true);
+      setScanOpen(true);
+    }
+  }, [captureEnabled, step]);
+
+  /** Returns the existing worker for this ID, or null. Lookup errors fall back to "not found". */
+  async function findExisting(nationalId: string): Promise<WorkerMatch | null> {
+    try {
+      return await lookupWorkerByIdentity(compoundId, nationalId);
+    } catch {
+      return null;
+    }
+  }
+
+  async function applyScan(d: { name: string; idNumber: string; expiry: string }) {
+    setScanOpen(false);
+    if (d.name) setNewName(d.name);
+    setNewId(d.idNumber);
+    setNewExpiry(d.expiry);
+    if (!scanAuto && step === "new") {
+      setScanBusy(true);
+      const w = d.idNumber ? await findExisting(d.idNumber) : null;
+      setScanBusy(false);
+      if (w) setKnown(w);
+      return;
+    }
+    setScanAuto(false);
+    setScanBusy(true);
+    const w = d.idNumber ? await findExisting(d.idNumber) : null;
+    setScanBusy(false);
+    if (w) setKnown(w);
+    else setStep("new");
+  }
+
+  function scanCancelled() {
+    setScanOpen(false);
+    if (scanAuto) {
+      setScanAuto(false);
+      setStep("new");
+    }
+  }
 
   async function submitNew(e: React.FormEvent) {
     e.preventDefault();
@@ -133,6 +184,14 @@ export default function DeliveryEntryPage() {
     setNewErrors(errs);
     if (errs.name || errs.id) return;
     setNewBusy(true);
+    if (id) {
+      const existing = await findExisting(id);
+      if (existing) {
+        setNewBusy(false);
+        setKnown(existing);
+        return;
+      }
+    }
     try {
       const w = await registerDeliveryWorker(compoundId, { fullName: newName.trim(), nationalId: id || undefined, idExpiry: newExpiry || undefined });
       choose(w);
@@ -196,8 +255,27 @@ export default function DeliveryEntryPage() {
       <div className="mx-auto grid w-full max-w-[640px] grid-cols-1 gap-5">
         <StepsBar step={step} />
 
-        {step === "worker" ? (
+        {scanBusy ? <div role="status" aria-label={t("common.loading")} className="h-[72px] animate-pulse rounded-md bg-mist" /> : null}
+
+        {known ? (
+          <section aria-labelledby="known-h" aria-live="polite" className="grid gap-3 rounded-lg border border-line bg-ivory p-4 sm:p-6">
+            <Alert tone="info" title={t("delivery.alreadyRegistered")} />
+            <h2 id="known-h" className="sr-only">{t("delivery.alreadyRegistered")}</h2>
+            <ul className="grid gap-2"><WorkerCard w={known} onSelect={() => choose(known)} /></ul>
+            <div className="flex flex-wrap gap-2">
+              <Button size="lg" className="flex-1" disabled={known.inside} onClick={() => choose(known)}>{t("delivery.continue")}</Button>
+              <Button size="lg" variant="quiet" onClick={() => { setKnown(null); setStep("worker"); }}>{t("delivery.back")}</Button>
+            </div>
+          </section>
+        ) : null}
+
+        {step === "worker" && !known ? (
           <section aria-labelledby="find-h" className="grid min-w-0 gap-4">
+            {captureEnabled ? (
+              <Button size="xl" onClick={() => { setScanAuto(true); setScanOpen(true); }}>
+                <ScanLine aria-hidden="true" />{t("ocr.scan")}
+              </Button>
+            ) : null}
             <h2 id="find-h" className="text-xl font-extrabold">{t("delivery.searchLabel")}</h2>
             <div className="relative">
               <Search aria-hidden="true" className="pointer-events-none absolute start-3 top-1/2 size-5 -translate-y-1/2 text-muted" />
@@ -253,7 +331,7 @@ export default function DeliveryEntryPage() {
           </section>
         ) : null}
 
-        {step === "new" ? (
+        {step === "new" && !known ? (
           <form onSubmit={submitNew} noValidate aria-labelledby="new-h" className="grid min-w-0 gap-4 rounded-lg border border-line bg-ivory p-4 sm:p-6">
             <h2 id="new-h" className="text-xl font-extrabold">{t("delivery.newWorkerTitle")}</h2>
             <p className="rounded-sm bg-warning-soft px-3 py-2 text-xs font-bold text-[#7a5416]">{t("delivery.syntheticOnly")}</p>
@@ -293,15 +371,7 @@ export default function DeliveryEntryPage() {
         ) : null}
 
         {scanOpen ? (
-          <IdScanSheet
-            onClose={() => setScanOpen(false)}
-            onUse={(d) => {
-              if (d.name) setNewName(d.name);
-              setNewId(d.idNumber);
-              setNewExpiry(d.expiry);
-              setScanOpen(false);
-            }}
-          />
+          <IdScanSheet onClose={scanCancelled} onUse={(d) => void applyScan(d)} />
         ) : null}
 
         {step === "villa" && worker ? (

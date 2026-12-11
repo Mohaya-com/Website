@@ -54,7 +54,12 @@ function Scanner({ onToken }: { onToken: (token: string) => void }) {
     controls.current?.stop();
     setOn(false);
   }
-  useEffect(() => () => controls.current?.stop(), []);
+  // Start scanning as soon as the screen opens; the button stays for retry after an error or stop.
+  useEffect(() => {
+    void start();
+    return () => controls.current?.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="grid gap-3">

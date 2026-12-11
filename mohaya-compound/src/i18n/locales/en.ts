@@ -188,6 +188,7 @@ const en: Shape<typeof ar> = {
     noData: "—",
   },
   delivery: {
+    alreadyRegistered: "This worker is already registered. Check the name, then continue.",
     title: "Delivery entry",
     steps: { label: "Check-in steps", worker: "Worker", villa: "Villa", done: "Done" },
     searchLabel: "Find the delivery worker",

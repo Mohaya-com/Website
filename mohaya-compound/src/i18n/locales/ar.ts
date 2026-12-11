@@ -184,6 +184,7 @@ const ar = {
     noData: "—",
   },
   delivery: {
+    alreadyRegistered: "هذا العامل مسجّل مسبقاً. تحقّق من الاسم ثم تابع.",
     title: "دخول توصيل",
     steps: { label: "خطوات تسجيل الدخول", worker: "العامل", villa: "الفيلا", done: "تم" },
     searchLabel: "ابحث عن عامل التوصيل",
