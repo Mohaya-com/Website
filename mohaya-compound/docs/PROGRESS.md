@@ -8,13 +8,60 @@ and each page is built only after its design screenshot is approved.
 | 1 | Architecture, requirements, design system, project setup | ✅ Done (approved 2026-12-11) |
 | 2 | Database, authentication, authorization | ✅ Done (approved 2026-12-11) |
 | 3 | Homepage, login, registration, role dashboards | ✅ Done (approved 2026-12-11) |
-| 4 | Delivery management, express entry/exit | ✅ Done — awaiting approval to start Phase 5 |
-| 5 | Visitor invitations, QR management | ⏳ |
+| 4 | Delivery management, express entry/exit | ✅ Done (approved 2026-12-11) |
+| 5 | Visitor invitations, QR management | ✅ Done — awaiting approval to start Phase 6 |
 | 6 | Maintenance management | ⏳ |
 | 7 | Notifications, PWA, synthetic-data OCR | ⏳ |
 | 8 | Admin reporting and analytics | ⏳ |
 | 9 | Security, responsive, accessibility, performance testing | ⏳ |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 5 — 2026-12-11
+
+Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
+
+### Delivered
+- Resident **My visitors** (`/resident/visitors`): requests from the gate (allow / decline), upcoming
+  invitations (show pass, cancel), past invitations with status.
+- Resident **Invite a visitor** (`/resident/visitors/new`): name, Saudi mobile, date, time (Asia/Riyadh),
+  validity 2 / 4 / 8 / 24 h. Then a share panel: QR, native share, WhatsApp link (wa.me, no Business API),
+  copy link.
+- Public **visitor pass** (`/pass/:token`, no login, no app install): compound name, visitor, villa, visit
+  window, status, Google Maps link. The QR shows only while the pass is active.
+- Guard **visitor entry** (`/guard/visitor`): camera QR scan (ZXing, lazy-loaded) or manual link/code →
+  validation result → confirm entry. Walk-in visitors: send an approval request to the villa, see waiting
+  requests (polled every 10 s) and admit once the resident approves.
+- Migration `0800_invitations`:
+  - Tokens are opaque: base64url(HMAC-SHA256(invitation id, secret in `app.secrets`)), 43 chars.
+    Only SHA-256(token) is stored. No personal data in the QR or URL.
+  - `create_invitation` (validation, max validity from settings, no duplicates, idempotent request id,
+    guards notified immediately), `my_invitations`, `invitation_token` (re-share), `cancel_invitation`.
+  - `get_pass` (anon; returns only the pass fields), `validate_pass` (rejections are audited without the token).
+  - `check_in_visitor` / `admit_gate_request` share one transactional admission: re-checks status and window
+    under a row lock, records the visit, marks the invitation used (QR cannot be reused), notifies the resident.
+    Entry opens 30 minutes before the visit start.
+  - `request_gate_approval`, `decide_gate_request`, `gate_requests`; `expire_invitations` (pg_cron every 5 min).
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 80 pass (11 new: invitation creation, opaque token, validation, duplicates,
+  cross-villa isolation, anon pass fields, QR validation, expired / cancelled / not-yet / unknown detection,
+  QR reuse prevention, walk-in approve / decline).
+- `npm test` — 39 pass. `npm run typecheck` — pass.
+- `npm run test:e2e` — 144 pass (36 new, 9 tests × 4 viewports: create + share, duplicate error, approve
+  gate request, cancel, public pass, unknown link, valid check-in, expired pass, reused pass refused, walk-in).
+- Staging (live, synthetic users): resident 12 created an invitation (839 ms), the public pass opened without
+  login, guard validated (854 ms) and checked in (865 ms); a second scan was refused as already used and the
+  pass page stopped showing the QR. Walk-in for villa 27: request → resident 27 approved → guard admitted.
+  Notifications carried first name and villa only. `verify_audit_chain()` → intact.
+- Security advisors: only the expected findings (RPCs callable by signed-in users by design; `get_pass`
+  callable by anon by design; leaked-password protection needs a paid plan).
+
+### Not yet / notes
+- Camera scanning was tested only through the manual code path in automation; it needs a real-device check.
+- "Host contact number where authorized" is not shown on the pass yet; it needs a policy decision on
+  which residents opt in.
 
 ---
 
