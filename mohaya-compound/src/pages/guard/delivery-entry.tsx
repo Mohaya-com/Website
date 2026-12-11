@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, BellRing, CheckCircle2, Home, IdCard, Package, ScanLine, Search, UserPlus } from "lucide-react";
 import { VillaContactCard } from "@/features/visitors/villa-contact";
+import { fetchVillaContact } from "@/features/visitors/api";
 import { AppShell } from "@/layouts/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -84,6 +85,8 @@ export default function DeliveryEntryPage() {
   const [query, setQuery] = useState("");
   const [worker, setWorker] = useState<WorkerMatch | null>(null);
   const [result, setResult] = useState<CheckInResult | null>(null);
+  // true = WhatsApp chat with the owner was opened automatically; false = the browser blocked it.
+  const [waAuto, setWaAuto] = useState<boolean | null>(null);
 
   const captureQ = useAsync(() => fetchIdentityCaptureEnabled(compoundId), [compoundId]);
   const captureEnabled = captureQ.data === true;
@@ -217,14 +220,40 @@ export default function DeliveryEntryPage() {
     if (step === "villa") villaInput.current?.focus();
   }, [step]);
 
+  function waMessage(res: CheckInResult, name: string) {
+    return t("delivery.whatsappMessage", {
+      villa: res.villa_number,
+      name,
+      time: formatTime(res.checked_in_at, lang),
+      url: `${window.location.origin}/resident/deliveries`,
+    });
+  }
+
   async function submitCheckIn(e: React.FormEvent) {
     e.preventDefault();
     if (!worker || !villaInfo) return;
     setCheckBusy(true);
     setCheckError(null);
     try {
-      setResult(await checkInDelivery(compoundId, worker.id, villaNorm, requestId.current));
+      const [res, contact] = await Promise.all([
+        checkInDelivery(compoundId, worker.id, villaNorm, requestId.current),
+        fetchVillaContact(compoundId, villaNorm).catch(() => null),
+      ]);
+      setResult(res);
       setStep("done");
+      // Open WhatsApp with the owner straight away (free wa.me link; the guard presses send).
+      // This runs right after the guard's tap; if the browser still blocks it, the buttons on the done screen remain.
+      const owner = contact?.residents.find((r) => r.is_primary && r.mobile && /^\+9665\d{8}$/.test(r.mobile))
+        ?? contact?.residents.find((r) => r.mobile && /^\+9665\d{8}$/.test(r.mobile));
+      if (owner?.mobile) {
+        const text = waMessage(res, worker.full_name);
+        // No "noopener" feature here: it makes window.open return null, and we need null to detect a blocked popup.
+        const w = window.open(`https://wa.me/${owner.mobile.slice(1)}?text=${encodeURIComponent(text)}`, "_blank");
+        if (w) w.opener = null;
+        setWaAuto(Boolean(w));
+      } else {
+        setWaAuto(null);
+      }
     } catch (err) {
       const code = err instanceof DeliveryError ? err.message : "UNKNOWN";
       setCheckError(t(`delivery.errors.${code}`, { defaultValue: t("delivery.errors.UNKNOWN") }));
@@ -239,6 +268,7 @@ export default function DeliveryEntryPage() {
     setWorker(null);
     setVilla("");
     setResult(null);
+    setWaAuto(null);
     setIdMatch(null);
     setNewName("");
     setNewId("");
@@ -433,6 +463,15 @@ export default function DeliveryEntryPage() {
               <BellRing aria-hidden="true" className="size-4" />
               {result.residents_notified > 0 ? t("delivery.notified") : t("delivery.notNotified")}
             </p>
+            <div className="w-full text-start">
+              <VillaContactCard
+                compoundId={compoundId}
+                villa={result.villa_number}
+                showUnknown={false}
+                title={waAuto ? t("delivery.whatsappOpened") : waAuto === false ? t("delivery.whatsappBlocked") : t("delivery.notifyOwnerTitle")}
+                whatsappText={waMessage(result, worker.full_name)}
+              />
+            </div>
             <div className="mt-2 grid w-full gap-2 sm:grid-cols-2">
               <Button size="lg" onClick={reset}><Package aria-hidden="true" />{t("delivery.another")}</Button>
               <Button size="lg" variant="secondary" asChild><Link to="/guard">{t("delivery.backToGate")}</Link></Button>
