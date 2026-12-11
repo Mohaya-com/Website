@@ -17,6 +17,7 @@ import {
   admitGateRequest, checkInWithPass, extractToken, fetchGateRequests, requestGateApproval, validatePass,
   VisitorError, type GateRequest, type ValidatedPass,
 } from "@/features/visitors/api";
+import { VillaContactCard } from "@/features/visitors/villa-contact";
 
 type View = "scan" | "result" | "done" | "request";
 
@@ -257,6 +258,7 @@ export default function VisitorEntryPage() {
                 {({ id }) => <Input id={id} value={reqName} onChange={(e) => setReqName(e.target.value)} autoComplete="off" />}
               </Field>
             </div>
+            <div aria-live="polite"><VillaContactCard compoundId={compoundId} villa={toLatinDigits(reqVilla).trim().toUpperCase()} /></div>
             {reqError ? <Alert tone="error" title={reqError} /> : null}
             <div className="flex flex-wrap gap-2">
               <Button type="submit" size="lg" loading={busy} className="flex-1"><Send aria-hidden="true" className="rtl:-scale-x-100" />{t("visitorEntry.send")}</Button>

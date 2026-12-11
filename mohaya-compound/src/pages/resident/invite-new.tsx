@@ -32,7 +32,7 @@ export default function InviteNewPage() {
   const [hours, setHours] = useState<(typeof HOURS)[number]>(4);
   const [errors, setErrors] = useState<{ name?: string; mobile?: string; when?: string; server?: string }>({});
   const [busy, setBusy] = useState(false);
-  const [created, setCreated] = useState<{ token: string; name: string; validFrom: string } | null>(null);
+  const [created, setCreated] = useState<{ token: string; name: string; validFrom: string; mobile: string } | null>(null);
   const requestId = useRef(crypto.randomUUID());
 
   async function submit(e: React.FormEvent) {
@@ -49,7 +49,7 @@ export default function InviteNewPage() {
     setBusy(true);
     try {
       const r = await createInvitation({ visitorName: name.trim(), mobile: m!, validFrom: validFrom.toISOString(), hours, clientRequestId: requestId.current });
-      setCreated({ token: r.token, name: name.trim(), validFrom: validFrom.toISOString() });
+      setCreated({ token: r.token, name: name.trim(), validFrom: validFrom.toISOString(), mobile: m! });
     } catch (err) {
       const code = err instanceof VisitorError ? err.message : "UNKNOWN";
       setErrors({ server: t(`invites.errors.${code}`, { defaultValue: t("invites.errors.UNKNOWN") }) });
@@ -66,7 +66,7 @@ export default function InviteNewPage() {
             <CheckCircle2 aria-hidden="true" className="mx-auto size-12 text-success" strokeWidth={1.5} />
             <h2 className="text-2xl font-extrabold">{t("invites.createdTitle")}</h2>
             <p className="text-muted">{t("invites.createdBody", { name: created.name })}</p>
-            <SharePanel token={created.token} visitorName={created.name} validFrom={created.validFrom} />
+            <SharePanel token={created.token} visitorName={created.name} validFrom={created.validFrom} mobile={created.mobile} />
             <Button size="lg" variant="light" asChild><Link to="/resident/visitors">{t("invites.done")}</Link></Button>
           </section>
         ) : (

@@ -11,7 +11,7 @@ begin;
 -- Compound -------------------------------------------------------------------
 insert into public.compounds (id, slug, name_ar, name_en, maps_url) values
   ('00000000-0000-4000-8000-000000000001', 'mohaya', 'مجمع المحيا السكني', 'Mohaya Compound',
-   'https://maps.google.com/?q=24.7136,46.6753');
+   'https://maps.app.goo.gl/B6jZ4ARdNqRVUu4B6');
 
 insert into public.villas (compound_id, number)
 select '00000000-0000-4000-8000-000000000001', g::text from generate_series(1, 120) g;

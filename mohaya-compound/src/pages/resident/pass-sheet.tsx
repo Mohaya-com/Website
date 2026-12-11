@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Copy, MessageCircle, Share2, X } from "lucide-react";
+import { Copy, MessageCircle, MessageSquareText, Share2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { QrCode } from "@/components/qr-code";
 import { useSession } from "@/features/auth/session";
@@ -9,8 +9,8 @@ import { useLanguage } from "@/hooks/use-language";
 import { formatDate, formatTime } from "@/lib/datetime";
 import { invitationToken, passUrl, type Invitation } from "@/features/visitors/api";
 
-/** QR + native share / WhatsApp (wa.me, no Business API) / copy link. */
-export function SharePanel({ token, visitorName, validFrom }: { token: string; visitorName: string; validFrom: string }) {
+/** QR + send to the visitor's own number (wa.me / sms:, no paid API) + native share / copy link. */
+export function SharePanel({ token, visitorName, validFrom, mobile }: { token: string; visitorName: string; validFrom: string; mobile?: string | null }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const { membership } = useSession();
@@ -21,7 +21,8 @@ export function SharePanel({ token, visitorName, validFrom }: { token: string; v
     villa: membership?.villa_number ?? "",
     when: `${formatDate(validFrom, lang)} ${formatTime(validFrom, lang)}`,
     url,
-  });
+  }) + (membership?.maps_url ? `\n${t("invites.shareMap", { url: membership.maps_url })}` : "");
+  const intl = mobile && /^\+9665\d{8}$/.test(mobile) ? mobile : null;
 
   async function nativeShare() {
     try {
@@ -43,6 +44,22 @@ export function SharePanel({ token, visitorName, validFrom }: { token: string; v
     <div className="grid justify-items-center gap-4">
       <QrCode value={url} label={t("pass.title") + " — " + visitorName} />
       <p className="text-xs text-muted">{t("pass.privacy")}</p>
+      {intl ? (
+        <div className="grid w-full gap-2">
+          <Button size="lg" asChild>
+            <a href={`https://wa.me/${intl.slice(1)}?text=${encodeURIComponent(text)}`} target="_blank" rel="noopener noreferrer">
+              <MessageCircle aria-hidden="true" />{t("invites.sendWhatsapp")}
+            </a>
+          </Button>
+          <Button variant="secondary" asChild>
+            <a href={`sms:${intl}?&body=${encodeURIComponent(text)}`}>
+              <MessageSquareText aria-hidden="true" />{t("invites.sendSms")}
+            </a>
+          </Button>
+          <p className="num text-center text-xs text-muted" dir="ltr">{intl}</p>
+        </div>
+      ) : null}
+      {intl ? <p className="text-sm font-bold text-muted">{t("invites.orShare")}</p> : null}
       <div className="grid w-full gap-2 sm:grid-cols-3">
         {typeof navigator !== "undefined" && "share" in navigator ? (
           <Button onClick={nativeShare}><Share2 aria-hidden="true" />{t("invites.share")}</Button>
@@ -87,7 +104,7 @@ export function PassSheet({ invitation, onClose }: { invitation: Invitation; onC
           </button>
         </div>
         {tokenQ.data ? (
-          <SharePanel token={tokenQ.data} visitorName={invitation.visitor_name} validFrom={invitation.valid_from} />
+          <SharePanel token={tokenQ.data} visitorName={invitation.visitor_name} validFrom={invitation.valid_from} mobile={invitation.visitor_mobile} />
         ) : tokenQ.error ? (
           <p role="alert" className="text-error">{t("auth.errors.NETWORK")}</p>
         ) : (

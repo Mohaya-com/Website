@@ -7,6 +7,7 @@ export interface Membership {
   compound_slug: string;
   compound_name_ar: string;
   compound_name_en: string;
+  maps_url?: string | null;
   role: LoginRole;
   villa_id: string | null;
   villa_number: string | null;

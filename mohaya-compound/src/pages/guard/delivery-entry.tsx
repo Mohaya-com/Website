@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { ArrowRight, BellRing, CheckCircle2, Home, IdCard, Package, ScanLine, Search, UserPlus } from "lucide-react";
+import { VillaContactCard } from "@/features/visitors/villa-contact";
 import { AppShell } from "@/layouts/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -344,6 +345,7 @@ export default function DeliveryEntryPage() {
                 )
               ) : null}
             </div>
+            {villaInfo?.has_resident ? <VillaContactCard compoundId={compoundId} villa={villaNorm} showUnknown={false} /> : null}
             {checkError ? <Alert tone="error" title={checkError} /> : null}
             <Button type="submit" size="xl" loading={checkBusy} disabled={!villaInfo}>
               <Package aria-hidden="true" />

@@ -79,3 +79,8 @@ export const admitGateRequest = (compoundId: string, id: string, clientRequestId
   rpc<{ visit_id: string; visitor_name: string; villa_number: string; checked_in_at: string }>("admit_gate_request", {
     p_compound: compoundId, p_invitation_id: id, p_client_request_id: clientRequestId,
   });
+
+export interface VillaContact { villa_number: string; residents: { full_name: string; mobile: string | null; is_primary: boolean }[] }
+/** Guard only; every lookup is audited server-side. */
+export const fetchVillaContact = (compoundId: string, villa: string) =>
+  rpc<VillaContact>("guard_villa_contact", { p_compound: compoundId, p_villa: villa });
