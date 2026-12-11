@@ -5,11 +5,22 @@ import { resolve } from 'node:path';
 
 const root = resolve(fileURLToPath(new URL('.', import.meta.url)), '../../..');
 
-/** خيار من قائمة، دون اعتبار لحالة الأحرف، مع رسالة تذكر القيمة المرفوضة والقيم المقبولة. */
+/**
+ * وصف القيمة المرفوضة في رسالة الخطأ. السجلات قد يراها غيرك، وقد تُلصق في متغير خاطئ قيمةٌ سرية
+ * (رابط قاعدة بكلمة مرورها، أو مفتاح)، فلا تُعرض إلا القيم القصيرة البسيطة.
+ */
+function shownValue(v: unknown): string {
+  const s = String(v);
+  if (s.includes('://')) return 'رابط (هل كان مكانه DATABASE_URL؟ لم يُعرض لأنه قد يحتوي على كلمة مرور)';
+  if (s.length <= 24 && /^[\p{L}\p{N} ._-]*$/u.test(s)) return `"${s}"`;
+  return `من ${s.length} حرفاً (لم تُعرض لأنها قد تكون سرية)`;
+}
+
+/** خيار من قائمة، دون اعتبار لحالة الأحرف، مع رسالة تصف القيمة المرفوضة وتذكر القيم المقبولة. */
 const oneOf = <const T extends readonly [string, ...string[]]>(name: string, values: T, fallback: T[number]) =>
   z.preprocess(
     (v) => (typeof v === 'string' ? v.toLowerCase() : v),
-    z.enum(values, { error: (iss) => `${name}: القيمة "${String(iss.input)}" غير صالحة؛ اكتب ${values.join(' أو ')}، أو احذف المتغير لاستخدام ${fallback}` }).default(fallback),
+    z.enum(values, { error: (iss) => `${name}: القيمة ${shownValue(iss.input)} غير صالحة؛ اكتب ${values.join(' أو ')}، أو احذف المتغير لاستخدام ${fallback}` }).default(fallback),
   );
 
 const schema = z.object({
