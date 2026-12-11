@@ -4,10 +4,12 @@ import { OfflineBanner } from "@/components/offline-banner";
 import { PageLoader } from "@/components/page-loader";
 
 const HomePage = lazy(() => import("@/pages/home"));
+const LoginPage = lazy(() => import("@/pages/login"));
 const DesignSystemPage = lazy(() => import("@/pages/design-system"));
 
 const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
+  { path: "/login", element: <LoginPage /> },
   { path: "/design-system", element: <DesignSystemPage /> },
   { path: "*", element: <Navigate to="/" replace /> },
 ]);
