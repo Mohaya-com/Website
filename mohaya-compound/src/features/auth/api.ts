@@ -34,3 +34,15 @@ export async function login(role: LoginRole, identifier: string, password: strin
 export async function logout() {
   await supabase().auth.signOut({ scope: "local" });
 }
+
+export async function registerResident(input: {
+  villaNumber: string; fullName: string; mobile: string; nationalId: string; password: string; confirmPassword: string;
+}) {
+  let res: { status: number; data: { error?: string } };
+  try {
+    res = await callFunction<{ error?: string }>("auth-register", input);
+  } catch (e) {
+    throw new AuthError(e instanceof Error && e.message === "BACKEND_NOT_CONFIGURED" ? "BACKEND_NOT_CONFIGURED" : "NETWORK");
+  }
+  if (res.status !== 201) throw new AuthError(res.data.error ?? "REGISTRATION_FAILED");
+}

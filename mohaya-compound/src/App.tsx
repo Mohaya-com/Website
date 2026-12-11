@@ -5,11 +5,13 @@ import { PageLoader } from "@/components/page-loader";
 
 const HomePage = lazy(() => import("@/pages/home"));
 const LoginPage = lazy(() => import("@/pages/login"));
+const RegisterPage = lazy(() => import("@/pages/register"));
 const DesignSystemPage = lazy(() => import("@/pages/design-system"));
 
 const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
   { path: "/login", element: <LoginPage /> },
+  { path: "/register", element: <RegisterPage /> },
   { path: "/design-system", element: <DesignSystemPage /> },
   { path: "*", element: <Navigate to="/" replace /> },
 ]);

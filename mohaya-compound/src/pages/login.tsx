@@ -3,12 +3,13 @@ import { Link, useNavigate, useSearchParams } from "react-router";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useTranslation } from "react-i18next";
-import { Eye, EyeOff, X } from "lucide-react";
+import { X } from "lucide-react";
 import { AuthLayout } from "@/layouts/auth-layout";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
+import { PasswordInput } from "@/components/password-input";
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { AuthError, login } from "@/features/auth/api";
@@ -21,7 +22,6 @@ export default function LoginPage() {
   const navigate = useNavigate();
   const [params, setParams] = useSearchParams();
   const role: LoginRole = ROLE_FROM_QUERY[params.get("role") ?? ""] ?? "RESIDENT";
-  const [showPassword, setShowPassword] = useState(false);
   const [showForgot, setShowForgot] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const notice = params.get("notice");
@@ -99,26 +99,7 @@ export default function LoginPage() {
 
         <Field label={t("auth.password")} error={errorText(errors.password?.message)} required>
           {({ id, describedBy, invalid }) => (
-            <div className="relative">
-              <Input
-                id={id}
-                type={showPassword ? "text" : "password"}
-                aria-describedby={describedBy}
-                aria-invalid={invalid}
-                autoComplete="current-password"
-                className="pe-12"
-                {...form.register("password")}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword((v) => !v)}
-                aria-label={showPassword ? t("auth.hidePassword") : t("auth.showPassword")}
-                aria-pressed={showPassword}
-                className="absolute inset-y-0 end-0 grid w-12 place-items-center rounded-e-sm text-muted hover:text-ink"
-              >
-                {showPassword ? <EyeOff aria-hidden="true" className="size-5" /> : <Eye aria-hidden="true" className="size-5" />}
-              </button>
-            </div>
+            <PasswordInput id={id} aria-describedby={describedBy} aria-invalid={invalid} autoComplete="current-password" {...form.register("password")} />
           )}
         </Field>
 
