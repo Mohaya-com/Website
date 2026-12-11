@@ -13,13 +13,14 @@ import { PasswordInput } from "@/components/password-input";
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { AuthError, login } from "@/features/auth/api";
+import { HOME_BY_ROLE, useSession } from "@/features/auth/session";
 import { LOGIN_ROLES, loginFormSchema, ROLE_FROM_QUERY, type LoginForm, type LoginRole } from "@/features/auth/schemas";
 
-const HOME_BY_ROLE: Record<LoginRole, string> = { RESIDENT: "/resident", SECURITY_GUARD: "/guard", ADMIN: "/admin" };
 
 export default function LoginPage() {
   const { t } = useTranslation();
   const navigate = useNavigate();
+  const { refresh } = useSession();
   const [params, setParams] = useSearchParams();
   const role: LoginRole = ROLE_FROM_QUERY[params.get("role") ?? ""] ?? "RESIDENT";
   const [showForgot, setShowForgot] = useState(false);
@@ -43,6 +44,7 @@ export default function LoginPage() {
     setServerError(null);
     try {
       const { mfaRequired } = await login(role, values.identifier, values.password, values.remember);
+      await refresh();
       navigate(mfaRequired ? "/mfa" : HOME_BY_ROLE[role], { replace: true });
     } catch (e) {
       setServerError(e instanceof AuthError ? e.code : "UNKNOWN");
