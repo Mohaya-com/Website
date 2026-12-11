@@ -16,7 +16,9 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "playwright test --trace off",
-    "check": "npm run typecheck && npm run test"
+    "check": "npm run typecheck && npm run test",
+    "db:reset:local": "scripts/db-local-reset.sh",
+    "test:db": "scripts/db-local-reset.sh && vitest run --config vitest.db.config.ts"
   },
   "dependencies": {
     "@fontsource/noto-sans-arabic": "^5.3.1",
@@ -42,10 +44,12 @@
     "@testing-library/react": "^16.3.3",
     "@testing-library/user-event": "^14.6.15",
     "@types/node": "^26.6.12",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "jsdom": "^31.2.0",
+    "pg": "^8.23.1",
     "tailwindcss": "^4.3.5",
     "typescript": "^6.0.3",
     "vite": "^8.4.2",

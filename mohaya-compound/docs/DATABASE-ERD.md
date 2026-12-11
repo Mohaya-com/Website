@@ -1,4 +1,6 @@
-# Database — ERD (planned for Phase 2)
+# Database — ERD
+
+Implemented in Phase 2 (`supabase/migrations`). Tests: `npm run test:db`.
 
 All tables: `uuid` primary keys (`gen_random_uuid()`), `created_at timestamptz default now()` (UTC),
 `compound_id` on every business row, RLS enabled. Status columns use Postgres enums and are only changed

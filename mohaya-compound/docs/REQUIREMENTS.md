@@ -10,6 +10,8 @@
 |---|---|
 | 2026-12-11 | Build the new app in `mohaya-compound/` inside the existing `Website` repo; the older Next.js/Expo visitor app and `Gold/` stay untouched. |
 | 2026-12-11 | Work phase by phase with owner approval before each phase, and a design screenshot approved before each page is built. |
+| 2026-12-11 | One primary resident account per villa logs in with the villa number. Additional household members are out of scope for now. |
+| 2026-12-11 | Admin access requires MFA (TOTP, AAL2) and is enforced in the database. |
 | 2026-12-11 | Identity capture (real IDs, OCR on real documents) stays disabled; synthetic data only until PDPL review. |
 
 ---

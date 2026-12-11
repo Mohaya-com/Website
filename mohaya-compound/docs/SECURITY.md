@@ -1,6 +1,18 @@
 # Security & Privacy
 
-Status: design for Phases 2–9; each control is marked as implemented in `docs/PROGRESS.md` when it lands.
+Status: database, RLS, auth functions, identity protection and audit chain are implemented (Phase 2).
+Headers, retention jobs, storage and service-worker controls land in later phases (see `PROGRESS.md`).
+
+## Implemented in Phase 2
+- RLS on all 21 tables; privileges revoked; column-limited grants hide `national_id_hmac/cipher`,
+  `id_hmac/cipher`, `token_hash`, push keys from every client role.
+- Writes only via `SECURITY DEFINER` RPCs with `search_path = ''`.
+- Admin MFA (AAL2) enforced in `app.is_admin()`; the MFA requirement cannot be changed through the API.
+- Login: no account enumeration, timing equalisation, per-IP and per-account rate limits, account state
+  only after a correct password, session revoked for non-active accounts.
+- Registration: never confirms whether an identity number is already registered.
+- Identity numbers: HMAC-SHA256 (server key) + AES-256-GCM; last 4 digits for display.
+- Audit log: append-only + hash chain + verification function.
 
 ## Data classification
 | Class | Examples | Handling |
@@ -34,6 +46,6 @@ Synthetic data only until Mohaya Compound confirms PDPL compliance, authority fo
 processing, and the data-hosting location. The stack is portable to self-hosted Supabase in Saudi Arabia.
 
 ## Secrets checklist
-- [ ] `.env*` ignored by git (done in `.gitignore`)
+- [x] `.env*` ignored by git
 - [ ] Edge Function secrets set via `supabase secrets set`
 - [ ] Rotation procedure documented in `DEPLOYMENT.md`
