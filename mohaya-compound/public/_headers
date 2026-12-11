@@ -1,0 +1,23 @@
+# Cloudflare Pages response headers (also documented in docs/SECURITY.md).
+# CSP: everything is self-hosted except the Supabase project (REST, Auth, Realtime, Storage).
+# Points at the staging project; change the Supabase origin when deploying elsewhere.
+# tests/e2e/csp.spec.ts checks these headers (vite preview serves the same "/*" block).
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://pwhbdkrtgtnmjthktvbu.supabase.co; font-src 'self'; connect-src 'self' https://pwhbdkrtgtnmjthktvbu.supabase.co wss://pwhbdkrtgtnmjthktvbu.supabase.co; media-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests
+  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  X-Content-Type-Options: nosniff
+  X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()
+  Cross-Origin-Opener-Policy: same-origin
+
+# Visitor pass links carry an opaque token: never send it as a referrer, never cache the page.
+/pass/*
+  Referrer-Policy: no-referrer
+  Cache-Control: no-store
+
+/sw.js
+  Cache-Control: no-cache
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable

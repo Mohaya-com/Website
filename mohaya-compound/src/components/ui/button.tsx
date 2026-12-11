@@ -13,7 +13,7 @@ const buttonVariants = cva(
         light: "border border-ivory bg-ivory text-primary hover:bg-[#eee5d5]",
         quiet: "border border-line bg-transparent text-primary hover:bg-mist",
         danger: "border border-error bg-error text-white hover:bg-[#a83a34]",
-        link: "border-0 bg-transparent px-0 text-primary underline underline-offset-4 hover:text-secondary",
+        link: "border-0 bg-transparent px-0 text-primary underline underline-offset-4 hover:text-success",
       },
       size: {
         sm: "min-h-11 px-3.5 text-sm",

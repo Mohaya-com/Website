@@ -13,7 +13,7 @@ export function AuthLayout({ children, wide = false }: { children: ReactNode; wi
     <div className="grid min-h-dvh lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
       <div className="flex min-h-dvh flex-col">
         <header className="pt-safe flex min-h-20 items-center justify-between gap-4 px-5 sm:px-10">
-          <Link to="/" aria-label={t("brand.full")} className="rounded-md">
+          <Link to="/" className="flex min-h-11 items-center rounded-md">
             <Brand />
           </Link>
           <LanguageSwitch />

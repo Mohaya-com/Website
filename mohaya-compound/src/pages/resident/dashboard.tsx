@@ -32,8 +32,8 @@ export function DeliveryAlert({ d, onDone }: { d: ResidentDashboard["active_deli
   }
 
   return (
-    <section aria-live="polite" className="rounded-lg border border-[#e3cf9f] bg-warning-soft p-5 sm:p-6">
-      <div className="flex items-start gap-4">
+    <section aria-live="polite" className="rounded-lg border border-[#e3cf9f] bg-warning-soft p-4 min-[380px]:p-5 sm:p-6">
+      <div className="flex items-start gap-3 min-[380px]:gap-4">
         <span className="grid size-12 shrink-0 place-items-center rounded-md bg-ivory">
           <Package aria-hidden="true" className="size-6 text-warning" />
         </span>
@@ -47,11 +47,11 @@ export function DeliveryAlert({ d, onDone }: { d: ResidentDashboard["active_deli
             </p>
           ) : (
             <div className="mt-4 grid gap-2 sm:flex">
-              <Button onClick={() => respond("received")} loading={busy === "received"} disabled={busy !== null} className="sm:min-w-48">
+              <Button onClick={() => respond("received")} loading={busy === "received"} disabled={busy !== null} className="whitespace-normal text-center sm:min-w-48">
                 <Check aria-hidden="true" />
                 {t("resident.received")}
               </Button>
-              <Button variant="secondary" onClick={() => respond("not_mine")} loading={busy === "not_mine"} disabled={busy !== null}>
+              <Button variant="secondary" onClick={() => respond("not_mine")} loading={busy === "not_mine"} disabled={busy !== null} className="whitespace-normal text-center">
                 <X aria-hidden="true" />
                 {t("resident.notMine")}
               </Button>

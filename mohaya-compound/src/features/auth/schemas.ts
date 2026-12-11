@@ -1,6 +1,9 @@
 import { z } from "zod";
 import { normalizeSaudiMobile, toLatinDigits } from "@/lib/digits";
 
+// The CSP forbids eval; without this zod probes `new Function` at load and logs a CSP violation.
+z.config({ jitless: true });
+
 export const LOGIN_ROLES = ["RESIDENT", "SECURITY_GUARD", "ADMIN"] as const;
 export type LoginRole = (typeof LOGIN_ROLES)[number];
 

@@ -122,7 +122,7 @@ export function ExportButton({ compoundId, dataset, range, filters, label, varia
   return (
     <span className="inline-grid gap-1">
       <Button variant={variant} loading={busy} onClick={run}><Download aria-hidden="true" />{label ?? t("reports.export.title")}</Button>
-      {msg ? <span role="status" className={cn("text-xs font-bold", msg.tone === "error" ? "text-error" : msg.tone === "warn" ? "text-warning" : "text-secondary")}>{msg.text}</span> : null}
+      {msg ? <span role="status" className={cn("text-xs font-bold", msg.tone === "error" ? "text-error" : msg.tone === "warn" ? "text-warning" : "text-success")}>{msg.text}</span> : null}
     </span>
   );
 }

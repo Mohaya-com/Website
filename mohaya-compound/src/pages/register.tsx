@@ -135,7 +135,7 @@ export default function RegisterPage() {
 
       <p className="mt-6 text-center text-sm text-muted">
         {t("register.haveAccount")}{" "}
-        <Link to="/login?role=resident" className="inline-flex min-h-11 items-center font-bold text-primary underline underline-offset-4">
+        <Link to="/login?role=resident" className="inline-flex min-h-11 min-w-11 justify-center items-center font-bold text-primary underline underline-offset-4">
           {t("common.login")}
         </Link>
       </p>

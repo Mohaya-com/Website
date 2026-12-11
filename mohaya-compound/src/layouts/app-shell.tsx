@@ -197,8 +197,8 @@ export function AppShell({ role, title, unread = 0, children }: { role: LoginRol
 
       {/* Sidebar / rail */}
       <aside className="sticky top-0 hidden h-dvh flex-col overflow-y-auto border-e border-line bg-ivory md:flex">
-        <Link to={items[0]!.to} className="flex min-h-20 items-center justify-center px-3 xl:justify-start xl:px-5" aria-label={t("brand.full")}>
-          <span className="xl:hidden"><LogoMark /></span>
+        <Link to={items[0]!.to} className="flex min-h-20 items-center justify-center px-3 xl:justify-start xl:px-5">
+          <span className="xl:hidden"><LogoMark /><span className="sr-only">{t("brand.full")}</span></span>
           <span className="hidden xl:block"><Brand /></span>
         </Link>
         <nav aria-label={t("home.nav.main")} className="flex-1 px-2 pb-6 xl:px-4">
@@ -213,11 +213,12 @@ export function AppShell({ role, title, unread = 0, children }: { role: LoginRol
             <div className="flex min-w-0 items-center gap-2">
               {usesDrawer ? (
                 <button type="button" onClick={() => setDrawer(true)} aria-label={t("app.menu")} aria-expanded={drawer}
-                  className="grid size-11 place-items-center rounded-full border border-line md:hidden">
+                  className="grid size-11 shrink-0 place-items-center rounded-full border border-line md:hidden">
                   <Menu aria-hidden="true" className="size-5" />
                 </button>
               ) : null}
-              <Link to={items[0]!.to} className="md:hidden" aria-label={t("brand.full")}><LogoMark className="size-10" /></Link>
+              <Link to={items[0]!.to} aria-label={t("brand.full")}
+                className={cn("size-11 shrink-0 place-items-center md:hidden", usesDrawer ? "hidden min-[400px]:grid" : "grid")}><LogoMark className="size-10" /></Link>
               <h1 className="truncate text-lg font-bold xl:text-xl">{title}</h1>
             </div>
             <div className="flex shrink-0 items-center gap-2">

@@ -212,7 +212,7 @@ export default function VisitorEntryPage() {
         {view === "result" && check ? (
           <section aria-live="polite" className={cn("grid gap-4 rounded-lg border p-5", ok ? "border-[#a9d6c6] bg-[#eef8f4]" : "border-[#ecc7c3] bg-error-soft/60")}>
             <div className="flex items-center gap-3">
-              {ok ? <ShieldCheck aria-hidden="true" className="size-10 text-secondary" /> : <CircleAlert aria-hidden="true" className="size-10 text-error" />}
+              {ok ? <ShieldCheck aria-hidden="true" className="size-10 text-success" /> : <CircleAlert aria-hidden="true" className="size-10 text-error" />}
               <h2 className="text-2xl font-extrabold">{t(`visitorEntry.result.${check.result}`)}</h2>
             </div>
             {inv ? (
@@ -236,7 +236,7 @@ export default function VisitorEntryPage() {
 
         {view === "done" && done ? (
           <section aria-live="polite" className="grid justify-items-center gap-3 rounded-lg border border-line bg-ivory p-6 text-center">
-            <CheckCircle2 aria-hidden="true" className="size-16 text-secondary" strokeWidth={1.5} />
+            <CheckCircle2 aria-hidden="true" className="size-16 text-success" strokeWidth={1.5} />
             <h2 className="text-xl font-extrabold">{t("visitorEntry.checkedIn", { name: done.name, villa: done.villa })}</h2>
             <p className="text-sm text-muted">{t("delivery.notified")}</p>
             <Button size="lg" onClick={reset} className="w-full">{t("visitorEntry.scanAnother")}</Button>

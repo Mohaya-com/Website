@@ -1,4 +1,5 @@
 import type { Page, Route } from "@playwright/test";
+import { appendFileSync, mkdirSync } from "node:fs";
 
 /**
  * Synthetic stand-in for Supabase during UI end-to-end tests. The e2e build points
@@ -69,6 +70,13 @@ export const rpcError = (code: string) => ({ __error: code });
 export async function mockBackend(page: Page, opts: { role?: MockRole; aal?: "aal1" | "aal2"; functions?: Record<string, { status: number; json: unknown }>; rpc?: Record<string, unknown | ((calls: MockCall[]) => unknown)> } = {}) {
   const calls: MockCall[] = [];
   const role = opts.role ?? "RESIDENT";
+  // The preview server sends the production CSP; any violation is logged and checked by tests/e2e/csp.spec.ts.
+  page.on("console", (m) => {
+    if (/Content Security Policy|Refused to (load|execute|connect|create|apply)/.test(m.text())) {
+      mkdirSync("test-results", { recursive: true });
+      appendFileSync("test-results/csp-violations.log", `${page.url()} :: ${m.text()}\n`);
+    }
+  });
   const rpc: Record<string, unknown> = { ...dashboards(), ...opts.rpc };
   await page.route(`${MOCK_URL}/**`, async (route: Route) => {
     const req = route.request();

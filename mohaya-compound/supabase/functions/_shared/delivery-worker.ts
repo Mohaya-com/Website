@@ -7,7 +7,12 @@ export interface DeliveryWorkerDeps {
   rpc(name: string, args: Record<string, unknown>): Promise<{ data: unknown; code: string | null }>;
   hmacKey: () => string;
   encKey: string | null;
+  /** Per-guard throttle for identity lookups and registrations (limits enumeration of identity numbers). */
+  rateLimit(bucket: string, max: number, windowSeconds: number): Promise<boolean>;
+  callerKey: string;
 }
+
+export const WORKER_LIMITS = { max: 60, windowSeconds: 10 * 60 } as const;
 
 const PASS_THROUGH = new Set(["FORBIDDEN", "IDENTITY_CAPTURE_DISABLED", "NAME_TOO_SHORT"]);
 
@@ -16,6 +21,7 @@ export async function handleDeliveryWorker(raw: unknown, deps: DeliveryWorkerDep
   const parsed = deliveryWorkerSchema.safeParse(raw);
   if (!parsed.success) return fail(400, firstIssue(parsed.error));
   const d = parsed.data;
+  if (!(await deps.rateLimit(`worker:${deps.callerKey}`, WORKER_LIMITS.max, WORKER_LIMITS.windowSeconds))) return fail(429, "RATE_LIMITED");
 
   if (d.action === "lookup") {
     const r = await deps.rpc("find_worker_by_identity", { p_compound: d.compoundId, p_id_hmac: await hmacIdentity(deps.hmacKey(), d.nationalId) });

@@ -74,7 +74,7 @@ export default function RequestNewPage() {
       <div className="mx-auto grid w-full max-w-[600px] grid-cols-1 gap-5">
         {done ? (
           <section aria-live="polite" className="grid gap-4 rounded-lg border border-line bg-ivory p-5 text-center sm:p-6">
-            <CheckCircle2 aria-hidden="true" className="mx-auto size-12 text-secondary" strokeWidth={1.5} />
+            <CheckCircle2 aria-hidden="true" className="mx-auto size-12 text-success" strokeWidth={1.5} />
             <h2 className="text-2xl font-extrabold">{t("maintenance.submittedTitle")}</h2>
             <p className="num text-muted">{t("maintenance.submittedBody", { ref: done.reference })}</p>
             {done.uploadFailed ? <Alert tone="warning" title={t("maintenance.errors.UPLOAD_FAILED")} /> : null}

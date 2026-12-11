@@ -11,10 +11,10 @@ export function LanguageSwitch({ className }: { className?: string }) {
       type="button"
       onClick={toggle}
       lang={target}
-      aria-label={`${t("common.language")}: ${t("common.switchTo")}`}
       className={cn("min-touch rounded-full border border-line bg-transparent px-3.5 text-ink hover:bg-mist", className)}
     >
       {t("common.switchToShort")}
+      <span className="sr-only"> — {t("common.language")}: {t("common.switchTo")}</span>
     </button>
   );
 }

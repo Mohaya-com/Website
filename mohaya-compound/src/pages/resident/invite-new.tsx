@@ -63,7 +63,7 @@ export default function InviteNewPage() {
       <div className="mx-auto grid w-full max-w-[560px] grid-cols-1 gap-5">
         {created ? (
           <section aria-live="polite" className="grid gap-4 rounded-lg border border-line bg-ivory p-5 text-center sm:p-6">
-            <CheckCircle2 aria-hidden="true" className="mx-auto size-12 text-secondary" strokeWidth={1.5} />
+            <CheckCircle2 aria-hidden="true" className="mx-auto size-12 text-success" strokeWidth={1.5} />
             <h2 className="text-2xl font-extrabold">{t("invites.createdTitle")}</h2>
             <p className="text-muted">{t("invites.createdBody", { name: created.name })}</p>
             <SharePanel token={created.token} visitorName={created.name} validFrom={created.validFrom} />

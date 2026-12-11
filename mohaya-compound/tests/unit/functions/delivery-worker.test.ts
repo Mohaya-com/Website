@@ -7,6 +7,8 @@ function deps(over: Partial<DeliveryWorkerDeps> = {}): DeliveryWorkerDeps {
     rpc: vi.fn(async () => ({ data: { id: "w1" }, code: null })),
     hmacKey: () => "dev-only-identity-hmac-key-not-secret",
     encKey: null,
+    rateLimit: vi.fn(async () => true),
+    callerKey: "guard-1",
     ...over,
   };
 }
@@ -48,5 +50,12 @@ describe("delivery-worker handler", () => {
       .toEqual({ status: 409, body: { error: "IDENTITY_CAPTURE_DISABLED" } });
     const broken = deps({ rpc: vi.fn(async () => ({ data: null, code: "some internal error" })) });
     expect((await handleDeliveryWorker({ action: "create", compoundId: C, fullName: "Test Worker" }, broken)).body).toEqual({ error: "CREATE_FAILED" });
+  });
+  it("throttles each guard before touching identity data", async () => {
+    const dp = deps({ rateLimit: vi.fn(async () => false) });
+    const r = await handleDeliveryWorker({ action: "lookup", compoundId: C, nationalId: "1987654322" }, dp);
+    expect(r).toEqual({ status: 429, body: { error: "RATE_LIMITED" } });
+    expect(dp.rateLimit).toHaveBeenCalledWith("worker:guard-1", 60, 600);
+    expect(dp.rpc).not.toHaveBeenCalled();
   });
 });

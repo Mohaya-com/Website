@@ -80,7 +80,7 @@ export default function AdminMaintenancePage() {
                   <tbody>
                     {q.data.map((r) => (
                       <tr key={r.id} className="border-b border-line last:border-0 hover:bg-mist/40">
-                        <td className="num px-4 py-3"><Link to={`/admin/maintenance/${r.id}`} className="font-bold text-primary underline-offset-2 hover:underline">{r.reference}</Link></td>
+                        <td className="num px-4 py-1"><Link to={`/admin/maintenance/${r.id}`} className="inline-flex min-h-11 items-center font-bold text-primary underline-offset-2 hover:underline">{r.reference}</Link></td>
                         <td className="num px-4 py-3 font-bold">{r.villa_number}</td>
                         <td className="px-4 py-3">
                           <span className="block font-bold">{t(`maintenance.categories.${r.category}`)}</span>

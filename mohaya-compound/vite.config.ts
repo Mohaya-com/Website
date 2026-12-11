@@ -4,6 +4,29 @@ import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 import { VitePWA } from "vite-plugin-pwa";
 import { fileURLToPath, URL } from "node:url";
+import { readFileSync } from "node:fs";
+
+/**
+ * The preview server (used by e2e tests) sends the same security headers as Cloudflare Pages
+ * (public/_headers), with the Supabase origin swapped for the one this build talks to.
+ * That way every e2e test also runs under the production Content-Security-Policy.
+ */
+function productionHeaders(): Record<string, string> {
+  const block = readFileSync(new URL("./public/_headers", import.meta.url), "utf8").split(/\n(?=\/)/).find((b) => b.startsWith("/*\n")) ?? "";
+  const api = process.env.VITE_SUPABASE_URL ? new URL(process.env.VITE_SUPABASE_URL) : null;
+  const out: Record<string, string> = {};
+  for (const line of block.split("\n").slice(1)) {
+    const m = line.match(/^\s+([\w-]+):\s*(.+)$/);
+    if (!m) continue;
+    let value = m[2]!;
+    if (api) {
+      value = value.replace(/https:\/\/[a-z0-9]+\.supabase\.co/g, api.origin).replace(/wss:\/\/[a-z0-9]+\.supabase\.co/g, api.origin.replace(/^http/, "ws"));
+      if (api.protocol === "http:") value = value.replace(/;\s*upgrade-insecure-requests/, "");
+    }
+    if (m[1] !== "Strict-Transport-Security") out[m[1]!] = value;
+  }
+  return out;
+}
 
 export default defineConfig({
   plugins: [
@@ -46,7 +69,23 @@ export default defineConfig({
   ],
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   server: { port: 5173, strictPort: true },
-  build: { target: "es2022", sourcemap: false },
+  preview: { headers: productionHeaders() },
+  build: {
+    target: "es2022",
+    sourcemap: false,
+    rolldownOptions: {
+      output: {
+        // Long-lived vendor chunks: an app deploy doesn't invalidate the cached framework code.
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler|react-router)[\\/]/ },
+            { name: "supabase", test: /node_modules[\\/]@supabase[\\/]/ },
+            { name: "i18n", test: /node_modules[\\/](i18next|react-i18next)[\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   test: {
     globals: true,
     environment: "jsdom",

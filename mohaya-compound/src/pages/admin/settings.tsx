@@ -55,7 +55,7 @@ function useSave<K extends EditableSettingKey>(compoundId: string, key: K) {
   const footer = (onClick: () => void) => (
     <div className="flex flex-wrap items-center gap-3">
       <Button onClick={onClick} loading={busy}>{t("manage.settings.save")}</Button>
-      {msg ? <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm font-bold text-secondary" : "text-sm font-bold text-error"}>{msg.text}</p> : null}
+      {msg ? <p role={msg.ok ? "status" : "alert"} className={msg.ok ? "text-sm font-bold text-success" : "text-sm font-bold text-error"}>{msg.text}</p> : null}
     </div>
   );
   return { save, footer };

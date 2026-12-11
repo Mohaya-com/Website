@@ -354,7 +354,7 @@ export default function DeliveryEntryPage() {
 
         {step === "done" && result && worker ? (
           <section aria-live="polite" className="grid justify-items-center gap-3 rounded-lg border border-line bg-ivory p-6 text-center">
-            <CheckCircle2 aria-hidden="true" className="size-16 text-secondary" strokeWidth={1.5} />
+            <CheckCircle2 aria-hidden="true" className="size-16 text-success" strokeWidth={1.5} />
             <h2 className="text-2xl font-extrabold">{t("delivery.doneTitle")}</h2>
             <p className="num text-muted">{t("delivery.doneBody", { name: worker.full_name, villa: result.villa_number, time: formatTime(result.checked_in_at, lang) })}</p>
             <p className={cn("flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-bold", result.residents_notified > 0 ? "bg-[#dcefe8] text-[#0f6450]" : "bg-warning-soft text-[#7a5416]")}>

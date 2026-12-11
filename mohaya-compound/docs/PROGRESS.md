@@ -12,9 +12,76 @@ and each page is built only after its design screenshot is approved.
 | 5 | Visitor invitations, QR management | ✅ Done (approved 2026-12-11) |
 | 6 | Maintenance management | ✅ Done (approved 2026-12-11) |
 | 7 | Notifications, PWA, synthetic-data OCR | ✅ Done (approved 2026-12-11) |
-| 8 | Admin reporting and analytics, plus admin management screens | ✅ Done (approved 2026-12-11) — awaiting approval to start Phase 9 |
-| 9 | Security, responsive, accessibility, performance testing | ⏳ |
+| 8 | Admin reporting and analytics, plus admin management screens | ✅ Done (approved 2026-12-11) |
+| 9 | Security, responsive, accessibility, performance testing | ✅ Done in the container (2026-12-11); staging migration waiting for the owner's confirmation; real-device checks open |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 9 — Security, responsive, accessibility, performance — 2026-12-11
+
+Approved 2026-12-11. All checks below ran in the cloud container against synthetic data; numbers are from
+those runs. Real phones, screen readers and an independent security review are still needed before any
+production claim.
+
+### Responsive (Playwright sweep, mock backend)
+- 34 screens × 12 viewports (320×568 up to 1920×1080) in Arabic, plus 4 in English: 544 page loads.
+- Found and fixed: 25 px horizontal overflow on the resident dashboard and deliveries at 320 px; touch targets
+  under 44 px (admin menu button 22 px, logo links 40 px, home nav and footer links, register login link,
+  brand links 38 px, maintenance reference links 29 px).
+- Final sweep: 0 overflow, 0 console/page errors, 0 offscreen content. Remaining sub-44 px target: the privacy
+  link inside the register consent sentence (inline text links are exempt under WCAG 2.5.8).
+
+### Accessibility (axe-core, WCAG 2.0/2.1/2.2 A + AA)
+- 136 scans (all screens, Arabic and English, 390 px and 1440 px).
+- Found and fixed: accessible names that didn't contain the visible label (language switch, brand links;
+  106 findings), colour contrast of the success and error colours (now 5.19:1 and 5.31:1 on ivory).
+- Final scan: 0 violations. A smaller version runs in the repo: `tests/e2e/a11y.spec.ts` (22 screens × ar/en,
+  at 320 px and 1440 px).
+- Lighthouse accessibility score 100 on home, login and register.
+
+### Security
+- **Headers** (`public/_headers`, Cloudflare Pages): strict CSP, HSTS, nosniff, frame denial, Referrer-Policy,
+  Permissions-Policy, COOP; pass pages are `no-referrer` + `no-store`. `vite preview` serves the same headers,
+  so the whole e2e suite runs under the production CSP and records violations: none. `tests/e2e/csp.spec.ts`
+  checks the headers. Zod's eval probe (blocked by the CSP) is switched off (`z.config({ jitless: true })`).
+- **Throttling**: guard identity lookups and delivery-worker registration limited to 60 per 10 minutes per
+  guard (limits guessing of identity numbers). Deployed to staging (`delivery-worker` v2).
+- **Data retention** now enforced: `app.apply_retention()` daily via pg_cron (03:41 Riyadh) using the admin's
+  retention settings; audited with counts only. RLS also enabled on the two internal `app` tables.
+- Staging review (SQL, advisors): no anon table grants; one authenticated table write (own push
+  subscription delete); all `SECURITY DEFINER` functions pin `search_path`; only `get_pass` is anon-callable;
+  private storage bucket with type/size limits; audit chain intact. `npm audit --omit=dev`: 0 vulnerabilities.
+  No secrets in git. `.env.example` no longer lists VAPID keys (they are generated inside the database).
+
+### Performance
+- Vendor code split into long-cached chunks (react, supabase, i18n). First load of the app shell: about 224 kB
+  of gzipped JS + 12 kB CSS. The QR scanner (125 kB gz) and OCR load only when a guard opens them.
+- Lighthouse (simulated slow 4G, mid-range phone, brotli like Cloudflare): home 84, login 83 performance;
+  best practices 100; CLS 0; total blocking time 70–90 ms. LCP is 3.8–4.2 s under that throttling.
+- Database load test (local Postgres 16, 200,000 synthetic visits, 50,000 notifications): admin dashboard
+  19 ms, visit log page 39 ms, search over a year 305 ms, deep page 241 ms, 90-day CSV export 112 ms, guard
+  dashboard 2.5 ms, retention run 82 ms. **Found and fixed:** the yearly report took 27.8 s (a scan per day);
+  rewritten to aggregate once: 0.41 s for a year, 56 ms for 30 days, identical output.
+- Performance advisor: `auth.uid()` in 7 policies now evaluated once per query, a duplicate index dropped,
+  4 missing indexes added.
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 110 pass (3 new for retention: deletes only old finished data, erases stale identity
+  data but not for visitors inside, respects settings and is not callable by clients).
+- `npm test` — 62 pass (1 new: the identity lookup throttle). `npm run typecheck` / `npm run lint` — pass.
+- `npm run test:e2e` — 308 pass, 48 skipped by design (44 new accessibility checks run on 2 of 4 viewports).
+
+### Not yet / notes
+- Migration `20261211001300_hardening.sql` (retention job, RLS on internal tables, the report rewrite and the
+  index/policy tuning) is **not yet on staging**: applying it asks for a confirmation because the retention
+  function contains `DELETE` statements, and that confirmation hasn't been given yet.
+- Two pages still show placeholders and need a design approved first: the resident profile page and the
+  privacy policy page (`/privacy`, linked from home and register).
+- Supabase leaked-password protection is off (it needs a paid plan). `IDENTITY_HMAC_KEY` is not set on
+  staging; identity capture stays disabled.
+- The synthetic test push subscription (`user_agent = 'synthetic-test'`) is still on staging.
+- Real-device testing (camera QR scan, OCR, push, install, VoiceOver/TalkBack) remains open.
 
 ---
 

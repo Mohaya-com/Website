@@ -12,13 +12,13 @@ export function PublicHeader({ showNav = false }: { showNav?: boolean }) {
   return (
     <header className="pt-safe sticky top-0 z-20 border-b border-line bg-paper">
       <div className={`${container} flex min-h-20 items-center justify-between gap-5 max-[400px]:min-h-[68px] xl:min-h-[88px]`}>
-        <Link to="/" aria-label={t("brand.full")} className="rounded-md">
+        <Link to="/" className="flex min-h-11 items-center rounded-md">
           <Brand />
         </Link>
         {showNav ? (
-          <nav aria-label={t("home.nav.main")} className="hidden gap-8 text-sm text-muted lg:flex">
-            <a href="#services" className="hover:text-ink">{t("home.nav.services")}</a>
-            <a href="#access" className="hover:text-ink">{t("home.nav.portals")}</a>
+          <nav aria-label={t("home.nav.main")} className="hidden items-center gap-8 text-sm text-muted lg:flex">
+            <a href="#services" className="inline-flex min-h-11 items-center hover:text-ink">{t("home.nav.services")}</a>
+            <a href="#access" className="inline-flex min-h-11 items-center hover:text-ink">{t("home.nav.portals")}</a>
           </nav>
         ) : null}
         <div className="flex items-center gap-2.5">

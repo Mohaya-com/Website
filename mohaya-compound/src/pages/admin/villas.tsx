@@ -72,7 +72,7 @@ function VillaCard({ v, onChanged }: { v: VillaRow; onChanged: () => void }) {
         {v.resident_name ? (
           <>{v.resident_name}{v.resident_status === "suspended" ? <span className="text-error"> · {t("manage.residents.status.suspended")}</span> : null}</>
         ) : v.pending_request ? (
-          <Link to="/admin/registrations" className="font-bold text-secondary underline">{t("manage.villas.reviewRequest")}</Link>
+          <Link to="/admin/registrations" className="font-bold text-success underline">{t("manage.villas.reviewRequest")}</Link>
         ) : <span className="text-muted">{t("manage.villas.noResident")}</span>}
       </p>
       <p className="num text-xs text-muted">{t("manage.villas.visits30", { count: v.visits_30d })}</p>
