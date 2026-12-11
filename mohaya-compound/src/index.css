@@ -70,6 +70,18 @@
 }
 
 @layer base {
+  /* iOS Safari gives date/time inputs an intrinsic width that overflows narrow cards. */
+  input[type="date"],
+  input[type="time"] {
+    min-width: 0;
+    max-width: 100%;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  input[type="date"]::-webkit-date-and-time-value,
+  input[type="time"]::-webkit-date-and-time-value {
+    text-align: start;
+  }
   html {
     -webkit-text-size-adjust: 100%;
     background: var(--color-paper);
