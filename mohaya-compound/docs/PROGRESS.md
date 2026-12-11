@@ -29,6 +29,9 @@ Approved 2026-12-11 (together with the profile and privacy designs).
   documentation on 2026-12-11).
 - **CI**: `.github/workflows/mohaya-compound.yml` runs typecheck, unit tests, `npm audit`, the database tests
   (PostgreSQL 16 service) and the e2e suite, and fails on any CSP violation. Free GitHub-hosted runners, no secrets.
+  **It has not run yet**: GitHub refused to start the jobs because the repository owner's account is locked for a
+  billing issue (annotation on run 48870461091). Public repositories get free Actions minutes once the lock is
+  cleared; nothing needs to be bought for this workflow.
 - **Backup and restore** (`docs/BACKUP.md`, `scripts/backup.sh`, `scripts/restore-test.sh`): logical dumps of
   `public` + `app` and the auth accounts with a row-count manifest; restore test into a throw-away database that
   checks row counts, the audit hash chain, RLS and anon grants. Run 2026-12-11 on the synthetic database:
