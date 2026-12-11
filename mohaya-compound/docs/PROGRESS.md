@@ -12,9 +12,55 @@ and each page is built only after its design screenshot is approved.
 | 5 | Visitor invitations, QR management | ✅ Done (approved 2026-12-11) |
 | 6 | Maintenance management | ✅ Done (approved 2026-12-11) |
 | 7 | Notifications, PWA, synthetic-data OCR | ✅ Done (approved 2026-12-11) |
-| 8 | Admin reporting and analytics | ✅ Done — management screens next, then Phase 9 |
+| 8 | Admin reporting and analytics, plus admin management screens | ✅ Done (approved 2026-12-11) — awaiting approval to start Phase 9 |
 | 9 | Security, responsive, accessibility, performance testing | ⏳ |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 8b — Admin management screens — 2026-12-11
+
+Approved as its own step before Phase 9. Designs approved 2026-12-11 (`/mnt/project-files/designs/management/`,
+10 screens) before the screens were connected to the database.
+
+### Delivered
+- **Registration approvals** (`/admin/registrations`): pending / approved / rejected tabs, masked ID (last 4
+  digits only), mobile, submitted time. Approval asks for confirmation; rejection needs a reason that is sent
+  to the applicant. A request for a villa that already has an active resident is flagged and can't be approved.
+  Reviewer and note are shown in the history.
+- **Villas** (`/admin/villas`): totals, filters (with resident, no resident, awaiting approval, inactive),
+  search by number or resident, pagination. Add many villas at once ("121-125, 130", Arabic digits accepted,
+  max 200). A villa can only be deactivated when it has no resident and no pending request.
+- **Residents** (`/admin/residents`): search by name, villa or mobile; suspend (reason required, kept in the
+  audit log) and reactivate. Pending applicants are not listed here; they go through the approval center.
+- **Guards and admins** (`/admin/guards`): list by role, suspend/reactivate (never yourself), and create new
+  guard or admin accounts. Creation runs in the `admin-create-staff` Edge Function: the service key stays on
+  the server, the profile is created with the caller's token so the database checks admin + MFA, and the auth
+  user is removed if anything fails. Rate limited (30 per hour per compound). New admins must set up MFA.
+- **Settings** (`/admin/settings`): visit timers (warning/alert per visit type), maximum pass validity, optional
+  delivery form fields, data retention. Each section saves on its own and shows success only after the server
+  confirms. Every value is validated in the database (`app.valid_setting`) and every change is audited with
+  old and new values. Identity capture and admin MFA are shown as locked: only the operator can change them.
+- New migration `20261211001200_management.sql`; `set_account_status` now requires a suspension reason and only
+  switches active ↔ suspended; `update_setting` accepts only the four editable keys.
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 107 pass (6 new: every function refuses resident, guard, admin without MFA and anon;
+  villa counts/order/search/add/deactivate rules and audit; resident list/search/suspend reason; approval
+  center conflict flag and history; staff list and self-protection; settings validation, locked keys, audit).
+- `npm test` — 61 pass (5 new for staff account creation: normalization, access checks before any user is
+  created, input validation, cleanup on failure, rate limit). `npm run typecheck`, `npm run lint` — pass.
+- `npm run test:e2e` — 260 pass, 4 skipped by design (28 new across 4 viewports).
+- Staging (live, synthetic): migration applied and `admin-create-staff` deployed. As the synthetic admin with
+  MFA (inside a rolled-back transaction): villa counts (120), residents (3), search, pending requests (1), staff
+  (3), settings, and adding villas all returned correct data, and nothing was left behind. Resident, guard and
+  admin without MFA got `FORBIDDEN`; turning on identity capture was refused; an out-of-range value got
+  `INVALID_SETTING`. Edge function: no token → 401; signed-in guard → 403 and no auth user was created;
+  invalid input → 400. Security advisors: only the expected findings.
+
+### Not yet / notes
+- Creating a staff account end to end on staging needs an admin signed in with MFA (TOTP); this was covered
+  by unit and e2e tests, not live.
 
 ---
 
@@ -59,7 +105,7 @@ center and settings follow as their own step before Phase 9. Designs approved 20
   expected findings (admin functions are callable by signed-in users and check the role inside).
 
 ### Not yet / notes
-- Management screens (villas, residents, guard accounts, registration approvals, settings) are the next step.
+- Management screens followed as Phase 8b (below).
 
 ---
 

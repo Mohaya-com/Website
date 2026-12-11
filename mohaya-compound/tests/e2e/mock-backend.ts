@@ -62,6 +62,9 @@ export function dashboards() {
 
 export interface MockCall { path: string; body: unknown }
 
+/** Makes a mocked RPC fail like app.fail(code) does. */
+export const rpcError = (code: string) => ({ __error: code });
+
 /** Installs the mock and returns the list of calls the app made (for assertions). */
 export async function mockBackend(page: Page, opts: { role?: MockRole; aal?: "aal1" | "aal2"; functions?: Record<string, { status: number; json: unknown }>; rpc?: Record<string, unknown | ((calls: MockCall[]) => unknown)> } = {}) {
   const calls: MockCall[] = [];
@@ -87,8 +90,13 @@ export async function mockBackend(page: Page, opts: { role?: MockRole; aal?: "aa
     const name = url.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/)?.[1];
     if (name === "my_context") return route.fulfill({ json: myContext(role, opts.aal), headers: cors() });
     if (name && name in rpc) {
-      const v = rpc[name];
-      return route.fulfill({ json: typeof v === "function" ? v(calls) : v, headers: cors() });
+      const raw = rpc[name];
+      const v = typeof raw === "function" ? raw(calls) : raw;
+      if (v && typeof v === "object" && "__error" in v) {
+        const code = (v as { __error: string }).__error;
+        return route.fulfill({ status: 400, json: { code: "P0001", message: code, hint: code, details: null }, headers: cors() });
+      }
+      return route.fulfill({ json: v, headers: cors() });
     }
     return route.fulfill({ status: 404, json: { message: "not mocked" }, headers: cors() });
   });

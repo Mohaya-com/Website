@@ -34,6 +34,11 @@ const AdminReportsPage = lazy(() => import("@/pages/admin/reports"));
 const VisitLogPage = lazy(() => import("@/pages/admin/visit-log"));
 const AdminAlertsPage = lazy(() => import("@/pages/admin/alerts"));
 const AdminAuditPage = lazy(() => import("@/pages/admin/audit"));
+const AdminRegistrationsPage = lazy(() => import("@/pages/admin/registrations"));
+const AdminVillasPage = lazy(() => import("@/pages/admin/villas"));
+const AdminResidentsPage = lazy(() => import("@/pages/admin/residents"));
+const AdminStaffPage = lazy(() => import("@/pages/admin/staff"));
+const AdminSettingsPage = lazy(() => import("@/pages/admin/settings"));
 const LaterPage = lazy(() => import("@/pages/later"));
 
 const guarded = (role: LoginRole, el: ReactNode) => <RequireRole role={role}>{el}</RequireRole>;
@@ -72,6 +77,11 @@ const router = createBrowserRouter([
   { path: "/admin/deliveries", element: guarded("ADMIN", <VisitLogPage key="deliveries" mode="deliveries" />) },
   { path: "/admin/alerts", element: guarded("ADMIN", <AdminAlertsPage />) },
   { path: "/admin/audit", element: guarded("ADMIN", <AdminAuditPage />) },
+  { path: "/admin/registrations", element: guarded("ADMIN", <AdminRegistrationsPage />) },
+  { path: "/admin/villas", element: guarded("ADMIN", <AdminVillasPage />) },
+  { path: "/admin/residents", element: guarded("ADMIN", <AdminResidentsPage />) },
+  { path: "/admin/guards", element: guarded("ADMIN", <AdminStaffPage />) },
+  { path: "/admin/settings", element: guarded("ADMIN", <AdminSettingsPage />) },
   { path: "/admin/notifications", element: guarded("ADMIN", <NotificationsPage role="ADMIN" />) },
   later("ADMIN", "/admin/*"),
 
