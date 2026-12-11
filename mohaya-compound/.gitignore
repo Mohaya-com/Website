@@ -9,3 +9,6 @@ playwright-report
 supabase/.temp
 public/ocr/
 backups/
+
+# Public staging config only (URL + publishable key), no secrets
+!.env.production
