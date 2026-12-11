@@ -89,8 +89,8 @@ export default function GuardDashboardPage() {
 
   return (
     <AppShell role="SECURITY_GUARD" title={t("guard.title")}>
-      <div className="mx-auto grid max-w-[1200px] gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
-        <div className="grid gap-5">
+      <div className="mx-auto grid max-w-[1200px] grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] lg:items-start">
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           <div className="grid grid-cols-3 gap-2">
             <StatTile label={t("guard.stats.inside")} value={q.data ? insideCount : "–"} />
             <StatTile label={t("guard.stats.expected")} value={q.data?.expected_today ?? "–"} />
@@ -104,9 +104,9 @@ export default function GuardDashboardPage() {
           </nav>
         </div>
 
-        <div className="grid gap-5">
+        <div className="grid min-w-0 grid-cols-1 gap-5">
           {toast ? (
-            <p role="status" className="flex items-center gap-2 rounded-md bg-[#dcefe8] p-3 text-sm font-bold text-[#0f6450]">
+            <p role="status" className="flex min-w-0 items-center gap-2 rounded-md bg-[#dcefe8] p-3 text-sm font-bold text-[#0f6450]">
               <CheckCircle2 aria-hidden="true" className="size-5" />
               {toast}
             </p>

@@ -8,12 +8,14 @@ export default defineConfig({
   fullyParallel: true,
   reporter: [["list"]],
   use: {
-    baseURL: "http://localhost:4173",
+    baseURL: "http://localhost:4175",
     launchOptions: executablePath ? { executablePath } : {},
   },
   webServer: {
-    command: "npm run build && npm run preview -- --port 4173 --strictPort",
-    url: "http://localhost:4173",
+    // The e2e build talks to a mocked backend (tests/e2e/mock-backend.ts), never a real project.
+    command: "npm run build && npm run preview -- --port 4175 --strictPort",
+    env: { VITE_SUPABASE_URL: "http://mock.invalid", VITE_SUPABASE_ANON_KEY: "e2e-anon-key" },
+    url: "http://localhost:4175",
     reuseExistingServer: true,
     timeout: 120_000,
   },
