@@ -1,0 +1,111 @@
+@import "@fontsource/noto-sans-arabic/400.css";
+@import "@fontsource/noto-sans-arabic/500.css";
+@import "@fontsource/noto-sans-arabic/700.css";
+@import "@fontsource/noto-sans-arabic/800.css";
+@import "tailwindcss";
+
+/*
+ * Mohaya Compound design tokens — "Contemporary Sanctuary".
+ * Source of truth: docs/DESIGN-SYSTEM.md. Values taken from the approved
+ * reference (Mohaya-Compound.html) and the brand palette in CLAUDE.md.
+ */
+@custom-variant dark (&:is(.dark *));
+
+@theme {
+  --font-sans: "Noto Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+
+  /* Brand palette */
+  --color-primary: #183c34;
+  --color-primary-hover: #285249;
+  --color-secondary: #16876b;
+  --color-sand: #e6d3ac;
+  --color-sand-deep: #e8d6b4;
+  --color-paper: #f7f3ea;
+  --color-ivory: #fffdf8;
+  --color-gold: #bfa36d;
+  --color-gold-line: #9b824e;
+  --color-forest: #102f29;
+  --color-olive: #556e49;
+  --color-sage: #e9eee4;
+  --color-sage-line: #bfcbbc;
+  --color-mist: #e9ebe2;
+  --color-ink: #183c34;
+  --color-muted: #53645b;
+  --color-line: #d9d9ca;
+  --color-field: #f7f5ee;
+  --color-field-line: #bbc3b7;
+  --color-note: #eee8d9;
+  --color-focus: #986217;
+
+  /* Status */
+  --color-success: #16876b;
+  --color-warning: #b9842f;
+  --color-warning-soft: #f2e7cf;
+  --color-error: #c44740;
+  --color-error-soft: #f6dedb;
+
+  /* Shape */
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-lg: 15px;
+  --radius-xl: 20px;
+
+  /* Elevation (used sparingly) */
+  --shadow-dialog: 0 22px 80px #102f2940;
+  --shadow-soft: 0 1px 2px #102f2914, 0 8px 24px #102f290d;
+
+  /* Breakpoints from the requirements */
+  --breakpoint-xs: 480px;
+  --breakpoint-sm: 640px;
+  --breakpoint-md: 768px;
+  --breakpoint-lg: 1024px;
+  --breakpoint-xl: 1280px;
+  --breakpoint-2xl: 1536px;
+
+  --animate-reveal: reveal 0.45s ease-out both;
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    background: var(--color-paper);
+  }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    background: var(--color-paper);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.75;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+  button, a { -webkit-tap-highlight-color: transparent; }
+  button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
+  :focus-visible {
+    outline: 3px solid var(--color-focus);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+  /* Latin numerals and codes read better in a tighter, tabular face */
+  .num, [data-num] { font-variant-numeric: tabular-nums; }
+}
+
+/* Safe-area helpers for iPhone notch / home indicator */
+@utility pt-safe { padding-top: env(safe-area-inset-top); }
+@utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+@utility min-touch { min-height: 44px; min-width: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
