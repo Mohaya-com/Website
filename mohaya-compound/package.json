@@ -20,7 +20,7 @@
     "db:reset:local": "scripts/db-local-reset.sh",
     "test:db": "scripts/db-local-reset.sh && vitest run --config vitest.db.config.ts",
     "predev": "node scripts/copy-ocr-assets.mjs",
-    "prebuild": "node scripts/copy-ocr-assets.mjs"
+    "prebuild": "node scripts/ensure-deps.mjs && node scripts/copy-ocr-assets.mjs"
   },
   "dependencies": {
     "@fontsource/noto-sans-arabic": "^5.3.1",
