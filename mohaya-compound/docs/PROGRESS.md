@@ -577,3 +577,12 @@ Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
   Phase 2 will test migrations and RLS against local PostgreSQL 16 with an `auth` schema shim, and
   Edge Functions with Deno tests. A free Supabase project is only needed for staging (Phase 10) —
   owner approval will be requested before creating it.
+
+## Post-deployment requests (2026-12-11, designs approved)
+- Staging frontend live on the Cloudflare Worker (https://website.ahmad-j-abubaker.workers.dev). `.env.production` carries the public URL and publishable key; `scripts/ensure-deps.mjs` installs this app's deps when Cloudflare only ran the root pnpm install.
+- Invitations: after creating an invitation the resident gets "Send to visitor on WhatsApp" (wa.me to the visitor's own number) and "Send by SMS" (sms:), with the message prefilled (pass link + compound map link). Manual share/copy stays. Free, no Business API (user decision).
+- Guard villa contact card: entering a villa number (visitor without invitation, delivery entry) shows active residents with name, mobile and a call button. `guard_villa_contact` RPC, guard only, every lookup audited as `villa.contact_viewed`. Migration `20261211001500_villa_contact.sql` (also adds `maps_url` to `my_context`), applied on staging.
+- Delivery entry opens the ID scan immediately when identity capture is enabled; a cancelled/failed scan goes to manual entry; an already-registered ID shows a notice with the worker card. Visitor QR scanner starts the camera on open.
+- Staging data: compound map link set; villas 200-400 added (old synthetic villas kept for demo accounts).
+- Tests: unit 67 pass; DB tests pass incl. new `villa-contact.test.ts` (4); e2e phase3/phase4/a11y 148 pass.
+- Open: WhatsApp Business (paid) alerts to villa owners awaiting decision; identity capture was enabled on staging by the owner before legal approval (synthetic IDs only).
