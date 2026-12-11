@@ -95,10 +95,28 @@ function SidebarLinks({ items, compact, onNavigate }: { items: NavItem[]; compac
   );
 }
 
+/** True while a text field has focus, i.e. the on-screen keyboard is likely open. */
+function useTyping() {
+  const [typing, setTyping] = useState(false);
+  useEffect(() => {
+    const isField = (el: EventTarget | null) =>
+      el instanceof HTMLElement && (el.tagName === "TEXTAREA" || el.tagName === "SELECT" ||
+        (el.tagName === "INPUT" && !["checkbox", "radio", "button", "submit", "file", "range"].includes((el as HTMLInputElement).type)));
+    const onIn = (e: FocusEvent) => { if (isField(e.target)) setTyping(true); };
+    const onOut = () => setTimeout(() => setTyping(isField(document.activeElement)), 50);
+    document.addEventListener("focusin", onIn);
+    document.addEventListener("focusout", onOut);
+    return () => { document.removeEventListener("focusin", onIn); document.removeEventListener("focusout", onOut); };
+  }, []);
+  return typing;
+}
+
 function BottomNav({ items }: { items: NavItem[] }) {
   const { t } = useTranslation();
+  // iOS moves fixed bars above the keyboard, where they cover the form; hide the bar while typing.
+  const typing = useTyping();
   return (
-    <nav aria-label={t("home.nav.main")} className="pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory md:hidden">
+    <nav aria-label={t("home.nav.main")} className={cn("pb-safe fixed inset-x-0 bottom-0 z-30 border-t border-line bg-ivory md:hidden", typing && "hidden")}>
       <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map((item) => (
           <li key={item.to}>

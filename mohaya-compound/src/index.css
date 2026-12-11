@@ -85,6 +85,7 @@
     text-align: start;
   }
   html {
+    overflow-x: clip;
     -webkit-text-size-adjust: 100%;
     background: var(--color-paper);
   }
@@ -98,6 +99,7 @@
     line-height: 1.75;
     -webkit-font-smoothing: antialiased;
     overflow-x: hidden;
+    overflow-x: clip;
   }
   button, a { -webkit-tap-highlight-color: transparent; }
   button:not(:disabled), [role="button"]:not([aria-disabled="true"]) { cursor: pointer; }
