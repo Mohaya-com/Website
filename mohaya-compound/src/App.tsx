@@ -21,6 +21,12 @@ const ResidentVisitorsPage = lazy(() => import("@/pages/resident/visitors"));
 const InviteNewPage = lazy(() => import("@/pages/resident/invite-new"));
 const VisitorEntryPage = lazy(() => import("@/pages/guard/visitor-entry"));
 const PassPage = lazy(() => import("@/pages/pass"));
+const ResidentRequestsPage = lazy(() => import("@/pages/resident/requests"));
+const RequestNewPage = lazy(() => import("@/pages/resident/request-new"));
+const ResidentRequestDetailPage = lazy(() => import("@/pages/resident/request-detail"));
+const AdminMaintenancePage = lazy(() => import("@/pages/admin/maintenance"));
+const AdminMaintenanceDetailPage = lazy(() => import("@/pages/admin/maintenance-detail"));
+const AdminTechniciansPage = lazy(() => import("@/pages/admin/technicians"));
 const LaterPage = lazy(() => import("@/pages/later"));
 
 const guarded = (role: LoginRole, el: ReactNode) => <RequireRole role={role}>{el}</RequireRole>;
@@ -38,6 +44,9 @@ const router = createBrowserRouter([
   { path: "/resident/visitors", element: guarded("RESIDENT", <ResidentVisitorsPage />) },
   { path: "/resident/visitors/new", element: guarded("RESIDENT", <InviteNewPage />) },
   { path: "/resident/deliveries", element: guarded("RESIDENT", <ResidentDeliveriesPage />) },
+  { path: "/resident/requests", element: guarded("RESIDENT", <ResidentRequestsPage />) },
+  { path: "/resident/requests/new", element: guarded("RESIDENT", <RequestNewPage />) },
+  { path: "/resident/requests/:id", element: guarded("RESIDENT", <ResidentRequestDetailPage />) },
   later("RESIDENT", "/resident/*"),
   { path: "/guard", element: guarded("SECURITY_GUARD", <GuardDashboard />) },
   { path: "/guard/visitor", element: guarded("SECURITY_GUARD", <VisitorEntryPage />) },
@@ -46,6 +55,9 @@ const router = createBrowserRouter([
   { path: "/guard/inside", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="inside" />) },
   later("SECURITY_GUARD", "/guard/*"),
   { path: "/admin", element: guarded("ADMIN", <AdminDashboard />) },
+  { path: "/admin/maintenance", element: guarded("ADMIN", <AdminMaintenancePage />) },
+  { path: "/admin/maintenance/:id", element: guarded("ADMIN", <AdminMaintenanceDetailPage />) },
+  { path: "/admin/technicians", element: guarded("ADMIN", <AdminTechniciansPage />) },
   later("ADMIN", "/admin/*"),
 
   { path: "*", element: <Navigate to="/" replace /> },

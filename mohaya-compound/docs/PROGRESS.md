@@ -9,12 +9,63 @@ and each page is built only after its design screenshot is approved.
 | 2 | Database, authentication, authorization | ✅ Done (approved 2026-12-11) |
 | 3 | Homepage, login, registration, role dashboards | ✅ Done (approved 2026-12-11) |
 | 4 | Delivery management, express entry/exit | ✅ Done (approved 2026-12-11) |
-| 5 | Visitor invitations, QR management | ✅ Done — awaiting approval to start Phase 6 |
-| 6 | Maintenance management | ⏳ |
+| 5 | Visitor invitations, QR management | ✅ Done (approved 2026-12-11) |
+| 6 | Maintenance management | ✅ Done — awaiting approval to start Phase 7 |
 | 7 | Notifications, PWA, synthetic-data OCR | ⏳ |
 | 8 | Admin reporting and analytics | ⏳ |
 | 9 | Security, responsive, accessibility, performance testing | ⏳ |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 6 — 2026-12-11
+
+Designs approved 2026-12-11 (`/mnt/project-files/designs/phase6/`, 10 screens). Guards have no access to
+maintenance tickets (spec §20); they only scan a technician's gate pass like any visitor pass.
+
+### Delivered
+- Resident **My requests** (`/resident/requests`), **New request** (`/resident/requests/new`: 7 service types,
+  description, normal / urgent, optional preferred appointment, up to 3 photos) and **request tracking**
+  (`/resident/requests/:id`: progress steps, technician, appointment, updates, confirm fix / reopen with a
+  note / 1–5 star rating / cancel while still early).
+- Admin **Maintenance board** (`/admin/maintenance`: filters active, new, urgent, overdue, completed, all;
+  table on wide screens, cards below), **request detail** (`/admin/maintenance/:id`: accept, assign technician
+  + appointment + optional gate pass for external technicians, change status, work notes with an internal
+  flag, resident contact, rating) and **Technicians** (`/admin/technicians`: add / edit / deactivate).
+- Migration `0900_maintenance`:
+  - `create_maintenance_request` (reference `MR-YYYY-NNNNN`, contact filled from the profile, idempotent
+    request id, at most 10 open requests per villa, admins notified), `my_maintenance_requests`,
+    `maintenance_request_detail` (internal notes, contact and technician mobiles are admin-only),
+    `resident_maintenance_action` (confirm / reopen with note / early cancel), `rate_maintenance` (once, 1–5).
+  - `admin_maintenance_list`, `update_maintenance_status`, `add_maintenance_note`, `assign_maintenance`,
+    `list_technicians`, `save_technician`. Every status change goes through one function that checks the
+    transition table, writes history, notifies the resident and audits.
+  - Overdue: open longer than 24 h (urgent) / 72 h (normal); configurable in `maintenance.overdue_hours`.
+  - Technician gate pass: an opaque pass (same token scheme as Phase 5) valid from the appointment for 8 h;
+    the guard check-in records a `maintenance` visit linked to the request. Reassigning, closing or
+    cancelling withdraws the pass. Technician passes are kept out of the resident's visitor list.
+  - Photos: private Storage bucket `maintenance` (JPG / PNG / WebP, 5 MB), path `compound/request/file`,
+    upload limited to the villa's residents, read limited to them and admins; shown through 10-minute
+    signed URLs.
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 88 pass (8 new: create + idempotency, validation, access isolation incl. guards and
+  AAL1 admins, early cancel, full workflow to rating, internal-note privacy, reopen, technician pass check-in
+  and reuse refusal, technicians CRUD, attachment rules).
+- `npm test` — 39 pass. `npm run typecheck` — pass.
+- `npm run test:e2e` — 176 pass (32 new, 8 tests × 4 viewports).
+- Staging (live, synthetic): resident 12 sent a plumbing request with a photo through the UI (1.8 s incl.
+  upload); the photo loaded through a signed URL. Admin steps were run as SQL calls with a simulated AAL2
+  admin JWT (accept → assign → internal note → in progress → completed); the resident saw the public note
+  but not the internal one, then confirmed and rated 5 in the UI. A second request got an external AC
+  technician with a gate pass; the guard validated and checked it in as a maintenance visit. Storage read
+  check: resident 12 sees 1 photo, resident 27 and the guard see 0. `verify_audit_chain()` → intact.
+  Security advisors: only the expected findings.
+
+### Not yet / notes
+- The admin screens were tested on staging through SQL with a simulated MFA session, not through a real
+  TOTP sign-in in the browser (that path was verified in Phase 3).
+- Photo upload from a real phone camera still needs a real-device check.
 
 ---
 
