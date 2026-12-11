@@ -63,3 +63,27 @@ export type CreateStaffInput = z.infer<typeof createStaffSchema>;
 export function firstIssue(error: z.ZodError): string {
   return error.issues[0]?.message ?? "INVALID_INPUT";
 }
+
+export const deliveryWorkerSchema = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("lookup"),
+    compoundId: z.uuid(),
+    nationalId: z.string().transform((v, ctx) => {
+      const n = normalizeIdentityNumber(v);
+      if (!n) ctx.addIssue({ code: "custom", message: "INVALID_NATIONAL_ID" });
+      return n ?? "";
+    }),
+  }),
+  z.object({
+    action: z.literal("create"),
+    compoundId: z.uuid(),
+    fullName: z.string().trim().min(3, "NAME_TOO_SHORT").max(120),
+    nationalId: z.string().optional().transform((v, ctx) => {
+      if (!v || !v.trim()) return null;
+      const n = normalizeIdentityNumber(v);
+      if (!n) ctx.addIssue({ code: "custom", message: "INVALID_NATIONAL_ID" });
+      return n;
+    }),
+    idExpiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "INVALID_DATE").optional().or(z.literal("")),
+  }),
+]);

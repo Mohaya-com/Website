@@ -12,7 +12,7 @@ import { formatTime } from "@/lib/datetime";
 import { useSession } from "@/features/auth/session";
 import { fetchResidentDashboard, respondToDelivery, type ResidentDashboard } from "@/features/residents/api";
 
-function DeliveryAlert({ d, onDone }: { d: ResidentDashboard["active_deliveries"][number]; onDone: () => void }) {
+export function DeliveryAlert({ d, onDone }: { d: ResidentDashboard["active_deliveries"][number]; onDone: () => void }) {
   const { t } = useTranslation();
   const { lang } = useLanguage();
   const [busy, setBusy] = useState<"received" | "not_mine" | null>(null);

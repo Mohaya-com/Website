@@ -14,6 +14,9 @@ const DesignSystemPage = lazy(() => import("@/pages/design-system"));
 const ResidentDashboard = lazy(() => import("@/pages/resident/dashboard"));
 const GuardDashboard = lazy(() => import("@/pages/guard/dashboard"));
 const AdminDashboard = lazy(() => import("@/pages/admin/dashboard"));
+const DeliveryEntryPage = lazy(() => import("@/pages/guard/delivery-entry"));
+const ActiveVisitsPage = lazy(() => import("@/pages/guard/active-visits"));
+const ResidentDeliveriesPage = lazy(() => import("@/pages/resident/deliveries"));
 const LaterPage = lazy(() => import("@/pages/later"));
 
 const guarded = (role: LoginRole, el: ReactNode) => <RequireRole role={role}>{el}</RequireRole>;
@@ -27,8 +30,12 @@ const router = createBrowserRouter([
   { path: "/design-system", element: <DesignSystemPage /> },
 
   { path: "/resident", element: guarded("RESIDENT", <ResidentDashboard />) },
+  { path: "/resident/deliveries", element: guarded("RESIDENT", <ResidentDeliveriesPage />) },
   later("RESIDENT", "/resident/*"),
   { path: "/guard", element: guarded("SECURITY_GUARD", <GuardDashboard />) },
+  { path: "/guard/delivery", element: guarded("SECURITY_GUARD", <DeliveryEntryPage />) },
+  { path: "/guard/checkout", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="checkout" />) },
+  { path: "/guard/inside", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="inside" />) },
   later("SECURITY_GUARD", "/guard/*"),
   { path: "/admin", element: guarded("ADMIN", <AdminDashboard />) },
   later("ADMIN", "/admin/*"),
