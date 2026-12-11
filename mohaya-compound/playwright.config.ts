@@ -9,6 +9,8 @@ export default defineConfig({
   reporter: [["list"]],
   use: {
     baseURL: "http://localhost:4175",
+    // The service worker would cache the app between tests; PWA behaviour is checked separately.
+    serviceWorkers: "block",
     launchOptions: executablePath ? { executablePath } : {},
   },
   webServer: {

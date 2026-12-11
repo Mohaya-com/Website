@@ -1,6 +1,8 @@
 import { lazy, Suspense, type ReactNode } from "react";
 import { createBrowserRouter, Navigate, RouterProvider } from "react-router";
 import { OfflineBanner } from "@/components/offline-banner";
+import { UpdatePrompt } from "@/components/pwa-prompts";
+import { NotificationsProvider } from "@/features/notifications/provider";
 import { PageLoader } from "@/components/page-loader";
 import { SessionProvider } from "@/features/auth/session";
 import { RequireRole } from "@/features/auth/require-role";
@@ -27,6 +29,7 @@ const ResidentRequestDetailPage = lazy(() => import("@/pages/resident/request-de
 const AdminMaintenancePage = lazy(() => import("@/pages/admin/maintenance"));
 const AdminMaintenanceDetailPage = lazy(() => import("@/pages/admin/maintenance-detail"));
 const AdminTechniciansPage = lazy(() => import("@/pages/admin/technicians"));
+const NotificationsPage = lazy(() => import("@/pages/notifications"));
 const LaterPage = lazy(() => import("@/pages/later"));
 
 const guarded = (role: LoginRole, el: ReactNode) => <RequireRole role={role}>{el}</RequireRole>;
@@ -47,17 +50,20 @@ const router = createBrowserRouter([
   { path: "/resident/requests", element: guarded("RESIDENT", <ResidentRequestsPage />) },
   { path: "/resident/requests/new", element: guarded("RESIDENT", <RequestNewPage />) },
   { path: "/resident/requests/:id", element: guarded("RESIDENT", <ResidentRequestDetailPage />) },
+  { path: "/resident/notifications", element: guarded("RESIDENT", <NotificationsPage role="RESIDENT" />) },
   later("RESIDENT", "/resident/*"),
   { path: "/guard", element: guarded("SECURITY_GUARD", <GuardDashboard />) },
   { path: "/guard/visitor", element: guarded("SECURITY_GUARD", <VisitorEntryPage />) },
   { path: "/guard/delivery", element: guarded("SECURITY_GUARD", <DeliveryEntryPage />) },
   { path: "/guard/checkout", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="checkout" />) },
   { path: "/guard/inside", element: guarded("SECURITY_GUARD", <ActiveVisitsPage mode="inside" />) },
+  { path: "/guard/notifications", element: guarded("SECURITY_GUARD", <NotificationsPage role="SECURITY_GUARD" />) },
   later("SECURITY_GUARD", "/guard/*"),
   { path: "/admin", element: guarded("ADMIN", <AdminDashboard />) },
   { path: "/admin/maintenance", element: guarded("ADMIN", <AdminMaintenancePage />) },
   { path: "/admin/maintenance/:id", element: guarded("ADMIN", <AdminMaintenanceDetailPage />) },
   { path: "/admin/technicians", element: guarded("ADMIN", <AdminTechniciansPage />) },
+  { path: "/admin/notifications", element: guarded("ADMIN", <NotificationsPage role="ADMIN" />) },
   later("ADMIN", "/admin/*"),
 
   { path: "*", element: <Navigate to="/" replace /> },
@@ -66,10 +72,13 @@ const router = createBrowserRouter([
 export function App() {
   return (
     <SessionProvider>
-      <OfflineBanner />
-      <Suspense fallback={<PageLoader />}>
-        <RouterProvider router={router} />
-      </Suspense>
+      <NotificationsProvider>
+        <OfflineBanner />
+        <Suspense fallback={<PageLoader />}>
+          <RouterProvider router={router} />
+        </Suspense>
+        <UpdatePrompt />
+      </NotificationsProvider>
     </SessionProvider>
   );
 }

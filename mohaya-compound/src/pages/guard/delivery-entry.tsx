@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
-import { ArrowRight, BellRing, CheckCircle2, Home, IdCard, Package, Search, UserPlus } from "lucide-react";
+import { ArrowRight, BellRing, CheckCircle2, Home, IdCard, Package, ScanLine, Search, UserPlus } from "lucide-react";
 import { AppShell } from "@/layouts/app-shell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import { useLanguage } from "@/hooks/use-language";
 import { formatDate, formatTime } from "@/lib/datetime";
 import { toLatinDigits } from "@/lib/digits";
 import { cn } from "@/lib/utils";
+import { IdScanSheet } from "@/features/ocr/id-scan-sheet";
 import {
   checkInDelivery, DeliveryError, fetchIdentityCaptureEnabled, fetchVillaDirectory, lookupWorkerByIdentity,
   registerDeliveryWorker, searchDeliveryWorkers, type CheckInResult, type WorkerMatch,
@@ -120,6 +121,7 @@ export default function DeliveryEntryPage() {
   const [newExpiry, setNewExpiry] = useState("");
   const [newErrors, setNewErrors] = useState<{ name?: string; id?: string; server?: string }>({});
   const [newBusy, setNewBusy] = useState(false);
+  const [scanOpen, setScanOpen] = useState(false);
 
   async function submitNew(e: React.FormEvent) {
     e.preventDefault();
@@ -260,6 +262,11 @@ export default function DeliveryEntryPage() {
               )}
             </Field>
             {captureEnabled ? (
+              <>
+              <Button type="button" size="lg" variant="light" onClick={() => setScanOpen(true)}>
+                <ScanLine aria-hidden="true" />
+                {t("ocr.scanSynthetic")}
+              </Button>
               <div className="grid gap-4 sm:grid-cols-2">
                 <Field label={t("delivery.nationalId")} hint={t("delivery.nationalIdHint")} error={newErrors.id}>
                   {({ id, describedBy, invalid }) => (
@@ -272,6 +279,7 @@ export default function DeliveryEntryPage() {
                   )}
                 </Field>
               </div>
+              </>
             ) : (
               <Alert tone="info" title={t("delivery.captureDisabled")} />
             )}
@@ -281,6 +289,18 @@ export default function DeliveryEntryPage() {
               <Button type="button" size="lg" variant="quiet" onClick={() => setStep("worker")}>{t("delivery.back")}</Button>
             </div>
           </form>
+        ) : null}
+
+        {scanOpen ? (
+          <IdScanSheet
+            onClose={() => setScanOpen(false)}
+            onUse={(d) => {
+              if (d.name) setNewName(d.name);
+              setNewId(d.idNumber);
+              setNewExpiry(d.expiry);
+              setScanOpen(false);
+            }}
+          />
         ) : null}
 
         {step === "villa" && worker ? (

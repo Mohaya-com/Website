@@ -8,7 +8,9 @@ import {
 import { Brand, LogoMark } from "@/components/brand/logo";
 import { LanguageSwitch } from "@/components/language-switch";
 import { cn } from "@/lib/utils";
+import { InstallPrompt } from "@/components/pwa-prompts";
 import { useSession } from "@/features/auth/session";
+import { useNotifications } from "@/features/notifications/provider";
 import type { LoginRole } from "@/features/auth/schemas";
 
 export interface NavItem {
@@ -178,6 +180,7 @@ export function AppShell({ role, title, unread = 0, children }: { role: LoginRol
   const [drawer, setDrawer] = useState(false);
   const location = useLocation();
   const usesDrawer = role === "ADMIN";
+  const { unread: liveUnread } = useNotifications();
   const notificationsPath = role === "RESIDENT" ? "/resident/notifications" : role === "SECURITY_GUARD" ? "/guard/notifications" : "/admin/notifications";
 
   useEffect(() => setDrawer(false), [location.pathname]);
@@ -218,7 +221,7 @@ export function AppShell({ role, title, unread = 0, children }: { role: LoginRol
               <h1 className="truncate text-lg font-bold xl:text-xl">{title}</h1>
             </div>
             <div className="flex shrink-0 items-center gap-2">
-              <NotificationBell count={unread} to={notificationsPath} />
+              <NotificationBell count={liveUnread || unread} to={notificationsPath} />
               <LanguageSwitch />
               <UserBlock />
             </div>
@@ -229,6 +232,7 @@ export function AppShell({ role, title, unread = 0, children }: { role: LoginRol
       </div>
 
       {!usesDrawer ? <BottomNav items={items} /> : null}
+      <InstallPrompt />
 
       {usesDrawer && drawer ? (
         <div className="fixed inset-0 z-40 md:hidden" role="dialog" aria-modal="true" aria-label={t("app.menu")}>
