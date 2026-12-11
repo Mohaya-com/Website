@@ -429,6 +429,7 @@ const ar = {
     sent: "أُرسل {{time}}",
     errors: {
       descriptionShort: "صف المشكلة في 5 أحرف على الأقل.",
+      DESCRIPTION_TOO_LONG: "الوصف أطول من 1000 حرف.",
       categoryRequired: "اختر نوع الخدمة.",
       photoType: "الصور بصيغة JPG أو PNG أو WebP وحتى 5 ميغابايت فقط.",
       INVALID_TRANSITION: "لا يمكن تغيير الحالة بهذا الشكل الآن.",

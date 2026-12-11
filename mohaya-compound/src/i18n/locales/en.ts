@@ -433,6 +433,7 @@ const en: Shape<typeof ar> = {
     sent: "Sent {{time}}",
     errors: {
       descriptionShort: "Describe the problem in at least 5 characters.",
+      DESCRIPTION_TOO_LONG: "The description is longer than 1000 characters.",
       categoryRequired: "Choose a service type.",
       photoType: "Only JPG, PNG or WebP photos up to 5 MB.",
       INVALID_TRANSITION: "This status change isn't allowed now.",

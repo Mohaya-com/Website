@@ -24,7 +24,7 @@ test.describe("resident maintenance", () => {
     await page.goto("/resident/requests/new");
     await page.getByRole("button", { name: "Send request" }).click();
     await expect(page.getByText("Choose a service type.")).toBeVisible();
-    await expect(page.getByText("Describe the problem in at least 5 characters.")).toBeVisible();
+    await expect(page.getByText("Describe the problem in at least 5 characters.")).toHaveCount(0);
     await page.getByText("Plumbing", { exact: true }).click();
     await page.getByLabel("Describe the problem").fill("Leak under the kitchen sink");
     await page.getByText("Urgent", { exact: true }).click();

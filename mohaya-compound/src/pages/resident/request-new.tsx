@@ -49,7 +49,6 @@ export default function RequestNewPage() {
     e.preventDefault();
     const errs: typeof errors = {};
     if (!category) errs.category = t("maintenance.errors.categoryRequired");
-    if (description.trim().length < 5) errs.description = t("maintenance.errors.descriptionShort");
     setErrors(errs);
     if (errs.category || errs.description || !category) return;
     setBusy(true);
@@ -106,7 +105,7 @@ export default function RequestNewPage() {
               {errors.category ? <p id="cat-err" role="alert" className="mt-2 text-xs font-bold text-error">{errors.category}</p> : null}
             </fieldset>
 
-            <Field label={t("maintenance.description")} hint={t("maintenance.descriptionHint")} error={errors.description} required>
+            <Field label={t("maintenance.description")} hint={t("maintenance.descriptionHint")} error={errors.description}>
               {({ id, describedBy, invalid }) => (
                 <Textarea id={id} aria-describedby={describedBy} aria-invalid={invalid} rows={4} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} />
               )}

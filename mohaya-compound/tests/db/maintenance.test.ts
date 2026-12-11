@@ -34,7 +34,8 @@ describe("maintenance requests (resident)", () => {
   it("validates category and description; guards and other villas have no access", async () => {
     await scenario(async (step) => {
       await expectPgError(create(step, { cat: "roofing" }), /CATEGORY_NOT_FOUND/);
-      await expectPgError(create(step, { desc: "abc" }), /DESCRIPTION_TOO_SHORT/);
+      await expectPgError(create(step, { desc: "x".repeat(1001) }), /DESCRIPTION_TOO_LONG/);
+      expect((await create(step, { desc: "" })).id).toBeTruthy();
       await expectPgError(create(step, { who: { id: IDS.guard } }), /FORBIDDEN/);
       const a = await create(step);
       await expectPgError(step({ id: IDS.resident27 }, (q) => q("select public.maintenance_request_detail($1)", [a.id])), /NOT_FOUND/);
