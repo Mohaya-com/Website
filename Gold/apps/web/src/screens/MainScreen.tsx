@@ -53,11 +53,17 @@ export default function MainScreen() {
 
   return (
     <>
-      <header className="flex items-center justify-between px-5 pt-5 pb-2">
+      <header className="page-x flex items-center justify-between pt-5 pb-2 lg:pt-8 lg:pb-3">
         <div className="flex items-center gap-2.5">
-          <Logo />
+          {/* على الحاسوب الشعار في الشريط الجانبي، والترويسة باسم القسم */}
+          <span className="lg:hidden">
+            <Logo />
+          </span>
           <div>
-            <h1 className="m-0 font-kufi text-2xl leading-none font-semibold text-gold">معيار</h1>
+            <h1 className="m-0 font-kufi text-2xl leading-none font-semibold text-gold lg:text-[28px] lg:text-ink">
+              <span className="lg:hidden">معيار</span>
+              <span className="hidden lg:inline">الأسعار</span>
+            </h1>
             <div className="mt-1 flex items-center gap-1.5 text-[11px] text-muted">
               <span>{fmtHeaderDate(now)}</span>
               <SampleBadge show={mode === 'fixture'} className="!px-1.5 !py-0 !text-[9.5px]" />
@@ -74,7 +80,11 @@ export default function MainScreen() {
         </Link>
       </header>
 
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2 pb-7">
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2 pb-7 lg:pb-12">
+        {/* على الشاشات العريضة (من 1280) عمودان: السعر والرسم يميناً، والحدث والأدوات وأسعار العيارات يساراً.
+            المجموعات بترتيب الجوال نفسه، والشبكة تضعها في أماكنها. */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(340px,400px)] xl:items-start xl:gap-x-10">
+        <div className="xl:col-start-1 xl:row-start-1">
         <div className="flex items-center justify-between">
           <Segmented<Metal>
             label="المعدن"
@@ -124,9 +134,11 @@ export default function MainScreen() {
             </span>
           </div>
         </section>
+        </div>
 
+        <div className="xl:col-start-2 xl:row-start-1 xl:pt-1">
         {home.data?.banner ? (
-          <Link to="/events" className="mt-[18px] flex items-center gap-3 rounded-2xl border border-gold/22 bg-card-2 px-3.5 py-3">
+          <Link to="/events" className="mt-[18px] flex items-center gap-3 rounded-2xl border border-gold/22 bg-card-2 px-3.5 py-3 xl:mt-0">
             <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-gold/12">
               <IconBank size={20} stroke={GOLD} strokeWidth={1.6} />
             </span>
@@ -155,6 +167,9 @@ export default function MainScreen() {
           ))}
         </div>
 
+        </div>
+
+        <div className="xl:col-start-1 xl:row-start-2">
         {h && home.data ? (
           <PriceChart history={h} live={live} levels={home.data.levels[metal]} metal={metal} accent={accent} />
         ) : (
@@ -185,7 +200,10 @@ export default function MainScreen() {
           ))}
         </div>
 
-        <div className="mt-[26px] flex items-center justify-between">
+        </div>
+
+        <div className="xl:col-start-2 xl:row-start-2">
+        <div className="mt-[26px] flex items-center justify-between xl:mt-3.5">
           <h2 className="m-0 font-kufi text-[19px] font-semibold">{isGold ? 'أسعار الذهب اليوم' : 'أسعار الفضة اليوم'}</h2>
           <Segmented
             label="العملة"
@@ -228,6 +246,8 @@ export default function MainScreen() {
         <p className="mx-1 mt-3 mb-0 text-[11px] leading-[1.7] text-faint">
           سعر السوق قبل المصنعية والضريبة · سعر الصرف <span dir="ltr">{usdSar ?? '—'}</span> ريال للدولار
         </p>
+        </div>
+        </div>
       </main>
     </>
   );

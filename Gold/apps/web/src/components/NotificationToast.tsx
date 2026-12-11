@@ -29,8 +29,8 @@ export function NotificationToast() {
 
   if (!n) return null;
   return (
-    <div className="pointer-events-none absolute inset-x-0 top-3 z-50 flex justify-center px-4" role="status" aria-live="polite">
-      <div className="pointer-events-auto flex w-full items-center gap-2.5 rounded-2xl border border-gold/30 bg-sheet px-3 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,.5)]">
+    <div className="pointer-events-none absolute inset-x-0 top-[calc(12px+env(safe-area-inset-top))] z-50 flex justify-center px-4 lg:top-5 lg:justify-end lg:px-6" role="status" aria-live="polite">
+      <div className="pointer-events-auto flex w-full items-center gap-2.5 lg:max-w-[400px] rounded-2xl border border-gold/30 bg-sheet px-3 py-2.5 shadow-[0_12px_30px_rgba(0,0,0,.5)]">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-gold/12">
           <IconBell size={16} stroke="#E2BE6A" strokeWidth={1.8} />
         </span>

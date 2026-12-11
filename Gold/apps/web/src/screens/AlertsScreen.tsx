@@ -330,8 +330,13 @@ export default function AlertsScreen() {
   return (
     <>
       <SubHeader title="التنبيهات" subtitle={subtitle} back="/" />
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7">
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12">
+        {/* على الشاشات العريضة: إنشاء التنبيه وتنبيهات الأسعار يميناً، وآخر الإشعارات وتنبيهات الأحداث يساراً */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-rows-[auto_1fr] xl:gap-x-8">
+        <div className="peer/inbox xl:col-start-2 xl:row-start-1 xl:[&>:first-child]:mb-0">
         <Inbox />
+        </div>
+        <div className="xl:col-start-1 xl:row-span-2 xl:row-start-1">
         <section className="rounded-[22px] border border-gold/26 bg-card-2 p-4" aria-labelledby="new-alert">
           <h2 id="new-alert" className="m-0 text-[15px] font-bold">
             تنبيه سعري جديد
@@ -421,6 +426,9 @@ export default function AlertsScreen() {
           )}
         </div>
 
+        </div>
+
+        <div className="xl:col-start-2 xl:row-start-2 xl:self-start xl:peer-empty/inbox:[&>:first-child]:mt-0">
         <h3 className="mx-0.5 mt-6 mb-0 text-[13px] font-semibold text-muted">تنبيهات الأحداث</h3>
         <ul className="m-0 mt-2.5 list-none overflow-hidden rounded-[18px] border border-ink/6 bg-card p-0" aria-label="تنبيهات الأحداث">
           {data.prefs.map((p, i) => (
@@ -440,6 +448,8 @@ export default function AlertsScreen() {
           </span>
           <IconNext size={18} stroke="#E2BE6A" strokeWidth={1.8} />
         </Link>
+        </div>
+        </div>
       </main>
     </>
   );

@@ -92,6 +92,26 @@
    هذه الإضافة تجعل الاتصال مشفّراً. بدونها يرفض الخادم شهادة Supabase، أو يتصل دون تشفير.
 5. الصق الرابط كاملاً في `DATABASE_URL` في Render.
 
+### بديل أفضل: مستخدم خاص بمعيار
+
+بدل كلمة مرور المالك `postgres`، يمكن إنشاء مستخدم لا يملك إلا جداول معيار. هذا هو المستخدم في مشروع `meyar`. شغّل في **SQL Editor** مع كلمة مرور عشوائية من حروف وأرقام فقط:
+
+```sql
+create role meyar_app login password 'كلمة-مرور-عشوائية';
+grant connect, create on database postgres to meyar_app;
+grant usage, create on schema public to meyar_app;
+```
+
+الرابط في هذه الحالة:
+
+```
+postgresql://meyar_app.<معرّف المشروع>:<كلمة المرور>@aws-0-eu-central-1.pooler.supabase.com:5432/postgres?uselibpqcompat=true&sslmode=require
+```
+
+- **تغيير كلمة المرور:** `alter role meyar_app password '…';` ثم حدّث `DATABASE_URL` في Render.
+- **الجداول ينشئها معيار بنفسه** ويملكها هذا المستخدم، ولا تصل إليها أدوار Supabase العامة.
+- **العنوان `aws-0` أو `aws-1`:** يوزّع Supabase المشاريع على أكثر من عنوان في المنطقة نفسها. إن ظهر في السجل `tenant/user … not found` فالعنوان خاطئ. العنوان الصحيح يظهر في **Connect ← Session pooler**.
+
 ملاحظات:
 
 - **رابط Session pooler تحديداً:** الاتصال المباشر في Supabase يحتاج IPv6، ورابط Transaction pooler (المنفذ 6543) لا يناسب هذا الخادم.

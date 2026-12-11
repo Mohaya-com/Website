@@ -100,7 +100,7 @@ export default function AssistantScreen() {
 
   return (
     <>
-      <header className="flex items-center gap-3 border-b border-gold/10 px-5 pt-[18px] pb-3">
+      <header className="chat-x flex items-center gap-3 border-b border-gold/10 pt-[18px] pb-3 lg:pt-7 lg:pb-4">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-gold bg-card-2">
           <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true">
             <path d="M12 3.5l1.9 4.6 4.6 1.9-4.6 1.9L12 16.5l-1.9-4.6L5.5 10l4.6-1.9z" fill="#E2BE6A" />
@@ -124,7 +124,7 @@ export default function AssistantScreen() {
         </button>
       </header>
 
-      <div ref={logRef} className="scroll flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto px-4 pt-4 pb-3" role="log" aria-live="polite" aria-label="المحادثة">
+      <div ref={logRef} className="scroll chat-x flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto pt-4 pb-3" role="log" aria-live="polite" aria-label="المحادثة">
         <div className="msg max-w-[86%] self-start rounded-[18px_18px_18px_6px] border border-gold/18 bg-card-2 px-3.5 py-3">
           <div className="text-[13.5px] leading-[1.8]">مرحباً، أنا مساعد معيار. اسألني عن الذهب والفضة والأسهم والأحداث القادمة، وسأجيبك بالأرقام ومصادرها.</div>
           <div className="mt-1.5 text-[11px] text-faint">إجاباتي معلومات تحليلية، وليست توصية استثمارية.</div>
@@ -142,7 +142,7 @@ export default function AssistantScreen() {
       </div>
 
       {sugg.length ? (
-        <div className="scroll flex shrink-0 gap-2 overflow-x-auto px-4 pt-1.5 pb-2" role="group" aria-label="أسئلة مقترحة">
+        <div className="scroll chat-x flex shrink-0 gap-2 overflow-x-auto pt-1.5 pb-2 lg:flex-wrap" role="group" aria-label="أسئلة مقترحة">
           {sugg.map((s) => (
             <button
               key={s.id}
@@ -157,7 +157,7 @@ export default function AssistantScreen() {
         </div>
       ) : null}
 
-      <form onSubmit={send} className="flex shrink-0 items-center gap-2 px-4 pt-1.5 pb-2.5">
+      <form onSubmit={send} className="chat-x flex shrink-0 items-center gap-2 pt-1.5 pb-2.5 lg:pb-6">
         <label htmlFor="ask" className="sr-only">
           اكتب سؤالك
         </label>

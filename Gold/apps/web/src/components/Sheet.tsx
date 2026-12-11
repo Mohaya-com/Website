@@ -1,6 +1,6 @@
 /**
- * لوحة سفلية (role=dialog) كما في التصميم: خلفية معتمة تغلق عند الضغط، Esc يغلق،
- * التركيز يبقى داخل اللوحة ويعود إلى الزر الذي فتحها عند الإغلاق.
+ * لوحة سفلية (role=dialog) كما في التصميم، وعلى الحاسوب (من 1024) نافذة في وسط الشاشة.
+ * خلفية معتمة تغلق عند الضغط، Esc يغلق، التركيز يبقى داخل اللوحة ويعود إلى الزر الذي فتحها عند الإغلاق.
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 
@@ -51,10 +51,10 @@ export function Sheet({ label, onClose, children, height = 724 }: { label: strin
         aria-modal="true"
         aria-label={label}
         tabIndex={-1}
-        className="sheet scroll absolute inset-x-0 bottom-0 z-20 box-border max-h-[calc(100%-40px)] overflow-y-auto rounded-t-[28px] border-t border-gold/35 bg-sheet px-5 pt-2.5 pb-7 outline-none"
+        className="sheet scroll absolute inset-x-0 bottom-0 z-20 box-border max-h-[calc(100%-40px-env(safe-area-inset-top))] overflow-y-auto rounded-t-[28px] border-t border-gold/35 bg-sheet px-5 pt-2.5 pb-[calc(28px+env(safe-area-inset-bottom))] outline-none lg:inset-x-auto lg:top-1/2 lg:bottom-auto lg:left-1/2 lg:!h-auto lg:max-h-[min(88dvh,860px)] lg:w-[min(620px,calc(100%-64px))] lg:-translate-x-1/2 lg:-translate-y-1/2 lg:rounded-[24px] lg:border lg:px-7 lg:pt-6 lg:pb-7 lg:shadow-[0_30px_80px_rgba(0,0,0,.6)]"
         style={{ height }}
       >
-        <div className="mx-auto h-1 w-10 rounded bg-ink/20" />
+        <div className="mx-auto h-1 w-10 rounded bg-ink/20 lg:hidden" />
         {children}
       </div>
     </>

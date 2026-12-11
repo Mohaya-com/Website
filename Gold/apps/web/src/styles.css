@@ -1,5 +1,23 @@
 @import 'tailwindcss';
 
+/*
+ * عرض الصفحة: على الجوال حشو 20 كما في التصميم. من 1024 (الحاسوب والأجهزة اللوحية الكبيرة) يتوسط المحتوى
+ * بعرض أقصى --page-max، ويبقى شريط التمرير عند حافة النافذة لأن الحشو هو الذي يتسع وليس العنصر.
+ */
+@utility page-x {
+  padding-inline: 20px;
+  @media (width >= 64rem) {
+    padding-inline: max(32px, calc((100% - var(--page-max)) / 2));
+  }
+}
+/* المحادثة أضيق من الصفحة: سطور طويلة جداً تصعب قراءتها */
+@utility chat-x {
+  padding-inline: 16px;
+  @media (width >= 64rem) {
+    padding-inline: max(32px, calc((100% - 820px) / 2));
+  }
+}
+
 /* قيم التصميم كما في ملفات project/*.dc.html */
 @theme {
   --color-page: #050504;
@@ -33,6 +51,14 @@
 }
 
 @layer base {
+  :root {
+    --page-max: 1120px;
+  }
+  @media (width >= 96rem) {
+    :root {
+      --page-max: 1240px;
+    }
+  }
   html,
   body {
     margin: 0;
@@ -79,6 +105,21 @@
 .scroll::-webkit-scrollbar {
   display: none;
 }
+/* على الحاسوب يظهر شريط تمرير رفيع: الفأرة تحتاج دليلاً على أن الصفحة أطول من النافذة */
+@media (width >= 64rem) and (hover: hover) {
+  .scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(226, 190, 106, 0.22) transparent;
+  }
+  .scroll::-webkit-scrollbar {
+    display: block;
+    width: 8px;
+  }
+  .scroll::-webkit-scrollbar-thumb {
+    background: rgba(226, 190, 106, 0.22);
+    border-radius: 8px;
+  }
+}
 .tnum {
   font-variant-numeric: tabular-nums;
 }
@@ -97,10 +138,14 @@
   40% { opacity: 1; transform: translateY(-3px); }
 }
 @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+@keyframes dialog-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
 
 .live { animation: pulse-live 2s infinite; }
 .halo { animation: glow 2.4s ease-in-out infinite; }
 .sheet { animation: rise 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@media (width >= 64rem) {
+  .sheet { animation: dialog-in 0.2s ease-out; }
+}
 .backdrop { animation: fade 0.25s ease-out; }
 .tick { animation: tickfade 0.5s ease-out; }
 .d1 { animation: dot 1.2s infinite; }

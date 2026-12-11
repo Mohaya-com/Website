@@ -10,7 +10,7 @@ test.describe('التنبؤ والإشارة', () => {
     await expect(page.getByRole('status').filter({ hasText: 'حالة السوق' })).toContainText('تذبذب');
     await expect(page.getByText('مؤشر الاتجاه · أفق أسبوع')).toBeVisible();
     await expect(page.getByRole('img', { name: /^مؤشر الاتجاه: / })).toBeVisible();
-    await expect(page.getByText('تحليل آلي لأغراض المعلومات')).toBeVisible();
+    await expect(page.getByText('تحليل آلي لأغراض المعلومات', { exact: true })).toBeVisible();
     await expect(page.getByRole('meter', { name: 'درجة الثقة' })).toHaveAttribute('aria-valuenow', /^\d+$/);
     await expect(page.getByText(/وليست توصية بالبيع أو الشراء/)).toBeVisible();
     expect(errors).toEqual([]);

@@ -476,7 +476,7 @@ export default function PortfolioScreen() {
   };
 
   const header = (
-    <header className="flex flex-wrap items-center justify-between gap-x-2 gap-y-2 px-5 pt-[22px] pb-1.5">
+    <header className="page-x flex flex-wrap items-center justify-between gap-x-2 gap-y-2 pt-[22px] pb-1.5 lg:pt-8 lg:pb-3">
       <div className="flex items-center gap-2">
         <h1 className="m-0 font-kufi text-[26px] leading-[1.2] font-semibold">المحفظة</h1>
         <SampleBadge show={data?.meta.mode === 'fixture'} />
@@ -516,7 +516,10 @@ export default function PortfolioScreen() {
   return (
     <>
       {header}
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7" aria-hidden={sheet ? true : undefined}>
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12" aria-hidden={sheet ? true : undefined}>
+        {/* على الشاشات العريضة: القيمة والتعرض والمقتنيات يميناً، والمحاكي وحاسبة الحجم يساراً */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-rows-[auto_1fr_auto] xl:gap-x-8">
+        <div className="xl:col-start-1 xl:row-start-1">
         {empty ? (
           <section className="rounded-[22px] border border-gold/26 bg-card-2 p-[18px] text-center" data-testid="empty">
             <h2 className="m-0 font-kufi text-lg font-semibold">محفظتك الحقيقية فارغة</h2>
@@ -620,6 +623,9 @@ export default function PortfolioScreen() {
           </section>
         ) : null}
 
+        </div>
+
+        <div className="xl:col-start-2 xl:row-span-2 xl:row-start-1 xl:[&>:first-child]:mt-0">
         {!empty ? (
           <>
             <SectionTitle>محاكي «ماذا لو»</SectionTitle>
@@ -631,7 +637,9 @@ export default function PortfolioScreen() {
         <SectionTitle>حاسبة حجم الصفقة</SectionTitle>
         <SectionNote>كم تشتري بحيث لا تخسر أكثر من النسبة التي تحددها</SectionNote>
         <Sizing data={data} total={t.total} />
+        </div>
 
+        <div className="xl:col-start-1 xl:row-start-2 xl:self-start">
         {!empty ? <SectionTitle>المقتنيات</SectionTitle> : null}
         {!empty ? (
         <ul className="m-0 mt-2.5 list-none overflow-hidden rounded-[18px] border border-ink/7 bg-card p-0" aria-label="المقتنيات">
@@ -698,9 +706,14 @@ export default function PortfolioScreen() {
             {actionError}
           </p>
         ) : null}
+        </div>
+
+        <div className="xl:col-span-2 xl:row-start-3">
         <Disclaimer className="mx-1 mt-3.5">
           <Bidi text={data.pricesNote} />
         </Disclaimer>
+        </div>
+        </div>
       </main>
       {sheet?.type === 'add' ? <AddSheet data={data} preset={sheet} onDone={done} onClose={close} /> : null}
       {editing ? <EditSheet key={editing.id} data={data} h={editing} onDone={done} onClose={close} /> : null}

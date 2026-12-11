@@ -23,6 +23,8 @@ const LABEL_GAP = 6;
 /** أقصى عرض لتسمية السعر بجانب نهاية النطاق. */
 const LABEL_W = 44;
 const STEPS = [0, 0.1, 0.25, 0.45, 0.7, 1];
+/** من هذا العرض فأكثر يتمدد الرسم أفقياً بدل أن يبقى بمقاس التصميم. */
+const WIDE_FROM = 440;
 const f1 = (n: number) => n.toFixed(1);
 
 const REGIME_STYLE: Record<ForecastDTO['regime']['kind'], { color: string; bg: string; border: string }> = {
@@ -81,12 +83,15 @@ function useForecastGeometry(hist: number[], last: number, fc: ForecastHorizonDT
 
 function ForecastChart({ hist, last, fc }: { hist: number[]; last: number; fc: ForecastHorizonDTO }) {
   const [ref, avail] = useElementWidth<HTMLDivElement>(W);
-  // في إطار التصميم يتسع الرسم كاملاً (k = 1)؛ على الشاشات الأضيق ينكمش أفقياً كي تبقى التسميات داخلها
-  const g = useForecastGeometry(hist, last, fc, Math.min(1, (avail - LABEL_GAP - LABEL_W) / END_X));
+  // في إطار التصميم يتسع الرسم كاملاً (k = 1)؛ على الشاشات الأضيق ينكمش أفقياً كي تبقى التسميات داخلها،
+  // وفي البطاقات العريضة (الشاشات اللوحية والحاسوب) يتمدد ليملأ البطاقة
+  const fit = (avail - LABEL_GAP - LABEL_W) / END_X;
+  const g = useForecastGeometry(hist, last, fc, avail >= WIDE_FROM ? fit : Math.min(1, fit));
+  const svgW = Math.min(g.w, avail);
   const aria = `الرسم البياني للتنبؤ · ${fc.name}: المسار الأرجح ${fmtNum(fc.median)} دولار، ونطاق 80% بين ${fmtNum(fc.lo80)} و${fmtNum(fc.hi80)}`;
   return (
     <div ref={ref} dir="ltr" className="relative mt-3.5 h-[186px]">
-      <svg width={f1(g.w)} height={H} viewBox={`0 0 ${f1(g.w)} ${H}`} className="block overflow-visible" role="img" aria-label={aria}>
+      <svg width={f1(svgW)} height={H} viewBox={`0 0 ${f1(svgW)} ${H}`} className="block overflow-visible" role="img" aria-label={aria}>
         <defs>
           <linearGradient id="hf" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor="#E2BE6A" stopOpacity="0.22" />
@@ -243,7 +248,10 @@ export default function ForecastScreen() {
         back="/"
         aside={<SampleBadge show={data.meta.mode === 'fixture'} className="mt-1.5 self-start" />}
       />
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7">
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12">
+        {/* على الشاشات العريضة: الأفق والرسم يميناً، والمؤشر وأسباب الإشارة يساراً */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] xl:grid-rows-[auto_1fr_auto] xl:gap-x-8">
+        <div className="xl:col-start-1 xl:row-span-2 xl:row-start-1">
         <Segmented
           label="أفق التنبؤ"
           value={hz}
@@ -302,8 +310,13 @@ export default function ForecastScreen() {
           </div>
         </section>
 
-        <Gauge fc={fc} />
+        </div>
 
+        <div className="xl:col-start-2 xl:row-start-1 xl:[&>:first-child]:mt-0">
+        <Gauge fc={fc} />
+        </div>
+
+        <div className="xl:col-start-2 xl:row-start-2 xl:self-start">
         <SectionTitle>لماذا هذه الإشارة؟</SectionTitle>
         <SectionNote>العوامل التي يزنها النموذج الآن · اضغط لمعرفة السبب</SectionNote>
         <div className="mt-2.5 overflow-hidden rounded-[18px] border border-ink/6 bg-card">
@@ -312,6 +325,9 @@ export default function ForecastScreen() {
           ))}
         </div>
 
+        </div>
+
+        <div className="xl:col-span-2 xl:row-start-3">
         <Link to="/track-record" className="mt-3.5 flex items-center gap-3 rounded-[18px] border border-gold/22 bg-card p-3.5 text-ink hover:text-ink">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gold/12">
             <IconRecord size={19} stroke="#E2BE6A" strokeWidth={1.7} />
@@ -335,6 +351,8 @@ export default function ForecastScreen() {
           آخر تحديث للنموذج <bdi dir="ltr">{fmtTime(data.updatedAt)}</bdi> · البيانات: {data.meta.sources.map((s) => s.label).join('، ')}. إشارات تحليلية
           مبنية على نماذج إحصائية، وليست توصية بالبيع أو الشراء.
         </Disclaimer>
+        </div>
+        </div>
       </main>
     </>
   );

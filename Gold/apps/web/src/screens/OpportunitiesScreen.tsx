@@ -298,6 +298,10 @@ export default function OpportunitiesScreen() {
     <>
       {header}
       <ScrollMain>
+        {/* على الشاشات العريضة: الحالة والرادار والحركة المسعّرة يميناً، ومناطق الدخول والمعنويات يساراً،
+            وجدول الحساسية بعرض الصفحة. المجموعات بترتيب الجوال نفسه. */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] xl:grid-rows-[auto_1fr_auto_auto] xl:gap-x-8">
+        <div className="xl:col-start-1 xl:row-span-2 xl:row-start-1">
         <div className="flex items-center gap-3 rounded-2xl border border-ink/7 bg-card px-3.5 py-3" data-testid="regime">
           <span className="flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-xl bg-gold/12">
             <IconWave size={20} stroke="#E2BE6A" />
@@ -322,6 +326,9 @@ export default function OpportunitiesScreen() {
           </>
         ) : null}
 
+        </div>
+
+        <div className="xl:col-start-2 xl:row-start-1 xl:[&>:first-child]:mt-0">
         {data.zones.length && current !== null ? (
           <>
             <SectionTitle>مناطق الدخول · الذهب</SectionTitle>
@@ -340,6 +347,9 @@ export default function OpportunitiesScreen() {
           </>
         ) : null}
 
+        </div>
+
+        <div className="xl:col-span-2 xl:row-start-3">
         {data.sensitivity.rows.length ? (
           <>
             <SectionTitle>حساسية الأسهم للعوامل الكبرى</SectionTitle>
@@ -360,6 +370,9 @@ export default function OpportunitiesScreen() {
           </>
         ) : null}
 
+        </div>
+
+        <div className="xl:col-start-2 xl:row-start-2 xl:self-start">
         {data.sentiment.items.length ? (
           <>
             <SectionTitle>معنويات سوق الذهب</SectionTitle>
@@ -385,13 +398,18 @@ export default function OpportunitiesScreen() {
           </>
         ) : null}
 
-        <Link to="/events" className="mt-[18px] box-border flex h-[50px] items-center justify-center gap-2 rounded-2xl border border-gold text-sm font-bold">
+        </div>
+
+        <div className="xl:col-span-2 xl:row-start-4">
+        <Link to="/events" className="mt-[18px] box-border flex h-[50px] items-center justify-center gap-2 rounded-2xl border border-gold text-sm font-bold lg:max-w-[360px]">
           <IconCalendar size={18} strokeWidth={1.8} />
           التقويم الكامل للأحداث
         </Link>
         <Disclaimer className="mx-1 mt-3">
           {data.sourcesNote} المستويات والنطاقات مخرجات تحليل آلي لأغراض المعلومات، وليست توصية بالبيع أو الشراء.
         </Disclaimer>
+        </div>
+        </div>
       </ScrollMain>
     </>
   );

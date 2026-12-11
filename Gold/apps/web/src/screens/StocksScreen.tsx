@@ -10,6 +10,7 @@ import { IconCheck, IconClose, IconWarning } from '../components/icons';
 import { Sheet } from '../components/Sheet';
 import { Disclaimer, LoadState, SampleBadge, Segmented, TabHeader } from '../components/ui';
 import { useApi } from '../lib/useApi';
+import { useElementWidth } from '../lib/useElementWidth';
 
 type MarketKey = 'all' | 'sa' | 'us';
 
@@ -121,33 +122,39 @@ function StockCard({ s, onOpen }: { s: StockDTO; onOpen: () => void }) {
   );
 }
 
+/** مساحة التسميات يمين الرسم (الهدف، الدخول، الوقف): 60 من عرض التصميم 350. */
+const PATH_LABELS_W = 60;
+
 function PathChart({ s }: { s: StockDTO }) {
-  const g = useMemo(() => stockPathGeometry(s.expPct, s.tgtPct, s.stopPct), [s.expPct, s.tgtPct, s.stopPct]);
+  const [ref, W] = useElementWidth<HTMLDivElement>(350);
+  const plotW = W - PATH_LABELS_W;
+  const g = useMemo(() => stockPathGeometry(s.expPct, s.tgtPct, s.stopPct, plotW), [s.expPct, s.tgtPct, s.stopPct, plotW]);
+  const labelX = plotW + 8;
   return (
-    <div dir="ltr" className="relative mt-3 h-40">
+    <div ref={ref} dir="ltr" className="relative mt-3 h-40">
       <svg
-        width="350"
+        width={W}
         height="160"
-        viewBox="0 0 350 160"
+        viewBox={`0 0 ${W} 160`}
         className="block max-w-full overflow-visible"
         role="img"
         aria-label={`المسار المتوقع للسهم خلال الجلسة: الأرجح ${pct(s.expPct, 1, '+')}، الهدف ${pct(s.tgtPct, 1, '+')}، الوقف ${pct(s.stopPct)}`}
       >
-        <line x1="0" y1={g.yTgt} x2="290" y2={g.yTgt} stroke="#74D4A6" strokeDasharray="4 4" strokeWidth="1.4" />
-        <line x1="0" y1={g.yEntry} x2="290" y2={g.yEntry} stroke="rgba(243,238,227,.35)" strokeDasharray="2 4" />
-        <line x1="0" y1={g.yStop} x2="290" y2={g.yStop} stroke="#F2925F" strokeDasharray="4 4" strokeWidth="1.4" />
+        <line x1="0" y1={g.yTgt} x2={plotW} y2={g.yTgt} stroke="#74D4A6" strokeDasharray="4 4" strokeWidth="1.4" />
+        <line x1="0" y1={g.yEntry} x2={plotW} y2={g.yEntry} stroke="rgba(243,238,227,.35)" strokeDasharray="2 4" />
+        <line x1="0" y1={g.yStop} x2={plotW} y2={g.yStop} stroke="#F2925F" strokeDasharray="4 4" strokeWidth="1.4" />
         <path d={g.b80} fill="rgba(226,190,106,.12)" />
         <path d={g.b50} fill="rgba(226,190,106,.24)" />
         <path d={g.med} fill="none" stroke="#E2BE6A" strokeWidth="2.2" strokeLinecap="round" />
         <circle cx="0" cy={g.yEntry} r="4.5" fill="#F3EEE3" stroke="#12100C" strokeWidth="2" />
       </svg>
-      <div className="absolute left-[298px] text-[11px] font-bold text-up" style={{ top: g.tTgt }}>
+      <div className="absolute text-[11px] font-bold text-up" style={{ top: g.tTgt, left: labelX }}>
         {pct(s.tgtPct, 1, '+')}
       </div>
-      <div className="absolute left-[298px] text-[11px] font-semibold text-muted" style={{ top: g.tEntry }} dir="rtl">
+      <div className="absolute text-[11px] font-semibold text-muted" style={{ top: g.tEntry, left: labelX }} dir="rtl">
         الدخول
       </div>
-      <div className="absolute left-[298px] text-[11px] font-bold text-down" style={{ top: g.tStop }}>
+      <div className="absolute text-[11px] font-bold text-down" style={{ top: g.tStop, left: labelX }}>
         {pct(s.stopPct)}
       </div>
     </div>
@@ -212,7 +219,7 @@ function StockSheet({ s, session, onClose }: { s: StockDTO; session: SessionDTO 
       <h3 className="mt-5 mb-0 text-[15px] font-bold">المسار المتوقع خلال الجلسة</h3>
       <PathChart s={s} />
       {session ? (
-        <div dir="ltr" className="mt-1.5 flex w-[290px] justify-between text-[10.5px] text-faint">
+        <div dir="ltr" className="mt-1.5 flex justify-between text-[10.5px] text-faint" style={{ width: `calc(100% - ${PATH_LABELS_W}px)` }}>
           {session.times.map((t) => (
             <span key={t}>{t}</span>
           ))}
@@ -311,7 +318,9 @@ export default function StocksScreen() {
         subtitle={`أفضل ${data.items.length} فرص شراء اليوم · السعودية وأمريكا`}
         aside={<SampleBadge show={data.meta.mode === 'fixture'} />}
       />
-      <main className="scroll min-h-0 flex-1 overflow-y-auto px-5 pt-2.5 pb-7" aria-hidden={sel ? true : undefined}>
+      <main className="scroll page-x min-h-0 flex-1 overflow-y-auto pt-2.5 pb-7 lg:pb-12" aria-hidden={sel ? true : undefined}>
+        {/* على الحاسوب: الجلستان ومحركات اليوم جنباً إلى جنب، والقائمة بطاقتان أو ثلاث في الصف */}
+        <div className="xl:grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.25fr)] xl:items-stretch xl:gap-3">
         <div className="grid grid-cols-2 gap-2">
           {data.sessions.map((ss) => (
             <div key={ss.market} className="rounded-2xl border border-ink/7 bg-card p-3" data-testid={`session-${ss.market}`}>
@@ -330,7 +339,7 @@ export default function StocksScreen() {
         </div>
 
         {data.drivers.length || data.strong.length || data.weak.length ? (
-          <section className="mt-3 rounded-[18px] border border-gold/26 bg-card-2 p-3.5" aria-labelledby="drivers-title">
+          <section className="mt-3 rounded-[18px] border border-gold/26 bg-card-2 p-3.5 xl:mt-0" aria-labelledby="drivers-title">
             <h2 id="drivers-title" className="m-0 text-[13px] font-bold">
               محركات جلسة اليوم
             </h2>
@@ -352,10 +361,11 @@ export default function StocksScreen() {
             </div>
           </section>
         ) : null}
+        </div>
 
         <Segmented
           label="السوق"
-          className="mt-[18px]"
+          className="mt-[18px] lg:max-w-[560px]"
           value={mkt}
           onChange={setMkt}
           options={[
@@ -385,7 +395,7 @@ export default function StocksScreen() {
           </div>
         ) : null}
 
-        <div data-testid="stock-list">
+        <div data-testid="stock-list" className="lg:grid lg:grid-cols-2 lg:gap-x-3 2xl:grid-cols-3">
           {items.map((s) => (
             <StockCard key={s.id} s={s} onOpen={() => setSelId(s.id)} />
           ))}

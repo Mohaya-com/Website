@@ -12,7 +12,7 @@ test.describe('سجل الأداء', () => {
     await expect(page.getByTestId('metric-عدد الإشارات')).toHaveText(/^\d+$/);
     await expect(page.getByRole('img', { name: /^منحنى أداء الإشارات · سنة/ })).toBeVisible();
     await expect(page.getByTestId('insight')).toContainText('خلال سنة');
-    await expect(page.getByText('تحليل آلي لأغراض المعلومات')).toBeVisible();
+    await expect(page.getByText('تحليل آلي لأغراض المعلومات', { exact: true })).toBeVisible();
     await expect(page.getByText(/الأداء السابق لا يضمن النتائج المستقبلية/)).toBeVisible();
     expect(errors).toEqual([]);
   });

@@ -4,19 +4,21 @@
  */
 import { memo, useId, useMemo } from 'react';
 import { areaPath, chartPoints, smoothPath, fmtNum, type HistoryDTO, type LevelDTO, type Metal } from '@meyar/core';
-import { useElementWidth } from '../lib/useElementWidth';
+import { useBoxWidth, useElementWidth } from '../lib/useElementWidth';
 
-const H = 160;
+/** ارتفاع الرسم: 160 كما في التصميم، وأعلى حين يتسع (الحاسوب) كي لا يبدو مسطحاً. */
+const chartHeight = (w: number) => (w >= 600 ? 240 : 160);
 const PT = 14;
 const PB = 14;
 const f = (n: number) => n.toFixed(1);
 
-const Static = memo(function Static({ d, area, W, grad, accent }: { d: string; area: string; W: number; grad: string; accent: string }) {
+const Static = memo(function Static({ d, area, W, H, grad, accent }: { d: string; area: string; W: number; H: number; grad: string; accent: string }) {
+  // خطوط الشبكة عند 20 و66 و112 من ارتفاع التصميم 160، بالنسبة نفسها لأي ارتفاع
   return (
     <>
-      <line x1="0" y1="20" x2={W} y2="20" stroke="rgba(243,238,227,.07)" strokeDasharray="2 5" />
-      <line x1="0" y1="66" x2={W} y2="66" stroke="rgba(243,238,227,.07)" strokeDasharray="2 5" />
-      <line x1="0" y1="112" x2={W} y2="112" stroke="rgba(243,238,227,.07)" strokeDasharray="2 5" />
+      {[20, 66, 112].map((y) => (
+        <line key={y} x1="0" y1={f((y * H) / 160)} x2={W} y2={f((y * H) / 160)} stroke="rgba(243,238,227,.07)" strokeDasharray="2 5" />
+      ))}
       <path d={area} fill={`url(#${grad})`} />
       <path d={d} fill="none" stroke={accent} strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
     </>
@@ -25,12 +27,14 @@ const Static = memo(function Static({ d, area, W, grad, accent }: { d: string; a
 
 export function PriceChart({ history, live, levels, metal, accent }: { history: HistoryDTO; live: number | null; levels: { resistance: LevelDTO | null; support: LevelDTO | null }; metal: Metal; accent: string }) {
   const [ref, W] = useElementWidth<HTMLDivElement>(350);
+  const H = chartHeight(W);
+  const [evRef, evW] = useBoxWidth<HTMLDivElement>(88);
   const grad = useId().replace(/:/g, '');
   const geo = useMemo(() => {
     const sc = chartPoints(history.values, W, H, PT, PB);
     const d = smoothPath(sc.pts);
     return { sc, d, area: areaPath(d, W, H) };
-  }, [history.values, W]);
+  }, [history.values, W, H]);
   const { sc } = geo;
   const span = sc.max - sc.min || 1;
   const inR = (v: number) => v <= sc.max + span * 0.02 && v >= sc.min - span * 0.02;
@@ -47,9 +51,12 @@ export function PriceChart({ history, live, levels, metal, accent }: { history: 
     <div ref={ref} dir="ltr" className="relative mt-3.5 pt-[30px]">
       {ev && history.event ? (
         <div
+          ref={evRef}
           dir="rtl"
+          data-testid="chart-event"
           className="absolute top-0.5 rounded-lg border border-down/40 bg-down/14 px-[9px] py-[3px] text-[11px] font-semibold whitespace-nowrap text-down"
-          style={{ left: Math.max(0, Math.min(W - 88, ev[0] - 44)) }}
+          // متمركزة فوق خط الحدث، ومحصورة داخل عرض الرسم مهما طال نصها
+          style={{ left: Math.max(0, Math.min(W - evW, ev[0] - evW / 2)) }}
         >
           {history.event.label}
         </div>
@@ -73,7 +80,7 @@ export function PriceChart({ history, live, levels, metal, accent }: { history: 
         </defs>
         {res ? <line x1="0" y1={f(sc.yOf(res.price))} x2={W} y2={f(sc.yOf(res.price))} stroke="#F2925F" strokeDasharray="6 4" opacity="0.9" /> : null}
         {sup ? <line x1="0" y1={f(sc.yOf(sup.price))} x2={W} y2={f(sc.yOf(sup.price))} stroke="#74D4A6" strokeDasharray="6 4" opacity="0.9" /> : null}
-        <Static d={geo.d} area={geo.area} W={W} grad={grad} accent={accent} />
+        <Static d={geo.d} area={geo.area} W={W} H={H} grad={grad} accent={accent} />
         {liveY !== null ? <path d={`M${f(last[0])},${f(last[1])} L${f(W)},${f(liveY)}`} fill="none" stroke={accent} strokeWidth="2.2" strokeLinecap="round" opacity="0.85" /> : null}
         {ev ? (
           <>
