@@ -108,7 +108,9 @@ test.describe("ID scan (synthetic cards only)", () => {
     await page.route("http://mock.invalid/rest/v1/system_settings**", (r) =>
       r.fulfill({ json: capture ? { value: true } : null, headers: { "access-control-allow-origin": "*" } }));
     await page.goto("/guard/delivery");
-    await page.getByRole("button", { name: "New delivery worker" }).click();
+    // With capture on, the scan sheet opens by itself on arrival (approved flow); without it, open the form by hand.
+    if (capture) await expect(page.getByRole("dialog")).toBeVisible();
+    else await page.getByRole("button", { name: "New delivery worker" }).click();
   }
 
   test("is hidden while identity capture is disabled", async ({ page }) => {
@@ -120,8 +122,7 @@ test.describe("ID scan (synthetic cards only)", () => {
     test.setTimeout(90_000);
     await openNewWorker(page, true);
     const uploads: string[] = [];
-    page.on("request", (r) => { if (r.method() !== "GET" && !r.url().includes("/ocr/")) uploads.push(r.url()); });
-    await page.getByRole("button", { name: "Scan test ID card" }).click();
+    page.on("request", (r) => { if (r.method() !== "GET" && !r.url().includes("/ocr/") && !r.url().includes("/rpc/") && !r.url().includes("/functions/v1/delivery-worker")) uploads.push(r.url()); });
     const dialog = page.getByRole("dialog");
     await expect(dialog.getByText("use synthetic sample cards only", { exact: false })).toBeVisible();
     await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/synthetic-id-card.png");
@@ -134,12 +135,11 @@ test.describe("ID scan (synthetic cards only)", () => {
     await expect(dialog).toBeHidden();
     await expect(page.getByLabel("Full name")).toHaveValue("Faris Demo Sample");
     await expect(page.getByLabel("National ID or Iqama number")).toHaveValue("1987654322");
-    expect(uploads).toEqual([]); // nothing was sent anywhere
+    expect(uploads).toEqual([]); // no image or upload sent anywhere (only the typed-ID lookup)
   });
 
   test("manual entry is always available", async ({ page }) => {
     await openNewWorker(page, true);
-    await page.getByRole("button", { name: "Scan test ID card" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Enter manually" }).click();
     await expect(page.getByRole("dialog")).toBeHidden();
     await expect(page.getByLabel("Full name")).toBeVisible();

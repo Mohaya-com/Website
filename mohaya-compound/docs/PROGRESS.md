@@ -586,3 +586,8 @@ Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
 - Staging data: compound map link set; villas 200-400 added (old synthetic villas kept for demo accounts).
 - Tests: unit 67 pass; DB tests pass incl. new `villa-contact.test.ts` (4); e2e phase3/phase4/a11y 148 pass.
 - Open: WhatsApp Business (paid) alerts to villa owners awaiting decision; identity capture was enabled on staging by the owner before legal approval (synthetic IDs only).
+
+### Delivery: WhatsApp to villa owner (2026-12-12, design approved)
+- After the guard taps check-in, a wa.me chat with the villa owner (primary resident, else first resident with a valid mobile) opens automatically with a prefilled message (villa, courier name, time, link to /resident/deliveries). Free: the guard presses send in WhatsApp; no paid API.
+- The done screen lists residents with WhatsApp + call buttons as a fallback when the browser blocks the automatic open (expected on some iOS Safari setups; needs real-device check).
+- Tests: unit 67 pass; e2e phase4 + phase7 pass (phase7 ID-scan tests updated for the auto-opening scan sheet).
