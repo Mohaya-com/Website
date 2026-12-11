@@ -7,14 +7,48 @@ and each page is built only after its design screenshot is approved.
 |---|---|---|
 | 1 | Architecture, requirements, design system, project setup | ✅ Done (approved 2026-12-11) |
 | 2 | Database, authentication, authorization | ✅ Done (approved 2026-12-11) |
-| 3 | Homepage, login, registration, role dashboards | ✅ Done — awaiting approval to start Phase 4 |
-| 4 | Delivery management, express entry/exit | ⏳ |
+| 3 | Homepage, login, registration, role dashboards | ✅ Done (approved 2026-12-11) |
+| 4 | Delivery management, express entry/exit | ✅ Done — awaiting approval to start Phase 5 |
 | 5 | Visitor invitations, QR management | ⏳ |
 | 6 | Maintenance management | ⏳ |
 | 7 | Notifications, PWA, synthetic-data OCR | ⏳ |
 | 8 | Admin reporting and analytics | ⏳ |
 | 9 | Security, responsive, accessibility, performance testing | ⏳ |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Phase 4 — 2026-12-11
+
+### Delivered
+- Guard **delivery entry** (`/guard/delivery`): find a returning worker (recently seen list, name search, or
+  full ID number via protected lookup) → villa number (checked against the villa directory, Arabic-Indic
+  digits accepted) → check-in → resident notified. New workers: name only while identity capture is off;
+  ID number + expiry fields appear only when `identity.capture_enabled` is true.
+- Guard **check-out / inside** (`/guard/checkout`, `/guard/inside`): search by name or villa, filter by type,
+  one-tap check-out with live visit timers and "not confirmed by resident" flags.
+- Resident **deliveries** (`/resident/deliveries`): active delivery with confirm / not-mine, plus history
+  (entry, exit, duration, response). Worker first name only.
+- Migration `0700_deliveries`: `search_delivery_workers`, `find_worker_by_identity`, `create_delivery_worker`
+  (no duplicate profiles per identity HMAC), `villa_directory`, `check_in_delivery` (one transaction,
+  idempotent per client request id, refuses a worker already inside), `resident_deliveries`,
+  `sweep_overdue_visits` (pg_cron every minute on Supabase: one alert per overdue visit, guards notified).
+- Edge Function `delivery-worker`: computes the identity HMAC / ciphertext server-side and calls the RPCs
+  with the guard's own JWT. Identity numbers never reach the database, logs or URLs in plain text.
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 69 pass (11 new: search, identity lookup, no duplicates, capture switch, check-in
+  idempotency, already-inside, unknown villa, role refusals, resident history scoping, overdue sweep).
+- `npm test` — 39 pass (4 new for the delivery-worker handler: only the HMAC and last 4 digits leave it).
+- `npm run test:e2e` — 108 pass on 4 viewports (24 new for delivery entry, check-out list, resident deliveries).
+- Against staging (browser → real project, synthetic data): guard checked in a returning worker to villa 27
+  (0.9 s from tap to confirmation), registered a new name-only worker, resident 27 confirmed receipt, guard
+  checked the worker out (1.1 s). The pg_cron sweep raised an overdue alert for the seeded delivery and
+  notified both guards. Audit hash chain verified intact.
+- The spec's 5–10 s / 2–3 s targets must still be measured on real devices at the gate (Phase 9).
+
+### Open items
+- ID-number lookup on staging needs the `IDENTITY_HMAC_KEY` secret (and identity capture approval).
 
 ---
 
