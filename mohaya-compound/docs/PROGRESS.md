@@ -13,8 +13,36 @@ and each page is built only after its design screenshot is approved.
 | 6 | Maintenance management | ✅ Done (approved 2026-12-11) |
 | 7 | Notifications, PWA, synthetic-data OCR | ✅ Done (approved 2026-12-11) |
 | 8 | Admin reporting and analytics, plus admin management screens | ✅ Done (approved 2026-12-11) |
-| 9 | Security, responsive, accessibility, performance testing | ✅ Done in the container (2026-12-11); staging migration waiting for the owner's confirmation; real-device checks open |
+| 9 | Security, responsive, accessibility, performance testing | ✅ Done (2026-12-11); real-device checks open |
 | 10 | Free-tier staging deployment and documentation | ⏳ |
+
+---
+
+## Profile and privacy pages — 2026-12-11
+
+Designs approved 2026-12-11 (`/mnt/project-files/designs/phase10/`, 4 screens) before they were built.
+
+### Delivered
+- **Resident profile** (`/resident/profile`, replaces the placeholder): name, villa, mobile and masked ID
+  (last 4) read-only, with a note that changes go through management; language choice (also saved on the
+  account for notifications via `set_preferred_language`); push notifications card; privacy link; sign out.
+- **Password change**: new Edge Function `change-password` (verify_jwt on). It checks the current password on
+  the server (a short-lived sign-in that is revoked right away), enforces the password policy, refuses reusing
+  the same password, is limited to 5 attempts per 15 minutes per user, updates the password with the admin
+  API and writes `account.password_changed` to the audit log (`log_password_change`, service role only).
+  Success is shown only after the server confirms.
+- **Privacy policy** (`/privacy`, public, ar/en): who is responsible, what is collected, why, who can see it,
+  retention periods, protection, PDPL rights, contact. Marked as a **draft for legal review**; it is not
+  approved policy text.
+
+### Tests (run 2026-12-11)
+- `npm run test:db` — 112 pass (2 new: audit entry without password data; not callable by app users).
+- `npm test` — 67 pass (5 new for change-password: success path, wrong password changes nothing, caller
+  required, validation, per-user throttle).
+- `npm run test:e2e` — 348 pass, 56 skipped by design (profile, password change states, language saving,
+  privacy page in ar/en, footer link; axe checks now include both pages). No CSP violations.
+- Staging: migration `password_change` applied, `change-password` deployed. Live: no token → 401; synthetic
+  resident with a wrong current password → `WRONG_PASSWORD` (password unchanged); weak new password → 400.
 
 ---
 
@@ -73,11 +101,10 @@ production claim.
 - `npm run test:e2e` — 308 pass, 48 skipped by design (44 new accessibility checks run on 2 of 4 viewports).
 
 ### Not yet / notes
-- Migration `20261211001300_hardening.sql` (retention job, RLS on internal tables, the report rewrite and the
-  index/policy tuning) is **not yet on staging**: applying it asks for a confirmation because the retention
-  function contains `DELETE` statements, and that confirmation hasn't been given yet.
-- Two pages still show placeholders and need a design approved first: the resident profile page and the
-  privacy policy page (`/privacy`, linked from home and register).
+- Migration `20261211001300_hardening.sql` is on staging. The performance part went through the MCP; the
+  retention part (it contains `DELETE`) was run by the product owner in the Supabase SQL editor, because the
+  MCP confirmation box closed by itself. Verified afterwards: function present, cron job scheduled
+  (`41 0 * * *` UTC), not executable by `anon`/`authenticated`, duplicate index gone.
 - Supabase leaked-password protection is off (it needs a paid plan). `IDENTITY_HMAC_KEY` is not set on
   staging; identity capture stays disabled.
 - The synthetic test push subscription (`user_agent = 'synthetic-test'`) is still on staging.

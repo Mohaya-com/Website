@@ -11,6 +11,7 @@ import type { LoginRole } from "@/features/auth/schemas";
 const HomePage = lazy(() => import("@/pages/home"));
 const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
+const PrivacyPage = lazy(() => import("@/pages/privacy"));
 const MfaPage = lazy(() => import("@/pages/mfa"));
 const DesignSystemPage = lazy(() => import("@/pages/design-system"));
 const ResidentDashboard = lazy(() => import("@/pages/resident/dashboard"));
@@ -25,6 +26,7 @@ const VisitorEntryPage = lazy(() => import("@/pages/guard/visitor-entry"));
 const PassPage = lazy(() => import("@/pages/pass"));
 const ResidentRequestsPage = lazy(() => import("@/pages/resident/requests"));
 const RequestNewPage = lazy(() => import("@/pages/resident/request-new"));
+const ResidentProfilePage = lazy(() => import("@/pages/resident/profile"));
 const ResidentRequestDetailPage = lazy(() => import("@/pages/resident/request-detail"));
 const AdminMaintenancePage = lazy(() => import("@/pages/admin/maintenance"));
 const AdminMaintenanceDetailPage = lazy(() => import("@/pages/admin/maintenance-detail"));
@@ -48,6 +50,7 @@ const router = createBrowserRouter([
   { path: "/", element: <HomePage /> },
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
+  { path: "/privacy", element: <PrivacyPage /> },
   { path: "/mfa", element: <MfaPage /> },
   { path: "/pass/:token", element: <PassPage /> },
   { path: "/design-system", element: <DesignSystemPage /> },
@@ -60,6 +63,7 @@ const router = createBrowserRouter([
   { path: "/resident/requests/new", element: guarded("RESIDENT", <RequestNewPage />) },
   { path: "/resident/requests/:id", element: guarded("RESIDENT", <ResidentRequestDetailPage />) },
   { path: "/resident/notifications", element: guarded("RESIDENT", <NotificationsPage role="RESIDENT" />) },
+  { path: "/resident/profile", element: guarded("RESIDENT", <ResidentProfilePage />) },
   later("RESIDENT", "/resident/*"),
   { path: "/guard", element: guarded("SECURITY_GUARD", <GuardDashboard />) },
   { path: "/guard/visitor", element: guarded("SECURITY_GUARD", <VisitorEntryPage />) },

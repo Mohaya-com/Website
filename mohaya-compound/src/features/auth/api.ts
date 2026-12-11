@@ -46,3 +46,22 @@ export async function registerResident(input: {
   }
   if (res.status !== 201) throw new AuthError(res.data.error ?? "REGISTRATION_FAILED");
 }
+
+/** Server checks the current password (change-password Edge Function); throws AuthError with the server code. */
+export async function changePassword(currentPassword: string, newPassword: string) {
+  const { data } = await supabase().auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new AuthError("UNAUTHENTICATED");
+  let res: { status: number; data: { ok?: boolean; error?: string } };
+  try {
+    res = await callFunction("change-password", { currentPassword, newPassword }, token);
+  } catch {
+    throw new AuthError("NETWORK");
+  }
+  if (res.status !== 200 || !res.data.ok) throw new AuthError(res.data.error ?? "UNKNOWN");
+}
+
+/** Saves the language on the account (used for notifications). Best effort: the UI language already changed. */
+export async function savePreferredLanguage(lang: "ar" | "en") {
+  await supabase().rpc("set_preferred_language", { p_lang: lang });
+}

@@ -36,3 +36,17 @@ export const registerFormSchema = z
   })
   .refine((d) => d.password === d.confirmPassword, { message: "passwordsDoNotMatch", path: ["confirmPassword"] });
 export type RegisterForm = z.input<typeof registerFormSchema>;
+
+export const changePasswordFormSchema = z
+  .object({
+    currentPassword: z.string().min(1, "currentRequired"),
+    newPassword: z
+      .string()
+      .min(8, "passwordTooShort")
+      .max(72, "passwordTooLong")
+      .refine((p) => /\p{L}/u.test(p) && /\d/.test(toLatinDigits(p)), "passwordTooWeak"),
+    confirmPassword: z.string(),
+  })
+  .refine((d) => d.newPassword === d.confirmPassword, { message: "passwordsDoNotMatch", path: ["confirmPassword"] })
+  .refine((d) => d.newPassword !== d.currentPassword, { message: "samePassword", path: ["newPassword"] });
+export type ChangePasswordForm = z.input<typeof changePasswordFormSchema>;

@@ -18,7 +18,7 @@ test.beforeEach(({}, info) => {
 });
 
 for (const lang of ["ar", "en"] as const) {
-  for (const path of ["/", "/login", "/register"]) {
+  for (const path of ["/", "/login", "/register", "/privacy"]) {
     test(`public ${path} (${lang}) has no axe violations`, async ({ page }) => {
       await setLang(page, lang);
       await mockBackend(page);
@@ -28,7 +28,7 @@ for (const lang of ["ar", "en"] as const) {
   }
 
   const roles: [MockRole, string[]][] = [
-    ["RESIDENT", ["/resident", "/resident/visitors/new", "/resident/requests/new"]],
+    ["RESIDENT", ["/resident", "/resident/visitors/new", "/resident/requests/new", "/resident/profile"]],
     ["SECURITY_GUARD", ["/guard", "/guard/visitor", "/guard/delivery"]],
     ["ADMIN", ["/admin", "/admin/settings"]],
   ];
