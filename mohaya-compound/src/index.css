@@ -115,6 +115,10 @@
 /* Safe-area helpers for iPhone notch / home indicator */
 @utility pt-safe { padding-top: env(safe-area-inset-top); }
 @utility pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+/* Sheets/dialogs: keep their normal bottom padding on desktop, and clear the home indicator on phones. */
+@utility pb-safe-4 { padding-bottom: max(1rem, env(safe-area-inset-bottom)); }
+@utility pb-safe-5 { padding-bottom: max(1.25rem, env(safe-area-inset-bottom)); }
+@utility pb-safe-6 { padding-bottom: max(1.5rem, env(safe-area-inset-bottom)); }
 @utility min-touch { min-height: 44px; min-width: 44px; }
 
 @media (prefers-reduced-motion: reduce) {

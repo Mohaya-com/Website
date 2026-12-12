@@ -95,7 +95,7 @@ export function PassSheet({ invitation, onClose }: { invitation: Invitation; onC
         aria-modal="true"
         aria-labelledby="pass-sheet-h"
         onClick={(e) => e.stopPropagation()}
-        className="pb-safe max-h-[92dvh] w-full overflow-y-auto rounded-t-xl bg-paper p-5 sm:max-w-md sm:rounded-xl"
+        className="pb-safe-5 max-h-[92dvh] w-full overflow-y-auto rounded-t-xl bg-paper p-5 sm:max-w-md sm:rounded-xl"
       >
         <div className="mb-3 flex items-center justify-between gap-3">
           <h2 id="pass-sheet-h" className="text-lg font-extrabold">{invitation.visitor_name}</h2>

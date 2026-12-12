@@ -18,7 +18,7 @@ export function ManualProcedure({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[60] grid place-items-end bg-ink/40 sm:place-items-center" onClick={onClose}>
       <div ref={ref} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="proc-h" onClick={(e) => e.stopPropagation()}
-        className="pb-safe w-full max-w-lg rounded-t-lg bg-ivory p-5 outline-none sm:rounded-lg">
+        className="pb-safe-5 w-full max-w-lg rounded-t-lg bg-ivory p-5 outline-none sm:rounded-lg">
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-md bg-warning-soft text-warning"><ClipboardList aria-hidden="true" className="size-5" /></span>
           <h2 id="proc-h" className="flex-1 text-lg font-extrabold">{t("pwa.procedureTitle")}</h2>

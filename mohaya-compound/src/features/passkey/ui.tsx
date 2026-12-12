@@ -68,7 +68,7 @@ export function EnableBiometricPrompt({ forceOpen = false }: { forceOpen?: boole
   return (
     <div className="fixed inset-0 z-[60] grid place-items-end bg-ink/50 sm:place-items-center" onClick={later}>
       <div role="dialog" aria-modal="true" aria-labelledby="bio-h" onClick={(e) => e.stopPropagation()}
-        className="pb-safe w-full max-w-md rounded-t-lg bg-ivory p-5 sm:rounded-lg">
+        className="pb-safe-5 w-full max-w-md rounded-t-lg bg-ivory p-5 sm:rounded-lg">
         <div className="flex justify-end">
           <button type="button" onClick={later} aria-label={t("common.close")} className="-m-2 grid size-11 place-items-center rounded-full"><X aria-hidden="true" className="size-5" /></button>
         </div>

@@ -153,7 +153,7 @@ export default function HomePage() {
             </div>
           </section>
 
-          <footer className="pb-safe flex flex-wrap justify-between gap-3 border-t border-line py-6 text-xs text-muted">
+          <footer className="pb-safe-6 flex flex-wrap justify-between gap-3 border-t border-line py-6 text-xs text-muted">
             <span>{t("home.footer.rights")}</span>
             <Link to="/privacy" className="inline-flex min-h-11 items-center hover:underline">{t("home.footer.privacy")}</Link>
           </footer>

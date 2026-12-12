@@ -142,7 +142,7 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
   return (
     <div className="fixed inset-0 z-[60] grid place-items-end bg-ink/50 sm:place-items-center" onClick={onClose}>
       <div ref={dialogRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="scan-h" onClick={(e) => e.stopPropagation()}
-        className="pb-safe max-h-[100dvh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-ivory p-4 outline-none sm:rounded-lg sm:p-5">
+        className="pb-safe-5 max-h-[100dvh] w-full max-w-lg overflow-y-auto rounded-t-lg bg-ivory p-4 outline-none sm:rounded-lg sm:p-5">
         <div className="flex items-start gap-3">
           <span className="grid size-11 shrink-0 place-items-center rounded-md bg-sage text-primary"><ScanLine aria-hidden="true" className="size-5" /></span>
           <h2 id="scan-h" className="flex-1 self-center text-lg font-extrabold">{phase === "review" ? t("ocr.reviewTitle") : t("ocr.title")}</h2>
