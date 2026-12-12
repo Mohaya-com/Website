@@ -58,6 +58,11 @@ async function readCanvas(canvas: HTMLCanvasElement): Promise<ParsedId> {
   }
 }
 
+/** Frames read without a complete result before the "finish by hand" choice appears (about 10 s). */
+const STUCK_AFTER_FRAMES = 4;
+
+const EMPTY: ParsedId = { name: { value: "", confidence: "none" }, idNumber: { value: "", confidence: "none" }, expiry: { value: "", confidence: "none" }, synthetic: false };
+
 function wipe(c: HTMLCanvasElement | null) {
   if (!c) return;
   c.getContext("2d")?.clearRect(0, 0, c.width, c.height);
@@ -78,6 +83,8 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
   // Live auto-scan: best value per field across frames.
   const [live, setLive] = useState<ParsedId | null>(null);
   const framesRef = useRef<ParsedId[]>([]);
+  // Not complete after a few frames: offer to finish by hand with what was read so far.
+  const [stuck, setStuck] = useState(false);
   const scanning = useRef(false);
   const phaseRef = useRef<Phase>("camera");
   phaseRef.current = phase;
@@ -117,10 +124,11 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
     };
   }, [startCamera, stopCamera, onClose]);
 
-  const show = useCallback((p: ParsedId | null) => {
+  const show = useCallback((p: ParsedId | null, force = false) => {
     stopCamera();
     scanning.current = false;
-    if (p && hasAnything(p)) {
+    setStuck(false);
+    if (p && (force || hasAnything(p))) {
       setParsed(p);
       setForm({ name: p.name.value, idNumber: p.idNumber.value, expiry: p.expiry.value });
       setPhase("review");
@@ -158,6 +166,7 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
       setLive(r.parsed);
       // Keeps reading until the name and ID number are complete; "Capture" uses what was read so far.
       if (isComplete(r)) return show(r.parsed);
+      if (frame >= STUCK_AFTER_FRAMES) setStuck(true);
     }
     scanning.current = false;
   }, [show]);
@@ -200,6 +209,7 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
     setParsed(null);
     framesRef.current = [];
     setLive(null);
+    setStuck(false);
     setPhase("camera");
     void startCamera();
   }
@@ -249,6 +259,14 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
                     );
                   })}
                 </ul>
+              </div>
+            ) : null}
+            {stuck && phase === "camera" ? (
+              <div className="grid gap-2 rounded-md border border-warning bg-warning-soft/40 p-3">
+                <p className="text-sm font-bold">{t("ocr.stuckTitle")}</p>
+                <Button size="lg" variant="secondary" onClick={() => show(framesRef.current.length ? combine(framesRef.current).parsed : EMPTY, true)}>
+                  <Keyboard aria-hidden="true" />{t("ocr.finishManually")}
+                </Button>
               </div>
             ) : null}
             <p className="text-sm text-muted">{t("ocr.hint")}</p>

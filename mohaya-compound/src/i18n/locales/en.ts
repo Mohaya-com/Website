@@ -906,6 +906,8 @@ const en: Shape<typeof ar> = {
     title: "Scan ID card",
     hint: "Hold the card inside the frame in good light. It reads automatically, or tap Capture.",
     autoReading: "Reading automatically…",
+    stuckTitle: "The name and ID number are not fully read yet. Move the card a little, or finish by hand.",
+    finishManually: "Finish by hand",
     capture: "Capture",
     choosePhoto: "Use a photo",
     retake: "Retake",
