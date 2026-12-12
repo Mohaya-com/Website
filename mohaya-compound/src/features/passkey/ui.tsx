@@ -26,7 +26,7 @@ function BioIcon({ className }: { className?: string }) {
 export function BiometricLoginButton({ onClick, busy, prominent }: { onClick: () => void; busy: boolean; prominent: boolean }) {
   const { t } = useTranslation();
   return (
-    <Button type="button" size="lg" block variant={prominent ? "primary" : "secondary"} loading={busy} onClick={onClick}>
+    <Button type="button" size="lg" block variant={prominent ? "primary" : "secondary"} loading={busy} onClick={onClick} className="whitespace-normal text-center">
       <BioIcon className="size-5" />{t("passkey.signIn")}
     </Button>
   );

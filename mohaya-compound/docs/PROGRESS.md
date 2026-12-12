@@ -598,3 +598,11 @@ Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
 - Parser now anchors on labels: ID after "رقم الهوية" (ignores employer ID / version), expiry after "تاريخ الانتهاء" (two fields per row), name from the Latin capitals line, never from labelled fields.
 - Synthetic fixtures: `tests/fixtures/synthetic-premium-residency(-2).{html,png}`. A rotated, blurred, striped variant was also read correctly (ID and expiry) in a local check.
 - Tests: unit 73 pass; e2e phase7 40 pass, 4 skipped. Real-card accuracy still needs real-device testing (synthetic data only in tests).
+
+### Biometric sign-in with passkeys (2026-12-12, design approved)
+- Uses Supabase Auth's built-in passkeys (WebAuthn; marked experimental by Supabase). No custom edge functions; the fingerprint/face never leaves the device.
+- Login page: "Sign in with Face ID / fingerprint" (first on devices that enabled it; password always available). After a passkey sign-in the app checks the account is active and still asks admins for their MFA code when they have one.
+- After a password sign-in on a device with a platform authenticator, a one-time sheet offers to turn it on ("Not now" is remembered per user on that device).
+- Device list with add/remove: resident profile, guard home, admin settings.
+- Server setup (dashboard): Authentication > Passkeys > enable; RP ID `website.ahmad-j-abubaker.workers.dev`; origins `https://website.ahmad-j-abubaker.workers.dev`.
+- Tests: e2e passkey.spec (16 pass) covers the screens and calls; the WebAuthn ceremony needs a real device. Sign-ins by passkey are not yet written to the app audit log (Supabase Auth logs them).

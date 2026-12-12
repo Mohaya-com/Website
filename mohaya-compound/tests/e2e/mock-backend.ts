@@ -67,7 +67,7 @@ export interface MockCall { path: string; body: unknown }
 export const rpcError = (code: string) => ({ __error: code });
 
 /** Installs the mock and returns the list of calls the app made (for assertions). */
-export async function mockBackend(page: Page, opts: { role?: MockRole; aal?: "aal1" | "aal2"; functions?: Record<string, { status: number; json: unknown }>; rpc?: Record<string, unknown | ((calls: MockCall[]) => unknown)> } = {}) {
+export async function mockBackend(page: Page, opts: { role?: MockRole; aal?: "aal1" | "aal2"; functions?: Record<string, { status: number; json: unknown }>; rpc?: Record<string, unknown | ((calls: MockCall[]) => unknown)>; passkeys?: unknown[] } = {}) {
   const calls: MockCall[] = [];
   const role = opts.role ?? "RESIDENT";
   // The preview server sends the production CSP; any violation is logged and checked by tests/e2e/csp.spec.ts.
@@ -94,6 +94,8 @@ export async function mockBackend(page: Page, opts: { role?: MockRole; aal?: "aa
       return route.fulfill({ json: { id: u.id, aud: "authenticated", role: "authenticated", email: `${u.id}@accounts.mohaya.invalid`, app_metadata: {}, user_metadata: {}, created_at: iso(0) }, headers: cors() });
     }
     if (url.pathname === "/auth/v1/logout") return route.fulfill({ status: 204, headers: cors() });
+    if (url.pathname === "/auth/v1/passkeys" && req.method() === "GET") return route.fulfill({ json: opts.passkeys ?? [], headers: cors() });
+    if (url.pathname.startsWith("/auth/v1/passkeys/") && req.method() === "DELETE") return route.fulfill({ status: 204, headers: cors() });
 
     const name = url.pathname.match(/^\/rest\/v1\/rpc\/(\w+)/)?.[1];
     if (name === "my_context") return route.fulfill({ json: myContext(role, opts.aal), headers: cors() });
