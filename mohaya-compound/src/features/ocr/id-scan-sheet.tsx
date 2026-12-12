@@ -7,7 +7,10 @@ import { Input } from "@/components/ui/input";
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { parseIdText, type ParsedId } from "./parse";
-import { preloadOcr, recognize } from "./engine";
+import { preloadOcr, recognize, recognizeMrz } from "./engine";
+import { idFromBarcodes } from "./barcode";
+import { looksLikeMrz, parseMrz } from "./mrz";
+import { enhance, mrzRegion } from "./preprocess";
 import { refineText } from "./refine";
 import { combine, hasAnything, isComplete } from "./merge";
 
@@ -37,14 +40,21 @@ function toCanvas(src: CanvasImageSource, sw: number, sh: number, crop: boolean,
   c.width = Math.round(w * scale);
   c.height = Math.round(h * scale);
   const ctx = c.getContext("2d", { willReadFrequently: true })!;
-  ctx.filter = "grayscale(1) contrast(1.25)";
+  ctx.imageSmoothingQuality = "high";
   ctx.drawImage(src, sx, sy, w, h, 0, 0, c.width, c.height);
   return c;
 }
 
-/** Read one image on the device. The canvas is wiped afterwards: nothing is kept or uploaded. */
+/**
+ * Read one image on the device, best source first: a barcode (exact), then OCR of the card, then
+ * the MRZ lines if this is the card back (check digits). The canvas is wiped afterwards: nothing
+ * is kept or uploaded.
+ */
 async function readCanvas(canvas: HTMLCanvasElement): Promise<ParsedId> {
+  let mrzCanvas: HTMLCanvasElement | null = null;
   try {
+    const barcodeId = await idFromBarcodes(canvas).catch(() => "");
+    enhance(canvas);
     const ocr = await recognize(canvas);
     let text = ocr.text;
     try {
@@ -52,9 +62,25 @@ async function readCanvas(canvas: HTMLCanvasElement): Promise<ParsedId> {
     } catch {
       // keep Tesseract's own text if the digit pass fails
     }
-    return parseIdText(text);
+    let result = parseIdText(text);
+    if (looksLikeMrz(ocr.text)) {
+      mrzCanvas = mrzRegion(canvas);
+      const mrz = parseMrz(await recognizeMrz(mrzCanvas).catch(() => ""));
+      if (mrz) {
+        result = {
+          name: mrz.name.confidence === "high" ? mrz.name : result.name,
+          idNumber: mrz.idNumber.confidence === "high" ? mrz.idNumber : result.idNumber,
+          expiry: mrz.expiry.confidence === "high" ? mrz.expiry : result.expiry,
+          synthetic: result.synthetic,
+          idSource: mrz.idNumber.confidence === "high" ? "mrz" : undefined,
+        };
+      }
+    }
+    if (barcodeId) result = { ...result, idNumber: { value: barcodeId, confidence: "high" }, idSource: "barcode" };
+    return result;
   } finally {
     wipe(canvas);
+    wipe(mrzCanvas);
   }
 }
 

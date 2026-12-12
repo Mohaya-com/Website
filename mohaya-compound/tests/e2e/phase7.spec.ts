@@ -157,6 +157,37 @@ test.describe("ID scan (synthetic cards only)", () => {
     await expect(dialog.getByLabel("ID number")).toHaveValue("1963852742");
   });
 
+  test("reads the ID number from the barcode when it is not printed as text", async ({ page }) => {
+    test.setTimeout(120_000);
+    await openNewWorker(page, true);
+    const dialog = page.getByRole("dialog");
+    await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/synthetic-card-front-barcode.png");
+    await expect(dialog.getByRole("heading", { name: "Check the details" })).toBeVisible({ timeout: 90_000 });
+    await expect(dialog.getByLabel("ID number")).toHaveValue("2123456788");
+    await expect(dialog.getByLabel("Full name")).toHaveValue("NAJM TAJRIBA SAMPLE");
+  });
+
+  test("reads the machine readable zone on the card back (check digits)", async ({ page }) => {
+    test.setTimeout(120_000);
+    await openNewWorker(page, true);
+    const dialog = page.getByRole("dialog");
+    await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/synthetic-card-back-mrz.png");
+    await expect(dialog.getByRole("heading", { name: "Check the details" })).toBeVisible({ timeout: 90_000 });
+    await expect(dialog.getByLabel("ID number")).toHaveValue("1963852742");
+    await expect(dialog.getByLabel("Full name")).toHaveValue("SALEM IKHTIBAR WAHMI");
+  });
+
+  for (const [file, id] of [["synthetic-card-front-barcode-hard.png", "2123456788"], ["synthetic-card-back-mrz-hard.png", "1963852742"]] as const) {
+    test(`hard photo (tilted, blurred, glare, dark background): ${file}`, async ({ page }) => {
+      test.setTimeout(120_000);
+      await openNewWorker(page, true);
+      const dialog = page.getByRole("dialog");
+      await dialog.locator("input[type=file]").setInputFiles(`tests/fixtures/${file}`);
+      await expect(dialog.getByRole("heading", { name: "Check the details" })).toBeVisible({ timeout: 90_000 });
+      await expect(dialog.getByLabel("ID number")).toHaveValue(id);
+    });
+  }
+
   test("manual entry is always available", async ({ page }) => {
     await openNewWorker(page, true);
     await page.getByRole("dialog").getByRole("button", { name: "Enter manually" }).click();

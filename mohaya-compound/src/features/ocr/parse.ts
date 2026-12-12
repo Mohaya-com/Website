@@ -17,6 +17,8 @@ export interface ParsedId {
   expiry: ParsedField;
   /** True when the card carries the SYNTHETIC / تجريبي marker. */
   synthetic: boolean;
+  /** Where a verified ID number came from: a decoded barcode or MRZ check digits (not plain OCR). */
+  idSource?: "barcode" | "mrz";
 }
 
 const ARABIC_INDIC = "٠١٢٣٤٥٦٧٨٩";

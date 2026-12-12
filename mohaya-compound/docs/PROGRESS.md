@@ -606,3 +606,10 @@ Designs approved 2026-12-11 (`/mnt/project-files/designs/phase5/`, 9 screens).
 - Device list with add/remove: resident profile, guard home, admin settings.
 - Server setup (dashboard): Authentication > Passkeys > enable; RP ID `website.ahmad-j-abubaker.workers.dev`; origins `https://website.ahmad-j-abubaker.workers.dev`.
 - Tests: e2e passkey.spec (16 pass) covers the screens and calls; the WebAuthn ceremony needs a real device. Sign-ins by passkey are not yet written to the app audit log (Supabase Auth logs them).
+
+### Security audit and ID reading upgrade (2026-12-12)
+- Audit (full report in the project thread): no critical/high findings. Medium: Supabase Auth public sign-up was on; turn off "Allow new users to sign up" in the dashboard (the app's own registration uses the service role and is unaffected).
+- `20261212000200_security_hardening.sql`: internal push helpers lose the default PUBLIC execute grant; `add_maintenance_attachment` checks type (jpeg/png/webp) and size (≤ 5 MB). /diag page removed.
+- ID scan now reads in three layers, all on the device: (1) barcode on the card front (`barcode.ts`: native BarcodeDetector, else ZXing over overlapping regions with two binarizers; only a checksum-valid 10-digit ID is accepted); (2) TD1 MRZ on the back of the new national ID / Premium Residency (`mrz.ts`: ICAO 9303 check digits, OCR-noise tolerant; second Tesseract worker limited to A-Z, 0-9, <; region straightened by projection-profile deskew and Sauvola-binarized in `preprocess.ts`); (3) the existing front OCR, with grayscale/contrast done in pixel code instead of canvas `filter` (ignored by some iPhone Safari versions). A barcode or MRZ ID closes the scan without waiting for a second agreeing frame.
+- Synthetic fixtures: `synthetic-card-front-barcode(-hard)`, `synthetic-card-back-mrz(-hard)` (hard = tilted 4°, blurred, glare, dark background).
+- Tests: unit 85, db 117, e2e 408 pass (56 skipped by viewport). What real Saudi card barcodes contain still has to be confirmed on a real card by the owner.

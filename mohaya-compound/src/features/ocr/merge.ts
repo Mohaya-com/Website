@@ -24,6 +24,27 @@ function vote(fields: ParsedField[]): { field: ParsedField; count: number; rival
 export interface LiveResult { parsed: ParsedId; idVotes: number; expiryVotes: number; idConflict: boolean; nameVotes: number }
 
 export function combine(frames: ParsedId[]): LiveResult {
+  // A barcode or an MRZ with valid check digits is exact: it outranks OCR votes.
+  const verified = frames.filter((f) => f.idSource && f.idNumber.value);
+  if (verified.length) {
+    const ids = new Set(verified.map((f) => f.idNumber.value));
+    const name = vote(frames.map((f) => f.name));
+    const exp = vote(frames.map((f) => f.expiry));
+    const first = verified[0]!;
+    return {
+      parsed: {
+        name: name.field,
+        idNumber: ids.size === 1 ? first.idNumber : { ...first.idNumber, confidence: "low" },
+        expiry: exp.field,
+        synthetic: frames.some((f) => f.synthetic),
+        idSource: first.idSource,
+      },
+      idVotes: ids.size === 1 ? 2 : 0,
+      expiryVotes: exp.field.confidence === "high" ? exp.count : 0,
+      idConflict: ids.size > 1,
+      nameVotes: name.field.confidence === "high" ? name.count : 0,
+    };
+  }
   const id = vote(frames.map((f) => f.idNumber));
   const exp = vote(frames.map((f) => f.expiry));
   const name = vote(frames.map((f) => f.name));

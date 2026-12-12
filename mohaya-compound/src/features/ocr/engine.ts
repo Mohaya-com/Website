@@ -48,3 +48,42 @@ export async function terminateOcr() {
   workerPromise = null;
   if (p) await (await p).terminate().catch(() => {});
 }
+
+// A second, small worker for the MRZ lines on the card back: Latin capitals, digits and "<" only.
+let mrzPromise: Promise<Worker> | null = null;
+
+function getMrzWorker(): Promise<Worker> {
+  if (!mrzPromise) {
+    mrzPromise = import("tesseract.js").then(async ({ createWorker, PSM }) => {
+      const w = await createWorker("eng", 1, {
+        workerPath: "/ocr/worker.min.js",
+        corePath: "/ocr/",
+        langPath: "/ocr/lang",
+        gzip: true,
+        cacheMethod: "none",
+        logger: () => {},
+      });
+      await w.setParameters({
+        tessedit_char_whitelist: "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789<",
+        tessedit_pageseg_mode: PSM.SINGLE_BLOCK,
+      });
+      return w;
+    });
+    mrzPromise.catch(() => {
+      mrzPromise = null;
+    });
+  }
+  return mrzPromise;
+}
+
+export async function recognizeMrz(image: HTMLCanvasElement): Promise<string> {
+  const worker = await getMrzWorker();
+  const { data } = await worker.recognize(image);
+  return data.text ?? "";
+}
+
+export async function terminateMrz() {
+  const p = mrzPromise;
+  mrzPromise = null;
+  if (p) await (await p).terminate().catch(() => {});
+}
