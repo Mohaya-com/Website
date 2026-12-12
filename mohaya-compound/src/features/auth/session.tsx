@@ -35,7 +35,7 @@ interface SessionValue {
 
 const Ctx = createContext<SessionValue | null>(null);
 
-async function loadContext(): Promise<MyContext | null> {
+export async function loadContext(): Promise<MyContext | null> {
   const { data, error } = await supabase().rpc("my_context");
   if (error) throw error;
   return (data as MyContext | null) ?? null;

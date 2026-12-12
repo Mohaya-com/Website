@@ -13,7 +13,10 @@ import { PasswordInput } from "@/components/password-input";
 import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import { AuthError, login } from "@/features/auth/api";
-import { HOME_BY_ROLE, useSession } from "@/features/auth/session";
+import { HOME_BY_ROLE, loadContext, useSession } from "@/features/auth/session";
+import { enabledHere, needsMfaStep, PasskeyError, passkeySupported, queueOffer, signInWithBiometric } from "@/features/passkey/api";
+import { BiometricLoginButton } from "@/features/passkey/ui";
+import { supabase } from "@/services/supabase";
 import { LOGIN_ROLES, loginFormSchema, ROLE_FROM_QUERY, type LoginForm, type LoginRole } from "@/features/auth/schemas";
 
 
@@ -26,6 +29,43 @@ export default function LoginPage() {
   const [showForgot, setShowForgot] = useState(false);
   const [serverError, setServerError] = useState<string | null>(null);
   const notice = params.get("notice");
+  const [bioBusy, setBioBusy] = useState(false);
+  const [bioError, setBioError] = useState<string | null>(null);
+  const showBio = passkeySupported();
+  const bioFirst = showBio && enabledHere();
+
+  async function biometric() {
+    setBioBusy(true);
+    setBioError(null);
+    setServerError(null);
+    try {
+      await signInWithBiometric();
+      const ctx = await loadContext();
+      const m = ctx?.memberships[0];
+      if (!ctx || !m || ctx.profile.status !== "active") {
+        await supabase().auth.signOut();
+        throw new PasskeyError("ACCOUNT_INACTIVE");
+      }
+      const mfa = await needsMfaStep();
+      await refresh();
+      navigate(mfa ? "/mfa" : HOME_BY_ROLE[m.role], { replace: true });
+    } catch (e) {
+      const k = e instanceof PasskeyError ? e.message : "UNKNOWN";
+      if (k !== "CANCELLED") setBioError(k);
+    } finally {
+      setBioBusy(false);
+    }
+  }
+
+  const bioBlock = (
+    <div className="grid gap-3">
+      {bioError ? <Alert tone="error" title={t(`passkey.errors.${bioError}`, { defaultValue: t("passkey.errors.UNKNOWN") })} /> : null}
+      <BiometricLoginButton onClick={() => void biometric()} busy={bioBusy} prominent={bioFirst} />
+    </div>
+  );
+  const divider = (
+    <p className="flex items-center gap-3 text-sm text-muted before:h-px before:flex-1 before:bg-line after:h-px after:flex-1 after:bg-line">{t("passkey.orPassword")}</p>
+  );
 
   const form = useForm<LoginForm>({
     resolver: zodResolver(loginFormSchema),
@@ -44,6 +84,7 @@ export default function LoginPage() {
     setServerError(null);
     try {
       const { mfaRequired } = await login(role, values.identifier, values.password, values.remember);
+      if (showBio && !enabledHere()) queueOffer();
       await refresh();
       navigate(mfaRequired ? "/mfa" : HOME_BY_ROLE[role], { replace: true });
     } catch (e) {
@@ -61,6 +102,8 @@ export default function LoginPage() {
 
       {notice === "expired" ? <Alert tone="info" className="mt-5" title={t("auth.sessionExpired")} /> : null}
       {notice === "logout" ? <Alert tone="info" className="mt-5" title={t("auth.loggedOut")} /> : null}
+
+      {bioFirst ? <div className="mt-6 grid gap-4">{bioBlock}{divider}</div> : null}
 
       <div role="radiogroup" aria-label={t("auth.accountType")} className="mt-6 grid grid-cols-3 gap-1.5 rounded-md bg-mist p-1.5">
         {LOGIN_ROLES.map((r) => (
@@ -126,6 +169,8 @@ export default function LoginPage() {
           {t("auth.submit")}
         </Button>
       </form>
+
+      {showBio && !bioFirst ? <div className="mt-4">{bioBlock}</div> : null}
 
       {role === "RESIDENT" ? (
         <p className="mt-6 text-center text-sm text-muted">

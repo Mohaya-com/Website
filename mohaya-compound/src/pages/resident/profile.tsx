@@ -11,6 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
 import { PasswordInput } from "@/components/password-input";
 import { PushCard } from "@/pages/notifications";
+import { BiometricCard } from "@/features/passkey/ui";
 import { useSession } from "@/features/auth/session";
 import { AuthError, changePassword, savePreferredLanguage } from "@/features/auth/api";
 import { changePasswordFormSchema, type ChangePasswordForm } from "@/features/auth/schemas";
@@ -144,6 +145,7 @@ export default function ResidentProfilePage() {
         </div>
 
         <div className="grid gap-5">
+          <BiometricCard />
           <PasswordForm />
           <nav aria-label={t("profile.more")} className={cn(card, "grid gap-1 p-2 min-[380px]:p-2")}>
             <Link to="/privacy" className="flex min-h-14 items-center gap-3 rounded-md px-3 hover:bg-mist">

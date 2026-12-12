@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
 import { Check, CheckCircle2, DoorOpen, Package, QrCode, ShieldAlert, Users, type LucideIcon } from "lucide-react";
 import { AppShell } from "@/layouts/app-shell";
+import { BiometricCard } from "@/features/passkey/ui";
 import { Button } from "@/components/ui/button";
 import { StatTile } from "@/components/ui/card";
 import { QueryState } from "@/components/query-state";
@@ -160,6 +161,7 @@ export default function GuardDashboardPage() {
               <p className="mt-3 text-xs text-muted">{t("guard.overdueNote")}</p>
             </section>
           </QueryState>
+          <BiometricCard />
         </div>
       </div>
     </AppShell>

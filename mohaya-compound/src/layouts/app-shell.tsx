@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { Brand, LogoMark } from "@/components/brand/logo";
 import { LanguageSwitch } from "@/components/language-switch";
+import { EnableBiometricPrompt } from "@/features/passkey/ui";
 import { cn } from "@/lib/utils";
 import { InstallPrompt } from "@/components/pwa-prompts";
 import { useSession } from "@/features/auth/session";
@@ -248,6 +249,7 @@ export function AppShell({ role, title, unread = 0, children }: { role: LoginRol
         </header>
 
         <main id="main" className="flex-1 px-4 py-5 sm:px-6 sm:py-6 xl:px-10 xl:py-8">{children}</main>
+        <EnableBiometricPrompt />
       </div>
 
       {!usesDrawer ? <BottomNav items={items} /> : null}

@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Lock } from "lucide-react";
 import { AppShell } from "@/layouts/app-shell";
+import { BiometricCard } from "@/features/passkey/ui";
 import { QueryState } from "@/components/query-state";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -156,6 +157,7 @@ export default function AdminSettingsPage() {
         <QueryState loading={q.loading && !q.data} error={q.error} onRetry={q.reload}>
           {q.data ? <Editor compoundId={compoundId} s={q.data} /> : null}
         </QueryState>
+        <BiometricCard className="max-w-[720px]" />
       </div>
     </AppShell>
   );
