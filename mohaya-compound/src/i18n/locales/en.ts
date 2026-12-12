@@ -326,6 +326,8 @@ const en: Shape<typeof ar> = {
     date: "Visit date",
     time: "Arrival time",
     validity: "Invitation valid for",
+    validityRule: "Valid for 24 hours from the chosen day, for one entry only.",
+    knownVisitor: "Previous visitor: the name was filled in automatically.",
     validityOptions: { h2: "2 hours", h4: "4 hours", h8: "8 hours", h24: "24 hours" },
     create: "Create invitation",
     createdTitle: "Invitation created",

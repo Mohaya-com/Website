@@ -21,17 +21,40 @@ test.describe("resident invitations", () => {
     await page.goto("/resident/visitors/new");
     await page.getByRole("button", { name: "Create invitation" }).click();
     await expect(page.getByText("Enter the visitor's name.")).toBeVisible();
-    await page.getByLabel("Visitor name").fill("Khalid Guest Test");
+    const [m, n] = [await page.getByLabel("Visitor mobile").boundingBox(), await page.getByLabel("Visitor name").boundingBox()];
+    expect(m!.y).toBeLessThan(n!.y); // mobile comes first
+    await expect(page.getByText("Invitation valid for")).toHaveCount(0); // fixed 24 h, one entry
     await page.getByLabel("Visitor mobile").fill("0500000201");
-    await page.getByText("8 hours", { exact: true }).click();
+    // A previous visitor of this villa: the name fills itself.
+    await expect(page.getByText("Previous visitor: the name was filled in automatically.")).toBeVisible();
+    await expect(page.getByLabel("Visitor name")).toHaveValue("Khalid Guest Test");
     await page.getByRole("button", { name: "Create invitation" }).click();
     await expect(page.getByRole("heading", { name: "Invitation created" })).toBeVisible();
     await expect(page.getByRole("img", { name: /Visitor pass/ })).toBeVisible();
-    await expect(page.getByRole("link", { name: "WhatsApp" })).toHaveAttribute("href", new RegExp(`wa\\.me/\\?text=.*${TOKEN}`));
+    await expect(page.getByRole("link", { name: "WhatsApp", exact: true })).toHaveAttribute("href", new RegExp(`wa\\.me/\\?text=.*${TOKEN}`));
     const body = calls.find((c) => c.path.endsWith("/rpc/create_invitation"))?.body as Record<string, unknown>;
-    expect(body).toMatchObject({ p_visitor_name: "Khalid Guest Test", p_visitor_mobile: "+966500000201", p_hours: 8 });
+    expect(body).toMatchObject({ p_visitor_name: "Khalid Guest Test", p_visitor_mobile: "+966500000201", p_hours: 24 });
+    expect(Math.abs(new Date(String(body.p_valid_from)).getTime() - Date.now())).toBeLessThan(60_000); // today = starts now
     expect(String(body.p_client_request_id)).toMatch(/^[0-9a-f-]{36}$/);
     expect(await horizontalOverflow(page)).toBeLessThanOrEqual(0);
+  });
+
+  test("a new mobile number fills nothing; a later date starts at that day's beginning", async ({ page }) => {
+    await signIn(page, "RESIDENT");
+    const calls = await mockBackend(page, { role: "RESIDENT", rpc: { my_invitations: myInvitations, create_invitation: { id: "n2", token: TOKEN } } });
+    await page.goto("/resident/visitors/new");
+    await page.getByLabel("Visitor mobile").fill("0559999999");
+    await page.waitForTimeout(500);
+    await expect(page.getByText("Previous visitor: the name was filled in automatically.")).toHaveCount(0);
+    await expect(page.getByLabel("Visitor name")).toHaveValue("");
+    await page.getByLabel("Visitor name").fill("New Guest Test");
+    const later = new Date(Date.now() + 3 * 3600_000 + 2 * 86400_000).toISOString().slice(0, 10);
+    await page.getByLabel("Visit date").fill(later);
+    await page.getByRole("button", { name: "Create invitation" }).click();
+    await expect(page.getByRole("heading", { name: "Invitation created" })).toBeVisible();
+    const body = calls.find((c) => c.path.endsWith("/rpc/create_invitation"))?.body as Record<string, unknown>;
+    expect(new Date(String(body.p_valid_from)).toISOString()).toBe(new Date(`${later}T00:00:00+03:00`).toISOString());
+    expect(body).toMatchObject({ p_hours: 24, p_visitor_name: "New Guest Test" });
   });
 
   test("server duplicate error is shown", async ({ page }) => {
