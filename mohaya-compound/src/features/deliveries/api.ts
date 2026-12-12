@@ -56,7 +56,7 @@ export async function lookupWorkerByIdentity(compoundId: string, nationalId: str
   return res.data.worker ?? null;
 }
 
-export async function registerDeliveryWorker(compoundId: string, input: { fullName: string; nationalId?: string; idExpiry?: string }): Promise<WorkerMatch> {
+export async function registerDeliveryWorker(compoundId: string, input: { fullName: string; nationalId?: string; idExpiry?: string; mobile?: string }): Promise<WorkerMatch> {
   const res = await callFunction<{ worker?: WorkerMatch; error?: string }>(
     "delivery-worker", { action: "create", compoundId, ...input }, await token());
   if (res.status !== 201 || !res.data.worker) throw new DeliveryError(res.data.error ?? "UNKNOWN");

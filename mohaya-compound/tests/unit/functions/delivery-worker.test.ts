@@ -29,7 +29,7 @@ describe("delivery-worker handler", () => {
     const r = await handleDeliveryWorker({ action: "create", compoundId: C, fullName: "  Test Worker  " }, d);
     expect(r.status).toBe(201);
     expect(vi.mocked(d.rpc).mock.calls[0]![1]).toEqual({
-      p_compound: C, p_full_name: "Test Worker", p_id_hmac: null, p_id_cipher: null, p_id_last4: null, p_id_expiry: null,
+      p_compound: C, p_full_name: "Test Worker", p_id_hmac: null, p_id_cipher: null, p_id_last4: null, p_id_expiry: null, p_mobile: null,
     });
   });
 
@@ -39,6 +39,16 @@ describe("delivery-worker handler", () => {
     const args = vi.mocked(d.rpc).mock.calls[0]![1];
     expect(args).toMatchObject({ p_id_last4: "0001", p_id_expiry: "2028-01-01", p_id_cipher: null });
     expect(JSON.stringify(args)).not.toContain("9100000001");
+  });
+
+  it("create normalises an optional mobile and rejects a bad one", async () => {
+    const d = deps();
+    await handleDeliveryWorker({ action: "create", compoundId: C, fullName: "Test Worker", nationalId: "9100000001", mobile: "٠٥٥٠٠٠٠٠٠١" }, d);
+    expect(vi.mocked(d.rpc).mock.calls[0]![1]).toMatchObject({ p_mobile: "+966550000001" });
+    const none = deps();
+    await handleDeliveryWorker({ action: "create", compoundId: C, fullName: "Test Worker", mobile: "" }, none);
+    expect(vi.mocked(none.rpc).mock.calls[0]![1]).toMatchObject({ p_mobile: null });
+    expect((await handleDeliveryWorker({ action: "create", compoundId: C, fullName: "Test Worker", mobile: "12345" }, deps())).body).toEqual({ error: "INVALID_MOBILE" });
   });
 
   it("validates input and maps database refusals", async () => {

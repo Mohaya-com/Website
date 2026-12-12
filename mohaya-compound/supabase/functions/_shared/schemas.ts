@@ -85,5 +85,11 @@ export const deliveryWorkerSchema = z.discriminatedUnion("action", [
       return n;
     }),
     idExpiry: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "INVALID_DATE").optional().or(z.literal("")),
+    mobile: z.string().optional().transform((v, ctx) => {
+      if (!v || !v.trim()) return null;
+      const n = normalizeSaudiMobile(v);
+      if (!n) ctx.addIssue({ code: "custom", message: "INVALID_MOBILE" });
+      return n;
+    }),
   }),
 ]);

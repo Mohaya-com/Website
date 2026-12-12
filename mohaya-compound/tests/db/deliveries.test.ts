@@ -49,6 +49,13 @@ describe("delivery worker creation", () => {
       const a = one<{ id: string }>(await step({ id: IDS.guard }, (q) => q("select public.create_delivery_worker($1, 'Test Worker One', $2, 'v1:x:y', '4321') d", [IDS.compound, HMAC])) as never);
       const b = one<{ id: string }>(await step({ id: IDS.guard }, (q) => q("select public.create_delivery_worker($1, 'Different Name', $2, 'v1:x:y', '4321') d", [IDS.compound, HMAC])) as never);
       expect(b.id).toBe(a.id);
+      // Optional mobile: stored on the profile, never returned in the guard-facing JSON.
+      const c = one<Record<string, unknown>>(await step({ id: IDS.guard }, (q) => q("select public.create_delivery_worker($1, 'Test Worker One', $2, 'v1:x:y', '4321', null, '+966550000009') d", [IDS.compound, HMAC])) as never);
+      expect(c.id).toBe(a.id);
+      expect(c).not.toHaveProperty("mobile");
+      const stored = await raw("select mobile from public.visitor_profiles where id = $1", [a.id]);
+      expect((stored as { rows: { mobile: string }[] }).rows[0]!.mobile).toBe("+966550000009");
+      await expectPgError(step({ id: IDS.guard }, (q) => q("select public.create_delivery_worker($1, 'Test Worker Two', null, null, null, null, '0550')", [IDS.compound])), /INVALID_MOBILE/);
       const found = one<{ id: string } | null>(await step({ id: IDS.guard }, (q) => q("select public.find_worker_by_identity($1, $2) d", [IDS.compound, HMAC])) as never);
       expect(found?.id).toBe(a.id);
       const missing = one<unknown>(await step({ id: IDS.guard }, (q) => q("select public.find_worker_by_identity($1, $2) d", [IDS.compound, "b".repeat(64)])) as never);

@@ -244,6 +244,8 @@ const ar = {
     nationalIdHint: "اختياري. يُخزَّن مشفّراً ويُستخدم للتعرف السريع في الزيارات القادمة.",
     idExpiry: "تاريخ انتهاء الهوية",
     idExpiryHint: "اختياري",
+    nationalIdHintRequired: "10 أرقام. يُخزَّن مشفّراً ويُبحث عنه تلقائياً.",
+    mobile: "رقم الجوال",
     captureDisabled: "تسجيل أرقام الهوية متوقف حتى اعتماد سياسة الخصوصية. سجّل الاسم فقط.",
     syntheticOnly: "بيئة تجريبية: استخدم بيانات وهمية فقط.",
     continue: "متابعة",
@@ -264,6 +266,8 @@ const ar = {
     errors: {
       nameTooShort: "اكتب الاسم الكامل.",
       nationalIdInvalid: "رقم الهوية 10 أرقام.",
+      nationalIdRequired: "اكتب رقم الهوية أو الإقامة.",
+      mobileInvalid: "رقم جوال سعودي يبدأ بـ 05.",
       ALREADY_INSIDE: "هذا العامل مسجل داخل المجمع حالياً. سجّل خروجه أولاً.",
       VILLA_NOT_FOUND: "رقم الفيلا غير موجود في المجمع.",
       IDENTITY_CAPTURE_DISABLED: "تسجيل أرقام الهوية متوقف حالياً.",

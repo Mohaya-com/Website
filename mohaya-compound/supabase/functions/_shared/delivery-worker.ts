@@ -14,7 +14,7 @@ export interface DeliveryWorkerDeps {
 
 export const WORKER_LIMITS = { max: 60, windowSeconds: 10 * 60 } as const;
 
-const PASS_THROUGH = new Set(["FORBIDDEN", "IDENTITY_CAPTURE_DISABLED", "NAME_TOO_SHORT"]);
+const PASS_THROUGH = new Set(["FORBIDDEN", "IDENTITY_CAPTURE_DISABLED", "NAME_TOO_SHORT", "INVALID_MOBILE"]);
 
 /** Identity numbers are hashed/encrypted here and never sent to the database or logged in plain text. */
 export async function handleDeliveryWorker(raw: unknown, deps: DeliveryWorkerDeps): Promise<HandlerResult> {
@@ -37,6 +37,7 @@ export async function handleDeliveryWorker(raw: unknown, deps: DeliveryWorkerDep
     p_id_cipher: id && deps.encKey ? await encryptIdentity(deps.encKey, id) : null,
     p_id_last4: id ? last4(id) : null,
     p_id_expiry: d.idExpiry || null,
+    p_mobile: d.mobile ?? null,
   });
   if (r.code) {
     if (PASS_THROUGH.has(r.code)) return fail(r.code === "FORBIDDEN" ? 403 : 409, r.code);

@@ -14,7 +14,7 @@ import { useSession } from "@/features/auth/session";
 import { useAsync } from "@/hooks/use-async";
 import { useLanguage } from "@/hooks/use-language";
 import { formatDate, formatTime } from "@/lib/datetime";
-import { toLatinDigits } from "@/lib/digits";
+import { normalizeSaudiMobile, toLatinDigits } from "@/lib/digits";
 import { cn } from "@/lib/utils";
 import { IdScanSheet } from "@/features/ocr/id-scan-sheet";
 import {
@@ -125,7 +125,8 @@ export default function DeliveryEntryPage() {
   const [newName, setNewName] = useState("");
   const [newId, setNewId] = useState("");
   const [newExpiry, setNewExpiry] = useState("");
-  const [newErrors, setNewErrors] = useState<{ name?: string; id?: string; server?: string }>({});
+  const [newMobile, setNewMobile] = useState("");
+  const [newErrors, setNewErrors] = useState<{ name?: string; id?: string; mobile?: string; server?: string }>({});
   const [newBusy, setNewBusy] = useState(false);
   const [scanOpen, setScanOpen] = useState(false);
   // Scan opened automatically on arrival: a read card goes to lookup, a cancelled scan goes to manual entry.
@@ -198,11 +199,17 @@ export default function DeliveryEntryPage() {
   async function submitNew(e: React.FormEvent) {
     e.preventDefault();
     const errs: typeof newErrors = {};
+    const id = captureEnabled ? toLatinDigits(newId).replace(/\s/g, "") : "";
+    // With identity capture on, the ID number is the one required field and the name is optional.
+    if (captureEnabled) {
+      if (!id) errs.id = t("delivery.errors.nationalIdRequired");
+      else if (!/^\d{10}$/.test(id)) errs.id = t("delivery.errors.nationalIdInvalid");
+    }
     if (newName.trim().length < 3) errs.name = t("delivery.errors.nameTooShort");
-    const id = toLatinDigits(newId).replace(/\s/g, "");
-    if (id && !/^\d{10}$/.test(id)) errs.id = t("delivery.errors.nationalIdInvalid");
+    const mobile = newMobile.trim() ? normalizeSaudiMobile(newMobile) : null;
+    if (newMobile.trim() && !mobile) errs.mobile = t("delivery.errors.mobileInvalid");
     setNewErrors(errs);
-    if (errs.name || errs.id) return;
+    if (errs.name || errs.id || errs.mobile) return;
     setNewBusy(true);
     if (id) {
       const existing = await findExisting(id);
@@ -213,7 +220,7 @@ export default function DeliveryEntryPage() {
       }
     }
     try {
-      const w = await registerDeliveryWorker(compoundId, { fullName: newName.trim(), nationalId: id || undefined, idExpiry: newExpiry || undefined });
+      const w = await registerDeliveryWorker(compoundId, { fullName: newName.trim(), nationalId: id || undefined, idExpiry: newExpiry || undefined, mobile: mobile ?? undefined });
       choose(w);
     } catch (err) {
       const code = err instanceof DeliveryError ? err.message : "UNKNOWN";
@@ -382,32 +389,44 @@ export default function DeliveryEntryPage() {
           <form onSubmit={submitNew} noValidate aria-labelledby="new-h" className="grid min-w-0 gap-4 rounded-lg border border-line bg-ivory p-4 sm:p-6">
             <h2 id="new-h" className="text-xl font-extrabold">{t("delivery.newWorkerTitle")}</h2>
             <p className="rounded-sm bg-warning-soft px-3 py-2 text-xs font-bold text-[#7a5416]">{t("delivery.syntheticOnly")}</p>
-            <Field label={t("delivery.fullName")} error={newErrors.name} required>
-              {({ id, describedBy, invalid }) => (
-                <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="off" autoFocus />
-              )}
-            </Field>
             {captureEnabled ? (
               <>
-              <Button type="button" size="lg" variant="light" onClick={() => setScanOpen(true)}>
-                <ScanLine aria-hidden="true" />
-                {t("ocr.scanSynthetic")}
-              </Button>
-              <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t("delivery.nationalId")} hint={newIdChecking ? t("delivery.idChecking") : t("delivery.nationalIdHint")} error={newErrors.id}>
+                <Field label={t("delivery.nationalId")} hint={newIdChecking ? t("delivery.idChecking") : t("delivery.nationalIdHintRequired")} error={newErrors.id} required>
                   {({ id, describedBy, invalid }) => (
-                    <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newId} onChange={(e) => setNewId(e.target.value)} inputMode="numeric" autoComplete="off" dir="ltr" className="num text-start" />
+                    <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newId} onChange={(e) => setNewId(e.target.value)} inputMode="numeric" autoComplete="off" dir="ltr" className="num text-start" autoFocus />
                   )}
                 </Field>
-                <Field label={t("delivery.idExpiry")} hint={t("delivery.idExpiryHint")}>
-                  {({ id, describedBy }) => (
-                    <Input id={id} aria-describedby={describedBy} type="date" value={newExpiry} onChange={(e) => setNewExpiry(e.target.value)} />
+                <Button type="button" size="lg" variant="light" onClick={() => setScanOpen(true)}>
+                  <ScanLine aria-hidden="true" />
+                  {t("ocr.scanSynthetic")}
+                </Button>
+                <Field label={t("delivery.fullName")} error={newErrors.name} required>
+                  {({ id, describedBy, invalid }) => (
+                    <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="off" />
                   )}
                 </Field>
-              </div>
+                <div className="grid gap-4 sm:grid-cols-2">
+                  <Field label={t("delivery.idExpiry")} hint={t("delivery.idExpiryHint")}>
+                    {({ id, describedBy }) => (
+                      <Input id={id} aria-describedby={describedBy} type="date" value={newExpiry} onChange={(e) => setNewExpiry(e.target.value)} />
+                    )}
+                  </Field>
+                  <Field label={t("delivery.mobile")} hint={t("delivery.idExpiryHint")} error={newErrors.mobile}>
+                    {({ id, describedBy, invalid }) => (
+                      <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newMobile} onChange={(e) => setNewMobile(e.target.value)} type="tel" inputMode="tel" autoComplete="off" dir="ltr" placeholder="05XXXXXXXX" className="num text-start" />
+                    )}
+                  </Field>
+                </div>
               </>
             ) : (
-              <Alert tone="info" title={t("delivery.captureDisabled")} />
+              <>
+                <Field label={t("delivery.fullName")} error={newErrors.name} required>
+                  {({ id, describedBy, invalid }) => (
+                    <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newName} onChange={(e) => setNewName(e.target.value)} autoComplete="off" autoFocus />
+                  )}
+                </Field>
+                <Alert tone="info" title={t("delivery.captureDisabled")} />
+              </>
             )}
             {newErrors.server ? <Alert tone="error" title={newErrors.server} /> : null}
             <div className="flex flex-wrap gap-2">

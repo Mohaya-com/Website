@@ -106,6 +106,37 @@ test.describe("guard delivery entry", () => {
     await expect(page.getByRole("textbox", { name: "Villa number" })).toBeVisible();
   });
 
+  test("with identity capture on, ID and name are required; expiry and mobile are optional", async ({ page }) => {
+    await signIn(page, "SECURITY_GUARD");
+    await mockBackend(page, { role: "SECURITY_GUARD", rpc: { search_delivery_workers: [], villa_directory: villas } });
+    await page.route("http://mock.invalid/rest/v1/system_settings**", (r) =>
+      r.fulfill({ json: { value: true }, headers: { "access-control-allow-origin": "*" } }));
+    const sent: Record<string, unknown>[] = [];
+    await page.route("http://mock.invalid/functions/v1/delivery-worker", async (r) => {
+      if (r.request().method() === "OPTIONS") return r.fulfill({ status: 204, headers: { "access-control-allow-origin": "*", "access-control-allow-headers": "*" } });
+      const body = r.request().postDataJSON() as Record<string, unknown>;
+      sent.push(body);
+      const json = body.action === "lookup" ? { worker: null } : { worker: { ...workers[0], id: "w9", full_name: body.fullName, last_visit_at: null, last_villa: null } };
+      return r.fulfill({ status: body.action === "lookup" ? 200 : 201, json, headers: { "access-control-allow-origin": "*" } });
+    });
+    await page.goto("/guard/delivery");
+    await page.getByRole("dialog").getByRole("button", { name: "Enter manually" }).click();
+    const idBox = page.getByLabel("National ID or Iqama number");
+    await expect(idBox).toBeFocused(); // the ID number comes first
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByText("Enter the National ID or Iqama number.")).toBeVisible();
+    await expect(page.getByText("Enter the full name.")).toBeVisible();
+    await idBox.fill("1987654322");
+    await page.getByLabel("Full name").fill("New Worker Test");
+    await page.getByLabel("Mobile number").fill("0512");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByText("A Saudi mobile number starting with 05.")).toBeVisible();
+    await page.getByLabel("Mobile number").fill("٠٥٥٠٠٠٠٠٠١");
+    await page.getByRole("button", { name: "Continue" }).click();
+    await expect(page.getByRole("textbox", { name: "Villa number" })).toBeVisible();
+    expect(sent.find((b) => b.action === "create")).toMatchObject({ nationalId: "1987654322", fullName: "New Worker Test", mobile: "+966550000001" });
+  });
+
   test("server refusal is shown, not a fake success", async ({ page }) => {
     await signIn(page, "SECURITY_GUARD");
     await mockBackend(page, { role: "SECURITY_GUARD", rpc: { search_delivery_workers: workers, villa_directory: villas } });

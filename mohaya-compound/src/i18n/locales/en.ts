@@ -248,6 +248,8 @@ const en: Shape<typeof ar> = {
     nationalIdHint: "Optional. Stored encrypted and used to recognise the worker next time.",
     idExpiry: "ID expiry date",
     idExpiryHint: "Optional",
+    nationalIdHintRequired: "10 digits. Stored encrypted and looked up automatically.",
+    mobile: "Mobile number",
     captureDisabled: "Recording ID numbers is switched off until the privacy policy is approved. Record the name only.",
     syntheticOnly: "Test environment: use made-up data only.",
     continue: "Continue",
@@ -268,6 +270,8 @@ const en: Shape<typeof ar> = {
     errors: {
       nameTooShort: "Enter the full name.",
       nationalIdInvalid: "ID numbers have 10 digits.",
+      nationalIdRequired: "Enter the National ID or Iqama number.",
+      mobileInvalid: "A Saudi mobile number starting with 05.",
       ALREADY_INSIDE: "This worker is already inside the compound. Check them out first.",
       VILLA_NOT_FOUND: "This villa number does not exist in the compound.",
       IDENTITY_CAPTURE_DISABLED: "Recording ID numbers is switched off.",
