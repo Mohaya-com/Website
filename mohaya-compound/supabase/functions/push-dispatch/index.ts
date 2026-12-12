@@ -5,6 +5,13 @@ import webpush from "npm:web-push@3.6.7";
 import { serviceClient } from "../_shared/supabase.ts";
 import { dispatch, safeEqual, type ClaimedPush } from "../_shared/push.ts";
 
+// Apple's push service rejects VAPID tokens whose subject isn't a real https URL or mailto
+// (".invalid" addresses get HTTP 403 BadJwtToken), so fall back to the site's own https origin.
+function siteSubject(): string {
+  const origin = (Deno.env.get("ALLOWED_ORIGINS") ?? "").split(",").map((o) => o.trim()).find((o) => o.startsWith("https://"));
+  return origin || "https://supabase.com";
+}
+
 const json = (status: number, body: unknown) =>
   new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } });
 
@@ -25,7 +32,7 @@ Deno.serve(async (req) => {
     if (!c.vapid_public_key || !c.vapid_private_key) return json(503, { error: "NOT_CONFIGURED" });
   }
 
-  const vapid = { pub: c.vapid_public_key, priv: c.vapid_private_key, subject: c.vapid_subject || "mailto:no-reply@mohaya.invalid" };
+  const vapid = { pub: c.vapid_public_key, priv: c.vapid_private_key, subject: c.vapid_subject || siteSubject() };
   let sent = 0, failed = 0, rounds = 0;
 
   // Drain a few batches per call; the cron picks up anything left.

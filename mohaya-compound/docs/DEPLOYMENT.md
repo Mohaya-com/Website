@@ -81,3 +81,9 @@ Not production-ready. Still required: PDPL legal review and approval of the priv
 identity-document processing and the hosting location (the stack can move to self-hosted Supabase in Saudi
 Arabia), real-device testing, an independent security review, a paid or self-hosted plan with real backups,
 and a deployment validation run.
+
+### Web push on iPhone (Apple push service)
+Apple rejects VAPID tokens whose subject is not a valid https URL or mailto address (HTTP 403 BadJwtToken).
+Set `vapid_subject` in `app.secrets` to the site's https origin, e.g.
+`insert into app.secrets (key, value) values ('vapid_subject', convert_to('https://<your-site>', 'UTF8')) on conflict (key) do nothing;`
+(staging: set on 2026-12-12; push-dispatch also falls back to the first https origin in ALLOWED_ORIGINS).
