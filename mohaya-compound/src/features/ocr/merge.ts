@@ -21,16 +21,17 @@ function vote(fields: ParsedField[]): { field: ParsedField; count: number; rival
   return { field: best, count: counts.get(best.value)!, rivals: pool.length - counts.get(best.value)! };
 }
 
-export interface LiveResult { parsed: ParsedId; idVotes: number; expiryVotes: number; idConflict: boolean }
+export interface LiveResult { parsed: ParsedId; idVotes: number; expiryVotes: number; idConflict: boolean; nameVotes: number }
 
 export function combine(frames: ParsedId[]): LiveResult {
   const id = vote(frames.map((f) => f.idNumber));
   const exp = vote(frames.map((f) => f.expiry));
+  const name = vote(frames.map((f) => f.name));
   // Frames disagreeing on a checksum-valid ID: never present it as certain.
   const idConflict = id.field.confidence === "high" && id.rivals > 0;
   return {
     parsed: {
-      name: vote(frames.map((f) => f.name)).field,
+      name: name.field,
       idNumber: idConflict ? { ...id.field, confidence: "low" } : id.field,
       expiry: exp.field,
       synthetic: frames.some((f) => f.synthetic),
@@ -38,16 +39,15 @@ export function combine(frames: ParsedId[]): LiveResult {
     idVotes: id.field.confidence === "high" ? id.count : 0,
     expiryVotes: exp.field.confidence === "high" ? exp.count : 0,
     idConflict,
+    nameVotes: name.field.confidence === "high" ? name.count : 0,
   };
 }
 
-/** Done when two frames agree on a checksum-valid ID number and the expiry was found by its label. */
-export const isComplete = (r: LiveResult | null) => !!r && r.idVotes >= 2 && !r.idConflict && r.expiryVotes >= 1;
-
-/** Good enough to show after a few more frames: a checksum-valid ID number. */
-export const isUsable = (r: LiveResult | null) => !!r && r.idVotes >= 1 && !r.idConflict;
-
-/** Stop scanning after this many frames and show the best reading (with uncertain fields flagged). */
-export const MAX_FRAMES = 8;
+/**
+ * Scanning closes only when the full name (all parts) and the ID number are read completely:
+ * two frames agree on a checksum-valid ID with no other valid reading, and the name is a full name.
+ * The expiry is optional and never keeps the scan open (owner rule 2026-12-12).
+ */
+export const isComplete = (r: LiveResult | null) => !!r && r.idVotes >= 2 && !r.idConflict && r.nameVotes >= 1;
 
 export const hasAnything = (p: ParsedId | null) => !!p && !!(p.name.value || p.idNumber.value || p.expiry.value);

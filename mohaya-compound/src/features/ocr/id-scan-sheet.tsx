@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 import { parseIdText, type ParsedId } from "./parse";
 import { preloadOcr, recognize } from "./engine";
 import { refineText } from "./refine";
-import { combine, hasAnything, isComplete, isUsable, MAX_FRAMES } from "./merge";
+import { combine, hasAnything, isComplete } from "./merge";
 
 export interface ScannedDetails {
   name: string;
@@ -41,9 +41,6 @@ function toCanvas(src: CanvasImageSource, sw: number, sh: number, crop: boolean,
   ctx.drawImage(src, sx, sy, w, h, 0, 0, c.width, c.height);
   return c;
 }
-
-/** Live frames: how many extra frames to try for the expiry once the ID number is read. */
-const EXTRA_FRAMES_FOR_EXPIRY = 3;
 
 /** Read one image on the device. The canvas is wiped afterwards: nothing is kept or uploaded. */
 async function readCanvas(canvas: HTMLCanvasElement): Promise<ParsedId> {
@@ -138,7 +135,6 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
     scanning.current = true;
     framesRef.current = [];
     setLive(null);
-    let extra = 0;
     let waits = 0;
     let frame = 0;
     while (scanning.current && phaseRef.current === "camera") {
@@ -160,9 +156,8 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
       framesRef.current = [...framesRef.current.slice(-7), p];
       const r = combine(framesRef.current);
       setLive(r.parsed);
+      // Keeps reading until the name and ID number are complete; "Capture" uses what was read so far.
       if (isComplete(r)) return show(r.parsed);
-      if (isUsable(r) && ++extra > EXTRA_FRAMES_FOR_EXPIRY) return show(r.parsed);
-      if (frame >= MAX_FRAMES && hasAnything(r.parsed)) return show(r.parsed);
     }
     scanning.current = false;
   }, [show]);
@@ -245,7 +240,7 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
                   <span aria-hidden="true" className="size-2.5 animate-pulse rounded-full bg-success" />{t("ocr.autoReading")}
                 </p>
                 <ul className="flex flex-wrap gap-1.5 text-xs font-bold">
-                  {(["idNumber", "expiry", "name"] as const).map((k) => {
+                  {(["name", "idNumber", "expiry"] as const).map((k) => {
                     const ok = !!live && live[k].confidence === "high";
                     return (
                       <li key={k} className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", ok ? "bg-sage text-primary" : "bg-mist text-muted")}>
