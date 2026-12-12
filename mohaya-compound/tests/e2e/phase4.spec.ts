@@ -57,6 +57,55 @@ test.describe("guard delivery entry", () => {
     expect(sent.nationalId).toBeUndefined();
   });
 
+  test("typing a full ID number looks the worker up automatically", async ({ page }) => {
+    await signIn(page, "SECURITY_GUARD");
+    const calls = await mockBackend(page, {
+      role: "SECURITY_GUARD",
+      rpc: { search_delivery_workers: workers, villa_directory: villas },
+      functions: { "delivery-worker": { status: 200, json: { worker: workers[0] } } },
+    });
+    await page.goto("/guard/delivery");
+    await page.getByRole("searchbox", { name: "Find the delivery worker" }).fill("١٩٨٧٦٥٤٣٢٢");
+    // No button press: the record appears on its own.
+    await expect(page.getByRole("button", { name: /Ahmed Delivery Test/ })).toBeVisible();
+    const sent = calls.find((c: MockCall) => c.path.endsWith("/functions/v1/delivery-worker"))?.body as Record<string, unknown>;
+    expect(sent).toMatchObject({ action: "lookup", nationalId: "1987654322" });
+    expect(page.url()).not.toContain("1987654322"); // the ID never goes into the URL
+  });
+
+  test("an unknown ID number says so and offers registration", async ({ page }) => {
+    await signIn(page, "SECURITY_GUARD");
+    await mockBackend(page, {
+      role: "SECURITY_GUARD",
+      rpc: { search_delivery_workers: workers, villa_directory: villas },
+      functions: { "delivery-worker": { status: 200, json: { worker: null } } },
+    });
+    await page.goto("/guard/delivery");
+    await page.getByRole("searchbox", { name: "Find the delivery worker" }).fill("1987654322");
+    await expect(page.getByText("No record with this number. Register a new worker.")).toBeVisible();
+    await page.getByRole("button", { name: "New delivery worker" }).click();
+    await expect(page.getByLabel("Full name")).toBeVisible();
+  });
+
+  test("typing an ID in the new-worker form brings up the existing record", async ({ page }) => {
+    await signIn(page, "SECURITY_GUARD");
+    const calls = await mockBackend(page, {
+      role: "SECURITY_GUARD",
+      rpc: { search_delivery_workers: [], villa_directory: villas },
+      functions: { "delivery-worker": { status: 200, json: { worker: workers[0] } } },
+    });
+    await page.route("http://mock.invalid/rest/v1/system_settings**", (r) =>
+      r.fulfill({ json: { value: true }, headers: { "access-control-allow-origin": "*" } }));
+    await page.goto("/guard/delivery");
+    await page.getByRole("dialog").getByRole("button", { name: "Enter manually" }).click();
+    await page.getByLabel("National ID or Iqama number").fill("1987654322");
+    await expect(page.getByRole("heading", { name: "This worker is already registered. Check the name, then continue." })).toBeAttached();
+    await expect(page.getByRole("button", { name: /Ahmed Delivery Test/ })).toBeVisible();
+    expect(calls.filter((c: MockCall) => c.path.endsWith("/functions/v1/delivery-worker")).map((c) => (c.body as Record<string, unknown>).action)).toEqual(["lookup"]);
+    await page.getByRole("button", { name: "Continue" }).first().click();
+    await expect(page.getByRole("textbox", { name: "Villa number" })).toBeVisible();
+  });
+
   test("server refusal is shown, not a fake success", async ({ page }) => {
     await signIn(page, "SECURITY_GUARD");
     await mockBackend(page, { role: "SECURITY_GUARD", rpc: { search_delivery_workers: workers, villa_directory: villas } });

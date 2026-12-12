@@ -101,18 +101,19 @@ export default function DeliveryEntryPage() {
   }, [latinQuery, isIdQuery]);
   const listQ = useAsync(() => searchDeliveryWorkers(compoundId, debounced), [compoundId, debounced]);
   const [idMatch, setIdMatch] = useState<{ q: string; worker: WorkerMatch | null } | null>(null);
-  const [idBusy, setIdBusy] = useState(false);
 
-  async function lookupId() {
-    setIdBusy(true);
-    try {
-      setIdMatch({ q: latinQuery, worker: await lookupWorkerByIdentity(compoundId, latinQuery) });
-    } catch {
-      setIdMatch({ q: latinQuery, worker: null });
-    } finally {
-      setIdBusy(false);
-    }
-  }
+  // A full 10-digit ID is looked up automatically (no button press needed).
+  useEffect(() => {
+    if (!isIdQuery || !compoundId) return;
+    let alive = true;
+    const q = latinQuery;
+    const h = setTimeout(() => {
+      lookupWorkerByIdentity(compoundId, q)
+        .then((w) => { if (alive) setIdMatch({ q, worker: w }); })
+        .catch(() => { if (alive) setIdMatch({ q, worker: null }); });
+    }, 300);
+    return () => { alive = false; clearTimeout(h); };
+  }, [isIdQuery, latinQuery, compoundId]);
 
   function choose(w: WorkerMatch) {
     setKnown(null);
@@ -177,6 +178,22 @@ export default function DeliveryEntryPage() {
       setStep("new");
     }
   }
+
+  // Typing a full ID in the new-worker form checks the database and shows the existing record.
+  const newIdLatin = toLatinDigits(newId).replace(/\s/g, "");
+  const [newIdChecking, setNewIdChecking] = useState(false);
+  useEffect(() => {
+    if (step !== "new" || !/^\d{10}$/.test(newIdLatin) || !compoundId) return;
+    let alive = true;
+    setNewIdChecking(true);
+    const h = setTimeout(() => {
+      findExisting(newIdLatin)
+        .then((w) => { if (alive && w) setKnown(w); })
+        .finally(() => { if (alive) setNewIdChecking(false); });
+    }, 300);
+    return () => { alive = false; clearTimeout(h); setNewIdChecking(false); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step, newIdLatin, compoundId]);
 
   async function submitNew(e: React.FormEvent) {
     e.preventDefault();
@@ -328,13 +345,13 @@ export default function DeliveryEntryPage() {
                 idMatch.worker ? (
                   <ul className="grid gap-2"><WorkerCard w={idMatch.worker} onSelect={() => choose(idMatch.worker!)} /></ul>
                 ) : (
-                  <p className="rounded-md bg-mist p-3 text-sm">{t("delivery.noResults")}</p>
+                  <p className="rounded-md bg-mist p-3 text-sm">{t("delivery.idNotFound")}</p>
                 )
               ) : (
-                <Button size="lg" variant="secondary" onClick={lookupId} loading={idBusy}>
-                  <IdCard aria-hidden="true" />
-                  {t("delivery.searchLabel")}
-                </Button>
+                <div role="status" aria-label={t("delivery.idChecking")} className="flex min-h-[72px] items-center gap-3 rounded-md bg-mist p-3 text-sm">
+                  <IdCard aria-hidden="true" className="size-5 shrink-0 animate-pulse text-muted" />
+                  {t("delivery.idChecking")}
+                </div>
               )
             ) : (
               <div className="grid gap-2">
@@ -377,7 +394,7 @@ export default function DeliveryEntryPage() {
                 {t("ocr.scanSynthetic")}
               </Button>
               <div className="grid gap-4 sm:grid-cols-2">
-                <Field label={t("delivery.nationalId")} hint={t("delivery.nationalIdHint")} error={newErrors.id}>
+                <Field label={t("delivery.nationalId")} hint={newIdChecking ? t("delivery.idChecking") : t("delivery.nationalIdHint")} error={newErrors.id}>
                   {({ id, describedBy, invalid }) => (
                     <Input id={id} aria-describedby={describedBy} aria-invalid={invalid} value={newId} onChange={(e) => setNewId(e.target.value)} inputMode="numeric" autoComplete="off" dir="ltr" className="num text-start" />
                   )}

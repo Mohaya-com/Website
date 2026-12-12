@@ -221,6 +221,8 @@ const en: Shape<typeof ar> = {
   },
   delivery: {
     alreadyRegistered: "This worker is already registered. Check the name, then continue.",
+    idChecking: "Looking up this ID number in the records…",
+    idNotFound: "No record with this number. Register a new worker.",
     whatsappOpened: "A WhatsApp chat with the villa owner was opened. Press send there, or resend from here:",
     whatsappBlocked: "The browser did not allow WhatsApp to open automatically. Tap WhatsApp to tell the villa owner:",
     notifyOwnerTitle: "Tell the villa owner on WhatsApp",
