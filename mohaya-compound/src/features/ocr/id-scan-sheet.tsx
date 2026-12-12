@@ -130,14 +130,14 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
     setStuck(false);
     if (p && (force || hasAnything(p))) {
       setParsed(p);
-      setForm({ name: p.name.value, idNumber: p.idNumber.value, expiry: p.expiry.value });
+      setForm({ name: p.name.value, idNumber: p.idNumber.value, expiry: "" }); // expiry is not read (owner rule)
       setPhase("review");
       navigator.vibrate?.(60);
     } else setPhase("failed");
   }, [stopCamera]);
 
   // Reads camera frames one after another while the sheet is open, and stops by itself
-  // once the ID number (checksum) and the expiry are read.
+  // once the full name and the ID number are read.
   const autoScan = useCallback(async () => {
     if (scanning.current) return;
     scanning.current = true;
@@ -250,7 +250,7 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
                   <span aria-hidden="true" className="size-2.5 animate-pulse rounded-full bg-success" />{t("ocr.autoReading")}
                 </p>
                 <ul className="flex flex-wrap gap-1.5 text-xs font-bold">
-                  {(["name", "idNumber", "expiry"] as const).map((k) => {
+                  {(["name", "idNumber"] as const).map((k) => {
                     const ok = !!live && live[k].confidence === "high";
                     return (
                       <li key={k} className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", ok ? "bg-sage text-primary" : "bg-mist text-muted")}>
@@ -297,11 +297,11 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
         {phase === "review" ? (
           <form className="mt-3 grid gap-4" onSubmit={(e) => { e.preventDefault(); onUse(form); }}>
             <p className="text-sm leading-relaxed">{t("ocr.reviewBody")}</p>
-            {(["name", "idNumber", "expiry"] as const).map((k) => (
+            {(["name", "idNumber"] as const).map((k) => (
               <Field key={k} label={t(`ocr.fields.${k}`)} hint={low(k) ? t("ocr.lowConfidence") : undefined}>
                 {({ id, describedBy }) => (
                   <Input id={id} aria-describedby={describedBy} value={form[k]}
-                    type={k === "expiry" ? "date" : "text"}
+                    type="text"
                     inputMode={k === "idNumber" ? "numeric" : undefined}
                     dir={k === "name" ? undefined : "ltr"}
                     autoComplete="off"
