@@ -12,6 +12,7 @@ const HomePage = lazy(() => import("@/pages/home"));
 const LoginPage = lazy(() => import("@/pages/login"));
 const RegisterPage = lazy(() => import("@/pages/register"));
 const PrivacyPage = lazy(() => import("@/pages/privacy"));
+const DiagPage = lazy(() => import("@/pages/diag"));
 const MfaPage = lazy(() => import("@/pages/mfa"));
 const DesignSystemPage = lazy(() => import("@/pages/design-system"));
 const ResidentDashboard = lazy(() => import("@/pages/resident/dashboard"));
@@ -51,6 +52,7 @@ const router = createBrowserRouter([
   { path: "/login", element: <LoginPage /> },
   { path: "/register", element: <RegisterPage /> },
   { path: "/privacy", element: <PrivacyPage /> },
+  { path: "/diag", element: <DiagPage /> },
   { path: "/mfa", element: <MfaPage /> },
   { path: "/pass/:token", element: <PassPage /> },
   { path: "/design-system", element: <DesignSystemPage /> },
