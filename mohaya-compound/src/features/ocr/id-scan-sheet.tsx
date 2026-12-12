@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ImageUp, Keyboard, RotateCcw, ScanLine, X } from "lucide-react";
+import { Camera, Check, ImageUp, Keyboard, RotateCcw, ScanLine, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { parseIdText, type ParsedId } from "./parse";
 import { preloadOcr, recognize } from "./engine";
 import { refineText } from "./refine";
+import { combine, hasAnything, isComplete, isUsable, MAX_FRAMES } from "./merge";
 
 export interface ScannedDetails {
   name: string;
@@ -21,7 +22,7 @@ type Phase = "camera" | "reading" | "review" | "failed";
 /** ID-1 card ratio (85.6 × 54 mm). */
 const CARD_RATIO = 85.6 / 54;
 
-function toCanvas(src: CanvasImageSource, sw: number, sh: number, crop: boolean): HTMLCanvasElement {
+function toCanvas(src: CanvasImageSource, sw: number, sh: number, crop: boolean, maxUp = 1): HTMLCanvasElement {
   // Crop the centre frame (matches the on-screen guide) and convert to grayscale for better OCR.
   let sx = 0, sy = 0, w = sw, h = sh;
   if (crop) {
@@ -30,7 +31,8 @@ function toCanvas(src: CanvasImageSource, sw: number, sh: number, crop: boolean)
     sx = (sw - w) / 2;
     sy = (sh - h) / 2;
   }
-  const scale = Math.min(1, 1600 / w);
+  // Small cards in the frame may be upscaled (up to maxUp): Arabic-Indic digits need the pixels.
+  const scale = Math.min(maxUp, 1600 / w);
   const c = document.createElement("canvas");
   c.width = Math.round(w * scale);
   c.height = Math.round(h * scale);
@@ -38,6 +40,25 @@ function toCanvas(src: CanvasImageSource, sw: number, sh: number, crop: boolean)
   ctx.filter = "grayscale(1) contrast(1.25)";
   ctx.drawImage(src, sx, sy, w, h, 0, 0, c.width, c.height);
   return c;
+}
+
+/** Live frames: how many extra frames to try for the expiry once the ID number is read. */
+const EXTRA_FRAMES_FOR_EXPIRY = 3;
+
+/** Read one image on the device. The canvas is wiped afterwards: nothing is kept or uploaded. */
+async function readCanvas(canvas: HTMLCanvasElement): Promise<ParsedId> {
+  try {
+    const ocr = await recognize(canvas);
+    let text = ocr.text;
+    try {
+      if (ocr.lines.length) text = refineText(canvas, ocr.lines);
+    } catch {
+      // keep Tesseract's own text if the digit pass fails
+    }
+    return parseIdText(text);
+  } finally {
+    wipe(canvas);
+  }
 }
 
 function wipe(c: HTMLCanvasElement | null) {
@@ -57,6 +78,12 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
   const [cameraError, setCameraError] = useState(false);
   const [parsed, setParsed] = useState<ParsedId | null>(null);
   const [form, setForm] = useState<ScannedDetails>({ name: "", idNumber: "", expiry: "" });
+  // Live auto-scan: best value per field across frames.
+  const [live, setLive] = useState<ParsedId | null>(null);
+  const framesRef = useRef<ParsedId[]>([]);
+  const scanning = useRef(false);
+  const phaseRef = useRef<Phase>("camera");
+  phaseRef.current = phase;
 
   const stopCamera = useCallback(() => {
     streamRef.current?.getTracks().forEach((tr) => tr.stop());
@@ -93,32 +120,75 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
     };
   }, [startCamera, stopCamera, onClose]);
 
-  async function run(canvas: HTMLCanvasElement) {
+  const show = useCallback((p: ParsedId | null) => {
+    stopCamera();
+    scanning.current = false;
+    if (p && hasAnything(p)) {
+      setParsed(p);
+      setForm({ name: p.name.value, idNumber: p.idNumber.value, expiry: p.expiry.value });
+      setPhase("review");
+      navigator.vibrate?.(60);
+    } else setPhase("failed");
+  }, [stopCamera]);
+
+  // Reads camera frames one after another while the sheet is open, and stops by itself
+  // once the ID number (checksum) and the expiry are read.
+  const autoScan = useCallback(async () => {
+    if (scanning.current) return;
+    scanning.current = true;
+    framesRef.current = [];
+    setLive(null);
+    let extra = 0;
+    let waits = 0;
+    let frame = 0;
+    while (scanning.current && phaseRef.current === "camera") {
+      const v = videoRef.current;
+      if (!v || !v.videoWidth || !streamRef.current) {
+        if (++waits > 40) break; // no camera picture after ~12 s: leave it to the buttons
+        await new Promise((r) => setTimeout(r, 300));
+        continue;
+      }
+      let p: ParsedId;
+      try {
+        // Alternate native and upscaled frames: each scale gets different glyphs right, and the votes combine them.
+        p = await readCanvas(toCanvas(v, v.videoWidth, v.videoHeight, true, frame++ % 2 ? 2 : 1));
+      } catch {
+        await new Promise((r) => setTimeout(r, 500));
+        continue;
+      }
+      if (!scanning.current || phaseRef.current !== "camera") break;
+      framesRef.current = [...framesRef.current.slice(-7), p];
+      const r = combine(framesRef.current);
+      setLive(r.parsed);
+      if (isComplete(r)) return show(r.parsed);
+      if (isUsable(r) && ++extra > EXTRA_FRAMES_FOR_EXPIRY) return show(r.parsed);
+      if (frame >= MAX_FRAMES && hasAnything(r.parsed)) return show(r.parsed);
+    }
+    scanning.current = false;
+  }, [show]);
+
+  useEffect(() => {
+    if (phase === "camera" && !cameraError) void autoScan();
+    return () => { if (phase !== "camera") scanning.current = false; };
+  }, [phase, cameraError, autoScan]);
+
+  useEffect(() => () => { scanning.current = false; }, []);
+
+  async function run(canvas: HTMLCanvasElement, earlier: ParsedId[] = []) {
+    scanning.current = false;
     stopCamera();
     setPhase("reading");
     try {
-      const ocr = await recognize(canvas);
-      let text = ocr.text;
-      try {
-        if (ocr.lines.length) text = refineText(canvas, ocr.lines);
-      } catch {
-        // keep Tesseract's own text if the digit pass fails
-      }
-      const p = parseIdText(text);
-      setParsed(p);
-      setForm({ name: p.name.value, idNumber: p.idNumber.value, expiry: p.expiry.value });
-      setPhase(p.name.value || p.idNumber.value || p.expiry.value ? "review" : "failed");
+      show(combine([...earlier, await readCanvas(canvas)]).parsed);
     } catch {
-      setPhase("failed");
-    } finally {
-      wipe(canvas); // the image is never kept or uploaded
+      show(earlier.length ? combine(earlier).parsed : null);
     }
   }
 
   function capture() {
     const v = videoRef.current;
     if (!v || !v.videoWidth) return;
-    void run(toCanvas(v, v.videoWidth, v.videoHeight, true));
+    void run(toCanvas(v, v.videoWidth, v.videoHeight, true), framesRef.current);
   }
 
   async function fromFile(file: File | undefined) {
@@ -133,6 +203,8 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
 
   function retake() {
     setParsed(null);
+    framesRef.current = [];
+    setLive(null);
     setPhase("camera");
     void startCamera();
   }
@@ -167,6 +239,23 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
                 <p className="absolute inset-x-4 top-1/2 -translate-y-1/2 text-center text-sm font-bold text-white">{t("ocr.cameraError")}</p>
               ) : null}
             </div>
+            {phase === "camera" && !cameraError ? (
+              <div role="status" aria-live="polite" className="grid gap-2">
+                <p className="flex items-center gap-2 text-sm font-bold">
+                  <span aria-hidden="true" className="size-2.5 animate-pulse rounded-full bg-success" />{t("ocr.autoReading")}
+                </p>
+                <ul className="flex flex-wrap gap-1.5 text-xs font-bold">
+                  {(["idNumber", "expiry", "name"] as const).map((k) => {
+                    const ok = !!live && live[k].confidence === "high";
+                    return (
+                      <li key={k} className={cn("flex items-center gap-1 rounded-full px-2.5 py-1", ok ? "bg-sage text-primary" : "bg-mist text-muted")}>
+                        {ok ? <Check aria-hidden="true" className="size-3.5" /> : null}{t(`ocr.fields.${k}`)}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ) : null}
             <p className="text-sm text-muted">{t("ocr.hint")}</p>
             <div className="flex flex-wrap gap-2">
               <Button size="lg" className="flex-1" onClick={capture} disabled={cameraError || phase === "reading"}>

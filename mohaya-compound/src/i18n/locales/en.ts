@@ -904,7 +904,8 @@ const en: Shape<typeof ar> = {
   ocr: {
     scan: "Scan ID card",
     title: "Scan ID card",
-    hint: "Place the card inside the frame, in good light, then capture.",
+    hint: "Hold the card inside the frame in good light. It reads automatically, or tap Capture.",
+    autoReading: "Reading automatically…",
     capture: "Capture",
     choosePhoto: "Use a photo",
     retake: "Retake",
