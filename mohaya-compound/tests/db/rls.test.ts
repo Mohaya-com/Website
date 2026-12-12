@@ -12,6 +12,17 @@ describe("anonymous access", () => {
   );
 });
 
+describe("internal helpers", () => {
+  it("anon can't run trigger / cron helpers in the app schema", async () => {
+    await as("service", async (q) => {
+      const r = await q(`select p.proname from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+        where n.nspname = 'app' and p.proname in ('kick_push_dispatch', 'prune_outbox', 'outbox_after_insert')
+          and (has_function_privilege('anon', p.oid, 'EXECUTE') or has_function_privilege('authenticated', p.oid, 'EXECUTE'))`);
+      expect(r.rows).toEqual([]);
+    });
+  });
+});
+
 describe("resident isolation (villa level)", () => {
   it("sees only own villa visits", async () => {
     const rows = await as({ id: IDS.resident12 }, async (q) =>

@@ -160,7 +160,10 @@ describe("maintenance workflow (admin)", () => {
       for (const n of [1, 2, 3]) await step(R12, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/jpeg', 1000)", [a.id, path(n)]));
       await expectPgError(step(R12, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/jpeg', 1000)", [a.id, path(4)])), /TOO_MANY_PHOTOS/);
       await expectPgError(step({ id: IDS.resident27 }, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/jpeg', 1000)", [a.id, path(5)])), /NOT_FOUND/);
+      await expectPgError(step(R12, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/svg+xml', 1000)", [a.id, path(7)])), /INVALID_FILE|TOO_MANY_PHOTOS/);
       const b = await create(step, { desc: "مشكلة أخرى للاختبار" });
+      await expectPgError(step(R12, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/svg+xml', 1000)", [b.id, `${IDS.compound}/${b.id}/x.svg`])), /INVALID_FILE/);
+      await expectPgError(step(R12, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/jpeg', 6000000)", [b.id, `${IDS.compound}/${b.id}/x.jpg`])), /INVALID_FILE/);
       await expectPgError(step(R12, (q) => q("select public.add_maintenance_attachment($1, $2, 'image/jpeg', 1000)", [b.id, path(6)])), /INVALID_PATH/);
       const detail = await d<{ attachments: { path: string }[] }>(step(R12, (q) => q("select public.maintenance_request_detail($1) d", [a.id])));
       expect(detail.attachments).toHaveLength(3);
