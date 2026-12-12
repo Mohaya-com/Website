@@ -1,0 +1,64 @@
+# CI for the Mohaya Compound app (mohaya-compound/). Free GitHub Actions minutes only.
+# Uses synthetic data and a mocked backend; no secrets are needed.
+name: mohaya-compound
+
+on:
+  push:
+    paths: ["mohaya-compound/**", ".github/workflows/mohaya-compound.yml"]
+  pull_request:
+    paths: ["mohaya-compound/**", ".github/workflows/mohaya-compound.yml"]
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: mohaya-compound
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mohaya-compound/package-lock.json }
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm audit --omit=dev --audit-level=high
+
+  database:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env: { POSTGRES_HOST_AUTH_METHOD: trust }
+        ports: ["54329:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mohaya-compound/package-lock.json }
+      - run: sudo apt-get update && sudo apt-get install -y postgresql-client
+      - run: npm ci
+      - run: npm run test:db
+        env: { DATABASE_URL: "postgres://postgres@localhost:54329/postgres" }
+
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: mohaya-compound/package-lock.json }
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:e2e
+      - name: Fail on Content-Security-Policy violations
+        run: test ! -s test-results/csp-violations.log || (cat test-results/csp-violations.log; exit 1)
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with: { name: playwright-results, path: mohaya-compound/test-results, retention-days: 7 }

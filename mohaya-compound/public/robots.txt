@@ -1,0 +1,4 @@
+# Private compound portal: only the public home page is meant to be indexed.
+User-agent: *
+Allow: /$
+Disallow: /

@@ -1,0 +1,12 @@
+// Cloudflare Workers static-assets config (the Cloudflare project is a Worker named "website").
+// Build: npm run build  →  dist/. Deploy: npx wrangler deploy. No server code: static files only.
+// public/_headers (security headers) is copied to dist/ and applied by Workers static assets.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "website",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "single-page-application"
+  }
+}
