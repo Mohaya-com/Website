@@ -115,7 +115,7 @@ test.describe("ID scan (synthetic cards only)", () => {
 
   test("is hidden while identity capture is disabled", async ({ page }) => {
     await openNewWorker(page, false);
-    await expect(page.getByRole("button", { name: "Scan test ID card" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Scan ID card" })).toHaveCount(0);
   });
 
   test("reads a synthetic card on the device and fills the form after review", async ({ page }) => {
@@ -124,7 +124,6 @@ test.describe("ID scan (synthetic cards only)", () => {
     const uploads: string[] = [];
     page.on("request", (r) => { if (r.method() !== "GET" && !r.url().includes("/ocr/") && !r.url().includes("/rpc/") && !r.url().includes("/functions/v1/delivery-worker")) uploads.push(r.url()); });
     const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("use synthetic sample cards only", { exact: false })).toBeVisible();
     await dialog.locator("input[type=file]").setInputFiles("tests/fixtures/synthetic-id-card.png");
     await expect(dialog.getByRole("heading", { name: "Check the details" })).toBeVisible({ timeout: 60_000 });
     await expect(dialog.getByLabel("Full name")).toHaveValue("Faris Demo Sample");

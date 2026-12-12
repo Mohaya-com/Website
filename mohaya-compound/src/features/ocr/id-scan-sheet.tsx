@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Camera, ImageUp, Keyboard, RotateCcw, ScanLine, ShieldAlert, X } from "lucide-react";
+import { Camera, ImageUp, Keyboard, RotateCcw, ScanLine, X } from "lucide-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@/components/ui/button";
 import { Field } from "@/components/ui/field";
@@ -150,11 +150,6 @@ export function IdScanSheet({ onClose, onUse }: { onClose: () => void; onUse: (d
             <X aria-hidden="true" className="size-5" />
           </button>
         </div>
-
-        <p className="mt-3 flex gap-2 rounded-sm bg-warning-soft px-3 py-2 text-xs font-bold leading-relaxed text-[#7a5416]">
-          <ShieldAlert aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
-          {t("ocr.syntheticOnly")}
-        </p>
 
         {phase === "camera" || phase === "reading" ? (
           <div className="mt-3 grid gap-3">

@@ -251,7 +251,6 @@ const en: Shape<typeof ar> = {
     nationalIdHintRequired: "10 digits. Stored encrypted and looked up automatically.",
     mobile: "Mobile number",
     captureDisabled: "Recording ID numbers is switched off until the privacy policy is approved. Record the name only.",
-    syntheticOnly: "Test environment: use made-up data only.",
     continue: "Continue",
     back: "Back",
     change: "Change",
@@ -902,8 +901,6 @@ const en: Shape<typeof ar> = {
   },
   ocr: {
     scan: "Scan ID card",
-    scanSynthetic: "Scan test ID card",
-    syntheticOnly: "Test mode: use synthetic sample cards only. Real ID cards must not be scanned yet.",
     title: "Scan ID card",
     hint: "Place the card inside the frame, in good light, then capture.",
     capture: "Capture",

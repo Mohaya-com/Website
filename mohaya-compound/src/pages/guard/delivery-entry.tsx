@@ -388,7 +388,6 @@ export default function DeliveryEntryPage() {
         {step === "new" && !known ? (
           <form onSubmit={submitNew} noValidate aria-labelledby="new-h" className="grid min-w-0 gap-4 rounded-lg border border-line bg-ivory p-4 sm:p-6">
             <h2 id="new-h" className="text-xl font-extrabold">{t("delivery.newWorkerTitle")}</h2>
-            <p className="rounded-sm bg-warning-soft px-3 py-2 text-xs font-bold text-[#7a5416]">{t("delivery.syntheticOnly")}</p>
             {captureEnabled ? (
               <>
                 <Field label={t("delivery.nationalId")} hint={newIdChecking ? t("delivery.idChecking") : t("delivery.nationalIdHintRequired")} error={newErrors.id} required>
@@ -398,7 +397,7 @@ export default function DeliveryEntryPage() {
                 </Field>
                 <Button type="button" size="lg" variant="light" onClick={() => setScanOpen(true)}>
                   <ScanLine aria-hidden="true" />
-                  {t("ocr.scanSynthetic")}
+                  {t("ocr.scan")}
                 </Button>
                 <Field label={t("delivery.fullName")} error={newErrors.name} required>
                   {({ id, describedBy, invalid }) => (
