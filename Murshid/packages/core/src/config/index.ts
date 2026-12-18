@@ -1,0 +1,60 @@
+import { z } from "zod";
+
+/** Server configuration from the environment. See .env.example; nothing secret is defaulted in code. */
+const ConfigSchema = z.object({
+  NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
+  APP_URL: z.url().default("http://localhost:3100"),
+  REDIS_URL: z.string().default("redis://localhost:6380"),
+  BETTER_AUTH_SECRET: z.string().min(32, "BETTER_AUTH_SECRET must be at least 32 characters"),
+  SESSION_IDLE_MINUTES: z.coerce.number().int().min(5).max(240).default(30),
+  SESSION_ABSOLUTE_MINUTES: z.coerce
+    .number()
+    .int()
+    .min(30)
+    .max(24 * 60)
+    .default(720),
+  /** On unless explicitly turned off (development .env turns it off for the demo accounts). */
+  MFA_REQUIRED_FOR_PRIVILEGED: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  LOCKOUT_MAX_ATTEMPTS: z.coerce.number().int().min(3).max(20).default(5),
+  LOCKOUT_WINDOW_MINUTES: z.coerce.number().int().min(1).max(240).default(15),
+  /** Extra origins Better Auth trusts: IdP endpoints for SSO discovery and token calls. */
+  AUTH_TRUSTED_ORIGINS: z
+    .string()
+    .default("https://login.microsoftonline.com")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean),
+    ),
+  AUTH_RATE_LIMIT: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+});
+
+export type Config = z.infer<typeof ConfigSchema>;
+
+let cached: Config | undefined;
+
+export function config(): Config {
+  if (cached) return cached;
+  const parsed = ConfigSchema.safeParse(process.env);
+  if (!parsed.success) {
+    const problems = parsed.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ");
+    throw new Error(`Invalid configuration: ${problems}`);
+  }
+  if (parsed.data.NODE_ENV === "production" && parsed.data.BETTER_AUTH_SECRET.startsWith("dev-only")) {
+    throw new Error("BETTER_AUTH_SECRET still has the development value; set a real secret in production.");
+  }
+  cached = parsed.data;
+  return cached;
+}
+
+/** For tests that change the environment. */
+export function resetConfig(): void {
+  cached = undefined;
+}

@@ -1,0 +1,756 @@
+// Murshid database schema.
+//
+// Conventions (docs/ARCHITECTURE.md §7):
+// - UUIDv7 ids generated in the application.
+// - Tenant-owned rows carry tenant_id. A NULL tenant_id marks global reference content
+//   (framework packs, system roles, the skill catalogue) that every tenant can read.
+// - Bilingual text is jsonb {"ar": "...", "en": "..."} (LocalizedText in @murshid/shared).
+// - Row-level security, triggers, helper functions and NULLS NOT DISTINCT unique indexes are
+//   hand-written SQL in prisma/migrations. Prisma does not model them; the drift test
+//   (packages/db/src/drift.int.test.ts) checks that Prisma would not change them.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  schemas  = ["app", "auth"]
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// auth schema: owned by Better Auth (sign-in happens before a tenant is known,
+// so these tables are not tenant-scoped). Only the identity module reads them.
+// ─────────────────────────────────────────────────────────────────────────────
+
+model User {
+  id               String    @id @db.Uuid
+  name             String
+  email            String    @unique
+  emailVerified    Boolean   @default(false) @map("email_verified")
+  image            String?
+  twoFactorEnabled Boolean?  @default(false) @map("two_factor_enabled")
+  locale           String?
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  sessions      Session[]
+  accounts      Account[]
+  twoFactors    TwoFactor[]
+  ssoProviders  SsoProvider[]
+  memberships   TenantMembership[]
+  platformAdmin PlatformAdmin?
+
+  @@map("user")
+  @@schema("auth")
+}
+
+model Session {
+  id        String   @id @db.Uuid
+  expiresAt DateTime @map("expires_at") @db.Timestamptz(6)
+  token     String   @unique
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  ipAddress String?  @map("ip_address")
+  userAgent String?  @map("user_agent")
+  userId    String   @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("session")
+  @@schema("auth")
+}
+
+model Account {
+  id                    String    @id @db.Uuid
+  accountId             String    @map("account_id")
+  providerId            String    @map("provider_id")
+  userId                String    @map("user_id") @db.Uuid
+  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  accessToken           String?   @map("access_token")
+  refreshToken          String?   @map("refresh_token")
+  idToken               String?   @map("id_token")
+  accessTokenExpiresAt  DateTime? @map("access_token_expires_at") @db.Timestamptz(6)
+  refreshTokenExpiresAt DateTime? @map("refresh_token_expires_at") @db.Timestamptz(6)
+  scope                 String?
+  password              String?
+  createdAt             DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt             DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("account")
+  @@schema("auth")
+}
+
+model Verification {
+  id         String   @id @db.Uuid
+  identifier String
+  value      String
+  expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)
+  createdAt  DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([identifier])
+  @@map("verification")
+  @@schema("auth")
+}
+
+model TwoFactor {
+  id                      String    @id @db.Uuid
+  secret                  String
+  backupCodes             String    @map("backup_codes")
+  userId                  String    @map("user_id") @db.Uuid
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  verified                Boolean?  @default(false)
+  failedVerificationCount Int?      @default(0) @map("failed_verification_count")
+  lockedUntil             DateTime? @map("locked_until") @db.Timestamptz(6)
+
+  @@index([userId])
+  @@map("two_factor")
+  @@schema("auth")
+}
+
+model SsoProvider {
+  id             String  @id @db.Uuid
+  issuer         String
+  oidcConfig     String? @map("oidc_config")
+  samlConfig     String? @map("saml_config")
+  userId         String  @map("user_id") @db.Uuid
+  user           User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  providerId     String  @unique @map("provider_id")
+  organizationId String? @map("organization_id")
+  domain         String
+
+  @@map("sso_provider")
+  @@schema("auth")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: identity and organization
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum TenantStatus {
+  active
+  suspended
+  archived
+
+  @@schema("app")
+}
+
+model Tenant {
+  id        String       @id @db.Uuid
+  slug      String       @unique
+  /// LocalizedText
+  name      Json
+  status    TenantStatus @default(active)
+  /// TenantSettings (see @murshid/shared/tenant)
+  settings  Json         @default("{}")
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  memberships TenantMembership[]
+
+  @@map("tenant")
+  @@schema("app")
+}
+
+model PlatformAdmin {
+  userId    String   @id @map("user_id") @db.Uuid
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@map("platform_admin")
+  @@schema("app")
+}
+
+enum MembershipStatus {
+  invited
+  active
+  suspended
+  left
+
+  @@schema("app")
+}
+
+model TenantMembership {
+  id             String           @id @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  userId         String           @map("user_id") @db.Uuid
+  user           User             @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status         MembershipStatus @default(active)
+  departmentId   String?          @map("department_id") @db.Uuid
+  department     Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  managerId      String?          @map("manager_id") @db.Uuid
+  manager        TenantMembership?  @relation("MembershipManager", fields: [managerId], references: [id], onDelete: SetNull)
+  reports        TenantMembership[] @relation("MembershipManager")
+  /// LocalizedText
+  jobTitle       Json?            @map("job_title")
+  employeeNumber String?          @map("employee_number")
+  /// External consultants are members of several tenants.
+  isExternal     Boolean          @default(false) @map("is_external")
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  roleAssignments RoleAssignment[]
+  groupMembers    GroupMember[]
+  profile         UserProfile?
+  skills          ProfileSkill[]
+  certifications  Certification[]
+  notifications   Notification[]
+
+  @@unique([tenantId, userId])
+  @@index([userId])
+  @@index([tenantId, departmentId])
+  @@map("tenant_membership")
+  @@schema("app")
+}
+
+model Department {
+  id        String       @id @db.Uuid
+  tenantId  String       @map("tenant_id") @db.Uuid
+  code      String
+  /// LocalizedText
+  name      Json
+  parentId  String?      @map("parent_id") @db.Uuid
+  parent    Department?  @relation("DepartmentTree", fields: [parentId], references: [id], onDelete: Restrict)
+  children  Department[] @relation("DepartmentTree")
+  createdAt DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  members TenantMembership[]
+
+  @@unique([tenantId, code])
+  @@map("department")
+  @@schema("app")
+}
+
+model Role {
+  id          String   @id @db.Uuid
+  /// NULL = system role available to every tenant.
+  tenantId    String?  @map("tenant_id") @db.Uuid
+  key         String
+  /// LocalizedText
+  name        Json
+  /// LocalizedText
+  description Json?
+  permissions String[]
+  isSystem    Boolean  @default(false) @map("is_system")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  assignments RoleAssignment[]
+
+  /// NULLS NOT DISTINCT in SQL (one global role per key).
+  @@unique([tenantId, key])
+  @@map("role")
+  @@schema("app")
+}
+
+/// Where a role assignment came from. SSO assignments follow the IdP's group claims.
+enum AssignmentSource {
+  manual
+  sso
+
+  @@schema("app")
+}
+
+enum ScopeType {
+  tenant
+  framework
+  domain
+  department
+  group
+
+  @@schema("app")
+}
+
+model RoleAssignment {
+  id           String           @id @db.Uuid
+  tenantId     String           @map("tenant_id") @db.Uuid
+  membershipId String           @map("membership_id") @db.Uuid
+  membership   TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  roleId       String           @map("role_id") @db.Uuid
+  role         Role             @relation(fields: [roleId], references: [id], onDelete: Restrict)
+  scopeType    ScopeType        @default(tenant) @map("scope_type")
+  /// Framework, domain, department or group id; NULL for tenant scope.
+  scopeId      String?          @map("scope_id") @db.Uuid
+  grantedById  String?          @map("granted_by_id") @db.Uuid
+  source       AssignmentSource @default(manual)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  /// NULLS NOT DISTINCT in SQL.
+  @@unique([membershipId, roleId, scopeType, scopeId])
+  @@index([tenantId, membershipId])
+  @@map("role_assignment")
+  @@schema("app")
+}
+
+enum GroupKind {
+  team
+  assignment_group
+  cab
+  pmo
+  committee
+
+  @@schema("app")
+}
+
+model Group {
+  id          String    @id @db.Uuid
+  tenantId    String    @map("tenant_id") @db.Uuid
+  code        String
+  /// LocalizedText
+  name        Json
+  kind        GroupKind @default(team)
+  /// LocalizedText
+  description Json?
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  members GroupMember[]
+
+  @@unique([tenantId, code])
+  @@map("user_group")
+  @@schema("app")
+}
+
+enum GroupRole {
+  lead
+  member
+
+  @@schema("app")
+}
+
+model GroupMember {
+  tenantId     String           @map("tenant_id") @db.Uuid
+  groupId      String           @map("group_id") @db.Uuid
+  group        Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  membershipId String           @map("membership_id") @db.Uuid
+  membership   TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  role         GroupRole        @default(member)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([groupId, membershipId])
+  @@index([tenantId, membershipId])
+  @@map("group_member")
+  @@schema("app")
+}
+
+model Skill {
+  id        String   @id @db.Uuid
+  /// NULL = global skill catalogue.
+  tenantId  String?  @map("tenant_id") @db.Uuid
+  key       String
+  /// LocalizedText
+  name      Json
+  category  String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  holders ProfileSkill[]
+
+  /// NULLS NOT DISTINCT in SQL.
+  @@unique([tenantId, key])
+  @@map("skill")
+  @@schema("app")
+}
+
+model UserProfile {
+  membershipId         String           @id @map("membership_id") @db.Uuid
+  membership           TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  tenantId             String           @map("tenant_id") @db.Uuid
+  capacityHoursPerWeek Int              @default(40) @map("capacity_hours_per_week")
+  /// [{ "from": "2027-01-01", "to": "2027-01-10", "reason": "leave" }]
+  availability         Json             @default("[]")
+  updatedAt            DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([tenantId])
+  @@map("user_profile")
+  @@schema("app")
+}
+
+model ProfileSkill {
+  tenantId     String           @map("tenant_id") @db.Uuid
+  membershipId String           @map("membership_id") @db.Uuid
+  membership   TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  skillId      String           @map("skill_id") @db.Uuid
+  skill        Skill            @relation(fields: [skillId], references: [id], onDelete: Restrict)
+  /// 1 (aware) to 5 (expert)
+  level        Int
+
+  @@id([membershipId, skillId])
+  @@index([tenantId, skillId])
+  @@map("profile_skill")
+  @@schema("app")
+}
+
+model Certification {
+  id           String           @id @db.Uuid
+  tenantId     String           @map("tenant_id") @db.Uuid
+  membershipId String           @map("membership_id") @db.Uuid
+  membership   TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  /// CISA, CISM, CISSP, CDMP, ITIL4, CRISC, ...
+  code         String
+  issuedAt     DateTime?        @map("issued_at") @db.Date
+  expiresAt    DateTime?        @map("expires_at") @db.Date
+
+  @@unique([membershipId, code])
+  @@index([tenantId, code])
+  @@map("certification")
+  @@schema("app")
+}
+
+enum SsoProtocol {
+  oidc
+  saml
+
+  @@schema("app")
+}
+
+model TenantSsoConfig {
+  id                String      @id @db.Uuid
+  tenantId          String      @map("tenant_id") @db.Uuid
+  /// auth.sso_provider.provider_id
+  providerId        String      @unique @map("provider_id")
+  protocol          SsoProtocol
+  /// LocalizedText shown on the sign-in page
+  displayName       Json        @map("display_name")
+  emailDomains      String[]    @map("email_domains")
+  /// { "<IdP group id or name>": "<role key>" }
+  groupRoleMap      Json        @default("{}") @map("group_role_map")
+  jitDefaultRoleKey String      @default("task_executor") @map("jit_default_role_key")
+  enabled           Boolean     @default(true)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime    @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([tenantId])
+  @@map("tenant_sso_config")
+  @@schema("app")
+}
+
+model BreakGlassGrant {
+  id             String    @id @db.Uuid
+  tenantId       String    @map("tenant_id") @db.Uuid
+  platformUserId String    @map("platform_user_id") @db.Uuid
+  reason         String
+  startsAt       DateTime  @map("starts_at") @db.Timestamptz(6)
+  expiresAt      DateTime  @map("expires_at") @db.Timestamptz(6)
+  revokedAt      DateTime? @map("revoked_at") @db.Timestamptz(6)
+  createdAt      DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([tenantId, platformUserId])
+  @@map("break_glass_grant")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: frameworks and maturity models (framework packs, §8)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum FrameworkStatus {
+  draft
+  published
+  retired
+
+  @@schema("app")
+}
+
+/// Whether text comes from the official source, is Murshid working text, or awaits the official text.
+enum TextStatus {
+  official
+  working
+  pending
+
+  @@schema("app")
+}
+
+model Framework {
+  id            String          @id @db.Uuid
+  tenantId      String?         @map("tenant_id") @db.Uuid
+  code          String
+  version       String
+  /// LocalizedText
+  name          Json
+  /// LocalizedText
+  issuer        Json
+  /// LocalizedText
+  description   Json?
+  status        FrameworkStatus @default(published)
+  isStub        Boolean         @default(false) @map("is_stub")
+  effectiveDate DateTime?       @map("effective_date") @db.Date
+  supersedesId  String?         @map("supersedes_id") @db.Uuid
+  supersedes    Framework?      @relation("FrameworkVersions", fields: [supersedesId], references: [id], onDelete: SetNull)
+  supersededBy  Framework[]     @relation("FrameworkVersions")
+  packHash      String          @map("pack_hash")
+  sourceNote    String?         @map("source_note")
+  importedAt    DateTime        @default(now()) @map("imported_at") @db.Timestamptz(6)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  domains       FrameworkDomain[]
+  controls      Control[]
+  maturityModel MaturityModel?
+
+  /// NULLS NOT DISTINCT in SQL.
+  @@unique([tenantId, code, version])
+  @@map("framework")
+  @@schema("app")
+}
+
+model FrameworkDomain {
+  id          String     @id @db.Uuid
+  tenantId    String?    @map("tenant_id") @db.Uuid
+  frameworkId String     @map("framework_id") @db.Uuid
+  framework   Framework  @relation(fields: [frameworkId], references: [id], onDelete: Cascade)
+  code        String
+  /// LocalizedText
+  title       Json
+  titleStatus TextStatus @default(pending) @map("title_status")
+  sortOrder   Int        @map("sort_order")
+
+  controls Control[]
+
+  @@unique([frameworkId, code])
+  @@map("framework_domain")
+  @@schema("app")
+}
+
+model Control {
+  id          String          @id @db.Uuid
+  tenantId    String?         @map("tenant_id") @db.Uuid
+  frameworkId String          @map("framework_id") @db.Uuid
+  framework   Framework       @relation(fields: [frameworkId], references: [id], onDelete: Cascade)
+  domainId    String          @map("domain_id") @db.Uuid
+  domain      FrameworkDomain @relation(fields: [domainId], references: [id], onDelete: Cascade)
+  parentId    String?         @map("parent_id") @db.Uuid
+  parent      Control?        @relation("ControlTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children    Control[]       @relation("ControlTree")
+  code        String
+  /// LocalizedText
+  title       Json
+  titleStatus TextStatus      @default(pending) @map("title_status")
+  /// LocalizedText
+  principle   Json?
+  /// LocalizedText
+  objective   Json?
+  textStatus  TextStatus      @default(pending) @map("text_status")
+  sortOrder   Int             @map("sort_order")
+
+  requirements ControlRequirement[]
+  criteria     MaturityCriterion[]
+  mappingsFrom ControlMapping[]     @relation("MappingFrom")
+  mappingsTo   ControlMapping[]     @relation("MappingTo")
+
+  @@unique([frameworkId, code])
+  @@index([domainId])
+  @@map("control")
+  @@schema("app")
+}
+
+enum RequirementType {
+  governance
+  policy
+  process
+  technical
+  reporting
+
+  @@schema("app")
+}
+
+model ControlRequirement {
+  id            String          @id @db.Uuid
+  tenantId      String?         @map("tenant_id") @db.Uuid
+  frameworkId   String          @map("framework_id") @db.Uuid
+  controlId     String          @map("control_id") @db.Uuid
+  control       Control         @relation(fields: [controlId], references: [id], onDelete: Cascade)
+  code          String
+  type          RequirementType @default(process)
+  /// LocalizedText
+  text          Json
+  textStatus    TextStatus      @default(pending) @map("text_status")
+  evidenceHints String[]        @map("evidence_hints")
+  sortOrder     Int             @map("sort_order")
+
+  @@unique([controlId, code])
+  @@map("control_requirement")
+  @@schema("app")
+}
+
+enum MappingRelation {
+  equivalent
+  partial
+  related
+
+  @@schema("app")
+}
+
+enum MappingOrigin {
+  pack
+  curated
+  ai_suggested
+
+  @@schema("app")
+}
+
+model ControlMapping {
+  id            String          @id @db.Uuid
+  tenantId      String?         @map("tenant_id") @db.Uuid
+  fromControlId String          @map("from_control_id") @db.Uuid
+  fromControl   Control         @relation("MappingFrom", fields: [fromControlId], references: [id], onDelete: Cascade)
+  /// Resolved target, once the target framework is loaded.
+  toControlId   String?         @map("to_control_id") @db.Uuid
+  toControl     Control?        @relation("MappingTo", fields: [toControlId], references: [id], onDelete: SetNull)
+  /// "<FRAMEWORK-CODE>:<control code>", kept even when unresolved.
+  toRef         String          @map("to_ref")
+  relation      MappingRelation
+  strength      Float?
+  origin        MappingOrigin   @default(pack)
+  createdAt     DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([fromControlId, toRef])
+  @@index([toRef])
+  @@map("control_mapping")
+  @@schema("app")
+}
+
+model MaturityModel {
+  id          String    @id @db.Uuid
+  tenantId    String?   @map("tenant_id") @db.Uuid
+  frameworkId String    @unique @map("framework_id") @db.Uuid
+  framework   Framework @relation(fields: [frameworkId], references: [id], onDelete: Cascade)
+  /// LocalizedText
+  name        Json
+
+  levels   MaturityLevel[]
+  criteria MaturityCriterion[]
+
+  @@map("maturity_model")
+  @@schema("app")
+}
+
+model MaturityLevel {
+  id          String        @id @db.Uuid
+  tenantId    String?       @map("tenant_id") @db.Uuid
+  modelId     String        @map("model_id") @db.Uuid
+  model       MaturityModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  level       Int
+  /// LocalizedText
+  name        Json
+  /// LocalizedText
+  description Json?
+  textStatus  TextStatus    @default(pending) @map("text_status")
+
+  criteria MaturityCriterion[]
+
+  @@unique([modelId, level])
+  @@map("maturity_level")
+  @@schema("app")
+}
+
+model MaturityCriterion {
+  id            String        @id @db.Uuid
+  tenantId      String?       @map("tenant_id") @db.Uuid
+  modelId       String        @map("model_id") @db.Uuid
+  model         MaturityModel @relation(fields: [modelId], references: [id], onDelete: Cascade)
+  levelId       String        @map("level_id") @db.Uuid
+  level         MaturityLevel @relation(fields: [levelId], references: [id], onDelete: Cascade)
+  /// NULL = applies to every control of the framework.
+  controlId     String?       @map("control_id") @db.Uuid
+  control       Control?      @relation(fields: [controlId], references: [id], onDelete: Cascade)
+  code          String
+  /// LocalizedText
+  text          Json
+  textStatus    TextStatus    @default(pending) @map("text_status")
+  evidenceTypes String[]      @map("evidence_types")
+  sortOrder     Int           @map("sort_order")
+
+  @@unique([modelId, code])
+  @@map("maturity_criterion")
+  @@schema("app")
+}
+
+model FrameworkImport {
+  id           String   @id @db.Uuid
+  tenantId     String?  @map("tenant_id") @db.Uuid
+  frameworkId  String?  @map("framework_id") @db.Uuid
+  code         String
+  version      String
+  fileName     String   @map("file_name")
+  packHash     String   @map("pack_hash")
+  dryRun       Boolean  @map("dry_run")
+  /// { added: [...], changed: [...], removed: [...] }
+  diff         Json
+  importedById String?  @map("imported_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([tenantId, code])
+  @@map("framework_import")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: cross-cutting
+// ─────────────────────────────────────────────────────────────────────────────
+
+model OutboxEvent {
+  id          String    @id @db.Uuid
+  tenantId    String?   @map("tenant_id") @db.Uuid
+  type        String
+  payload     Json
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  availableAt DateTime  @default(now()) @map("available_at") @db.Timestamptz(6)
+  claimedAt   DateTime? @map("claimed_at") @db.Timestamptz(6)
+  processedAt DateTime? @map("processed_at") @db.Timestamptz(6)
+  attempts    Int       @default(0)
+  lastError   String?   @map("last_error")
+
+  @@index([processedAt, availableAt])
+  @@map("outbox_event")
+  @@schema("app")
+}
+
+model Notification {
+  id           String           @id @db.Uuid
+  tenantId     String           @map("tenant_id") @db.Uuid
+  membershipId String           @map("membership_id") @db.Uuid
+  membership   TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
+  type         String
+  payload      Json
+  readAt       DateTime?        @map("read_at") @db.Timestamptz(6)
+  createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([tenantId, membershipId, readAt])
+  @@map("notification")
+  @@schema("app")
+}
+
+/// Append-only. Rows are written only by app._audit_insert() (row triggers and app.audit_event());
+/// UPDATE, DELETE and TRUNCATE are blocked by triggers. Each tenant's rows form a hash chain.
+model AuditLog {
+  id            BigInt   @id @default(autoincrement())
+  tenantId      String?  @map("tenant_id") @db.Uuid
+  occurredAt    DateTime @map("occurred_at") @db.Timestamptz(6)
+  /// user | system | ai | platform
+  actorType     String   @map("actor_type")
+  actorId       String?  @map("actor_id") @db.Uuid
+  requestId     String?  @map("request_id")
+  action        String
+  entityType    String?  @map("entity_type")
+  entityId      String?  @map("entity_id")
+  before        Json?
+  after         Json?
+  changedFields String[] @map("changed_fields")
+  reason        String?
+  metadata      Json?
+  ip            String?  @db.Inet
+  userAgent     String?  @map("user_agent")
+  prevHash      Bytes?   @map("prev_hash")
+  hash          Bytes
+
+  @@index([tenantId, id(sort: Desc)])
+  @@index([tenantId, entityType, entityId])
+  @@index([tenantId, actorId])
+  @@map("audit_log")
+  @@schema("app")
+}

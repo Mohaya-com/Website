@@ -1,0 +1,39 @@
+{
+  "name": "@murshid/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*/index.ts"
+  },
+  "scripts": {
+    "seed": "tsx --env-file-if-exists=../../.env src/seed/cli.ts",
+    "reset": "tsx --env-file-if-exists=../../.env src/seed/cli.ts --reset",
+    "framework:import": "tsx --env-file-if-exists=../../.env src/frameworks/cli.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "demo:totp": "tsx --env-file-if-exists=../../.env src/seed/totp-cli.ts"
+  },
+  "dependencies": {
+    "@better-auth/sso": "1.7.31",
+    "@murshid/db": "workspace:*",
+    "@murshid/shared": "workspace:*",
+    "@opentelemetry/api": "^1.10.0",
+    "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",
+    "@opentelemetry/instrumentation-http": "^0.303.0",
+    "@opentelemetry/instrumentation-ioredis": "^0.75.0",
+    "@opentelemetry/instrumentation-pg": "^0.80.0",
+    "@opentelemetry/resources": "^3.2.0",
+    "@opentelemetry/sdk-node": "^0.303.0",
+    "better-auth": "1.7.31",
+    "ioredis": "^6.2.0",
+    "pino": "^10.4.0",
+    "yaml": "^2.9.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "oauth2-mock-server": "^9.5.0",
+    "samlify": "^2.15.1",
+    "tsx": "^4.23.16"
+  }
+}

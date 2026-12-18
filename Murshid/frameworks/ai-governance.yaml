@@ -1,0 +1,12 @@
+# AI Governance: empty stub (metadata only, no controls).
+# Supply the official content, set stub: false, add domains and controls, and import it
+# as a new version (for example "1.0").
+schema: murshid.framework/v1
+code: AI-GOV
+version: "0-stub"
+status: draft
+stub: true
+issuer: { ar: "يُحدَّد لاحقاً", en: "To be confirmed" }
+name: { ar: "حوكمة الذكاء الاصطناعي", en: "AI Governance" }
+sourceNote: Stub only. Content pending from the official source.
+domains: []

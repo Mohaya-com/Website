@@ -1,6 +1,6 @@
 # Murshid (مُرشِد): Architecture
 
-> **Status: Step 0 draft for review.** Nothing has been built yet. Items marked **[Decision]** need your approval before Phase 1 starts. The phased build plan is in [PLAN.md](PLAN.md).
+> **Status: approved; Phase 1 (foundation) built.** Decisions D1–D6 were approved with their recommended defaults. Where Phase 1 changed the design, this document was updated and the reason recorded in [docs/adr](adr/). The phased build plan is in [PLAN.md](PLAN.md).
 
 Murshid is a multi-tenant SaaS platform for Saudi banks. It combines an AI compliance advisor for SAMA frameworks, maturity assessment and roadmap planning, task execution with smart assignment, evidence management, and an ITSM module whose records turn into compliance evidence automatically.
 
@@ -99,7 +99,7 @@ Fallback if Better Auth's SAML support proves insufficient against a bank's IdP:
 
 ### Change 2: Prisma is kept, with pgvector through raw SQL
 
-Prisma ORM 7 has no native `vector` type; vector columns appear as `Unsupported("vector")` ([Prisma docs](https://www.prisma.io/docs/postgres/database/postgres-extensions)). I'm keeping Prisma as you asked. Vector writes and similarity queries are isolated in one repository file in the `knowledge` module and use TypedSQL or `$queryRaw`. Row-level security policies, triggers and indexes that Prisma cannot express are hand-written SQL inside Prisma migration files.
+Prisma ORM 7 has no native `vector` type; vector columns appear as `Unsupported("vector")` ([Prisma docs](https://www.prisma.io/docs/postgres/database/postgres-extensions)). I'm keeping Prisma as you asked. Vector writes and similarity queries are isolated in one repository file in the `knowledge` module and use TypedSQL or `$queryRaw`. Row-level security policies, triggers and indexes that Prisma cannot express are hand-written SQL inside Prisma migration files. pgvector is not a trusted extension, so `pnpm db:bootstrap` creates it with the superuser connection; migrations run as `murshid_owner` and never need superuser rights.
 
 ### Change 3: Embeddings get their own provider interface
 
@@ -159,9 +159,11 @@ Background work is reliable because of a **transactional outbox**. A service wri
 Murshid/
 ├── apps/
 │   ├── web/                  Next.js app
-│   │   ├── app/[locale]/(auth)/…      sign-in, SSO callback, MFA
-│   │   ├── app/[locale]/(app)/…       the signed-in application (routes below)
-│   │   ├── app/[locale]/portal/…      ITSM self-service portal
+│   │   ├── app/(auth)/…               sign-in, MFA, tenant selection
+│   │   ├── app/(app)/…                the signed-in application (routes below)
+│   │   ├── app/platform/…             platform administration (tenants, break-glass)
+│   │   ├── app/portal/…               ITSM self-service portal (Phase 4)
+│   │   ├── messages/{ar,en}.json      UI text
 │   │   ├── app/api/v1/…               versioned REST API (OpenAPI from Zod)
 │   │   ├── app/api/auth/…             Better Auth handler
 │   │   └── app/api/health/…           liveness and readiness
@@ -170,7 +172,7 @@ Murshid/
 │   ├── shared/               Zod schemas, types, permission matrix, state machines,
 │   │                         i18n messages (ar, en), date/Hijri/number utilities
 │   ├── db/                   Prisma schema, migrations (incl. RLS, pgvector, triggers),
-│   │                         tenant-scoped client (withTenant), seed scripts
+│   │                         tenant-scoped client (withTenant), bootstrap and migrate scripts
 │   ├── core/                 Domain modules, one folder each (table below)
 │   ├── ai/                   LLM and embedding providers, RAG pipeline, prompts,
 │   │                         output schemas, evaluation set
@@ -187,7 +189,7 @@ Murshid/
 └── .env.example
 ```
 
-Main application routes, all under `/[locale]` (Arabic is served without a prefix, English under `/en`): `dashboard`, `frameworks`, `assessments`, `advisor`, `roadmaps`, `tasks` (board, list, Gantt and calendar views), `evidence`, `itsm/{incidents,problems,changes,cab,requests,catalog,cmdb,sla,kb,releases,patches}`, `reports`, `templates`, `inspection`, `regulatory`, `admin/{users,groups,roles,sso,frameworks,sources,settings,audit}`.
+Main application routes (the language is not part of the URL: it comes from the `NEXT_LOCALE` cookie, set from the user's saved preference at sign-in and by the language switcher; Arabic is the default, see [ADR 0003](adr/0003-locale-in-cookie.md)): `dashboard`, `frameworks`, `assessments`, `advisor`, `roadmaps`, `tasks` (board, list, Gantt and calendar views), `evidence`, `itsm/{incidents,problems,changes,cab,requests,catalog,cmdb,sla,kb,releases,patches}`, `reports`, `templates`, `inspection`, `regulatory`, `admin/{users,groups,roles,sso,frameworks,sources,settings,audit}`.
 
 ### Domain modules (`packages/core`)
 
@@ -251,17 +253,18 @@ Every tenant table gets:
 
 ```sql
 ALTER TABLE app.task ENABLE ROW LEVEL SECURITY;
-ALTER TABLE app.task FORCE ROW LEVEL SECURITY;
-CREATE POLICY tenant_isolation ON app.task
-  USING      (tenant_id = current_setting('app.tenant_id', true)::uuid)
-  WITH CHECK (tenant_id = current_setting('app.tenant_id', true)::uuid);
+CREATE POLICY tenant_isolation ON app.task FOR ALL TO murshid_app
+  USING      (tenant_id = app.current_tenant_id())
+  WITH CHECK (tenant_id = app.current_tenant_id());
 ```
+
+RLS is enabled but not `FORCE`d: the policies bind `murshid_app` and `murshid_platform`, which are not table owners, and the owner role is used only by migrations, the seed and the framework CLI. `FORCE` would add nothing for the runtime roles and would block owner-run maintenance ([ADR 0002](adr/0002-rls-database-roles.md)).
 
 Tables that also hold global rows use `USING (tenant_id IS NULL OR tenant_id = …)` for reads and the strict check for writes. Isolation fails closed: without a tenant context, `current_setting(…, true)` is null and every query returns zero rows.
 
 Three automated checks protect this:
 
-1. **Catalogue test:** fails if any table with a `tenant_id` column lacks RLS, `FORCE`, or a policy.
+1. **Catalogue test:** fails if any table with a `tenant_id` column lacks RLS, a policy, or its audit trigger.
 2. **Isolation suite:** seeds two tenants and calls every list and detail service as tenant A, asserting that nothing from tenant B appears.
 3. **Raw SQL test:** as `murshid_app` with no tenant context, every tenant table returns zero rows.
 
@@ -283,8 +286,9 @@ Better Auth's own tables (users, sessions, accounts, SSO providers, two-factor s
 - **SSO per tenant:** OIDC (Microsoft Entra ID) and SAML 2.0 (AD FS and other IdPs). Each tenant registers its IdP and email domains.
   - Users are provisioned just in time on first sign-in. IdP group claims (for example Entra group object IDs) map to Murshid roles.
   - SCIM provisioning is a Phase 6 option.
-- **Sessions** are stored in the database and can be revoked, using `HttpOnly`, `Secure`, `SameSite=Lax` cookies. Idle timeout (30 minutes by default) and absolute lifetime are set per tenant.
-- **Protections:** account lockout and rate limiting on sign-in (Redis), and step-up re-authentication for sensitive actions such as approving a roadmap, changing roles or exporting the audit log.
+- **Sessions** are stored in the database and can be revoked, using `HttpOnly`, `Secure`, `SameSite=Lax` cookies. The idle timeout (30 minutes by default) and absolute lifetime (12 hours) are platform settings; a tenant can only shorten the idle timeout.
+- **Just-in-time provisioning:** an SSO sign-in creates the membership in the tenant that owns the identity provider (`app.sso_provider_tenant()`), checks the email domain, and syncs roles from group claims. Role assignments record their `source` (`manual` or `sso`), so removing a user from an IdP group removes only the roles that group gave them ([ADR 0005](adr/0005-sso-jit-role-source.md)). Linking an SSO identity to an existing password account is disabled.
+- **Protections:** account lockout and rate limiting on sign-in (Redis). Step-up re-authentication for sensitive actions (approving a roadmap, exporting the audit log) arrives with the first approval flows in Phase 2; in Phase 1, role changes require a written reason that is stored in the audit log.
 
 ### Permissions and scoped roles
 
@@ -817,8 +821,8 @@ Each user sets preferences per notification type and channel, and can choose qui
 
 ## 17. Front end: Arabic-first RTL design system
 
-- **Locale and direction:** `ar` is the default locale and `en` the second, via next-intl. `<html lang dir>` is set per locale, and every message lives in `packages/shared/i18n/{ar,en}`.
-- **Layout:** Tailwind logical properties only (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`); a lint rule rejects `ml-`, `mr-`, `left-` and `right-` in app code. Radix's `DirectionProvider` wraps the app. Icons that show direction (arrows, chevrons) mirror in RTL.
+- **Locale and direction:** `ar` is the default locale and `en` the second, via next-intl without locale routing. `<html lang dir>` is set per locale, and every message lives in `apps/web/messages/{ar,en}.json` (a test keeps the two catalogues' keys identical). Domain text stored in the database (framework titles, role names) is `{ ar, en }` JSON.
+- **Layout:** Tailwind logical properties only (`ms-`, `me-`, `ps-`, `pe-`, `start-`, `end-`); `scripts/check-rtl-classes.mjs` (part of `pnpm lint`) rejects `ml-`, `mr-`, `pl-`, `pr-`, `left-`, `right-`, `text-left` and `text-right` in app code. Radix's `DirectionProvider` wraps the app. Icons that show direction (arrows, chevrons) mirror in RTL.
 - **Typography:** IBM Plex Sans Arabic for Arabic and IBM Plex Sans for Latin text, self-hosted from npm packages. No runtime font CDN, which keeps the CSP strict and data in the deployment.
 - **Numbers and dates:** Latin digits by default, with Arabic-Indic digits as a user preference. Gregorian dates, with the Hijri (Umm al-Qura) date shown alongside on due dates and reports, using `Intl` with the `islamic-umalqura` calendar.
 - **Components:** shadcn/ui, each checked in RTL, in `packages/ui`.
@@ -843,8 +847,8 @@ Each user sets preferences per notification type and channel, and can choose qui
 
 - **Writes:** every insert, update and delete on audited tables is captured by a Postgres trigger. The trigger records the actor, request ID and reason, which `withTenant` sets as transaction settings. Events that are not data writes (sign-in, export, AI suggestion shown, break-glass use) are written by the services. All of it goes to one `AuditLog` table.
 - **Immutability:** triggers block `UPDATE`, `DELETE` and `TRUNCATE` on `AuditLog`.
-- **Tamper evidence:** a per-tenant hash chain, where each row stores the hash of the previous row. A verification job reports any break.
-- **Scale:** the table is partitioned by month, and the retention period is configurable per tenant.
+- **Tamper evidence:** a per-tenant hash chain, where each row stores the hash of the previous row. Rows are written only through `app._audit_insert()`, which takes a per-tenant advisory lock so concurrent writers can't fork the chain. The worker re-verifies every tenant's chain nightly, and the audit viewer shows the result ([ADR 0004](adr/0004-audit-hash-chain.md)).
+- **Scale:** Phase 1 ships one table indexed by tenant and time. Monthly partitioning and per-tenant retention are added before the first production rollout, when there is real volume to size them against.
 - **Safety net:** a catalogue test fails if an audited table is missing its trigger.
 
 ### Controls
@@ -924,7 +928,7 @@ Definition of done for each phase: typecheck, lint, unit and integration tests a
 
 ## 23. Decision log
 
-These will become individual ADRs in `docs/adr/` during Phase 1.
+Decisions taken while building Phase 1 have their own ADRs in [`docs/adr/`](adr/).
 
 | # | Decision | Alternatives considered | Why |
 |---|---|---|---|

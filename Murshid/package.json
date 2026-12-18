@@ -1,0 +1,49 @@
+{
+  "name": "murshid",
+  "private": true,
+  "description": "Murshid (مُرشِد): AI compliance advisor, GRC and ITSM platform for Saudi banks",
+  "packageManager": "pnpm@10.28.0",
+  "type": "module",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --filter @murshid/web --filter @murshid/worker dev",
+    "dev:web": "pnpm --filter @murshid/web dev",
+    "dev:worker": "pnpm --filter @murshid/worker dev",
+    "build": "pnpm --filter @murshid/web build",
+    "start:web": "pnpm --filter @murshid/web start",
+    "start:worker": "pnpm --filter @murshid/worker start",
+    "db:bootstrap": "pnpm --filter @murshid/db bootstrap",
+    "db:migrate": "pnpm --filter @murshid/db migrate",
+    "db:migrate:dev": "pnpm --filter @murshid/db migrate:dev",
+    "db:generate": "pnpm --filter @murshid/db generate",
+    "db:seed": "pnpm --filter @murshid/core seed",
+    "db:reset": "pnpm --filter @murshid/core reset",
+    "demo:totp": "pnpm --filter @murshid/core demo:totp",
+    "framework:import": "pnpm --filter @murshid/core framework:import",
+    "test": "vitest run",
+    "test:unit": "vitest run --project unit",
+    "test:integration": "vitest run --project integration",
+    "typecheck": "pnpm -r --parallel typecheck",
+    "lint": "eslint . && depcruise apps packages --config .dependency-cruiser.cjs && node scripts/check-rtl-classes.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "e2e": "playwright test --config e2e/playwright.config.ts --trace off",
+    "check": "pnpm typecheck && pnpm lint && pnpm test"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
+    "@eslint/js": "^10.0.1",
+    "@playwright/test": "1.63.0",
+    "@types/node": "^22.19.0",
+    "dependency-cruiser": "^18.9.1",
+    "eslint": "^10.17.0",
+    "eslint-plugin-react-hooks": "^7.1.1",
+    "globals": "^16.0.0",
+    "prettier": "^3.10.3",
+    "typescript": "~6.0.3",
+    "typescript-eslint": "^8.76.0",
+    "vitest": "^5.1.2"
+  }
+}

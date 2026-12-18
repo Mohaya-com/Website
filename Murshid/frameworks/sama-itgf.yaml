@@ -1,0 +1,113 @@
+# SAMA IT Governance Framework (ITGF): framework pack for Murshid.
+#
+# Structure: 4 domains and 35 subdomains (3.1.1–3.1.9, 3.2.1–3.2.4, 3.3.1–3.3.11, 3.4.1–3.4.11).
+# Text policy: Murshid does not paraphrase regulatory text. Only titles confirmed against the
+# official publication are filled in (English only so far); everything else is empty with
+# status "pending" until the official Arabic and English text is supplied. Replace the empty
+# strings, set the status to "official" and re-import: the importer updates this version in place.
+#
+# Status values: official = taken from the SAMA text; working = Murshid working text (not
+# regulatory wording); pending = awaiting the official text.
+schema: murshid.framework/v1
+code: SAMA-ITGF
+version: "1.0"
+status: published
+issuer: { ar: "البنك المركزي السعودي", en: "Saudi Central Bank (SAMA)" }
+name: { ar: "إطار حوكمة تقنية المعلومات", en: "IT Governance Framework" }
+sourceNote: >-
+  Codes follow the SAMA IT Governance Framework. English titles are confirmed for domains 3.1–3.4
+  and subdomains 3.3.8, 3.3.9 and 3.4.9. All other titles, the Arabic text, principles,
+  requirements and maturity level names are pending the official SAMA text.
+
+maturityModel:
+  name: { ar: "نموذج النضج", en: "Maturity model" }
+  levels:
+    - { level: 0, name: { ar: "المستوى ٠", en: "Level 0" }, textStatus: pending }
+    - { level: 1, name: { ar: "المستوى ١", en: "Level 1" }, textStatus: pending }
+    - { level: 2, name: { ar: "المستوى ٢", en: "Level 2" }, textStatus: pending }
+    - { level: 3, name: { ar: "المستوى ٣", en: "Level 3" }, textStatus: pending }
+    - { level: 4, name: { ar: "المستوى ٤", en: "Level 4" }, textStatus: pending }
+    - { level: 5, name: { ar: "المستوى ٥", en: "Level 5" }, textStatus: pending }
+  # Generic Level 3 criteria apply to every control. Working text from the Murshid brief;
+  # replace with the official criteria when supplied.
+  criteria:
+    - level: 3
+      code: L3-FORMAL-CONTROLS
+      text: { ar: "ضوابط رسمية محددة ومطبّقة.", en: "Formal controls are defined and implemented." }
+      textStatus: working
+      evidence: [policy, procedure, approval-record]
+    - level: 3
+      code: L3-DOCUMENTATION
+      text:
+        {
+          ar: "السياسات والمعايير والإجراءات موثّقة ومعتمدة.",
+          en: "Policies, standards and procedures are documented and approved.",
+        }
+      textStatus: working
+      evidence: [policy, standard, procedure]
+    - level: 3
+      code: L3-COMPLIANCE-MONITORING
+      text: { ar: "يُرصد الالتزام بالضابط.", en: "Compliance with the control is monitored." }
+      textStatus: working
+      evidence: [monitoring-report, audit-report]
+    - level: 3
+      code: L3-KPIS
+      text:
+        { ar: "مؤشرات أداء رئيسية محددة وتُقاس.", en: "Key performance indicators are defined and measured." }
+      textStatus: working
+      evidence: [kpi-report]
+
+domains:
+  - code: "3.1"
+    title: { ar: "", en: "Information Technology Governance and Leadership" }
+    titleStatus: pending # English confirmed; Arabic pending
+    controls:
+      - { code: "3.1.1", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.2", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.3", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.4", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.5", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.6", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.7", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.8", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.1.9", title: { ar: "", en: "" }, titleStatus: pending }
+  - code: "3.2"
+    title: { ar: "", en: "IT Risk Management" }
+    titleStatus: pending # English confirmed; Arabic pending
+    controls:
+      - { code: "3.2.1", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.2.2", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.2.3", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.2.4", title: { ar: "", en: "" }, titleStatus: pending }
+  - code: "3.3"
+    title: { ar: "", en: "IT Operations Management" }
+    titleStatus: pending # English confirmed; Arabic pending
+    controls:
+      - { code: "3.3.1", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.2", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.3", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.4", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.5", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.6", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.7", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.8", title: { ar: "", en: "IT Incident Management" }, titleStatus: pending } # English confirmed; Arabic pending
+      - { code: "3.3.9", title: { ar: "", en: "Problem Management" }, titleStatus: pending } # English confirmed; Arabic pending
+      - { code: "3.3.10", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.3.11", title: { ar: "", en: "" }, titleStatus: pending }
+  - code: "3.4"
+    title: { ar: "", en: "System Change Management" }
+    titleStatus: pending # English confirmed; Arabic pending
+    controls:
+      - { code: "3.4.1", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.2", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.3", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.4", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.5", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.6", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.7", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.8", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.9", title: { ar: "", en: "Patch Management" }, titleStatus: pending } # English confirmed; Arabic pending
+      - { code: "3.4.10", title: { ar: "", en: "" }, titleStatus: pending }
+      - { code: "3.4.11", title: { ar: "", en: "" }, titleStatus: pending }
+
+mappings: []

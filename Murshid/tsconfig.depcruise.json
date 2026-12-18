@@ -1,0 +1,5 @@
+{
+  "//": "Used only by dependency-cruiser (.dependency-cruiser.cjs) to resolve the web app's @/ alias.",
+  "extends": "./tsconfig.base.json",
+  "compilerOptions": { "paths": { "@/*": ["./apps/web/*"] } }
+}

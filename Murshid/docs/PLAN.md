@@ -1,6 +1,6 @@
 # Murshid (مُرشِد): Delivery Plan
 
-> **Status: Step 0 draft for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). I will start Phase 1 once you approve this plan and answer the [open questions](#open-questions), or accept their defaults.
+> **Status: approved; Phase 1 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
 
 ## How each phase works
 
@@ -37,9 +37,11 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** a running, secure, bilingual shell. You can sign in as different roles in Demo Bank and browse the ITGF framework in Arabic and English. Tenant isolation and the audit trail are proven by tests.
 
+**Status:** built; waiting for review. See [DEMO.md](DEMO.md) and the decision records in [adr/](adr/).
+
 | # | Milestone | Deliverables |
 |---|---|---|
-| 1.1 | Workspace | `Murshid/` pnpm workspace (`apps/web`, `apps/worker`, `packages/{shared,db,core,ai,integrations,ui}`); strict TypeScript; ESLint, Prettier, dependency-cruiser module rules; Vitest; `CLAUDE.md`; `README.md`; `.env.example`. |
+| 1.1 | Workspace | `Murshid/` pnpm workspace (`apps/web`, `apps/worker`, `packages/{shared,db,core,ui}`; `ai` and `integrations` are added in Phase 2, when they get their first code); strict TypeScript; ESLint, Prettier, dependency-cruiser module rules; Vitest; `CLAUDE.md`; `README.md`; `.env.example`. |
 | 1.2 | Local infrastructure | `docker-compose.yml` (Postgres 16 + pgvector, Redis 7, MinIO, Mailpit, app); application Dockerfile with `web`, `worker` and `migrate` commands; `pnpm dev` runs web and worker. |
 | 1.3 | Database foundation | Prisma schema and migrations for identity, tenancy, RBAC, frameworks and maturity models, audit log, outbox and notifications. Database roles `murshid_owner`, `murshid_app` and `murshid_platform`. RLS policies; `withTenant`; the separate `auth` schema. |
 | 1.4 | Audit log | Change-capture triggers; service-level audit events; immutability triggers; per-tenant hash chain and verification job; basic audit viewer page. |

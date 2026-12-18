@@ -1,0 +1,22 @@
+{
+  "name": "@murshid/worker",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "tsx watch --env-file-if-exists=../../.env src/main.ts",
+    "start": "tsx --env-file-if-exists=../../.env src/main.ts",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@murshid/core": "workspace:*",
+    "@murshid/db": "workspace:*",
+    "@murshid/shared": "workspace:*",
+    "bullmq": "^6.7.16",
+    "ioredis": "^6.2.0",
+    "pino": "^10.4.0"
+  },
+  "devDependencies": {
+    "tsx": "^4.23.16"
+  }
+}

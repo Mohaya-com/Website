@@ -1,0 +1,92 @@
+# Local development services for Murshid. Not a production configuration.
+#
+#   docker compose up -d            infrastructure only (Postgres, Redis, MinIO, Mailpit)
+#   docker compose --profile app up  also builds and runs web + worker
+#
+# Ports avoid the other products in this repository (3000, 5173, 5432, 8787).
+# Credentials come from .env (copy .env.example); none are written in this file.
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    ports:
+      - "5433:5432"
+    volumes:
+      - murshid_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      interval: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    ports:
+      - "6380:6379"
+    volumes:
+      - murshid_redis:/data
+
+  minio:
+    image: minio/minio:latest
+    restart: unless-stopped
+    command: ["server", "/data", "--console-address", ":9001"]
+    environment:
+      MINIO_ROOT_USER: ${MINIO_ROOT_USER:?set MINIO_ROOT_USER in .env}
+      MINIO_ROOT_PASSWORD: ${MINIO_ROOT_PASSWORD:?set MINIO_ROOT_PASSWORD in .env}
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - murshid_minio:/data
+
+  mailpit:
+    image: axllent/mailpit:latest
+    restart: unless-stopped
+    ports:
+      - "1025:1025"
+      - "8025:8025"
+
+  migrate:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/Dockerfile }
+    command: ["sh", "-c", "pnpm db:bootstrap && pnpm db:migrate"]
+    env_file: .env
+    environment: &containerEnv # Same roles as .env, reached on the compose network instead of localhost:5433.
+      DATABASE_ADMIN_URL: postgresql://postgres:${POSTGRES_PASSWORD:?set in .env}@postgres:5432/postgres
+      DATABASE_OWNER_URL: postgresql://murshid_owner:${MURSHID_OWNER_PASSWORD:?set in .env}@postgres:5432/murshid
+      DATABASE_URL: postgresql://murshid_app:${MURSHID_APP_PASSWORD:?set in .env}@postgres:5432/murshid
+      DATABASE_PLATFORM_URL: postgresql://murshid_platform:${MURSHID_PLATFORM_PASSWORD:?set in .env}@postgres:5432/murshid
+      REDIS_URL: redis://redis:6379
+    depends_on:
+      postgres: { condition: service_healthy }
+
+  web:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/Dockerfile }
+    command: ["pnpm", "start:web"]
+    env_file: .env
+    environment: *containerEnv
+    ports:
+      - "3100:3100"
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+
+  worker:
+    profiles: ["app"]
+    build: { context: ., dockerfile: docker/Dockerfile }
+    command: ["pnpm", "start:worker"]
+    env_file: .env
+    environment: *containerEnv
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_started }
+
+volumes:
+  murshid_pgdata:
+  murshid_redis:
+  murshid_minio:

@@ -1,0 +1,29 @@
+{
+  "name": "@murshid/db",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*.ts"
+  },
+  "scripts": {
+    "generate": "prisma generate",
+    "bootstrap": "tsx --env-file-if-exists=../../.env src/bootstrap.ts",
+    "migrate": "tsx --env-file-if-exists=../../.env src/migrate.ts",
+    "migrate:dev": "tsx --env-file-if-exists=../../.env src/migrate.ts --dev",
+    "postinstall": "prisma generate",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@murshid/shared": "workspace:*",
+    "@prisma/adapter-pg": "7.10.1",
+    "@prisma/client": "7.10.1",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "prisma": "7.10.1",
+    "tsx": "^4.23.16"
+  }
+}

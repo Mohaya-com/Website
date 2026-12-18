@@ -1,0 +1,91 @@
+import { ForbiddenError, SodViolationError, type LocalizedText } from "@murshid/shared";
+
+/** Errors that services throw and route handlers map to HTTP responses. */
+export class AppError extends Error {
+  readonly code: string;
+  readonly status: number;
+  readonly details?: unknown;
+  readonly localized?: LocalizedText;
+  constructor(
+    code: string,
+    status: number,
+    message: string,
+    options: { details?: unknown; localized?: LocalizedText } = {},
+  ) {
+    super(message);
+    this.name = "AppError";
+    this.code = code;
+    this.status = status;
+    this.details = options.details;
+    this.localized = options.localized;
+  }
+}
+
+export class NotFoundError extends AppError {
+  constructor(entity: string) {
+    super("not_found", 404, `${entity} not found`);
+  }
+}
+
+export class ValidationError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super("validation_failed", 422, message, { details });
+  }
+}
+
+export class ConflictError extends AppError {
+  constructor(message: string, details?: unknown) {
+    super("conflict", 409, message, { details });
+  }
+}
+
+export class UnauthenticatedError extends AppError {
+  constructor() {
+    super("unauthenticated", 401, "Sign-in required");
+  }
+}
+
+export interface ErrorBody {
+  error: { code: string; message: string; details?: unknown; localized?: LocalizedText };
+}
+
+/** Maps any thrown value to a status and a body that is safe to return to the client. */
+export function toErrorResponse(error: unknown): { status: number; body: ErrorBody } {
+  if (error instanceof AppError) {
+    return {
+      status: error.status,
+      body: {
+        error: {
+          code: error.code,
+          message: error.message,
+          details: error.details,
+          localized: error.localized,
+        },
+      },
+    };
+  }
+  if (error instanceof ForbiddenError) {
+    return {
+      status: 403,
+      body: {
+        error: { code: "forbidden", message: error.message, details: { permission: error.permission } },
+      },
+    };
+  }
+  if (error instanceof SodViolationError) {
+    return {
+      status: 403,
+      body: {
+        error: {
+          code: `sod_${error.code}`,
+          message: error.message,
+          details: { rule: error.rule },
+          localized: error.localized,
+        },
+      },
+    };
+  }
+  return { status: 500, body: { error: { code: "internal", message: "Internal error" } } };
+}
+
+export { ForbiddenError, SodViolationError };

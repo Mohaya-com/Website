@@ -1,0 +1,70 @@
+# Murshid (مُرشِد)
+
+An Arabic-first compliance advisor and IT service management platform for Saudi banks. It
+assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM
+processes that produce compliance evidence as a side effect.
+
+**Status:** Phase 1 (foundation) is built: sign-in with TOTP and per-tenant SSO, tenants and
+roles with row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF
+structure, and the bilingual shell. See [docs/PLAN.md](docs/PLAN.md) for the phases and
+[docs/DEMO.md](docs/DEMO.md) for the Phase 1 demo.
+
+All demo data is fictional ("Demo Bank", "Sample Finance Company").
+
+## Quick start
+
+Requirements: Node 22, pnpm 10, PostgreSQL 16 with pgvector, Redis 7. Docker Compose provides
+the last two.
+
+```bash
+cp .env.example .env            # set BETTER_AUTH_SECRET (openssl rand -base64 32)
+docker compose up -d            # Postgres + pgvector (5433), Redis (6380), MinIO, Mailpit
+pnpm install
+pnpm db:bootstrap               # database roles, databases, schemas, pgvector
+pnpm db:reset                   # migrate, then seed the demo tenants and framework packs
+pnpm dev                        # web on http://localhost:3100 and the worker
+```
+
+Sign in as `fahad.alqahtani@demobank.example` (Tenant Admin) with the `SEED_PASSWORD` from
+`.env`. [docs/DEMO.md](docs/DEMO.md) lists the other accounts.
+
+Without Docker, point the `DATABASE_*` URLs and `REDIS_URL` in `.env` at your own PostgreSQL 16
+(with the `vector` extension available) and Redis.
+
+## Commands
+
+| Command                                                       | What it does                                                                |
+| ------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| `pnpm dev`                                                    | Web (port 3100) and worker, with reload                                     |
+| `pnpm build` / `pnpm start:web` / `pnpm start:worker`         | Production build and processes                                              |
+| `pnpm db:bootstrap`                                           | Create roles, databases and schemas (superuser `DATABASE_ADMIN_URL`)        |
+| `pnpm db:migrate`                                             | Apply migrations as the owner role                                          |
+| `pnpm db:migrate:dev <name>`                                  | Create a migration from `schema.prisma` changes                             |
+| `pnpm db:seed` / `pnpm db:reset`                              | Seed demo data / drop, migrate and seed (development only)                  |
+| `pnpm framework:import <file…> [--dry-run] [--tenant <slug>]` | Load or preview a framework pack                                            |
+| `pnpm demo:totp`                                              | Current TOTP code for the seeded admins (development only)                  |
+| `pnpm test`                                                   | Unit and integration tests (integration tests use a separate test database) |
+| `pnpm typecheck` / `pnpm lint`                                | TypeScript; ESLint, module boundaries and RTL class check                   |
+| `pnpm e2e`                                                    | Playwright tests in Arabic and English with axe (needs a built, seeded app) |
+| `pnpm check`                                                  | typecheck + lint + test                                                     |
+
+## Layout
+
+```
+apps/web          Next.js 16 app: pages, server actions, /api/v1, /api/auth, /api/health
+apps/worker       Outbox relay, BullMQ queues, nightly audit-chain check, heartbeat
+packages/shared   Types, permission matrix, segregation-of-duties rules, tenant settings
+packages/db       Prisma schema and migrations (RLS, triggers, functions), withTenant()
+packages/core     Domain modules: auth, identity, audit, frameworks, platform, jobs, seed
+packages/ui       Design tokens and RTL-checked components
+frameworks/       Framework packs (YAML)
+e2e/              Playwright tests
+docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/
+```
+
+## Documentation
+
+- [Architecture](docs/ARCHITECTURE.md) and [decision records](docs/adr/)
+- [Delivery plan](docs/PLAN.md)
+- [Phase 1 demo](docs/DEMO.md)
+- [CLAUDE.md](CLAUDE.md): conventions for contributors and coding agents

@@ -1,0 +1,12 @@
+# Anti-Fraud: empty stub (metadata only, no controls).
+# Supply the official content, set stub: false, add domains and controls, and import it
+# as a new version (for example "1.0").
+schema: murshid.framework/v1
+code: ANTI-FRAUD
+version: "0-stub"
+status: draft
+stub: true
+issuer: { ar: "يُحدَّد لاحقاً", en: "To be confirmed" }
+name: { ar: "مكافحة الاحتيال", en: "Anti-Fraud" }
+sourceNote: Stub only. Content pending from the official source.
+domains: []
