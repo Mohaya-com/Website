@@ -24,6 +24,17 @@ describe("message catalogues", () => {
   const ar = flatten(load("ar"));
   const en = flatten(load("en"));
 
+  it("use no dots in keys (next-intl reads a dot as nesting, so such a message is never found)", () => {
+    const dotted = (value: unknown, prefix = ""): string[] =>
+      typeof value === "string"
+        ? []
+        : Object.entries(value as Record<string, unknown>).flatMap(([k, v]) => [
+            ...(k.includes(".") ? [`${prefix}${k}`] : []),
+            ...dotted(v, `${prefix}${k}/`),
+          ]);
+    expect([...dotted(load("ar")), ...dotted(load("en"))]).toEqual([]);
+  });
+
   it("have the same keys in Arabic and English", () => {
     expect(Object.keys(ar).filter((k) => !(k in en))).toEqual([]);
     expect(Object.keys(en).filter((k) => !(k in ar))).toEqual([]);

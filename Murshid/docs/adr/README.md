@@ -17,3 +17,8 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0009](0009-knowledge-retrieval.md) | Hybrid retrieval in PostgreSQL, with search indexes kept in SQL | Accepted (Phase 2) |
 | [0010](0010-advisor-privacy.md) | Advisor conversations are private to their author, enforced by the database | Accepted (Phase 2) |
 | [0011](0011-approval-flows.md) | Approval requests snapshot their flow; a newer submission withdraws the older one | Accepted (Phase 2) |
+| [0012](0012-assignment-engine.md) | A deterministic assignment engine whose every decision is recorded with its scores | Accepted (Phase 3) |
+| [0013](0013-evidence-storage-and-maturity.md) | Evidence is content-addressed, immutable once decided, and moves maturity only through criteria | Accepted (Phase 3) |
+| [0014](0014-reminders-and-escalations.md) | Reminders and escalations are planned rows, swept with SKIP LOCKED | Accepted (Phase 3) |
+| [0015](0015-notifications.md) | Notifications: in-app rows first, then planned deliveries per channel | Accepted (Phase 3) |
+| [0016](0016-task-views.md) | Task views: a custom SVG Gantt, FullCalendar's MIT build, dnd-kit for the board | Accepted (Phase 3) |

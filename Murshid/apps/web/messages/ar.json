@@ -68,7 +68,14 @@
     "roadmaps": "خرائط الطريق",
     "approvals": "الاعتمادات",
     "knowledge": "قاعدة المعرفة",
-    "ai": "إعدادات الذكاء الاصطناعي"
+    "ai": "إعدادات الذكاء الاصطناعي",
+    "myWork": "عملي",
+    "evidence": "الأدلة",
+    "team": "صحة الفريق",
+    "allNotifications": "كل الإشعارات",
+    "notificationSettings": "إعدادات الإشعارات",
+    "markAllRead": "تعليم الكل كمقروء",
+    "unreadCount": "{count, plural, =0 {لا إشعارات غير مقروءة} one {إشعار واحد غير مقروء} two {إشعاران غير مقروءين} few {# إشعارات غير مقروءة} many {# إشعارًا غير مقروء} other {# إشعار غير مقروء}}"
   },
   "auth": {
     "signInTitle": "تسجيل الدخول إلى مُرشِد",
@@ -113,7 +120,7 @@
   "dashboard": {
     "title": "لوحة المعلومات",
     "welcome": "مرحباً، {name}",
-    "subtitle": "المرحلة الثانية: التقييم والتخطيط. تأتي المهام والأدلة وإدارة خدمات التقنية في المراحل اللاحقة.",
+    "subtitle": "المرحلة الثالثة: التنفيذ والأدلة. تأتي إدارة خدمات التقنية والتقارير في المراحل اللاحقة.",
     "yourRoles": "أدوارك",
     "scopedTo": "ضمن نطاق {scope}",
     "frameworksCard": "الأطر التنظيمية",
@@ -552,7 +559,7 @@
     "live": "المستوى الحالي",
     "assessedLevel": "المُقيَّم",
     "evidenceLevel": "المدعوم بالأدلة",
-    "evidenceSoon": "من الأدلة، في المرحلة الثالثة",
+    "evidenceHint": "من الأدلة المعتمدة المرتبطة بمعايير النضج",
     "latest": "آخر تقييم مؤكَّد",
     "openAssessment": "فتح التقييم",
     "neverAssessed": "لم يُقيَّم هذا الضابط.",
@@ -684,7 +691,7 @@
       "approve": "اعتمد",
       "reject": "رفض"
     },
-    "overridden": "تجاوز: {reason}",
+    "overridden": "تجاوز: <bdi>{reason}</bdi>",
     "comment": "تعليق",
     "commentHint": "مطلوب عند الرفض، ويُسجَّل مع قرارك.",
     "repeatWarning": "قررت في خطوة سابقة من هذا الطلب. يتطلب فصل المهام معتمداً آخر، أو تجاوزاً مسبَّباً إن كانت لديك هذه الصلاحية.",
@@ -753,5 +760,515 @@
       "confirmed": "وسوم مؤكَّدة"
     },
     "tagsFor": "وسوم الضوابط للمقطع {n}"
+  },
+  "tasks": {
+    "title": "المهام",
+    "subtitle": "أعمال الامتثال المولّدة من خرائط الطريق المعتمدة، بمالكيها ومواعيدها والأدلة التي تثبت إنجازها.",
+    "viewsLabel": "طرق العرض",
+    "views": {
+      "board": "لوحة",
+      "list": "قائمة",
+      "gantt": "مخطط زمني",
+      "calendar": "تقويم"
+    },
+    "scopeLabel": "عرض",
+    "scope": {
+      "all": "كل المهام",
+      "mine": "مهامي",
+      "reviewing": "للمراجعة"
+    },
+    "search": "البحث في المهام",
+    "overdueOnly": "المتأخرة فقط",
+    "filter": "تصفية",
+    "newTask": "مهمة جديدة",
+    "empty": "لا توجد مهام مطابقة.",
+    "emptyHint": "ولّد المهام من خريطة طريق معتمدة، أو أنشئ مهمة.",
+    "status": {
+      "backlog": "قائمة الانتظار",
+      "todo": "للتنفيذ",
+      "in_progress": "قيد التنفيذ",
+      "blocked": "متوقفة",
+      "in_review": "قيد المراجعة",
+      "done": "منجزة",
+      "cancelled": "ملغاة"
+    },
+    "priority": {
+      "low": "منخفضة",
+      "medium": "متوسطة",
+      "high": "عالية",
+      "critical": "حرجة"
+    },
+    "columns": {
+      "ref": "الرقم",
+      "task": "المهمة",
+      "control": "الضابط",
+      "owner": "المالك",
+      "reviewer": "المراجع",
+      "status": "الحالة",
+      "priority": "الأولوية",
+      "start": "البداية",
+      "due": "الاستحقاق",
+      "evidence": "الأدلة"
+    },
+    "unassigned": "غير مسندة",
+    "overdue": "متأخرة",
+    "escalated": "مصعّدة",
+    "evidenceCount": "{approved} من {required} معتمدة",
+    "waitingOn": "{count, plural, one {تنتظر مهمة واحدة} two {تنتظر مهمتين} few {تنتظر # مهام} many {تنتظر # مهمة} other {تنتظر # مهمة}}",
+    "tableLabel": "المهام",
+    "board": {
+      "label": "لوحة المهام",
+      "hint": "اسحب البطاقة إلى عمود آخر لنقلها. باستخدام لوحة المفاتيح: انتقل إلى مقبض البطاقة واضغط المسافة، ثم استخدم الأسهم، ثم اضغط المسافة مرة أخرى. ويمكنك أيضًا نقل المهمة من صفحتها.",
+      "handle": "نقل {task}",
+      "count": "{count, plural, =0 {لا مهام} one {مهمة واحدة} two {مهمتان} few {# مهام} many {# مهمة} other {# مهمة}}",
+      "moved": "نُقلت {task} إلى «{status}».",
+      "notMoved": "لم تُنقل {task}: {message}",
+      "reasonTitle": "نقل {task} إلى «{status}»",
+      "reasonHint": "اكتب سببًا من عشرة أحرف على الأقل. يُسجَّل في سجل التدقيق.",
+      "move": "نقل",
+      "dragStart": "التُقطت {task}.",
+      "dragOver": "{task} فوق «{status}».",
+      "dragCancel": "أُلغي النقل."
+    },
+    "gantt": {
+      "label": "مخطط زمني لـ {count} مهمة من {from} إلى {to}",
+      "today": "اليوم",
+      "noDates": "{count, plural, =0 {} one {مهمة واحدة بلا تواريخ لا تظهر.} two {مهمتان بلا تواريخ لا تظهران.} few {# مهام بلا تواريخ لا تظهر.} many {# مهمة بلا تواريخ لا تظهر.} other {# مهمة بلا تواريخ لا تظهر.}}",
+      "bar": "{task}: من {start} إلى {due}، {status}",
+      "dependency": "{from} قبل {to}"
+    },
+    "calendar": {
+      "label": "مواعيد الاستحقاق",
+      "today": "اليوم",
+      "month": "شهر",
+      "list": "قائمة",
+      "previous": "الشهر السابق",
+      "next": "الشهر التالي"
+    },
+    "detail": {
+      "back": "كل المهام",
+      "details": "التفاصيل",
+      "group": "الفريق",
+      "startDate": "البداية",
+      "dueDate": "الاستحقاق",
+      "estimate": "التقدير",
+      "hours": "{count} ساعة",
+      "targetLevel": "المستوى المستهدف",
+      "createdBy": "أنشأها {name} في {date}",
+      "completedAt": "أُنجزت في {date}",
+      "control": "الضابط",
+      "roadmap": "خريطة الطريق",
+      "openRoadmap": "فتح خريطة الطريق",
+      "description": "الوصف",
+      "blockedReason": "متوقفة: <bdi>{reason}</bdi>",
+      "claim": "تولّي هذه المهمة",
+      "claimHint": "المهمة لفريقك وليس لها مالك بعد."
+    },
+    "moves": {
+      "title": "نقل المهمة",
+      "none": "لا توجد عمليات نقل متاحة لك.",
+      "moveTo": "نقل إلى: {status}",
+      "reason": "السبب",
+      "reasonHint": "عشرة أحرف على الأقل. يُسجَّل في سجل التدقيق.",
+      "blocker": {
+        "owner": "أسند المهمة إلى مالك أولًا.",
+        "dependencies": "ما زالت مهام سابقة مفتوحة.",
+        "evidence": "لم تُعتمد الأدلة المطلوبة بعد.",
+        "segregation": "لا يمكن لمالك المهمة إغلاقها."
+      }
+    },
+    "evidence": {
+      "title": "الأدلة المطلوبة",
+      "satisfied": "معتمد",
+      "missing": "لم يُعتمد بعد",
+      "none": "لا تحتاج هذه المهمة إلى أدلة.",
+      "other": "أدلة داعمة",
+      "noneUploaded": "لم يُرفع شيء بعد."
+    },
+    "dependencies": {
+      "title": "الارتباطات",
+      "prerequisites": "تنتظر",
+      "dependents": "تعطّل",
+      "none": "لا ارتباطات."
+    },
+    "comments": {
+      "title": "التعليقات",
+      "label": "تعليق",
+      "add": "إضافة تعليق",
+      "mention": "الإشارة إلى أشخاص",
+      "mentionHint": "يُبلَّغ من تشير إليهم ويستطيعون فتح المهمة.",
+      "empty": "لا تعليقات بعد.",
+      "mentioned": "أُشير إلى: {names}"
+    },
+    "raci": {
+      "title": "مصفوفة المسؤوليات",
+      "R": "المنفّذ",
+      "A": "المساءَل",
+      "C": "المستشار",
+      "I": "المُبلَّغ",
+      "none": "لم تُحدَّد بعد."
+    },
+    "escalations": {
+      "title": "سجل التصعيد",
+      "none": "لا تصعيدات.",
+      "step": "المرحلة {step}: {days, plural, one {متأخرة يومًا واحدًا} two {متأخرة يومين} few {متأخرة # أيام} many {متأخرة # يومًا} other {متأخرة # يوم}}",
+      "sentTo": "أُرسل إلى {names} في {date}",
+      "acknowledged": "اطّلع عليه {name} في {date}",
+      "acknowledge": "تأكيد الاطلاع"
+    },
+    "reminders": {
+      "title": "التذكيرات",
+      "none": "لا تذكيرات مخططة.",
+      "before": "{days, plural, =0 {في يوم الاستحقاق} one {قبل الاستحقاق بيوم} two {قبل الاستحقاق بيومين} few {قبل الاستحقاق بـ # أيام} many {قبل الاستحقاق بـ # يومًا} other {قبل الاستحقاق بـ # يوم}}",
+      "sent": "أُرسل في {date}",
+      "scheduled": "مخطط له في {date}"
+    },
+    "decisions": {
+      "title": "سجل الإسناد",
+      "none": "لا قرارات إسناد بعد.",
+      "executor": "المنفّذ",
+      "reviewer": "المراجع",
+      "accepted": "{name} (قُبلت التوصية)",
+      "overridden": "{name} بدلًا من {recommended}: <bdi>{reason}</bdi>",
+      "overriddenNoRec": "{name}: <bdi>{reason}</bdi>",
+      "by": "بواسطة {name} في {date}"
+    },
+    "assignment": {
+      "title": "الإسناد",
+      "subtitle": "مرتّبون حسب المهارات والشهادات والملاءمة للمجال وعبء العمل والالتزام بالمواعيد والاستمرارية.",
+      "score": "الدرجة {score}",
+      "assign": "إسناد",
+      "current": "المالك الحالي",
+      "load": "العبء {before} ← {after}",
+      "onTime": "في الموعد {rate}",
+      "components": {
+        "skill": "المهارات",
+        "certification": "الشهادات",
+        "fit": "الملاءمة للمجال",
+        "workload": "عبء العمل",
+        "onTime": "الالتزام بالمواعيد",
+        "continuity": "الاستمرارية"
+      },
+      "points": "{points} من {max} نقطة",
+      "override": "اختيار شخص آخر",
+      "overrideHint": "اختيار غير التوصية الأولى تجاوزٌ يتطلب سببًا يُحفظ مع القرار.",
+      "overrideNotAllowed": "يمكنك قبول توصية؛ التجاوز يتطلب صلاحية التجاوز.",
+      "person": "الشخص",
+      "reason": "السبب",
+      "confirm": "إسناد",
+      "excluded": "غير مؤهلين",
+      "exclusion": {
+        "no_permission": "لا يملك صلاحية التنفيذ",
+        "is_reviewer": "مراجع هذه المهمة",
+        "on_leave": "في إجازة",
+        "over_capacity": "فوق طاقته"
+      },
+      "reviewers": "مراجعون مقترحون",
+      "domainOwner": "مالك المجال",
+      "reviewLoad": "{count, plural, =0 {لا شيء قيد المراجعة} one {مهمة واحدة قيد المراجعة} two {مهمتان قيد المراجعة} few {# مهام قيد المراجعة} many {# مهمة قيد المراجعة} other {# مهمة قيد المراجعة}}",
+      "makeReviewer": "تعيين مراجعًا",
+      "currentReviewer": "المراجع الحالي",
+      "noCandidates": "لا يوجد مؤهلون.",
+      "needs": "المتطلبات",
+      "noNeeds": "لم تُسجَّل مهارات محددة لهذا الضابط.",
+      "estimate": "{hours} ساعة",
+      "assigned": "تم الإسناد."
+    },
+    "help": {
+      "title": "مساعدة في هذه المهمة",
+      "subtitle": "خطوات عملية وما سيبحث عنه المراجع. للإرشاد فقط؛ طابقه مع سياساتكم.",
+      "question": "سؤالك (اختياري)",
+      "ask": "اطلب المساعدة",
+      "asking": "جارٍ التفكير…",
+      "steps": "الخطوات",
+      "tips": "ما يجب أن يُظهره الدليل",
+      "example": "مثال",
+      "sources": "المصادر"
+    },
+    "new": {
+      "title": "مهمة جديدة",
+      "subtitle": "للأعمال خارج خرائط الطريق. مهام خريطة الطريق المعتمدة تُولَّد من صفحة الخريطة.",
+      "titleAr": "العنوان (بالعربية)",
+      "titleEn": "العنوان (بالإنجليزية)",
+      "descriptionAr": "الوصف (بالعربية)",
+      "descriptionEn": "الوصف (بالإنجليزية)",
+      "control": "الضابط",
+      "noControl": "غير مرتبطة بضابط",
+      "targetLevel": "المستوى المستهدف",
+      "requiredEvidence": "الأدلة المطلوبة",
+      "requiredEvidenceHint": "بند في كل سطر. يُستوفى البند عند اعتماد دليله.",
+      "create": "إنشاء المهمة"
+    }
+  },
+  "evidence": {
+    "title": "الأدلة",
+    "subtitle": "أدلة المهام والضوابط: الإرشاد والمراجعة والإصدارات وانتهاء الصلاحية.",
+    "queueLabel": "عرض",
+    "queue": {
+      "review": "بانتظار مراجعتي",
+      "mine": "أدلتي",
+      "expiring": "تنتهي قريبًا",
+      "all": "الكل"
+    },
+    "empty": "لا أدلة هنا.",
+    "tableLabel": "الأدلة",
+    "columns": {
+      "ref": "الرقم",
+      "title": "العنوان",
+      "status": "الحالة",
+      "controls": "الضوابط",
+      "tasks": "المهام",
+      "submittedBy": "قدّمه",
+      "validUntil": "صالح حتى",
+      "coach": "المرشد"
+    },
+    "status": {
+      "draft": "مسودة",
+      "submitted": "مقدّم",
+      "approved": "معتمد",
+      "rejected": "مرفوض",
+      "expired": "منتهي الصلاحية"
+    },
+    "kind": {
+      "file": "ملف",
+      "link": "رابط",
+      "system_record": "سجل نظام",
+      "itsm_package": "حزمة إدارة الخدمات"
+    },
+    "version": "الإصدار {version}",
+    "superseded": "يوجد إصدار أحدث.",
+    "openLatest": "فتح أحدث إصدار",
+    "detail": {
+      "back": "كل الأدلة",
+      "file": "الملف",
+      "size": "الحجم",
+      "sha256": "بصمة SHA-256",
+      "download": "تنزيل",
+      "link": "الرابط",
+      "reference": "المرجع",
+      "period": "الفترة",
+      "periodValue": "من {start} إلى {end}",
+      "validUntil": "صالح حتى",
+      "noExpiry": "لا ينتهي",
+      "createdBy": "رفعه {name} في {date}",
+      "submittedBy": "قدّمه {name} في {date}",
+      "description": "الوصف",
+      "linkedTasks": "المهام",
+      "requirement": "البند المطلوب: {item}",
+      "supporting": "دليل داعم",
+      "criteria": "معايير النضج التي يدعمها",
+      "level": "المستوى {level}",
+      "controls": "الضوابط",
+      "versions": "الإصدارات",
+      "reviews": "المراجعات",
+      "noReviews": "لا مراجعات بعد.",
+      "verdict": {
+        "approve": "اعتمده",
+        "reject": "رفضه"
+      },
+      "reviewedBy": "{verdict} {name} في {date}",
+      "sodOverride": "تجاوز فصل المهام: <bdi>{reason}</bdi>",
+      "submit": "تقديم للمراجعة",
+      "submitHint": "يُبلَّغ مراجع المهمة. لا يمكن تغيير الملف بعدها، بل رفع إصدار جديد فقط.",
+      "runCoach": "إعادة الفحص",
+      "newVersion": "رفع إصدار جديد",
+      "newVersionHint": "يحتفظ الإصدار الجديد بالرقم {ref}، ويبقى هذا الإصدار في السجل."
+    },
+    "coach": {
+      "title": "مرشد الأدلة",
+      "subtitle": "إرشاد قبل المراجعة. القرار للمراجع.",
+      "checks": "الفحوص",
+      "ai": "مراجعة الذكاء الاصطناعي",
+      "verdict": {
+        "likely_sufficient": "كافٍ على الأرجح",
+        "needs_work": "يحتاج إلى تحسين",
+        "insufficient": "غير كافٍ"
+      },
+      "findings": "الملاحظات",
+      "criteria": "المعايير",
+      "criterion": {
+        "covered": "مغطى",
+        "partial": "مغطى جزئيًا",
+        "missing": "غير مغطى"
+      },
+      "suggestions": "قبل التقديم",
+      "skipped": {
+        "unreadable": "تعذرت قراءة النص، فلا توجد مراجعة بالذكاء الاصطناعي. سيفتح المراجع الملف بنفسه.",
+        "unavailable": "الذكاء الاصطناعي غير متاح: {message}",
+        "failed": "تعذرت مراجعة الذكاء الاصطناعي: {message}"
+      },
+      "ranAt": "فُحص في {date}",
+      "notRun": "لم يعمل المرشد بعد.",
+      "severity": {
+        "ok": "سليم",
+        "info": "ملاحظة",
+        "warning": "تنبيه",
+        "problem": "مشكلة"
+      }
+    },
+    "review": {
+      "title": "المراجعة",
+      "approve": "اعتماد",
+      "reject": "رفض",
+      "reason": "السبب",
+      "reasonHint": "مطلوب عند الرفض (عشرة أحرف على الأقل). يراه مقدّم الدليل.",
+      "sodOverride": "سبب التجاوز",
+      "sodOverrideHint": "أنت مالك ضابط يدعمه هذا الدليل. الاعتماد يتطلب صلاحية تجاوز فصل المهام وسببًا مكتوبًا.",
+      "blocked": {
+        "submitter": "أنت من رفع هذا الدليل أو قدّمه، لذا يجب أن يراجعه شخص آخر.",
+        "task_owner": "أنت مالك المهمة، لذا يجب أن يراجع أدلتها شخص آخر."
+      },
+      "done": "سُجّل القرار."
+    },
+    "upload": {
+      "title": "رفع دليل",
+      "requiredItem": "البند المطلوب",
+      "supporting": "دليل داعم (ليس بندًا مطلوبًا)",
+      "titleLabel": "العنوان",
+      "kind": "النوع",
+      "file": "الملف",
+      "fileHint": "PDF أو Word أو Excel أو PowerPoint أو CSV أو نص أو JSON أو XML أو صورة، حتى 20 ميغابايت.",
+      "url": "الرابط",
+      "reference": "مرجع النظام",
+      "periodStart": "يغطي من",
+      "periodEnd": "يغطي إلى",
+      "validUntil": "صالح حتى",
+      "validUntilHint": "اتركه فارغًا إن لم تكن له مدة صلاحية.",
+      "description": "ملاحظات للمراجع",
+      "submit": "رفع وفحص",
+      "uploading": "جارٍ الرفع والفحص…"
+    },
+    "draft": {
+      "title": "التفاصيل",
+      "save": "حفظ التفاصيل",
+      "saved": "حُفظ."
+    }
+  },
+  "team": {
+    "title": "صحة الفريق",
+    "subtitle": "العمل المفتوح مقابل الطاقة خلال الأسابيع {weeks} القادمة، مع مؤشرات الضغط والإرهاق.",
+    "member": "الشخص",
+    "load": "العبء",
+    "loadValue": "{percent} من الطاقة",
+    "openTasks": "المهام المفتوحة",
+    "openHours": "الساعات المفتوحة",
+    "overdue": "المتأخرة",
+    "capacity": "الطاقة",
+    "hoursPerWeek": "{hours} ساعة أسبوعيًا",
+    "history": "الأسابيع الأخيرة",
+    "historyLabel": "العبء خلال آخر {count} أسابيع",
+    "flags": "المؤشرات",
+    "flag": {
+      "overloaded": "مثقل",
+      "burnout_risk": "خطر إرهاق",
+      "overdue": "أعمال متأخرة",
+      "idle": "لديه متسع"
+    },
+    "onLeave": "في إجازة",
+    "tableLabel": "أعضاء الفريق",
+    "suggestions": "مقترحات إعادة التوزيع",
+    "suggestionsHint": "أعمال أقل أولوية لم تبدأ بعد، تُنقل إلى الأنسب ممن لديهم متسع.",
+    "noSuggestions": "لا حاجة لإعادة التوزيع.",
+    "suggestion": "{task}: {from} ({before}) ← {to} ({after} بعدها)",
+    "reassign": "إعادة الإسناد",
+    "rebalanceReason": "إعادة توزيع العبء: {name} فوق طاقته",
+    "decisions": "آخر تجاوزات الإسناد",
+    "noDecisions": "لا تجاوزات.",
+    "decision": "{task}: {chosen} بدلًا من {recommended}",
+    "decisionBy": "{name}، {date}: <bdi>{reason}</bdi>",
+    "empty": "لا أحد لعرضه."
+  },
+  "notifications": {
+    "title": "الإشعارات",
+    "subtitle": "كل ما أبلغك به مُرشِد، الأحدث أولًا.",
+    "empty": "لا إشعارات.",
+    "markAllRead": "تعليم الكل كمقروء",
+    "unread": "غير مقروء",
+    "settings": "إعدادات الإشعارات",
+    "live": "تظهر الإشعارات الجديدة هنا فور وصولها."
+  },
+  "notificationSettings": {
+    "title": "إعدادات الإشعارات",
+    "subtitle": "اختر طريقة إبلاغك بكل حدث. الإشعارات داخل التطبيق مفعّلة دائمًا.",
+    "type": "الحدث",
+    "inApp": "داخل التطبيق",
+    "email": "البريد",
+    "teams": "Teams",
+    "teamsStub": "Teams في وضع المحاكاة: تُسجَّل الرسائل ولا تُرسل.",
+    "emailOff": "البريد غير مُعدّ على هذا الخادم؛ تُحفظ اختياراتك لاحقًا.",
+    "quietHours": "ساعات الهدوء",
+    "quietHint": "تنتظر رسائل البريد وTeams حتى انتهاء ساعات الهدوء. اترك الحقلين فارغين لإلغائها.",
+    "from": "من",
+    "to": "إلى",
+    "digest": "الملخص الأسبوعي بالبريد",
+    "digestHint": "في أول يوم عمل من الأسبوع: أعمالك المتأخرة والقادمة والمراجعات والأدلة القريبة من الانتهاء.",
+    "save": "حفظ الإعدادات",
+    "saved": "حُفظت.",
+    "preview": "أرسل لي ملخصي الآن",
+    "previewSent": "أُرسل. راجع بريدك.",
+    "previewSkipped": "لم يُرسل: البريد غير مُعدّ.",
+    "previewFailed": "تعذر الإرسال. حاول لاحقًا.",
+    "types": {
+      "task": {
+        "assigned": "إسناد مهمة إليّ",
+        "review_assigned": "تعييني مراجعًا لمهمة",
+        "mentioned": "إشارة أحدهم إليّ",
+        "commented": "تعليق على مهمتي",
+        "status_changed": "تغيّر حالة مهمتي",
+        "unblocked": "اكتمال المهام التي تنتظرها مهمتي",
+        "reminder": "تذكيرات مواعيد الاستحقاق",
+        "escalated": "التصعيدات"
+      },
+      "evidence": {
+        "submitted": "دليل بانتظار مراجعتي",
+        "approved": "اعتماد دليل قدّمته",
+        "rejected": "رفض دليل قدّمته",
+        "expiring": "قرب انتهاء صلاحية دليلي",
+        "expired": "انتهاء صلاحية دليلي"
+      },
+      "approval": {
+        "requested": "طلب اعتماد بانتظاري"
+      }
+    },
+    "tableLabel": "القنوات لكل حدث"
+  },
+  "myWork": {
+    "title": "عملي",
+    "subtitle": "مهامك ومراجعاتك وطلبات الاعتماد.",
+    "overdue": "متأخرة",
+    "thisWeek": "مستحقة خلال 7 أيام",
+    "later": "لاحقًا",
+    "noDate": "بلا موعد",
+    "reviews": "مهام للمراجعة",
+    "evidenceReviews": "أدلة للمراجعة",
+    "approvals": "{count, plural, =0 {لا طلبات اعتماد} one {طلب اعتماد واحد بانتظارك} two {طلبا اعتماد بانتظارك} few {# طلبات اعتماد بانتظارك} many {# طلبًا بانتظارك} other {# طلب بانتظارك}}",
+    "openApprovals": "فتح الاعتمادات",
+    "nothing": "لا شيء مسند إليك الآن.",
+    "start": "بدء",
+    "handIn": "تقديم للمراجعة",
+    "due": "الاستحقاق {date}"
+  },
+  "dashboardP3": {
+    "myWeek": "أسبوعي",
+    "myWeekBody": "{overdue} متأخرة، {dueSoon} مستحقة خلال 7 أيام، {toReview} للمراجعة.",
+    "openMyWork": "فتح عملي",
+    "exec": "الملخص التنفيذي",
+    "execBody": "هذا الأسبوع على مستوى المنشأة.",
+    "openTasks": "المهام المفتوحة",
+    "overdue": "المتأخرة",
+    "doneWeek": "أُنجزت هذا الأسبوع",
+    "onTime": "في الموعد (30 يومًا)",
+    "evidenceWaiting": "أدلة بانتظار المراجعة",
+    "escalations": "تصعيدات مفتوحة",
+    "overloaded": "فوق الطاقة",
+    "levelChange": "{framework}: المستوى {level} من {target} ({change} هذا الأسبوع)",
+    "levelNoChange": "{framework}: المستوى {level} من {target}",
+    "openTeam": "صحة الفريق"
+  },
+  "roadmapTasks": {
+    "generate": "توليد المهام",
+    "generateHint": "مهمة لكل بند وضابط، بمواعيدها وارتباطاتها وأدلتها المطلوبة ومصفوفة مسؤولياتها. إعادة التشغيل تضيف الناقص فقط.",
+    "generated": "أُنشئت {created} مهمة؛ و{skipped} موجودة مسبقًا.",
+    "viewTasks": "عرض مهام هذه الخريطة"
   }
 }

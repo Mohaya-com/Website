@@ -70,6 +70,35 @@ export async function relayOutbox(
   return { claimed: rows.length, published: done.length, failed };
 }
 
+/** Tenants whose scheduled jobs run (active ones), via a SECURITY DEFINER function. */
+export async function activeTenantIds(): Promise<string[]> {
+  const rows = await db("app").$queryRaw<Array<{ id: string }>>`SELECT id FROM app.system_active_tenant_ids() AS id`;
+  return rows.map((r) => r.id);
+}
+
+/**
+ * Runs a per-tenant job for every active tenant. One tenant's failure is logged and does not
+ * stop the others. Returns the summed counts.
+ */
+export async function forEachTenant(
+  name: string,
+  run: (tenantId: string) => Promise<number | Record<string, number>>,
+): Promise<{ tenants: number; failed: number; total: number }> {
+  let failed = 0;
+  let total = 0;
+  const tenants = await activeTenantIds();
+  for (const tenantId of tenants) {
+    try {
+      const result = await run(tenantId);
+      total += typeof result === "number" ? result : Object.values(result).reduce((a, b) => a + b, 0);
+    } catch (error) {
+      failed += 1;
+      logger().error({ job: name, tenantId, err: error instanceof Error ? error.message : String(error) }, "tenant job failed");
+    }
+  }
+  return { tenants: tenants.length, failed, total };
+}
+
 export interface ChainCheck {
   tenantId: string;
   checked: number;
@@ -81,11 +110,8 @@ export interface ChainCheck {
  * an error and raises an `audit.chain_broken` outbox event for the security team.
  */
 export async function verifyAllAuditChains(): Promise<ChainCheck[]> {
-  const tenants = await db("app").$queryRaw<
-    Array<{ id: string }>
-  >`SELECT id FROM app.system_active_tenant_ids() AS id`;
   const results: ChainCheck[] = [];
-  for (const { id } of tenants) {
+  for (const id of await activeTenantIds()) {
     const result = await withTenant({ tenantId: id, actorType: "system" }, async (tx) => {
       const [row] = await tx.$queryRaw<
         Array<{ checked: bigint; first_broken_id: bigint | null }>

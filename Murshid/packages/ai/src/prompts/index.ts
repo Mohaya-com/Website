@@ -8,3 +8,4 @@ export * from "./advisor";
 export * from "./assessment";
 export * from "./roadmap";
 export * from "./knowledge";
+export * from "./evidence";

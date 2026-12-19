@@ -7,11 +7,13 @@ import {
   assessmentQuestions,
   bestPractice,
   chunkTagging,
+  evidenceCoach,
   levelSuggestion,
   longestSharedRun,
   roadmapGeneration,
   ruleTags,
   sectionSummary,
+  taskHelp,
   type LevelSuggestionInput,
   type TagCandidate,
 } from "./index";
@@ -196,5 +198,69 @@ describe("firstSentence (mock quotes)", () => {
     expect(quote.length).toBeLessThanOrEqual(200);
     expect(text.startsWith(quote)).toBe(true);
     expect(quote.endsWith("كلمة")).toBe(true);
+  });
+});
+
+describe("evidence and task prompts", () => {
+  const evidence = {
+    title: "Incident procedure",
+    kind: "file",
+    fileName: "procedure.pdf",
+    periodStart: "2026-01-01",
+    periodEnd: "2026-12-31",
+    validUntil: "2027-12-31",
+    excerpt: "",
+  };
+
+  it("coaches readable evidence against its criteria", () => {
+    const out = evidenceCoach.schema.parse(
+      evidenceCoach.mock({
+        control,
+        requirement: { ar: "إجراء معتمد", en: "Approved procedure" },
+        criteria,
+        today: "2026-12-19",
+        evidence: {
+          ...evidence,
+          excerpt: "Incident procedure, version 2.1, owner: IT Operations. Approved by the CIO on 3 March 2026. Formal controls are defined and implemented for every incident.",
+        },
+      }),
+    );
+    expect(out.verdict).toBe("likely_sufficient");
+    expect(out.criteria.map((c) => [c.code, c.status])).toEqual([
+      ["L3-FORMAL-CONTROLS", "covered"],
+      // "defined" is shared, but nothing about indicators or measurement.
+      ["L3-KPIS", "partial"],
+    ]);
+    expect(out.findings.every((f) => f.severity === "info")).toBe(true);
+  });
+
+  it("flags unreadable and unapproved evidence", () => {
+    const blank = evidenceCoach.schema.parse(evidenceCoach.mock({ control, requirement: null, criteria, today: "2026-12-19", evidence }));
+    expect(blank.verdict).toBe("insufficient");
+    expect(blank.findings[0]!.severity).toBe("problem");
+    const draft = evidenceCoach.schema.parse(
+      evidenceCoach.mock({ control, requirement: null, criteria, today: "2026-12-19", evidence: { ...evidence, excerpt: "Draft notes from 2019 about incidents." } }),
+    );
+    expect(draft.verdict).toBe("needs_work");
+    expect(draft.suggestions.length).toBeGreaterThan(0);
+    expect(evidenceCoach.user({ control, requirement: null, criteria, today: "2026-12-19", evidence })).toContain("(no text could be extracted)");
+  });
+
+  it("task help cites only the documents it was given", () => {
+    const input = {
+      control,
+      task: { ar: "توثيق الإجراء", en: "Document the procedure" },
+      description: null,
+      requiredEvidence: [{ ar: "إجراء معتمد", en: "Approved procedure" }],
+      criteria,
+      targetLevel: 3,
+      question: null,
+      documents: docs,
+    };
+    const out = taskHelp.schema.parse(taskHelp.mock(input));
+    expect(out.sourceChunkIds).toEqual(["c1"]);
+    expect(out.steps.length).toBeGreaterThanOrEqual(2);
+    expect(out.example?.en).toContain("Incidents are logged");
+    expect(taskHelp.schema.parse(taskHelp.mock({ ...input, documents: [] })).example).toBeNull();
   });
 });

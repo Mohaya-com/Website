@@ -68,7 +68,14 @@
     "roadmaps": "Roadmaps",
     "approvals": "Approvals",
     "knowledge": "Knowledge base",
-    "ai": "AI settings"
+    "ai": "AI settings",
+    "myWork": "My work",
+    "evidence": "Evidence",
+    "team": "Team health",
+    "allNotifications": "All notifications",
+    "notificationSettings": "Notification settings",
+    "markAllRead": "Mark all as read",
+    "unreadCount": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}"
   },
   "auth": {
     "signInTitle": "Sign in to Murshid",
@@ -113,7 +120,7 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome, {name}",
-    "subtitle": "Phase 2: assess and plan. Tasks, evidence and ITSM arrive in later phases.",
+    "subtitle": "Phase 3: execute and prove. ITSM and reports arrive in later phases.",
     "yourRoles": "Your roles",
     "scopedTo": "scoped to {scope}",
     "frameworksCard": "Frameworks",
@@ -552,7 +559,7 @@
     "live": "Live level",
     "assessedLevel": "Assessed",
     "evidenceLevel": "Evidence-backed",
-    "evidenceSoon": "From evidence, in Phase 3",
+    "evidenceHint": "From approved evidence linked to maturity criteria",
     "latest": "Latest confirmed assessment",
     "openAssessment": "Open assessment",
     "neverAssessed": "This control hasn't been assessed.",
@@ -684,7 +691,7 @@
       "approve": "Approved",
       "reject": "Rejected"
     },
-    "overridden": "Override: {reason}",
+    "overridden": "Override: <bdi>{reason}</bdi>",
     "comment": "Comment",
     "commentHint": "Required to reject. Recorded with your decision.",
     "repeatWarning": "You decided an earlier step of this request. Segregation of duties needs another approver, or an override with a reason if you hold that right.",
@@ -753,5 +760,515 @@
       "confirmed": "Tags confirmed"
     },
     "tagsFor": "Control tags for passage {n}"
+  },
+  "tasks": {
+    "title": "Tasks",
+    "subtitle": "Compliance work from approved roadmaps, with owners, due dates and the evidence that proves it.",
+    "viewsLabel": "Views",
+    "views": {
+      "board": "Board",
+      "list": "List",
+      "gantt": "Timeline",
+      "calendar": "Calendar"
+    },
+    "scopeLabel": "Show",
+    "scope": {
+      "all": "All tasks",
+      "mine": "My tasks",
+      "reviewing": "To review"
+    },
+    "search": "Search tasks",
+    "overdueOnly": "Overdue only",
+    "filter": "Filter",
+    "newTask": "New task",
+    "empty": "No tasks match.",
+    "emptyHint": "Generate tasks from an approved roadmap, or create one.",
+    "status": {
+      "backlog": "Backlog",
+      "todo": "To do",
+      "in_progress": "In progress",
+      "blocked": "Blocked",
+      "in_review": "In review",
+      "done": "Done",
+      "cancelled": "Cancelled"
+    },
+    "priority": {
+      "low": "Low",
+      "medium": "Medium",
+      "high": "High",
+      "critical": "Critical"
+    },
+    "columns": {
+      "ref": "Ref",
+      "task": "Task",
+      "control": "Control",
+      "owner": "Owner",
+      "reviewer": "Reviewer",
+      "status": "Status",
+      "priority": "Priority",
+      "start": "Start",
+      "due": "Due",
+      "evidence": "Evidence"
+    },
+    "unassigned": "Unassigned",
+    "overdue": "Overdue",
+    "escalated": "Escalated",
+    "evidenceCount": "{approved} of {required} approved",
+    "waitingOn": "{count, plural, one {Waits for # task} other {Waits for # tasks}}",
+    "tableLabel": "Tasks",
+    "board": {
+      "label": "Task board",
+      "hint": "Drag a card to another column to move it. With a keyboard, focus a card's handle, press Space, use the arrow keys, then press Space again. You can also move a task from its page.",
+      "handle": "Move {task}",
+      "count": "{count, plural, =0 {No tasks} one {# task} other {# tasks}}",
+      "moved": "{task} moved to {status}.",
+      "notMoved": "{task} was not moved: {message}",
+      "reasonTitle": "Move {task} to {status}",
+      "reasonHint": "Give a reason of at least 10 characters. It is recorded in the audit log.",
+      "move": "Move",
+      "dragStart": "Picked up {task}.",
+      "dragOver": "{task} is over {status}.",
+      "dragCancel": "Move cancelled."
+    },
+    "gantt": {
+      "label": "Timeline of {count} tasks from {from} to {to}",
+      "today": "Today",
+      "noDates": "{count, plural, =0 {} one {# task without dates is not shown.} other {# tasks without dates are not shown.}}",
+      "bar": "{task}: {start} to {due}, {status}",
+      "dependency": "{from} before {to}"
+    },
+    "calendar": {
+      "label": "Due dates",
+      "today": "Today",
+      "month": "Month",
+      "list": "List",
+      "previous": "Previous month",
+      "next": "Next month"
+    },
+    "detail": {
+      "back": "All tasks",
+      "details": "Details",
+      "group": "Team",
+      "startDate": "Start",
+      "dueDate": "Due",
+      "estimate": "Estimate",
+      "hours": "{count} h",
+      "targetLevel": "Target level",
+      "createdBy": "Created by {name} on {date}",
+      "completedAt": "Completed on {date}",
+      "control": "Control",
+      "roadmap": "Roadmap",
+      "openRoadmap": "Open the roadmap",
+      "description": "Description",
+      "blockedReason": "Blocked: <bdi>{reason}</bdi>",
+      "claim": "Take this task",
+      "claimHint": "The task belongs to your team and has no owner yet."
+    },
+    "moves": {
+      "title": "Move the task",
+      "none": "There are no moves you can make.",
+      "moveTo": "Move to: {status}",
+      "reason": "Reason",
+      "reasonHint": "At least 10 characters. Recorded in the audit log.",
+      "blocker": {
+        "owner": "Assign an owner first.",
+        "dependencies": "Prerequisite tasks are still open.",
+        "evidence": "Required evidence is not approved yet.",
+        "segregation": "The task's owner cannot close it."
+      }
+    },
+    "evidence": {
+      "title": "Required evidence",
+      "satisfied": "Approved",
+      "missing": "Not approved yet",
+      "none": "This task needs no evidence.",
+      "other": "Supporting evidence",
+      "noneUploaded": "Nothing uploaded yet."
+    },
+    "dependencies": {
+      "title": "Dependencies",
+      "prerequisites": "Waits for",
+      "dependents": "Blocks",
+      "none": "No dependencies."
+    },
+    "comments": {
+      "title": "Comments",
+      "label": "Comment",
+      "add": "Add comment",
+      "mention": "Mention people",
+      "mentionHint": "People you mention are notified and can open the task.",
+      "empty": "No comments yet.",
+      "mentioned": "Mentioned: {names}"
+    },
+    "raci": {
+      "title": "RACI",
+      "R": "Responsible",
+      "A": "Accountable",
+      "C": "Consulted",
+      "I": "Informed",
+      "none": "Not set yet."
+    },
+    "escalations": {
+      "title": "Escalation trail",
+      "none": "No escalations.",
+      "step": "Step {step}: {days, plural, one {# day overdue} other {# days overdue}}",
+      "sentTo": "Sent to {names} on {date}",
+      "acknowledged": "Acknowledged by {name} on {date}",
+      "acknowledge": "Acknowledge"
+    },
+    "reminders": {
+      "title": "Reminders",
+      "none": "No reminders planned.",
+      "before": "{days, plural, =0 {On the due date} one {# day before the due date} other {# days before the due date}}",
+      "sent": "Sent {date}",
+      "scheduled": "Planned for {date}"
+    },
+    "decisions": {
+      "title": "Assignment history",
+      "none": "No assignment decisions yet.",
+      "executor": "Executor",
+      "reviewer": "Reviewer",
+      "accepted": "{name} (recommendation accepted)",
+      "overridden": "{name} instead of {recommended}: <bdi>{reason}</bdi>",
+      "overriddenNoRec": "{name}: <bdi>{reason}</bdi>",
+      "by": "by {name} on {date}"
+    },
+    "assignment": {
+      "title": "Assignment",
+      "subtitle": "Ranked by skills, certifications, domain fit, workload, on-time record and continuity.",
+      "score": "Score {score}",
+      "assign": "Assign",
+      "current": "Current owner",
+      "load": "Load {before} → {after}",
+      "onTime": "On time {rate}",
+      "components": {
+        "skill": "Skills",
+        "certification": "Certifications",
+        "fit": "Domain fit",
+        "workload": "Workload",
+        "onTime": "On-time record",
+        "continuity": "Continuity"
+      },
+      "points": "{points} of {max} points",
+      "override": "Choose someone else",
+      "overrideHint": "Anyone other than the top recommendation is an override. Give a reason; it is kept with the decision.",
+      "overrideNotAllowed": "You can accept a recommendation; overriding needs the override permission.",
+      "person": "Person",
+      "reason": "Reason",
+      "confirm": "Assign",
+      "excluded": "Not eligible",
+      "exclusion": {
+        "no_permission": "Cannot execute tasks",
+        "is_reviewer": "Reviews this task",
+        "on_leave": "On leave",
+        "over_capacity": "Over capacity"
+      },
+      "reviewers": "Suggested reviewers",
+      "domainOwner": "Domain owner",
+      "reviewLoad": "{count, plural, =0 {Nothing in review} one {# task in review} other {# tasks in review}}",
+      "makeReviewer": "Make reviewer",
+      "currentReviewer": "Current reviewer",
+      "noCandidates": "No one is eligible.",
+      "needs": "Needs",
+      "noNeeds": "No specific skills recorded for this control.",
+      "estimate": "{hours} h",
+      "assigned": "Assigned."
+    },
+    "help": {
+      "title": "Help with this task",
+      "subtitle": "Practical steps and what the reviewer will look for. Advice only; check it against your policies.",
+      "question": "Your question (optional)",
+      "ask": "Get help",
+      "asking": "Thinking…",
+      "steps": "Steps",
+      "tips": "What the evidence should show",
+      "example": "Example",
+      "sources": "Sources"
+    },
+    "new": {
+      "title": "New task",
+      "subtitle": "For work outside a roadmap. Tasks from an approved roadmap are generated from the roadmap page.",
+      "titleAr": "Title (Arabic)",
+      "titleEn": "Title (English)",
+      "descriptionAr": "Description (Arabic)",
+      "descriptionEn": "Description (English)",
+      "control": "Control",
+      "noControl": "Not linked to a control",
+      "targetLevel": "Target level",
+      "requiredEvidence": "Required evidence",
+      "requiredEvidenceHint": "One item per line. Each is checked off when its evidence is approved.",
+      "create": "Create task"
+    }
+  },
+  "evidence": {
+    "title": "Evidence",
+    "subtitle": "Evidence for tasks and controls: coaching, review, versions and expiry.",
+    "queueLabel": "Show",
+    "queue": {
+      "review": "Waiting for my review",
+      "mine": "Mine",
+      "expiring": "Expiring soon",
+      "all": "All"
+    },
+    "empty": "No evidence here.",
+    "tableLabel": "Evidence",
+    "columns": {
+      "ref": "Ref",
+      "title": "Title",
+      "status": "Status",
+      "controls": "Controls",
+      "tasks": "Tasks",
+      "submittedBy": "Submitted by",
+      "validUntil": "Valid until",
+      "coach": "Coach"
+    },
+    "status": {
+      "draft": "Draft",
+      "submitted": "Submitted",
+      "approved": "Approved",
+      "rejected": "Rejected",
+      "expired": "Expired"
+    },
+    "kind": {
+      "file": "File",
+      "link": "Link",
+      "system_record": "System record",
+      "itsm_package": "ITSM package"
+    },
+    "version": "Version {version}",
+    "superseded": "A newer version exists.",
+    "openLatest": "Open the latest version",
+    "detail": {
+      "back": "All evidence",
+      "file": "File",
+      "size": "Size",
+      "sha256": "SHA-256",
+      "download": "Download",
+      "link": "Link",
+      "reference": "Reference",
+      "period": "Period",
+      "periodValue": "{start} to {end}",
+      "validUntil": "Valid until",
+      "noExpiry": "Does not expire",
+      "createdBy": "Uploaded by {name} on {date}",
+      "submittedBy": "Submitted by {name} on {date}",
+      "description": "Description",
+      "linkedTasks": "Tasks",
+      "requirement": "Required item: {item}",
+      "supporting": "Supporting evidence",
+      "criteria": "Maturity criteria it supports",
+      "level": "Level {level}",
+      "controls": "Controls",
+      "versions": "Versions",
+      "reviews": "Reviews",
+      "noReviews": "No reviews yet.",
+      "verdict": {
+        "approve": "Approved",
+        "reject": "Rejected"
+      },
+      "reviewedBy": "{verdict} by {name} on {date}",
+      "sodOverride": "Segregation-of-duties override: <bdi>{reason}</bdi>",
+      "submit": "Submit for review",
+      "submitHint": "The task's reviewer is notified. You can't change the file afterwards, only upload a new version.",
+      "runCoach": "Check again",
+      "newVersion": "Upload a new version",
+      "newVersionHint": "The new version keeps the number {ref}; this one stays on record."
+    },
+    "coach": {
+      "title": "Evidence coach",
+      "subtitle": "Advice before review. The reviewer decides.",
+      "checks": "Checks",
+      "ai": "AI review",
+      "verdict": {
+        "likely_sufficient": "Likely sufficient",
+        "needs_work": "Needs work",
+        "insufficient": "Insufficient"
+      },
+      "findings": "Findings",
+      "criteria": "Criteria",
+      "criterion": {
+        "covered": "Covered",
+        "partial": "Partly covered",
+        "missing": "Missing"
+      },
+      "suggestions": "Before you submit",
+      "skipped": {
+        "unreadable": "The text could not be read, so there is no AI review. The reviewer will open the file.",
+        "unavailable": "AI is not available: {message}",
+        "failed": "The AI review failed: {message}"
+      },
+      "ranAt": "Checked on {date}",
+      "notRun": "The coach has not run yet.",
+      "severity": {
+        "ok": "OK",
+        "info": "Note",
+        "warning": "Warning",
+        "problem": "Problem"
+      }
+    },
+    "review": {
+      "title": "Review",
+      "approve": "Approve",
+      "reject": "Reject",
+      "reason": "Reason",
+      "reasonHint": "Required to reject (at least 10 characters). The submitter sees it.",
+      "sodOverride": "Override reason",
+      "sodOverrideHint": "You own a control this evidence supports. Approving needs the segregation-of-duties override permission and a written reason.",
+      "blocked": {
+        "submitter": "You uploaded or submitted this evidence, so someone else must review it.",
+        "task_owner": "You own the task, so someone else must review its evidence."
+      },
+      "done": "Decision recorded."
+    },
+    "upload": {
+      "title": "Upload evidence",
+      "requiredItem": "Required item",
+      "supporting": "Supporting evidence (not a required item)",
+      "titleLabel": "Title",
+      "kind": "Type",
+      "file": "File",
+      "fileHint": "PDF, Word, Excel, PowerPoint, CSV, text, JSON, XML or an image, up to 20 MB.",
+      "url": "Link",
+      "reference": "System reference",
+      "periodStart": "Covers from",
+      "periodEnd": "Covers to",
+      "validUntil": "Valid until",
+      "validUntilHint": "Leave empty if it does not expire.",
+      "description": "Notes for the reviewer",
+      "submit": "Upload and check",
+      "uploading": "Uploading and checking…"
+    },
+    "draft": {
+      "title": "Details",
+      "save": "Save details",
+      "saved": "Saved."
+    }
+  },
+  "team": {
+    "title": "Team health",
+    "subtitle": "Open work against capacity over the next {weeks} weeks, with overload and burnout flags.",
+    "member": "Person",
+    "load": "Load",
+    "loadValue": "{percent} of capacity",
+    "openTasks": "Open tasks",
+    "openHours": "Open hours",
+    "overdue": "Overdue",
+    "capacity": "Capacity",
+    "hoursPerWeek": "{hours} h a week",
+    "history": "Recent weeks",
+    "historyLabel": "Load over the last {count} weeks",
+    "flags": "Flags",
+    "flag": {
+      "overloaded": "Overloaded",
+      "burnout_risk": "Burnout risk",
+      "overdue": "Overdue work",
+      "idle": "Has capacity"
+    },
+    "onLeave": "On leave",
+    "tableLabel": "Team members",
+    "suggestions": "Rebalancing suggestions",
+    "suggestionsHint": "Lower-priority work that is not started yet, moved to the best-placed person with room.",
+    "noSuggestions": "No rebalancing needed.",
+    "suggestion": "{task}: {from} ({before}) → {to} ({after} after)",
+    "reassign": "Reassign",
+    "rebalanceReason": "Rebalancing workload: {name} is over capacity",
+    "decisions": "Recent assignment overrides",
+    "noDecisions": "No overrides.",
+    "decision": "{task}: {chosen} instead of {recommended}",
+    "decisionBy": "{name}, {date}: <bdi>{reason}</bdi>",
+    "empty": "No one to show."
+  },
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Everything Murshid told you about, newest first.",
+    "empty": "No notifications.",
+    "markAllRead": "Mark all as read",
+    "unread": "Unread",
+    "settings": "Notification settings",
+    "live": "New notifications appear here as they arrive."
+  },
+  "notificationSettings": {
+    "title": "Notification settings",
+    "subtitle": "Choose how you hear about each event. In-app notifications are always on.",
+    "type": "Event",
+    "inApp": "In app",
+    "email": "Email",
+    "teams": "Teams",
+    "teamsStub": "Teams is in stub mode: messages are recorded, not sent.",
+    "emailOff": "Email is not configured on this server; email choices are kept for later.",
+    "quietHours": "Quiet hours",
+    "quietHint": "Email and Teams messages wait until quiet hours end. Leave both empty for none.",
+    "from": "From",
+    "to": "To",
+    "digest": "Weekly digest by email",
+    "digestHint": "On the first working day of the week: your overdue and upcoming work, reviews and expiring evidence.",
+    "save": "Save settings",
+    "saved": "Saved.",
+    "preview": "Email me my digest now",
+    "previewSent": "Sent. Check your inbox.",
+    "previewSkipped": "Not sent: email is not configured.",
+    "previewFailed": "Sending failed. Try again later.",
+    "types": {
+      "task": {
+        "assigned": "A task is assigned to me",
+        "review_assigned": "I am made a task's reviewer",
+        "mentioned": "Someone mentions me",
+        "commented": "Someone comments on my task",
+        "status_changed": "My task changes status",
+        "unblocked": "My task's prerequisites are done",
+        "reminder": "Due-date reminders",
+        "escalated": "Escalations"
+      },
+      "evidence": {
+        "submitted": "Evidence waits for my review",
+        "approved": "My evidence is approved",
+        "rejected": "My evidence is rejected",
+        "expiring": "My evidence expires soon",
+        "expired": "My evidence has expired"
+      },
+      "approval": {
+        "requested": "An approval waits for me"
+      }
+    },
+    "tableLabel": "Channels per event"
+  },
+  "myWork": {
+    "title": "My work",
+    "subtitle": "Your tasks, reviews and approvals.",
+    "overdue": "Overdue",
+    "thisWeek": "Due within 7 days",
+    "later": "Later",
+    "noDate": "No due date",
+    "reviews": "Tasks to review",
+    "evidenceReviews": "Evidence to review",
+    "approvals": "{count, plural, =0 {No approvals waiting} one {# approval waiting} other {# approvals waiting}}",
+    "openApprovals": "Open approvals",
+    "nothing": "Nothing is assigned to you right now.",
+    "start": "Start",
+    "handIn": "Submit for review",
+    "due": "Due {date}"
+  },
+  "dashboardP3": {
+    "myWeek": "My week",
+    "myWeekBody": "{overdue} overdue, {dueSoon} due within 7 days, {toReview} to review.",
+    "openMyWork": "Open my work",
+    "exec": "Executive summary",
+    "execBody": "This week across the organization.",
+    "openTasks": "Open tasks",
+    "overdue": "Overdue",
+    "doneWeek": "Done this week",
+    "onTime": "On time (30 days)",
+    "evidenceWaiting": "Evidence awaiting review",
+    "escalations": "Open escalations",
+    "overloaded": "Over capacity",
+    "levelChange": "{framework}: level {level} of {target} ({change} this week)",
+    "levelNoChange": "{framework}: level {level} of {target}",
+    "openTeam": "Team health"
+  },
+  "roadmapTasks": {
+    "generate": "Generate tasks",
+    "generateHint": "One task per item and control, with due dates, dependencies, required evidence and RACI. Running it again adds only what is missing.",
+    "generated": "{created} tasks created; {skipped} already existed.",
+    "viewTasks": "View this roadmap's tasks"
   }
 }

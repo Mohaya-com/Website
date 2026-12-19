@@ -23,7 +23,22 @@ module.exports = {
       severity: "error",
       comment: "packages/shared holds types, schemas and pure logic usable on the client and the server.",
       from: { path: "^packages/shared/" },
-      to: { path: ["^packages/(db|core|ui)/", "^apps/"] },
+      to: { path: ["^packages/(db|core|ui|ai|integrations)/", "^apps/"] },
+    },
+    {
+      name: "integrations-are-adapters",
+      severity: "error",
+      comment:
+        "packages/integrations wraps outside systems (SMTP, Teams, object storage, calendars). It holds no business rules and never reads the database; core decides what to send.",
+      from: { path: "^packages/integrations/" },
+      to: { path: ["^packages/(db|core|ui|ai)/", "^apps/", "node_modules/(next|react|react-dom|bullmq|@prisma)/"] },
+    },
+    {
+      name: "only-core-calls-integrations",
+      severity: "error",
+      comment: "Apps send email, store files and post to Teams through core services, which check permissions and record deliveries.",
+      from: { path: "^apps/" },
+      to: { path: ["^packages/integrations/"] },
     },
     {
       name: "ai-is-provider-only",

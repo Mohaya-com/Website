@@ -203,6 +203,11 @@ export const GOALS = [
     },
     targetLevel: 3,
     months: 12,
+    /**
+     * Months from the first of this month to the roadmap's start. The approved programme started
+     * three months ago, so Phase 3's seed has finished, overdue and current work to show.
+     */
+    startOffsetMonths: -3,
     /** approved: consultant then CIO approve; awaiting_cio: the consultant approved, the CIO has not decided. */
     outcome: "approved" as const,
   },
@@ -214,6 +219,7 @@ export const GOALS = [
     },
     targetLevel: 4,
     months: 24,
+    startOffsetMonths: 1,
     outcome: "awaiting_cio" as const,
   },
 ];

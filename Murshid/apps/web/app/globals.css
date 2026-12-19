@@ -3,3 +3,10 @@
 
 /* Scan the shared component package for class names too. */
 @source "../../../packages/ui/src";
+
+/* FullCalendar (components/tasks/calendar.tsx): days of the neighbouring months are faded with
+   opacity, which fails WCAG contrast; use the muted text colour instead. */
+.murshid-calendar .fc-day-other .fc-daygrid-day-top {
+  opacity: 1;
+  color: var(--color-muted-foreground);
+}

@@ -1,0 +1,3 @@
+# Formal controls for ITGF 3.1.2: working notes
+
+Working notes collected from the team. To be completed.

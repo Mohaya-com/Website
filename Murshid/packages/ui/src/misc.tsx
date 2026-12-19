@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from "react";
 import { cn } from "./cn";
+import { initialsOf } from "./initials";
 
 export function Separator({ className, ...props }: ComponentProps<"hr">) {
   return <hr className={cn("border-border", className)} {...props} />;
@@ -90,12 +91,7 @@ export function Stat({ label, value, hint }: { label: ReactNode; value: ReactNod
 }
 
 export function Avatar({ name, className }: { name: string; className?: string }) {
-  const initials = name
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((p) => p[0])
-    .join("");
+  const initials = initialsOf(name);
   return (
     <span
       aria-hidden

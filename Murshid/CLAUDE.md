@@ -46,33 +46,50 @@ pnpm demo:totp               # current TOTP code for seeded admins
 ```
 
 Local services in this container (Docker Hub may be rate-limited): `pg_ctlcluster 16 main start`
-(port 5432) and `redis-server --port 6380 --daemonize yes`; `.env` points at them.
+(port 5432) and `redis-server --port 6380 --daemonize yes`; `.env` points at them. For email,
+run a Mailpit binary (`mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025`); the Phase 3 e2e
+test reads its API. With `SMTP_HOST` empty, deliveries are recorded as skipped.
+
+The worker runs, per active tenant, the reminders sweep (every minute), the escalations sweep (5
+minutes), the deliveries sweep (every minute), the workload snapshot (23:30), evidence expiry
+(07:50) and the weekly digest check (hourly). Times are Asia/Riyadh. Every sweep claims rows with
+`SKIP LOCKED` and is idempotent.
 
 ## Folder map
 
 ```
 apps/web/app/(auth)          sign-in, mfa, mfa/setup, select-tenant
 apps/web/app/(app)           dashboard, frameworks, advisor, assessments, maturity (heat map, controls),
-                             roadmaps (goals, roadmaps), approvals,
+                             roadmaps (goals, roadmaps), approvals; Phase 3: tasks (board, list, gantt, calendar;
+                             new, [id]), my-work, evidence ([id]), team, notifications, settings/notifications;
                              admin/{users,groups,roles,sso,frameworks,audit,ai,knowledge}, forbidden
 apps/web/app/platform        platform admin: tenants, break-glass
-apps/web/app/api             auth/[...all], v1/*, health/{live,ready}
-apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute), i18n.ts
-apps/web/messages            ar.json, en.json (keys must match; see lib/messages.test.ts)
-apps/web/components          shell/, auth/, admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/
-apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification
+apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download, v1/notifications/stream SSE),
+                             health/{live,ready}
+apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute; apiRawRoute
+                             for files and streams), i18n.ts, rich.tsx (`bdi` tag for t.rich)
+apps/web/messages            ar.json, en.json (keys must match and contain no dots; see lib/messages.test.ts)
+apps/web/components          shell/, auth/, admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/,
+                             tasks/ (board, gantt, calendar, assignment), evidence/, notifications/
+apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification, per-tenant sweeps
 packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts (can), sod.ts, approvals.ts (flow logic),
+                             tasks.ts (state machine, refs), notifications.ts (types, channels), time.ts (zoned dates),
                              text.ts (Arabic normalization), tenant.ts, ids.ts, locale.ts
+packages/integrations/src    storage/ (FileStore: fs and S3, write-once keys), mail.ts (nodemailer), teams.ts (stub), ics.ts
 packages/db/prisma           schema.prisma, migrations/ (SQL with RLS, triggers, functions, search indexes)
 packages/db/src              client.ts (db(role)), tenant.ts (withTenant), bootstrap.ts, migrate.ts, testing.ts
 packages/ai/src              providers/ (anthropic, openai-compatible, mock), embeddings/, prompts/ (versioned), redaction.ts
 packages/core/src/<module>   auth, identity, audit, frameworks, platform, context, sod, jobs, health, telemetry, config,
                              logger, errors; Phase 2: ai (gateway), knowledge, advisor, assessment (maturity engine,
-                             wizard, heat map), approvals, planning (goals, roadmaps, quick wins); testing (fixtures);
-                             seed (index.ts, phase2.ts + phase2-data.ts for Demo Bank's assessment and roadmaps)
+                             wizard, heat map), approvals, planning (goals, roadmaps, quick wins); Phase 3: tasks
+                             (service, plan from roadmap, dependency graph, access, in-task help), assignment (engine,
+                             team health), reminders (schedule, sweeps), evidence (service, checks), notifications
+                             (notify, deliveries, email, live), digest, channels; testing (fixtures); seed (index.ts,
+                             phase2.ts + phase2-data.ts, phase3.ts + phase3-data.ts for Demo Bank's work and evidence)
 packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, phase2.spec.ts
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, phase2.spec.ts, phase3.spec.ts
+docs/demo/                   sample evidence files for the Phase 3 demo
 ```
 
 ## Conventions
@@ -126,6 +143,13 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, p
   `sr-only` text next to the visible text, not in `aria-label` (axe `label-content-name-mismatch`).
 - User or AI text of unknown direction: `dir="auto"` on blocks, `<bdi>` inline. Tables that can
   scroll sideways take `scrollLabel` (axe `scrollable-region-focusable`).
+- A message that embeds user text (a reason, a name) wraps it in `<bdi>`: write
+  `<bdi>{reason}</bdi>` in the message and render it with `t.rich(key, { …, bdi })` from
+  `lib/rich.tsx`. Otherwise English text in an Arabic sentence scrambles.
+- Never put margins on a `<bdi>`: it takes its direction from its content, so `me-1` lands on the
+  wrong side. Put the spacing on a wrapping `<span>`. `pnpm lint` rejects it.
+- A container that scrolls sideways (`overflow-x-auto`) and holds `sr-only` text needs `relative`,
+  or the absolutely positioned text escapes and the whole page scrolls sideways.
 
 **Testing**
 
@@ -135,7 +159,11 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, p
 - e2e tests share seeded data and run in one worker. Select by role and accessible name;
   `form button[type=submit]` also matches the language switcher.
 - Phase 1's admin e2e test adds a role to a seeded user, so run `pnpm db:reset` before a full
-  `pnpm e2e`. The Phase 2 tests can be rerun on the same data.
+  `pnpm e2e`. The Phase 2 and Phase 3 tests can be rerun on the same data (Phase 3 creates its
+  own tasks and leaves the seeded demo task T-0031 alone). Phase 3 needs Mailpit running.
+- A form that unmounts after its action (a review decision, an assignment) can't show its own
+  success message: assert the outcome (the new status, the history entry) instead.
+- `SEED_DEBUG=1 pnpm db:reset` logs every seeded step the services refused.
 
 ## Gotchas
 
@@ -166,4 +194,27 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, p
 - Prisma's pg adapter logs a DeprecationWarning about parallel queries in a transaction
   (`Promise.all` inside `withContext`). It is harmless.
 - Postgres trigger `TG_ARGV` is NULL when a trigger has no arguments; `coalesce` it.
-- Zod 4: `.prefault({})` for defaulted objects; `z.uuid()`, `z.url()`, `z.iso.date()`.
+- Zod 4: `.prefault({})` for defaulted objects; `z.uuid()`, `z.url()`, `z.iso.date()`;
+  `z.partialRecord(z.enum(…), …)` for a record whose keys are optional.
+- Prisma: write SQL NULL into a nullable `Json` column with `Prisma.DbNull`, not `null`.
+- next-intl reads a dot in a message key as nesting: a key like `"task.assigned"` gives
+  MISSING_MESSAGE. Nest the keys instead (`lib/messages.test.ts` checks this).
+- Client components must not import values from `@murshid/core`, because it would bundle the
+  database client. Put shared constants in `@murshid/shared`. Where a client component keeps a
+  copy of an engine constant, `lib/client-constants.test.ts` checks that it still matches.
+- The `evidence_guard` trigger has three rules:
+  - A stored file (key, SHA-256, size, type, name) can't be swapped, even in a draft.
+  - A record's identity can't change.
+  - Approved, rejected and expired records are frozen. Only approved → expired may change
+    other columns.
+- The app role may update only the acknowledgement columns of `escalation`. It can't change
+  `assignment_decision` or `evidence_review` at all. The seed back-dates history with
+  `withTenant(…, { role: "owner" })`.
+- Trigger errors raise `check_violation` with a named constraint (`evidence_decided_immutable`,
+  `task_dependency_no_cycle` and others). Test them with
+  `isConstraintError(error, "<name>")` (exported by `core/tasks`), not the message text.
+- `setAssignee` and other helpers that take a `tx` must run inside the caller's
+  `withContext`. Don't open a second transaction for them.
+- FullCalendar is pinned to v6 (MIT). `components/tasks/calendar.tsx` patches its markup for axe.
+  Re-run the Phase 3 e2e test after any upgrade.
+- The demo seed marks its outbox events processed, so the worker doesn't email seeded history.

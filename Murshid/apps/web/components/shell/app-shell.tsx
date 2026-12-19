@@ -96,7 +96,7 @@ export async function AppShell({ page, children }: { page: PageContext; children
             />
             <div className="ms-auto flex items-center gap-2">
               <LocaleSwitcher />
-              <NotificationBell labels={{ title: t("notifications"), empty: t("noNotifications") }} />
+              <NotificationBell />
               <UserMenu
                 name={session.user.name}
                 email={session.user.email}

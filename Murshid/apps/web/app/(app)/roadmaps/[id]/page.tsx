@@ -1,4 +1,5 @@
 import { NotFoundError } from "@murshid/core";
+import { canInSomeScope } from "@murshid/shared";
 import { getRoadmap, type RoadmapView } from "@murshid/core/planning";
 import { Alert, Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, Stat, Table, TBody, TD, TH, THead, TR } from "@murshid/ui";
 import type { Metadata } from "next";
@@ -9,6 +10,7 @@ import { deleteQuickWinAction, deleteRoadmapItemAction, submitRoadmapAction, wit
 import { ActionButton } from "@/components/action-button";
 import { ApprovalSteps } from "@/components/approvals/steps";
 import { LevelBadge } from "@/components/level-badge";
+import { GenerateTasks } from "@/components/roadmaps/generate-tasks";
 import { ItemEditor } from "@/components/roadmaps/item-editor";
 import { APPROVAL_STATUS_VARIANT, ROADMAP_STATUS_VARIANT } from "@/components/roadmaps/labels";
 import { QuickWinEffort } from "@/components/roadmaps/quick-win-effort";
@@ -34,8 +36,9 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
 const DAY = 86_400_000;
 
 export default async function RoadmapPage({ params }: { params: Promise<{ id: string }> }) {
-  const { r } = await load((await params).id);
+  const { r, ctx } = await load((await params).id);
   const t = await getTranslations("roadmaps");
+  const canGenerate = (r.status === "approved" || r.status === "active") && canInSomeScope(ctx.subject, "task:create");
   const tc = await getTranslations("common");
   const format = await getFormatter();
   const text = await textPicker();
@@ -79,6 +82,12 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
           </>
         }
       />
+
+      {canGenerate ? (
+        <div className="mb-6">
+          <GenerateTasks roadmapId={r.id} />
+        </div>
+      ) : null}
 
       {r.approval ? (
         <Card className="mb-6">

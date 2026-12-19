@@ -10,6 +10,8 @@ export const AI_FEATURES = [
   "roadmap.generate",
   "knowledge.tag",
   "knowledge.summarize",
+  "evidence.coach",
+  "task.help",
 ] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 

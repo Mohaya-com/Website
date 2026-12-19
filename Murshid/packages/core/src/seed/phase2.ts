@@ -41,15 +41,11 @@ export interface Phase2Summary {
   roadmaps: Array<{ goal: string; status: string }>;
 }
 
-async function actAs(tenantId: string, userId: string | undefined, handle: string): Promise<RequestContext> {
+export async function actAs(tenantId: string, userId: string | undefined, handle: string): Promise<RequestContext> {
   if (!userId) throw new Error(`Seed person ${handle} is missing`);
   const ctx = await resolveContext({ userId, tenantId, requestId: newId() });
   if (!ctx) throw new Error(`${handle} has no active membership in the tenant`);
   return ctx;
-}
-
-function firstOfNextMonth(from: Date): Date {
-  return new Date(Date.UTC(from.getUTCFullYear(), from.getUTCMonth() + 1, 1));
 }
 
 const isoDate = (d: Date) => d.toISOString().slice(0, 10);
@@ -182,9 +178,10 @@ export async function seedDemoBankPhase2(input: {
   }
 
   const roadmaps: Phase2Summary["roadmaps"] = [];
-  const start = firstOfNextMonth(new Date());
+  const now = new Date();
   for (const g of GOALS) {
     log(`  roadmap: ${g.statement.en}…`);
+    const start = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + g.startOffsetMonths, 1));
     const deadline = new Date(Date.UTC(start.getUTCFullYear(), start.getUTCMonth() + g.months, 0));
     const goalId = await createGoal(pmo, {
       frameworkIds: [frameworkId],

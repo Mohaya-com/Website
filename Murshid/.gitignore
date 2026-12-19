@@ -14,3 +14,4 @@ playwright-report/
 *.log
 packages/db/src/generated/
 dump.rdb
+.data/

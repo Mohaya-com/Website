@@ -41,6 +41,15 @@ async function main() {
     );
     for (const r of p.roadmaps) console.log(`  roadmap ${r.goal}: ${r.status}`);
   }
+  if (summary.phase3) {
+    const p = summary.phase3;
+    const statuses = Object.entries(p.byStatus).map(([s, n]) => `${s} ${n}`).join(", ");
+    const evidence = Object.entries(p.evidence).map(([s, n]) => `${s} ${n}`).join(", ");
+    console.log(`\nDemo Bank work: ${p.tasks} tasks (${statuses}).`);
+    console.log(`  evidence: ${evidence}; ${p.escalations} escalations; ${p.overrides} assignment overrides.`);
+    if (p.demo)
+      console.log(`  demo task ${p.demo.task} (control ${p.demo.control}): executor ${p.demo.executor}, reviewer ${p.demo.reviewer}.`);
+  }
   console.log(`\nDemo sign-ins (password from SEED_PASSWORD): ${summary.logins.length}. Examples:`);
   const pick = [
     "platform.admin@",

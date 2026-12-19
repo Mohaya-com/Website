@@ -4,10 +4,23 @@ An Arabic-first compliance advisor and IT service management platform for Saudi 
 assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM
 processes that produce compliance evidence as a side effect.
 
-**Status:** Phase 1 (foundation) is built: sign-in with TOTP and per-tenant SSO, tenants and
-roles with row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF
-structure, and the bilingual shell. See [docs/PLAN.md](docs/PLAN.md) for the phases and
-[docs/DEMO.md](docs/DEMO.md) for the Phase 1 demo.
+**Status:** Phases 1–3 are built. ITSM and reports come in later phases.
+
+- **Phase 1, foundation:** sign-in with TOTP and per-tenant SSO, tenants and roles with
+  row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF structure,
+  and the bilingual shell.
+- **Phase 2, assess and plan:** a maturity assessment with AI suggestions that an assessor
+  confirms, the heat map, the compliance advisor with citations, and approved roadmaps with quick
+  wins.
+- **Phase 3, execute:**
+  - tasks from the roadmap, with board, list, Gantt and calendar views;
+  - smart assignment with recorded overrides;
+  - reminders and escalations;
+  - evidence with a coach, review and immutable storage that raises maturity;
+  - notifications by email and in the app, and weekly digests.
+
+See [docs/PLAN.md](docs/PLAN.md) for the phases and [docs/DEMO.md](docs/DEMO.md) for the demo
+script.
 
 All demo data is fictional ("Demo Bank", "Sample Finance Company").
 
@@ -52,10 +65,14 @@ Without Docker, point the `DATABASE_*` URLs and `REDIS_URL` in `.env` at your ow
 
 ```
 apps/web          Next.js 16 app: pages, server actions, /api/v1, /api/auth, /api/health
-apps/worker       Outbox relay, BullMQ queues, nightly audit-chain check, heartbeat
+apps/worker       Outbox relay, BullMQ queues, audit-chain check, per-tenant sweeps, heartbeat
 packages/shared   Types, permission matrix, segregation-of-duties rules, tenant settings
 packages/db       Prisma schema and migrations (RLS, triggers, functions), withTenant()
-packages/core     Domain modules: auth, identity, audit, frameworks, platform, jobs, seed
+packages/core     Domain modules: auth, identity, audit, frameworks, ai, knowledge, advisor,
+                  assessment, planning, approvals, tasks, assignment, reminders, evidence,
+                  notifications, digest, seed
+packages/ai       Model providers (Anthropic, OpenAI-compatible, mock), embeddings, prompts
+packages/integrations  File storage (filesystem, S3), SMTP, Teams stub, calendar files
 packages/ui       Design tokens and RTL-checked components
 frameworks/       Framework packs (YAML)
 e2e/              Playwright tests
@@ -66,5 +83,5 @@ docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/
 
 - [Architecture](docs/ARCHITECTURE.md) and [decision records](docs/adr/)
 - [Delivery plan](docs/PLAN.md)
-- [Phase 1 demo](docs/DEMO.md)
+- [Demo script](docs/DEMO.md)
 - [CLAUDE.md](CLAUDE.md): conventions for contributors and coding agents

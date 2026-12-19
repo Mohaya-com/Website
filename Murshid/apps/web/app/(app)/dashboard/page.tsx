@@ -1,9 +1,10 @@
 import { hasPermission } from "@murshid/core";
 import { approvalInboxCount } from "@murshid/core/approvals";
 import { maturityHeatmap } from "@murshid/core/assessment";
+import { executiveSummary, myDigest } from "@murshid/core/digest";
 import { listFrameworks } from "@murshid/core/frameworks";
 import { scopeLabels } from "@murshid/core/identity";
-import { pickText, SYSTEM_ROLES } from "@murshid/shared";
+import { canInSomeScope, pickText, SYSTEM_ROLES } from "@murshid/shared";
 import {
   Badge,
   Button,
@@ -15,7 +16,7 @@ import {
   PageHeader,
   Stat,
 } from "@murshid/ui";
-import { BookOpen, Grid3x3, ScrollText, ShieldCheck, Stamp } from "lucide-react";
+import { BookOpen, Briefcase, Grid3x3, Inbox, ScrollText, ShieldCheck, Stamp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
@@ -42,6 +43,13 @@ export default async function DashboardPage() {
   const primary = loaded[0];
   const maturity = primary && hasPermission(ctx, "assessment:read") ? await maturityHeatmap(ctx, primary.id) : null;
   const waiting = await approvalInboxCount(ctx);
+  const tp = await getTranslations("dashboardP3");
+  const [week, exec] = await Promise.all([
+    canInSomeScope(ctx.subject, "task:read") && ctx.membershipId ? myDigest(ctx) : Promise.resolve(null),
+    hasPermission(ctx, "report:read") ? executiveSummary(ctx) : Promise.resolve(null),
+  ]);
+  const percent = (n: number | null) => (n == null ? "—" : format.number(n, { style: "percent", maximumFractionDigits: 0 }));
+  const signed = (n: number) => format.number(n, { maximumFractionDigits: 1, signDisplay: "exceptZero" });
   const level = (value: number | null) => (value == null ? "—" : format.number(value, { maximumFractionDigits: 1 }));
 
   return (
@@ -85,6 +93,78 @@ export default async function DashboardPage() {
             </Button>
           </CardContent>
         </Card>
+        {week ? (
+          <Card>
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Inbox aria-hidden className="size-4 text-teal-700" />
+                {tp("myWeek")}
+              </CardTitle>
+              <CardDescription>
+                {tp("myWeekBody", { overdue: week.overdue.length, dueSoon: week.dueSoon.length, toReview: week.toReview.length })}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-3">
+              {week.overdue.length || week.dueSoon.length ? (
+                <ul className="flex flex-col gap-1 text-sm">
+                  {[...week.overdue, ...week.dueSoon].slice(0, 4).map((task) => (
+                    <li key={task.id}>
+                      <Link href={`/tasks/${task.id}`} className="text-accent hover:underline">
+                        <span className="me-1"><bdi className="tabular-nums">{task.ref}</bdi></span>
+                        {text(task.title)}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              <div>
+                <Button asChild variant={week.overdue.length ? "accent" : "outline"}>
+                  <Link href="/my-work">{tp("openMyWork")}</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+        {exec ? (
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Briefcase aria-hidden className="size-4 text-teal-700" />
+                {tp("exec")}
+              </CardTitle>
+              <CardDescription>{tp("execBody")}</CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                <Stat label={tp("openTasks")} value={format.number(exec.tasks.open)} />
+                <Stat label={tp("overdue")} value={format.number(exec.tasks.overdue)} />
+                <Stat label={tp("doneWeek")} value={format.number(exec.tasks.doneLastWeek)} />
+                <Stat label={tp("onTime")} value={percent(exec.tasks.onTimeRate)} />
+                <Stat label={tp("evidenceWaiting")} value={format.number(exec.evidence.awaitingReview)} />
+                <Stat label={tp("escalations")} value={format.number(exec.escalations.open)} />
+                <Stat label={tp("overloaded")} value={format.number(exec.overloaded)} />
+              </div>
+              {exec.frameworks.length ? (
+                <ul className="flex flex-col gap-1 text-sm">
+                  {exec.frameworks.map((f) => (
+                    <li key={f.id}>
+                      {f.change
+                        ? tp("levelChange", { framework: text(f.name), level: level(f.level), target: level(f.target), change: signed(f.change) })
+                        : tp("levelNoChange", { framework: text(f.name), level: level(f.level), target: level(f.target) })}
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+              {canInSomeScope(ctx.subject, "task:assign") ? (
+                <div>
+                  <Button asChild variant="outline">
+                    <Link href="/team">{tp("openTeam")}</Link>
+                  </Button>
+                </div>
+              ) : null}
+            </CardContent>
+          </Card>
+        ) : null}
         {maturity ? (
           <Card className="lg:col-span-2">
             <CardHeader>

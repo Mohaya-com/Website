@@ -1,5 +1,10 @@
 # Murshid demo
 
+**Phase 3, execute and prove:** the approved roadmap becomes assigned work, with recommendations
+the PMO can accept or override. Evidence goes past a coach and a reviewer. Approved evidence raises
+the control on the heat map. Overdue work escalates, and everyone gets notifications and a weekly
+digest.
+
 **Phase 2, assess and plan:** a maturity assessment with AI-suggested levels that a named
 assessor confirms, the maturity heat map, the compliance advisor with citations, and a 12-month
 roadmap with quick wins approved by the consultant and the CIO.
@@ -11,7 +16,9 @@ break-glass.
 Everything here is fictional. **Demo Bank** and **Sample Finance Company** are not real
 institutions; the people are invented; email addresses use the reserved `.example` domain.
 
-The same steps run automatically in `e2e/phase1.spec.ts` and `e2e/phase2.spec.ts` (`pnpm e2e`).
+The same steps run automatically in `e2e/phase1.spec.ts`, `e2e/phase2.spec.ts` and
+`e2e/phase3.spec.ts` (`pnpm e2e`). The Phase 3 tests make their own tasks, so the seeded demo task
+below stays as it is for you.
 
 **AI in this demo.** Demo tenants use Murshid's built-in **mock** AI provider: deterministic
 answers built from the knowledge base, with no API key and no data leaving the machine. Every AI
@@ -27,11 +34,14 @@ You need Node 22, pnpm 10, PostgreSQL 16 with pgvector, and Redis 7. With Docker
 cp .env.example .env          # then set BETTER_AUTH_SECRET and, to demo TOTP, SEED_TOTP_SECRET
 pnpm install
 pnpm db:bootstrap             # roles, databases, pgvector (superuser connection)
-pnpm db:reset                 # migrate and seed the demo tenants (about 20 seconds)
+pnpm db:reset                 # migrate and seed the demo tenants (about a minute)
 pnpm dev                      # web on http://localhost:3100, plus the worker
 ```
 
 - All demo accounts use the password in `SEED_PASSWORD`.
+- Email goes to **Mailpit** at http://localhost:8025 (`docker compose up -d` starts it; SMTP on
+  port 1025). The worker sends reminders, escalations, notification emails and the weekly digest.
+  It doesn't email the seeded history, only what happens after you start it.
 - If `SEED_TOTP_SECRET` is set, the Tenant Admins and the platform admin have two-step
   verification switched on. The seed prints an `otpauth://` link for an authenticator app, or run
   `pnpm demo:totp` to print the current code.
@@ -44,6 +54,7 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 | CIO | `abdullah.alharbi@demobank.example` | CIO: second roadmap approver | English (saved on the profile) |
 | PMO | `reem.alzahrani@demobank.example` | Transformation Office / PMO: goals and roadmaps | Arabic |
 | Domain Owner 3.3 | `saad.alghamdi@demobank.example` | Domain Owner for ITGF 3.3; owns 3.3.1 and 3.3.6 | Arabic |
+| Executor | `lama.alsubaie@demobank.example` | IT Governance Specialist: Control Owner (3.1.1, 3.1.2) and Task Executor | Arabic |
 | Chief Internal Auditor | `hessa.aldawsari@demobank.example` | Internal Auditor | Arabic |
 | External consultant | `layla.consultant@advisory.example` | External Consultant in both tenants: lead assessor, first roadmap approver | Arabic |
 | Platform admin | `platform.admin@murshid.example` | Platform administrator (no tenant) | English |
@@ -51,7 +62,154 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 
 Administration → Users lists everyone, with their department, roles and two-step status.
 
-## 3. Phase 2 script: assess and plan
+## 3. Phase 3 script: execute and prove
+
+What the seed adds to Demo Bank:
+
+- **About 160 tasks** in every state:
+  - work from the approved level 3 roadmap (its start was moved three months back, so part of
+    it is already under way);
+  - two rounds of control self-checks;
+  - twelve internal audit findings;
+  - three backlog ideas;
+  - one cancelled duplicate.
+
+  Overdue tasks have escalations: 47 steps fired, some acknowledged. Tasks have comments, and
+  ten assignments were overrides with a reason.
+- **Evidence:**
+  - about 75 approved records;
+  - 15 rejected, each followed by a better version;
+  - some submitted and waiting for review;
+  - some drafts;
+  - a few that expire within two weeks, and three already expired.
+
+  The files are stored under their SHA-256.
+- **People:**
+  - **بندر الحارثي** (network engineer) is on leave from the coming week. The engine leaves him
+    out of tasks in that window.
+  - **محمد اليامي** works part-time (20 hours).
+  - The busiest person is marked as seconded with reduced capacity. In the current seed that's
+    **وائل البلوي**, who shows as overloaded with a burnout risk. Six weeks of workload history
+    are seeded.
+- **The demo task, T-0031** "تطبيق الضوابط الرسمية في المجال 3.1" (Implement formal controls in
+  domain 3.1):
+  - It is linked to **3.1.2**, assessed at level 2 with a target of 3, and requires one evidence
+    item.
+  - Its executor **لمى السبيعي** has started it, and **فهد القحطاني** reviews it. Its
+    prerequisites are done.
+  - No control has an evidence-backed level yet, so this task shows the first one.
+
+Two ready-made files for the evidence steps are in [docs/demo/](demo/):
+
+- `evidence-3.1.2-draft.txt`, a weak draft;
+- `evidence-3.1.2.txt`, a record that covers the four level 3 criteria, with owner, approval,
+  version and period.
+
+### Step 1: From roadmap to tasks (PMO)
+
+1. Sign in as the **PMO** (reem.alzahrani). Open **خرائط الطريق** (Roadmaps) and the active level
+   3 roadmap.
+2. **توليد المهام** (Generate tasks) makes one task per item and control. Each task gets its
+   dates, its dependencies, the evidence it needs (mapped to the maturity criteria) and its RACI.
+   Running it again adds only what's missing, so on the seeded roadmap it reports few or none.
+   **عرض مهام هذه الخريطة** (View this roadmap's tasks) opens the timeline.
+3. Open **المهام** (Tasks) and switch between the views:
+   - **لوحة**: a board by status. Drag a card or move it with the keyboard. A move the server
+     refuses (a prerequisite not done, evidence not approved) stays put, and the reason is shown.
+   - **قائمة**: a filterable list. **المتأخرة فقط** (Overdue only) shows the overdue work.
+   - **مخطط زمني**: a Gantt that runs right to left in Arabic, with dependency arrows and today's
+     line.
+   - **تقويم**: due dates by month.
+
+### Step 2: Accept a recommendation, override another (PMO)
+
+1. Still as the PMO, choose **مهمة جديدة** (New task):
+   - control 3.3.8;
+   - target level 3;
+   - a due date a month away;
+   - one required evidence item.
+2. The **الإسناد** (Assignment) panel ranks the people who can take it. Each has a score from 0 to
+   100, with the points from skills, certifications, domain fit, workload, on-time record and
+   continuity. People who can't take it are listed under **غير مؤهلين** (Not eligible), with the
+   reason: on leave, over capacity, no permission, or the task's reviewer.
+3. Under **اختيار شخص آخر** (Choose someone else), pick the second candidate. Give a reason, for
+   example "المرشح الأول مشغول بترحيل النظام المصرفي حتى نهاية الشهر.", then **إسناد**. The task
+   records "… بدلًا من …" (… instead of …) with the reason. An override without a reason is
+   refused.
+4. Create a second task and accept the top recommendation, then make the first suggested reviewer
+   the reviewer. **صحة الفريق** (Team health) lists the latest overrides.
+
+### Step 3: Evidence and the coach (executor)
+
+1. Sign in as **lama.alsubaie**. **عملي** (My work) is laid out for a phone: overdue, due within 7
+   days, later, and what she has to review. T-0031 is there.
+2. Open T-0031. The page shows the control, the target level, the required evidence, the
+   prerequisites (all done), the RACI and the comments. **مساعدة في هذه المهمة** (Help with this
+   task) gives steps and what the evidence should show.
+3. Under the evidence form, give a title. Choose `docs/demo/evidence-3.1.2-draft.txt`, then
+   **رفع وفحص** (Upload and check).
+4. The evidence page opens with **مرشد الأدلة** (Evidence coach):
+   - The file checks: readable text, period, valid-until date.
+   - The AI review says **يحتاج إلى تحسين** (Needs work): no owner, no approval, no date, and
+     criteria not covered.
+   - The coach advises only. A reviewer decides.
+5. **تقديم للمراجعة** (Submit for review). Back on the task, move it to **قيد المراجعة** (In
+   review). Fahad gets a notification.
+
+### Step 4: Reject once, then approve (reviewer)
+
+1. Sign in as **fahad.alqahtani** and open **الأدلة** (Evidence), or the notification. Open the
+   submitted record and reject it with a reason, for example "لا يظهر اعتماد السجل ولا الفترة
+   التي يغطيها.". Rejecting needs a reason.
+2. Sign in as **lama.alsubaie** again. The record shows **مرفوض** (Rejected) with the reason. Upload
+   `docs/demo/evidence-3.1.2.txt` from that page. It becomes version 2 of the same evidence
+   number, and the coach now says **كافٍ على الأرجح** (Likely sufficient), with all four criteria
+   covered. Submit it and move the task to review again.
+3. As **fahad.alqahtani**, approve version 2:
+   - The record becomes **معتمد** (Approved). Its **بصمة SHA-256** (SHA-256 fingerprint) is
+     checked again on every download.
+   - The task closes as **منجزة** (Done), because its required evidence is now approved.
+   - Segregation of duties: Lama can't approve her own evidence. A control's owner reviewing
+     that control's evidence needs an override.
+
+### Step 5: The control rises on the heat map
+
+1. Open **خريطة النضج** (Maturity heat map). **3.1.2** is now at level 3, its target.
+2. Open 3.1.2:
+   - Assessed level 2.
+   - **المدعوم بالأدلة** (Evidence-backed) 3, from the approved evidence linked to the level 3
+     criteria.
+   - A **الأدلة تشير إلى مستوى أعلى** (Evidence points to a higher level) badge, since the
+     assessment hasn't caught up yet.
+   - A new snapshot in the history with the source **أدلة** (Evidence).
+
+   With the tenant's maturity setting on "confirm" instead of "auto", the evidence-backed level
+   would be shown but the live level would wait for an assessor.
+
+### Step 6: Escalations, notifications and the digest (PMO, CIO)
+
+1. As the **PMO**, open **المهام** → **قائمة** → **المتأخرة فقط**. Rows marked **مصعّدة**
+   (Escalated) have fired escalation steps. Open one: **سجل التصعيد** (Escalation trail) lists
+   each step with when it fired, to whom, and whether it was acknowledged. The default chain is
+   owner and reviewer after 1 day, the manager after 3, and the PMO after 7.
+2. **صحة الفريق** (Team health):
+   - Load against capacity per person for the next four weeks.
+   - The overloaded and burnout-risk flags.
+   - Who is on leave.
+   - Suggestions to move not-yet-started work to a colleague with headroom (**إعادة الإسناد**).
+3. **الإشعارات** (Notifications) is the in-app centre. The bell updates live.
+4. **إعدادات الإشعارات** (Notification settings):
+   - Choose email and Teams per notification type. In-app is always on.
+   - Set quiet hours. Emails held for quiet hours go out when they end.
+   - **أرسل لي ملخصي الآن** (Send me my digest now) sends the weekly digest at once. Open
+     http://localhost:8025 to read it in Mailpit, in Arabic and right to left.
+   - Emails about a task or review assigned to you carry a calendar (.ics) attachment for the
+     due date.
+5. Sign in as the **CIO** (English). The dashboard's **Executive summary** shows the week across
+   the bank: open, overdue and escalated work, evidence awaiting review, and maturity movement.
+   **Tasks → Timeline** is the same Gantt, left to right.
+
+## 4. Phase 2 script: assess and plan
 
 What the seed adds to Demo Bank:
 
@@ -91,7 +249,7 @@ What the seed adds to Demo Bank:
    target; domains show their average and the share of controls at target. The overall level is
    about 1.8 against a target of 3.
 2. Filter by department or owner. Open **3.3.8** for the drill-down: assessed level, owner,
-   latest rationale and gaps, and the snapshot history. Evidence-backed levels arrive in Phase 3.
+   latest rationale and gaps, the evidence-backed level and the snapshot history.
 
 ### Step 3: The advisor
 
@@ -137,7 +295,7 @@ What the seed adds to Demo Bank:
    Choosing Anthropic needs an acknowledgement that data leaves the deployment; names are
    replaced by placeholders before sending unless that is switched off.
 
-## 4. Phase 1 script: foundation
+## 5. Phase 1 script: foundation
 
 ### Step 1: Tenant Admin in Arabic, CIO in English
 
@@ -193,7 +351,7 @@ What the seed adds to Demo Bank:
    "You don't have access to this page". The server enforces the same rules: the buttons are
    hidden because the actions would be refused.
 
-## 5. More to show
+## 6. More to show
 
 - **Break-glass.** Sign in as the **platform admin**, who sees tenants but no tenant data. Open
   break-glass access on Demo Bank with a reason (10+ characters) and a duration. You can then
@@ -213,7 +371,7 @@ What the seed adds to Demo Bank:
 - **Health.** http://localhost:3100/api/health/ready reports the database, migrations, Redis and
   the worker heartbeat.
 
-## 6. Reset
+## 7. Reset
 
 `pnpm db:reset` drops the database, migrates and seeds again. It refuses to run when
 `NODE_ENV=production`.

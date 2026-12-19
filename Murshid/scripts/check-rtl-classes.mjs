@@ -6,6 +6,10 @@
  *
  *   node scripts/check-rtl-classes.mjs
  *
+ * It also fails on <bdi> elements with logical inline margins or padding (ms-/me-/ps-/pe-): a
+ * <bdi> takes its direction from its content, so `me-2` on "T-0012" inside Arabic text lands on
+ * the wrong side. Put the spacing on a wrapping <span> instead.
+ *
  * A line can opt out with `rtl-ok` in a comment when the physical direction is intended
  * (for example, an arrow icon that must always point right).
  */
@@ -65,6 +69,8 @@ for (const d of DIRS) {
     const lines = readFileSync(file, "utf8").split("\n");
     lines.forEach((line, i) => {
       if (line.includes("rtl-ok")) return;
+      for (const m of line.matchAll(/<bdi\b[^>]*?(?<![\w-])((?:[a-z0-9-]+:)*[mp][se]-[\w.[\]]+)/g))
+        problems.push(`${path.relative(root, file)}:${i + 1}: ${m[1]} on <bdi> (put the spacing on a wrapping <span>)`);
       // Only look inside string literals and class attributes, not identifiers like `marginLeft`.
       for (const literal of line.matchAll(/"[^"]*"|'[^']*'|`[^`]*`/g)) {
         for (const m of literal[0].matchAll(pattern))
@@ -76,7 +82,7 @@ for (const d of DIRS) {
 
 if (problems.length) {
   console.error(
-    `Physical-direction classes found (use logical ms-/me-/ps-/pe-/start-/end- instead):\n${problems.join("\n")}`,
+    `RTL layout problems (use logical ms-/me-/ps-/pe-/start-/end- classes, outside <bdi>):\n${problems.join("\n")}`,
   );
   process.exit(1);
 }

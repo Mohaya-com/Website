@@ -11,8 +11,12 @@
   },
   "dependencies": {
     "@better-auth/sso": "1.7.31",
+    "@dnd-kit/core": "^6.3.1",
     "@fontsource/ibm-plex-sans": "^5.3.1",
     "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
+    "@fullcalendar/core": "^6.1.22",
+    "@fullcalendar/daygrid": "^6.1.22",
+    "@fullcalendar/react": "^6.1.22",
     "@murshid/core": "workspace:*",
     "@murshid/db": "workspace:*",
     "@murshid/shared": "workspace:*",

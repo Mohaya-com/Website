@@ -18,6 +18,7 @@
     "@better-auth/sso": "1.7.31",
     "@murshid/ai": "workspace:*",
     "@murshid/db": "workspace:*",
+    "@murshid/integrations": "workspace:*",
     "@murshid/shared": "workspace:*",
     "@opentelemetry/api": "^1.10.0",
     "@opentelemetry/exporter-trace-otlp-http": "^0.303.0",

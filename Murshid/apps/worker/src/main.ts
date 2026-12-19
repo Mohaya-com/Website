@@ -3,13 +3,19 @@
  *
  *   pnpm dev:worker
  *
- * Phase 1 jobs: heartbeat (read by /api/health/ready), outbox → BullMQ relay, and the nightly
- * audit hash-chain verification for every active tenant. Notification, SLA and escalation
- * handlers attach to the same queues in later phases.
+ * Jobs: heartbeat (read by /api/health/ready), outbox → BullMQ relay, the nightly audit
+ * hash-chain verification, and (Phase 3) the per-tenant sweeps: reminders, escalations and
+ * notification deliveries. Each sweep is idempotent and claims rows with SKIP LOCKED, so several
+ * workers can run them.
  */
 import { config, createLogger } from "@murshid/core";
+import { snapshotWorkload } from "@murshid/core/assignment";
+import { sendWeeklyDigests } from "@murshid/core/digest";
+import { expireEvidence } from "@murshid/core/evidence";
 import { WORKER_HEARTBEAT_KEY } from "@murshid/core/health";
-import { relayOutbox, verifyAllAuditChains, type OutboxMessage } from "@murshid/core/jobs";
+import { forEachTenant, relayOutbox, verifyAllAuditChains, type OutboxMessage } from "@murshid/core/jobs";
+import { closeLive, NOTIFICATIONS_CREATED, scheduleDeliveries, sendDueDeliveries } from "@murshid/core/notifications";
+import { sweepEscalations, sweepReminders } from "@murshid/core/reminders";
 import { startTelemetry } from "@murshid/core/telemetry";
 import { disconnectAll } from "@murshid/db";
 import { Queue, Worker, type ConnectionOptions } from "bullmq";
@@ -23,8 +29,32 @@ const MAINTENANCE_QUEUE = "murshid-maintenance";
 const RELAY_INTERVAL_MS = Number(process.env.OUTBOX_RELAY_INTERVAL_MS ?? 2000);
 const HEARTBEAT_INTERVAL_MS = 10_000;
 
-/** Event handlers by type. Phase 1 has none; events are acknowledged and logged. */
-const handlers: Record<string, (message: OutboxMessage) => Promise<void>> = {};
+/** Event handlers by type; other events are acknowledged and logged. */
+const handlers: Record<string, (message: OutboxMessage) => Promise<void>> = {
+  [NOTIFICATIONS_CREATED]: async (m) => {
+    const ids = (m.payload as { ids?: unknown }).ids;
+    if (!m.tenantId || !Array.isArray(ids)) return;
+    await scheduleDeliveries(m.tenantId, ids.filter((id): id is string => typeof id === "string"));
+  },
+};
+
+/** Per-tenant jobs, run for every active tenant on an interval or a schedule (Riyadh time). */
+type Sweep = { name: string; run: (tenantId: string) => Promise<number | Record<string, number>> } & (
+  | { everyMs: number }
+  | { pattern: string }
+);
+const SWEEPS: Sweep[] = [
+  { name: "reminders-sweep", everyMs: 60_000, run: (tenantId) => sweepReminders(tenantId) },
+  { name: "escalations-sweep", everyMs: 5 * 60_000, run: (tenantId) => sweepEscalations(tenantId) },
+  // Catches deliveries held for quiet hours or waiting to retry.
+  { name: "deliveries-sweep", everyMs: 60_000, run: async (tenantId) => ({ ...(await sendDueDeliveries(tenantId)) }) },
+  // Daily, so each week's snapshot ends up holding that week's last load (burnout trends).
+  { name: "workload-snapshot", pattern: "30 23 * * *", run: (tenantId) => snapshotWorkload(tenantId) },
+  // Before the working day, so expiry warnings arrive with the morning reminders.
+  // Hourly; sends only on the tenant's first working day from its notification hour, once per person.
+  { name: "weekly-digest", pattern: "5 * * * *", run: async (tenantId) => ({ ...(await sendWeeklyDigests(tenantId)) }) },
+  { name: "evidence-expiry", pattern: "50 7 * * *", run: async (tenantId) => ({ ...(await expireEvidence(tenantId)) }) },
+];
 
 async function main() {
   await startTelemetry("murshid-worker");
@@ -48,6 +78,13 @@ async function main() {
     { pattern: "15 2 * * *", tz: "Asia/Riyadh" },
     { name: "audit-chain-verify" },
   );
+  for (const sweep of SWEEPS) {
+    await maintenance.upsertJobScheduler(
+      sweep.name,
+      "everyMs" in sweep ? { every: sweep.everyMs } : { pattern: sweep.pattern, tz: "Asia/Riyadh" },
+      { name: sweep.name },
+    );
+  }
 
   const eventWorker = new Worker<OutboxMessage>(
     EVENTS_QUEUE,
@@ -69,6 +106,12 @@ async function main() {
         const broken = results.filter((r) => r.firstBrokenId);
         log.info({ tenants: results.length, broken: broken.length }, "audit chains verified");
         return { tenants: results.length, broken: broken.length };
+      }
+      const sweep = SWEEPS.find((s) => s.name === job.name);
+      if (sweep) {
+        const result = await forEachTenant(sweep.name, sweep.run);
+        if (result.total || result.failed) log.info({ job: sweep.name, ...result }, "sweep done");
+        return result;
       }
       return null;
     },
@@ -114,6 +157,7 @@ async function main() {
       maintenance.close(),
     ]);
     await heartbeat.del(WORKER_HEARTBEAT_KEY).catch(() => undefined);
+    await closeLive().catch(() => undefined);
     heartbeat.disconnect();
     (connection as Redis).disconnect();
     await disconnectAll();

@@ -3,6 +3,7 @@ import { pickText, type Locale } from "@murshid/shared";
 import { Badge, cn } from "@murshid/ui";
 import { Check, Circle, CircleDot, X } from "lucide-react";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
+import { bdi } from "@/lib/rich";
 
 export function ApprovalSteps({ request }: { request: ApprovalRequestView }) {
   const t = useTranslations("approvals");
@@ -40,7 +41,7 @@ export function ApprovalSteps({ request }: { request: ApprovalRequestView }) {
               <span className="font-medium">{d.approverName}</span>
               <span className="text-xs text-muted-foreground">{format.dateTime(d.createdAt, { dateStyle: "medium", timeStyle: "short" })}</span>
               {d.reason ? <span>— <bdi>{d.reason}</bdi></span> : null}
-              {d.sodOverrideReason ? <Badge variant="warning">{t("overridden", { reason: d.sodOverrideReason })}</Badge> : null}
+              {d.sodOverrideReason ? <Badge variant="warning">{t.rich("overridden", { reason: d.sodOverrideReason, bdi })}</Badge> : null}
             </li>
           ))}
         </ul>

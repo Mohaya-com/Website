@@ -20,6 +20,9 @@ import {
   ShieldCheck,
   Users,
   UsersRound,
+  Inbox,
+  FileCheck2,
+  HeartPulse,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -36,6 +39,9 @@ const ICONS = {
   ai: Sparkles,
   knowledge: Library,
   tasks: ListTodo,
+  myWork: Inbox,
+  evidence: FileCheck2,
+  team: HeartPulse,
   itsm: Server,
   reports: BarChart3,
   users: Users,

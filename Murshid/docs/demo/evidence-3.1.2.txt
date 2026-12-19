@@ -1,0 +1,20 @@
+# Formal controls for ITGF 3.1.2: operating record
+
+Demo Bank (fictional) · Implement formal controls in domain 3.1
+
+Version 1.0 · Prepared by: لمى السبيعي (owner)
+Approved by: فهد القحطاني · Signed 2026-11-30
+Period covered: 2026-09-01 to 2026-11-30
+
+## What this record shows
+- Formal controls are defined and implemented.
+- Policies, standards and procedures are documented and approved.
+- Compliance with the control is monitored.
+- Key performance indicators are defined and measured.
+
+## Record
+The attached log extract and sign-off sheet cover every month of the period. Exceptions are listed with their approval.
+
+This is a fictional demo document for Murshid. It is not SAMA text and not a real bank's record.
+
+الإصدار 1.0 · أعدّته: لمى السبيعي · اعتمده: فهد القحطاني

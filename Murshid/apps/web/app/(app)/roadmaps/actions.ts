@@ -12,6 +12,7 @@ import {
   type QuickWinUpdate,
   type RoadmapItemUpdate,
 } from "@murshid/core/planning";
+import { generateTasksFromRoadmap, type GenerationResult } from "@murshid/core/tasks";
 import { runAction, type ActionResult } from "@/lib/action";
 
 const PATHS = ["/roadmaps", "/roadmaps/[id]", "/approvals"];
@@ -61,4 +62,8 @@ export async function withdrawRoadmapAction(roadmapId: string): Promise<ActionRe
     await withdrawRoadmap(ctx, roadmapId);
     return null;
   }, PATHS);
+}
+
+export async function generateTasksAction(roadmapId: string): Promise<ActionResult<GenerationResult>> {
+  return runAction((ctx) => generateTasksFromRoadmap(ctx, roadmapId), [...PATHS, "/tasks"]);
 }

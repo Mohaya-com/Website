@@ -1,6 +1,6 @@
 # Murshid (مُرشِد): Delivery Plan
 
-> **Status: approved; Phase 1 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
+> **Status: approved; Phases 1 and 2 reviewed; Phase 3 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
 
 ## How each phase works
 
@@ -70,7 +70,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** diagnose ITGF maturity with AI help and human confirmation, see it on a heat map, ask the advisor questions with citations, and produce an approved 12-month roadmap with quick wins.
 
-**Status:** built on the mock AI provider; waiting for review. See [DEMO.md](DEMO.md) §3 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
+**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §4 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
 
 | # | Milestone | Deliverables |
 |---|---|---|
@@ -101,6 +101,14 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 ## Phase 3: Execute
 
 **Goal:** an approved roadmap becomes assigned work. Tasks move with reminders and escalations, evidence is coached and reviewed, and approved evidence raises maturity.
+
+**Status:** built on the mock AI provider; waiting for review. See [DEMO.md](DEMO.md) §3 and ADRs 0012–0016. Changes from the plan:
+
+- Only the ITGF pack's level 3 criteria exist (working text), so evidence raises a control's level only to 3. Tasks targeting level 2 carry no criteria.
+- The seeded level 3 roadmap now starts three months earlier, so part of it is already under way. Two rounds of control self-checks are seeded alongside it, to reach about 150 tasks in every state.
+- Teams is a stub adapter until a Microsoft 365 tenant and an app registration are available.
+- Evidence is stored with the filesystem driver here. The S3/MinIO driver is written but untested, because container images couldn't be pulled.
+- The seed doesn't email its own history: it marks its outbox events processed.
 
 | # | Milestone | Deliverables |
 |---|---|---|

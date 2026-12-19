@@ -16,6 +16,11 @@ const NOT_AUDITED = new Set([
   "maturity_snapshot",
   "advisor_conversation",
   "advisor_message",
+  // Phase 3: counters, regenerated schedules, derived load and the delivery log (see migration).
+  "tenant_counter",
+  "reminder",
+  "workload_snapshot",
+  "notification_delivery",
 ]);
 
 interface TableInfo {

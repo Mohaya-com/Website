@@ -51,6 +51,40 @@ export const TenantSettingsSchema = z.object({
       defaultTarget: z.number().int().min(1).max(5).default(3),
     })
     .prefault({}),
+  tasks: z
+    .object({
+      /** Local hour at which reminders and escalations are sent. */
+      notifyHour: z.number().int().min(0).max(23).default(8),
+      /** Days before an evidence record's valid-until date to warn its submitter. */
+      evidenceExpiryWarningDays: z.number().int().min(1).max(90).default(14),
+    })
+    .prefault({}),
+  /** Smart assignment (ARCHITECTURE §12). Weights are relative; they need not sum to 100. */
+  assignment: z
+    .object({
+      weights: z
+        .object({
+          skill: z.number().min(0).max(100).default(30),
+          certification: z.number().min(0).max(100).default(15),
+          fit: z.number().min(0).max(100).default(15),
+          workload: z.number().min(0).max(100).default(20),
+          onTime: z.number().min(0).max(100).default(15),
+          continuity: z.number().min(0).max(100).default(5),
+        })
+        .prefault({}),
+      /** Exclude people whose load would pass this share of capacity (1.2 = 120%). */
+      capacityCap: z.number().min(0.5).max(3).default(1.2),
+      horizonWeeks: z.number().int().min(1).max(12).default(4),
+    })
+    .prefault({}),
+  teamHealth: z
+    .object({
+      overloaded: z.number().min(0.5).max(3).default(1),
+      burnout: z.number().min(0.5).max(3).default(1.2),
+      burnoutWeeks: z.number().int().min(2).max(8).default(3),
+      overdueTasks: z.number().int().min(1).max(50).default(3),
+    })
+    .prefault({}),
   /** Demo tenants show a banner on every screen. */
   isDemo: z.boolean().default(false),
 });

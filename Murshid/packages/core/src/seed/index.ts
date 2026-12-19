@@ -13,6 +13,7 @@ import { base32Encode, createCredentialUser, enrollTotpForDemo } from "../auth";
 import { config } from "../config";
 import { importPackFile } from "../frameworks";
 import { seedDemoBankPhase2, type Phase2Summary } from "./phase2";
+import { seedDemoBankPhase3, type Phase3Summary } from "./phase3";
 import {
   CONSULTANT,
   CONSULTANT_DOMAIN,
@@ -46,6 +47,7 @@ export interface SeedSummary {
   logins: Array<{ email: string; tenant: string; roles: string[] }>;
   totpUri: string | null;
   phase2: Phase2Summary | null;
+  phase3: Phase3Summary | null;
 }
 
 /** System roles and the skill catalogue: global rows, written by the platform role. */
@@ -286,7 +288,7 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
   log("Importing framework packs…");
   const frameworks = await importGlobalFrameworks();
 
-  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null };
+  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null };
   const adminId = await ensureUser(PLATFORM_ADMIN.email, PLATFORM_ADMIN.name, options.password, "en");
   await db("owner").platformAdmin.upsert({
     where: { userId: adminId },
@@ -366,12 +368,10 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
     summary.tenants.push({ slug: t.slug, created: true, members });
     if (t.slug === "demo-bank") {
       log("Seeding demo-bank assessment, knowledge base and roadmaps…");
-      summary.phase2 = await seedDemoBankPhase2({
-        tenantId: tenant.id,
-        userIds: new Map(people.filter((p) => !p.external).map((p) => [p.handle, p.userId])),
-        consultantUserId: consultantId,
-        log,
-      });
+      const userIds = new Map(people.filter((p) => !p.external).map((p) => [p.handle, p.userId]));
+      summary.phase2 = await seedDemoBankPhase2({ tenantId: tenant.id, userIds, consultantUserId: consultantId, log });
+      log("Seeding demo-bank tasks, evidence, reviews and escalations…");
+      summary.phase3 = await seedDemoBankPhase3({ tenantId: tenant.id, userIds, log });
     }
   }
 

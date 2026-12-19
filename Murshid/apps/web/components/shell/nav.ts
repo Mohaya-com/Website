@@ -14,6 +14,9 @@ export interface NavItem {
     | "ai"
     | "knowledge"
     | "tasks"
+    | "myWork"
+    | "evidence"
+    | "team"
     | "itsm"
     | "reports"
     | "users"
@@ -30,13 +33,16 @@ export interface NavItem {
 
 export const MAIN_NAV: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: "dashboard" },
+  { href: "/my-work", labelKey: "myWork", icon: "myWork", permission: "task:read" },
   { href: "/frameworks", labelKey: "frameworks", icon: "frameworks", permission: "framework:read" },
   { href: "/advisor", labelKey: "advisor", icon: "advisor", permission: "advisor:use" },
   { href: "/assessments", labelKey: "assessments", icon: "assessments", permission: "assessment:read" },
   { href: "/maturity", labelKey: "maturity", icon: "maturity", permission: "assessment:read" },
   { href: "/roadmaps", labelKey: "roadmaps", icon: "roadmaps", permission: "roadmap:read" },
   { href: "/approvals", labelKey: "approvals", icon: "approvals" },
-  { href: "/tasks", labelKey: "tasks", icon: "tasks", soon: true },
+  { href: "/tasks", labelKey: "tasks", icon: "tasks", permission: "task:read" },
+  { href: "/evidence", labelKey: "evidence", icon: "evidence", permission: "evidence:read" },
+  { href: "/team", labelKey: "team", icon: "team", permission: "task:assign" },
   { href: "/itsm", labelKey: "itsm", icon: "itsm", soon: true },
   { href: "/reports", labelKey: "reports", icon: "reports", soon: true },
 ];

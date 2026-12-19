@@ -546,6 +546,8 @@ model Control {
   assessments  ControlAssessment[]
   answers      AssessmentAnswer[]
   statuses     ControlStatus[]
+  tasks        Task[]
+  evidence     EvidenceControl[]
 
   @@unique([frameworkId, code])
   @@index([domainId])
@@ -670,7 +672,8 @@ model MaturityCriterion {
   evidenceTypes String[]      @map("evidence_types")
   sortOrder     Int           @map("sort_order")
 
-  results CriterionResult[]
+  results  CriterionResult[]
+  evidence EvidenceControl[]
 
   @@unique([modelId, code])
   @@map("maturity_criterion")
@@ -724,9 +727,12 @@ model Notification {
   membership   TenantMembership @relation(fields: [membershipId], references: [id], onDelete: Cascade)
   type         String
   payload      Json
+  /// Makes reminders, escalations and other repeatable events notify once.
+  dedupeKey    String?          @map("dedupe_key")
   readAt       DateTime?        @map("read_at") @db.Timestamptz(6)
   createdAt    DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
 
+  @@unique([membershipId, dedupeKey])
   @@index([tenantId, membershipId, readAt])
   @@map("notification")
   @@schema("app")
@@ -1140,6 +1146,9 @@ model ControlStatus {
   ownerId             String?   @map("owner_id") @db.Uuid
   departmentId        String?   @map("department_id") @db.Uuid
   lastAssessmentId    String?   @map("last_assessment_id") @db.Uuid
+  /// For the assignment engine: [{ key, level }] skills and certification codes the control needs.
+  requiredSkills      Json      @default("[]") @map("required_skills")
+  certifications      String[]  @default([])
   changedAt           DateTime? @map("changed_at") @db.Timestamptz(6)
   changedById         String?   @map("changed_by_id") @db.Uuid
   createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
@@ -1410,5 +1419,460 @@ model ApprovalDecision {
 
   @@unique([requestId, stepIndex, approverId])
   @@map("approval_decision")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: tasks, assignment, reminders and escalations (Phase 3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Per-tenant counters for human-readable numbers (T-0042, E-0017).
+model TenantCounter {
+  tenantId String @map("tenant_id") @db.Uuid
+  key      String
+  value    Int    @default(0)
+
+  @@id([tenantId, key])
+  @@map("tenant_counter")
+  @@schema("app")
+}
+
+enum TaskStatus {
+  backlog
+  todo
+  in_progress
+  blocked
+  in_review
+  done
+  cancelled
+
+  @@schema("app")
+}
+
+enum TaskPriority {
+  low
+  medium
+  high
+  critical
+
+  @@schema("app")
+}
+
+/// owner_id is the executor (Responsible). CHECK (owner_id <> reviewer_id) in SQL.
+model Task {
+  id               String       @id @db.Uuid
+  tenantId         String       @map("tenant_id") @db.Uuid
+  number           Int
+  /// LocalizedText
+  title            Json
+  /// LocalizedText
+  description      Json?
+  frameworkId      String?      @map("framework_id") @db.Uuid
+  controlId        String?      @map("control_id") @db.Uuid
+  control          Control?     @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  targetLevel      Int?         @map("target_level")
+  roadmapId        String?      @map("roadmap_id") @db.Uuid
+  roadmapItemId    String?      @map("roadmap_item_id") @db.Uuid
+  milestoneId      String?      @map("milestone_id") @db.Uuid
+  ownerId          String?      @map("owner_id") @db.Uuid
+  reviewerId       String?      @map("reviewer_id") @db.Uuid
+  groupId          String?      @map("group_id") @db.Uuid
+  status           TaskStatus   @default(backlog)
+  priority         TaskPriority @default(medium)
+  startDate        DateTime?    @map("start_date") @db.Date
+  dueDate          DateTime?    @map("due_date") @db.Date
+  estimateHours    Int?         @map("estimate_hours")
+  /// [{ key, title: LocalizedText, criterionIds: string[] }]
+  requiredEvidence Json         @default("[]") @map("required_evidence")
+  blockedReason    String?      @map("blocked_reason")
+  /// Kanban order within a status column.
+  rank             Float        @default(0)
+  completedAt      DateTime?    @map("completed_at") @db.Timestamptz(6)
+  createdById      String?      @map("created_by_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  dependsOn   TaskDependency[]     @relation("TaskDependent")
+  dependents  TaskDependency[]     @relation("TaskPrerequisite")
+  comments    TaskComment[]
+  raci        RaciEntry[]
+  decisions   AssignmentDecision[]
+  reminders   Reminder[]
+  escalations Escalation[]
+  evidence    EvidenceTask[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@index([tenantId, ownerId, status])
+  @@index([tenantId, reviewerId, status])
+  @@index([tenantId, dueDate])
+  @@index([tenantId, controlId])
+  @@index([tenantId, roadmapItemId])
+  @@map("task")
+  @@schema("app")
+}
+
+/// "task" cannot start until "dependsOn" is done (finish-to-start). Cycles are rejected on write.
+model TaskDependency {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  taskId      String   @map("task_id") @db.Uuid
+  task        Task     @relation("TaskDependent", fields: [taskId], references: [id], onDelete: Cascade)
+  dependsOnId String   @map("depends_on_id") @db.Uuid
+  dependsOn   Task     @relation("TaskPrerequisite", fields: [dependsOnId], references: [id], onDelete: Cascade)
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([taskId, dependsOnId])
+  @@index([tenantId, dependsOnId])
+  @@map("task_dependency")
+  @@schema("app")
+}
+
+model TaskComment {
+  id        String    @id @db.Uuid
+  tenantId  String    @map("tenant_id") @db.Uuid
+  taskId    String    @map("task_id") @db.Uuid
+  task      Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  authorId  String    @map("author_id") @db.Uuid
+  body      String
+  /// Memberships mentioned with @; each gets a notification.
+  mentions  String[]  @db.Uuid
+  editedAt  DateTime? @map("edited_at") @db.Timestamptz(6)
+  createdAt DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([taskId, createdAt])
+  @@map("task_comment")
+  @@schema("app")
+}
+
+enum RaciRole {
+  R
+  A
+  C
+  I
+
+  @@schema("app")
+}
+
+model RaciEntry {
+  tenantId     String   @map("tenant_id") @db.Uuid
+  taskId       String   @map("task_id") @db.Uuid
+  task         Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  membershipId String   @map("membership_id") @db.Uuid
+  role         RaciRole
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([taskId, membershipId, role])
+  @@index([tenantId, membershipId])
+  @@map("raci_entry")
+  @@schema("app")
+}
+
+enum AssignmentKind {
+  executor
+  reviewer
+
+  @@schema("app")
+}
+
+/// Every recommendation and the decision on it. Append-only for the app role.
+model AssignmentDecision {
+  id            String         @id @db.Uuid
+  tenantId      String         @map("tenant_id") @db.Uuid
+  taskId        String         @map("task_id") @db.Uuid
+  task          Task           @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  kind          AssignmentKind
+  /// Ranked candidates with score breakdown, and excluded people with reasons.
+  candidates    Json
+  /// The weights and limits used.
+  policy        Json
+  recommendedId String?        @map("recommended_id") @db.Uuid
+  chosenId      String         @map("chosen_id") @db.Uuid
+  overridden    Boolean
+  reason        String?
+  decidedById   String         @map("decided_by_id") @db.Uuid
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([tenantId, createdAt])
+  @@index([taskId, createdAt])
+  @@map("assignment_decision")
+  @@schema("app")
+}
+
+/// Reminder offsets for open tasks. A policy with priority NULL is the tenant default.
+model ReminderPolicy {
+  id         String        @id @db.Uuid
+  tenantId   String        @map("tenant_id") @db.Uuid
+  priority   TaskPriority?
+  /// Days before the due date; 0 is the due day.
+  offsetDays Int[]         @map("offset_days")
+  createdAt  DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt  DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  /// NULLS NOT DISTINCT in SQL: one default per tenant.
+  @@unique([tenantId, priority])
+  @@map("reminder_policy")
+  @@schema("app")
+}
+
+/// One scheduled reminder. Unsent rows are regenerated when the due date or owner changes.
+model Reminder {
+  id           String    @id @db.Uuid
+  tenantId     String    @map("tenant_id") @db.Uuid
+  taskId       String    @map("task_id") @db.Uuid
+  task         Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  membershipId String    @map("membership_id") @db.Uuid
+  offsetDays   Int       @map("offset_days")
+  dueDate      DateTime  @map("due_date") @db.Date
+  scheduledFor DateTime  @map("scheduled_for") @db.Timestamptz(6)
+  sentAt       DateTime? @map("sent_at") @db.Timestamptz(6)
+  createdAt    DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([taskId, membershipId, offsetDays, dueDate])
+  @@index([tenantId, sentAt, scheduledFor])
+  @@map("reminder")
+  @@schema("app")
+}
+
+/// Escalation steps for overdue tasks. A rule with priority NULL is the tenant default.
+model EscalationRule {
+  id        String        @id @db.Uuid
+  tenantId  String        @map("tenant_id") @db.Uuid
+  priority  TaskPriority?
+  /// [{ daysOverdue, recipients: ("owner" | "reviewer" | "manager" | "group_lead" | "role:<key>")[] }]
+  steps     Json
+  createdAt DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  /// NULLS NOT DISTINCT in SQL: one default per tenant.
+  @@unique([tenantId, priority])
+  @@map("escalation_rule")
+  @@schema("app")
+}
+
+/// A fired escalation step. One per task, step and due date, so a moved due date starts over.
+model Escalation {
+  id               String    @id @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  taskId           String    @map("task_id") @db.Uuid
+  task             Task      @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  stepIndex        Int       @map("step_index")
+  daysOverdue      Int       @map("days_overdue")
+  dueDate          DateTime  @map("due_date") @db.Date
+  recipientIds     String[]  @map("recipient_ids") @db.Uuid
+  /// The recipient kinds of the step, as configured.
+  recipientKinds   String[]  @map("recipient_kinds")
+  triggeredAt      DateTime  @default(now()) @map("triggered_at") @db.Timestamptz(6)
+  acknowledgedAt   DateTime? @map("acknowledged_at") @db.Timestamptz(6)
+  acknowledgedById String?   @map("acknowledged_by_id") @db.Uuid
+
+  @@unique([taskId, stepIndex, dueDate])
+  @@index([tenantId, triggeredAt])
+  @@map("escalation")
+  @@schema("app")
+}
+
+/// Weekly load per person, for the "three weeks above capacity" burnout flag.
+model WorkloadSnapshot {
+  tenantId     String   @map("tenant_id") @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  weekStart    DateTime @map("week_start") @db.Date
+  loadIndex    Float    @map("load_index")
+  openHours    Float    @map("open_hours")
+  overdueCount Int      @map("overdue_count")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@id([membershipId, weekStart])
+  @@index([tenantId, weekStart])
+  @@map("workload_snapshot")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: evidence (Phase 3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum EvidenceKind {
+  file
+  link
+  system_record
+  itsm_package
+
+  @@schema("app")
+}
+
+enum EvidenceStatus {
+  draft
+  submitted
+  approved
+  rejected
+  expired
+
+  @@schema("app")
+}
+
+/// Files are content-addressed by SHA-256 and never overwritten; a replacement is a new row
+/// (version + 1, previous_id) and the old one stays.
+model Evidence {
+  id              String          @id @db.Uuid
+  tenantId        String          @map("tenant_id") @db.Uuid
+  number          Int
+  version         Int             @default(1)
+  previousId      String?         @map("previous_id") @db.Uuid
+  title           String
+  description     String?
+  kind            EvidenceKind
+  status          EvidenceStatus  @default(draft)
+  storageKey      String?         @map("storage_key")
+  sha256          String?
+  fileName        String?         @map("file_name")
+  mimeType        String?         @map("mime_type")
+  sizeBytes       Int?            @map("size_bytes")
+  /// Extracted text (truncated) for the coach.
+  textExcerpt     String?         @map("text_excerpt")
+  externalUrl     String?         @map("external_url")
+  externalRef     String?         @map("external_ref")
+  periodStart     DateTime?       @map("period_start") @db.Date
+  periodEnd       DateTime?       @map("period_end") @db.Date
+  validUntil      DateTime?       @map("valid_until") @db.Date
+  /// { checks: [...], ai: {...} | null, ranAt }
+  coachReport     Json?           @map("coach_report")
+  aiInteractionId String?         @map("ai_interaction_id") @db.Uuid
+  createdById     String          @map("created_by_id") @db.Uuid
+  submittedById   String?         @map("submitted_by_id") @db.Uuid
+  submittedAt     DateTime?       @map("submitted_at") @db.Timestamptz(6)
+  decidedAt       DateTime?       @map("decided_at") @db.Timestamptz(6)
+  expiredAt       DateTime?       @map("expired_at") @db.Timestamptz(6)
+  createdAt       DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  controls EvidenceControl[]
+  tasks    EvidenceTask[]
+  reviews  EvidenceReview[]
+
+  @@unique([tenantId, number, version])
+  @@index([tenantId, status])
+  @@index([tenantId, validUntil])
+  @@map("evidence")
+  @@schema("app")
+}
+
+/// One piece of evidence can support several controls and criteria. criterion_id NULL means the
+/// control in general. Unique with NULLS NOT DISTINCT in SQL.
+model EvidenceControl {
+  id          String             @id @db.Uuid
+  tenantId    String             @map("tenant_id") @db.Uuid
+  evidenceId  String             @map("evidence_id") @db.Uuid
+  evidence    Evidence           @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  controlId   String             @map("control_id") @db.Uuid
+  control     Control            @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  criterionId String?            @map("criterion_id") @db.Uuid
+  criterion   MaturityCriterion? @relation(fields: [criterionId], references: [id], onDelete: Restrict)
+
+  @@unique([evidenceId, controlId, criterionId])
+  @@index([tenantId, controlId])
+  @@index([evidenceId])
+  @@map("evidence_control")
+  @@schema("app")
+}
+
+/// Links evidence to a task's required-evidence item (required_key NULL = supporting only).
+model EvidenceTask {
+  id          String   @id @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  evidenceId  String   @map("evidence_id") @db.Uuid
+  evidence    Evidence @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  taskId      String   @map("task_id") @db.Uuid
+  task        Task     @relation(fields: [taskId], references: [id], onDelete: Cascade)
+  requiredKey String?  @map("required_key")
+
+  /// NULLS NOT DISTINCT in SQL.
+  @@unique([evidenceId, taskId, requiredKey])
+  @@index([taskId])
+  @@map("evidence_task")
+  @@schema("app")
+}
+
+enum EvidenceVerdict {
+  approve
+  reject
+
+  @@schema("app")
+}
+
+/// Append-only for the app role.
+model EvidenceReview {
+  id                String          @id @db.Uuid
+  tenantId          String          @map("tenant_id") @db.Uuid
+  evidenceId        String          @map("evidence_id") @db.Uuid
+  evidence          Evidence        @relation(fields: [evidenceId], references: [id], onDelete: Cascade)
+  reviewerId        String          @map("reviewer_id") @db.Uuid
+  verdict           EvidenceVerdict
+  reason            String
+  sodOverrideReason String?         @map("sod_override_reason")
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([evidenceId, createdAt])
+  @@map("evidence_review")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: notification delivery and preferences (Phase 3)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// One row per person: channels per notification type, quiet hours and digest choices.
+model NotificationSetting {
+  membershipId String   @id @map("membership_id") @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  /// { [type]: ("email" | "teams")[] }; in-app is always on. Missing types use the defaults.
+  channels     Json     @default("{}")
+  /// Minutes after local midnight; email and Teams wait until quiet hours end.
+  quietStart   Int?     @map("quiet_start")
+  quietEnd     Int?     @map("quiet_end")
+  weeklyDigest Boolean  @default(true) @map("weekly_digest")
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([tenantId])
+  @@map("notification_setting")
+  @@schema("app")
+}
+
+enum DeliveryChannel {
+  email
+  teams
+
+  @@schema("app")
+}
+
+enum DeliveryStatus {
+  pending
+  sent
+  failed
+  skipped
+
+  @@schema("app")
+}
+
+/// An email or Teams send. The idempotency key makes a send happen at most once.
+model NotificationDelivery {
+  id             String          @id @db.Uuid
+  tenantId       String          @map("tenant_id") @db.Uuid
+  notificationId String?         @map("notification_id") @db.Uuid
+  membershipId   String          @map("membership_id") @db.Uuid
+  channel        DeliveryChannel
+  kind           String
+  idempotencyKey String          @map("idempotency_key")
+  status         DeliveryStatus  @default(pending)
+  /// Subject line as sent (no body: it can hold task details).
+  subject        String?
+  notBefore      DateTime        @default(now()) @map("not_before") @db.Timestamptz(6)
+  attempts       Int             @default(0)
+  lastError      String?         @map("last_error")
+  sentAt         DateTime?       @map("sent_at") @db.Timestamptz(6)
+  createdAt      DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, notBefore])
+  @@map("notification_delivery")
   @@schema("app")
 }

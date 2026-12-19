@@ -46,6 +46,32 @@ const ConfigSchema = z.object({
   EMBEDDINGS_BASE_URL: optional(z.url()),
   EMBEDDINGS_MODEL: optional(z.string().min(1)),
   EMBEDDINGS_API_KEY: optional(z.string().min(1)),
+  // Evidence files (ARCHITECTURE §13): a local directory, or S3-compatible storage (MinIO in compose).
+  STORAGE_DRIVER: z.enum(["fs", "s3"]).default("fs"),
+  /** Relative paths resolve from the workspace root (the folder with pnpm-workspace.yaml). */
+  STORAGE_FS_ROOT: z.string().default(".data/files"),
+  S3_ENDPOINT: optional(z.url()),
+  S3_REGION: z.string().default("us-east-1"),
+  S3_BUCKET: z.string().default("murshid"),
+  S3_ACCESS_KEY_ID: optional(z.string().min(1)),
+  S3_SECRET_ACCESS_KEY: optional(z.string().min(1)),
+  S3_FORCE_PATH_STYLE: z
+    .enum(["true", "false"])
+    .default("true")
+    .transform((v) => v === "true"),
+  S3_SSE: optional(z.enum(["AES256", "aws:kms"])),
+  // Email (ARCHITECTURE §15). Without SMTP_HOST, email deliveries are recorded as skipped.
+  SMTP_HOST: optional(z.string().min(1)),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(1025),
+  SMTP_SECURE: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  SMTP_USER: optional(z.string().min(1)),
+  SMTP_PASSWORD: optional(z.string().min(1)),
+  MAIL_FROM: z.string().default("Murshid <no-reply@murshid.example>"),
+  /** Microsoft Teams: only the stub exists before Phase 6. */
+  TEAMS_MODE: z.enum(["stub", "off"]).default("stub"),
   AUTH_RATE_LIMIT: z
     .enum(["true", "false"])
     .default("true")

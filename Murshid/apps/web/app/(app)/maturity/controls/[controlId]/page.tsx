@@ -70,7 +70,7 @@ export default async function ControlMaturityPage({ params }: { params: Promise<
             <CardContent className="grid grid-cols-2 gap-4 pt-6 sm:grid-cols-4">
               <Stat label={t("live")} value={<LevelBadge level={m.level} label={lvl(m.level)} className="text-base" />} />
               <Stat label={t("assessedLevel")} value={m.assessedLevel ?? "—"} />
-              <Stat label={t("evidenceLevel")} value={m.evidenceBackedLevel ?? "—"} hint={t("evidenceSoon")} />
+              <Stat label={t("evidenceLevel")} value={m.evidenceBackedLevel ?? "—"} hint={t("evidenceHint")} />
               <Stat label={t("target")} value={m.target} />
             </CardContent>
           </Card>
