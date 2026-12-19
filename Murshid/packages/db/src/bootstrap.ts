@@ -12,6 +12,7 @@
  *   murshid_platform  global framework content and tenant lifecycle
  */
 import pg from "pg";
+import { isMainModule } from "./main-module";
 import { credentials, databaseName, databaseUrls } from "./urls";
 
 const ident = (s: string) => `"${s.replace(/"/g, '""')}"`;
@@ -108,7 +109,7 @@ export async function bootstrap(options: {
   }
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (isMainModule(import.meta.url)) {
   if (process.argv.includes("--reset") && process.env.NODE_ENV === "production") {
     console.error("Refusing to drop the main database in production.");
     process.exit(1);
