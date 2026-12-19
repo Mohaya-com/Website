@@ -84,7 +84,8 @@ model Account {
 }
 
 model Verification {
-  id         String   @id @db.Uuid
+  /// Text, not uuid: Better Auth derives ids for single-use records (see migration 5).
+  id         String   @id
   identifier String
   value      String
   expiresAt  DateTime @map("expires_at") @db.Timestamptz(6)

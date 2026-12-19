@@ -12,3 +12,4 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0004](0004-audit-hash-chain.md) | Audit log written by the database, with a per-tenant hash chain | Accepted (Phase 1) |
 | [0005](0005-sso-jit-role-source.md) | SSO just-in-time provisioning and role assignments that record their source | Accepted (Phase 1) |
 | [0006](0006-framework-packs.md) | Framework content as versioned packs with a text status on every item | Accepted (Phase 1) |
+| [0007](0007-saml-service-provider.md) | SAML service-provider settings: derived SP entity ID, signed assertions required | Accepted (Phase 1) |

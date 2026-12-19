@@ -29,6 +29,6 @@ and `sso` plugins. Murshid wraps it in `packages/core/src/auth`:
 - `disabledPaths` affects only the HTTP router: server code calling `auth.api.*` directly
   bypasses it, so those calls must stay inside services that check permissions.
 - SAML is configured through the same plugin. OIDC is tested end to end against a mock
-  provider; SAML end to end is covered separately (see the Phase 1 report).
+  provider, SAML against an in-process test IdP ([0007](0007-saml-service-provider.md)).
 - Linking an SSO identity to an existing password account is disabled until a tenant needs
   it, to avoid account takeover through a misconfigured IdP.

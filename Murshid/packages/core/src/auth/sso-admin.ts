@@ -2,6 +2,7 @@ import { randomBytes } from "node:crypto";
 import { type Prisma } from "@murshid/db";
 import { newId, SYSTEM_ROLE_KEYS, type LocalizedText } from "@murshid/shared";
 import { z } from "zod";
+import { config } from "../config";
 import { audit, requirePermission, withContext, type RequestContext } from "../context";
 import { ValidationError } from "../errors";
 import { getAuth } from "./instance";
@@ -30,10 +31,13 @@ export const RegisterSsoSchema = z
         scopes: z.array(z.string()).optional(),
       })
       .optional(),
+    /** For SAML, `issuer` is the IdP's entity ID. Murshid's own SP entity ID is derived. */
     saml: z
       .object({
         entryPoint: z.url(),
+        /** IdP signing certificate (PEM or base64 body). */
         cert: z.string().min(1),
+        /** Expected audience if the IdP is configured with something other than the SP entity ID. */
         audience: z.string().optional(),
       })
       .optional(),
@@ -44,6 +48,11 @@ export const RegisterSsoSchema = z
   });
 
 export type RegisterSsoInput = z.input<typeof RegisterSsoSchema>;
+
+/** Murshid's SAML service-provider entity ID for a provider: its metadata URL. */
+export function samlEntityId(appUrl: string, providerId: string): string {
+  return `${appUrl}/api/auth/sso/saml2/sp/metadata?providerId=${encodeURIComponent(providerId)}`;
+}
 
 /**
  * Registers a tenant's identity provider with Better Auth and records the tenant mapping
@@ -69,11 +78,16 @@ export async function registerTenantSso(
 
   const providerId = `${ctx.tenant.slug}-${input.protocol}-${randomBytes(3).toString("hex")}`;
   const mapping = { extraFields: { groups: input.groupsClaim } };
+  const appUrl = config().APP_URL;
+  // Better Auth treats a SAML provider's `issuer` as the service provider's entity ID and
+  // takes the IdP's entity ID from idpMetadata. Murshid's SP entity ID is its metadata URL,
+  // which is what tenant admins give their IdP.
+  const spEntityId = samlEntityId(appUrl, providerId);
   await getAuth().api.registerSSOProvider({
     headers,
     body: {
       providerId,
-      issuer: input.issuer,
+      issuer: input.saml ? spEntityId : input.issuer,
       domain: input.domains.join(","),
       ...(input.oidc
         ? {
@@ -92,9 +106,14 @@ export async function registerTenantSso(
             samlConfig: {
               entryPoint: input.saml.entryPoint,
               cert: input.saml.cert,
-              audience: input.saml.audience,
-              callbackUrl: `/api/auth/sso/saml2/sp/acs/${providerId}`,
+              audience: input.saml.audience ?? spEntityId,
+              // Where to land after sign-in when the request carries no callback URL.
+              callbackUrl: `${appUrl}/dashboard`,
+              // Entra ID and AD FS sign the assertion by default; an unsigned one is refused.
+              wantAssertionsSigned: true,
+              spMetadata: { entityID: spEntityId },
               idpMetadata: {
+                entityID: input.issuer,
                 singleSignOnService: [
                   {
                     Binding: "urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect",

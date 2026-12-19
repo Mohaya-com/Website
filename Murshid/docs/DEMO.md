@@ -109,8 +109,9 @@ Administration → Users lists everyone, with their department, roles and two-st
 - **Lockout.** Five wrong passwords lock the account for 15 minutes; the audit log shows the
   failed attempts and the lockout.
 - **SSO.** Administration → Single sign-on registers an OIDC provider with email domains and a
-  group-to-role map. The integration tests run the full flow against a local mock OIDC server:
-  first sign-in creates the user, maps groups to roles and audits it.
+  group-to-role map. The integration tests run the full flow against a local mock OIDC server
+  and, for SAML, an in-process test IdP: first sign-in creates the user, maps groups to roles
+  and audits it; replayed, altered and wrongly signed SAML responses are refused.
 - **Health.** http://localhost:3100/api/health/ready reports the database, migrations, Redis and
   the worker heartbeat.
 

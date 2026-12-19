@@ -125,6 +125,10 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts
 ## Gotchas
 
 - Better Auth `disabledPaths` blocks only HTTP routes; `auth.api.*` calls bypass it.
+- For a SAML provider, Better Auth's `issuer` is Murshid's SP entity ID; the IdP's entity ID
+  goes in `idpMetadata.entityID` (`registerTenantSso` handles this; see ADR 0007).
+- `auth.verification.id` must stay `text`: Better Auth keys single-use records (SAML assertion
+  IDs) by a base64url digest, and a `uuid` column turns replay protection into a 500.
 - `getAuthSession()` reads with `disableRefresh` before checking idle/absolute timeouts, then
   refreshes; don't call Better Auth's `getSession` directly.
 - `next start` runs with `NODE_ENV=production`, so `config()` rejects the development
