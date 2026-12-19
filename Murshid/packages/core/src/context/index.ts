@@ -196,3 +196,14 @@ export async function isPlatformAdmin(userId: string): Promise<boolean> {
 export function audit(tx: Tx, ctx: RequestContext, event: Parameters<typeof auditEvent>[2]): Promise<bigint> {
   return auditEvent(tx, ctx.tenantId, event);
 }
+
+/** Display names for memberships, for "who did this" labels. */
+export async function membershipNames(tx: Tx, ids: Array<string | null | undefined>): Promise<Map<string, string>> {
+  const wanted = [...new Set(ids.filter((x): x is string => !!x))];
+  if (!wanted.length) return new Map();
+  const rows = await tx.tenantMembership.findMany({
+    where: { id: { in: wanted } },
+    select: { id: true, user: { select: { name: true } } },
+  });
+  return new Map(rows.map((r) => [r.id, r.user.name]));
+}

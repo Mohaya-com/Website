@@ -1,5 +1,9 @@
 import { z } from "zod";
 
+/** Empty strings in .env mean "not set". */
+const optional = <T extends z.ZodType>(schema: T) =>
+  z.preprocess((v) => (v === "" ? undefined : v), schema.optional());
+
 /** Server configuration from the environment. See .env.example; nothing secret is defaulted in code. */
 const ConfigSchema = z.object({
   NODE_ENV: z.enum(["development", "test", "production"]).default("development"),
@@ -30,6 +34,18 @@ const ConfigSchema = z.object({
         .map((s) => s.trim())
         .filter(Boolean),
     ),
+  // AI providers (docs/ARCHITECTURE.md §10). Keys are deployment-wide; tenants choose a provider.
+  ANTHROPIC_API_KEY: optional(z.string().min(1)),
+  ANTHROPIC_MODEL: z.string().default("claude-opus-5-5"),
+  ANTHROPIC_BASE_URL: optional(z.url()),
+  OPENAI_COMPAT_BASE_URL: optional(z.url()),
+  OPENAI_COMPAT_MODEL: optional(z.string().min(1)),
+  OPENAI_COMPAT_API_KEY: optional(z.string().min(1)),
+  /** "hash" is a local, dependency-free embedder (keyword-like similarity); see ADR 0008. */
+  EMBEDDINGS_PROVIDER: z.enum(["hash", "openai-compatible"]).default("hash"),
+  EMBEDDINGS_BASE_URL: optional(z.url()),
+  EMBEDDINGS_MODEL: optional(z.string().min(1)),
+  EMBEDDINGS_API_KEY: optional(z.string().min(1)),
   AUTH_RATE_LIMIT: z
     .enum(["true", "false"])
     .default("true")

@@ -37,7 +37,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** a running, secure, bilingual shell. You can sign in as different roles in Demo Bank and browse the ITGF framework in Arabic and English. Tenant isolation and the audit trail are proven by tests.
 
-**Status:** built; waiting for review. See [DEMO.md](DEMO.md) and the decision records in [adr/](adr/).
+**Status:** built and reviewed. See [DEMO.md](DEMO.md) and the decision records in [adr/](adr/).
 
 | # | Milestone | Deliverables |
 |---|---|---|
@@ -69,6 +69,8 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 ## Phase 2: Assess and plan
 
 **Goal:** diagnose ITGF maturity with AI help and human confirmation, see it on a heat map, ask the advisor questions with citations, and produce an approved 12-month roadmap with quick wins.
+
+**Status:** built on the mock AI provider; waiting for review. See [DEMO.md](DEMO.md) §3 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
 
 | # | Milestone | Deliverables |
 |---|---|---|

@@ -34,6 +34,13 @@ async function main() {
   console.log("\nTenants:");
   for (const t of summary.tenants)
     console.log(`  ${t.slug}: ${t.created ? `created with ${t.members} members` : "already present"}`);
+  if (summary.phase2) {
+    const p = summary.phase2;
+    console.log(
+      `\nDemo Bank: ${p.documents} knowledge documents; assessment with ${p.confirmed} confirmed, ${p.suggested} suggested and ${p.open} open controls.`,
+    );
+    for (const r of p.roadmaps) console.log(`  roadmap ${r.goal}: ${r.status}`);
+  }
   console.log(`\nDemo sign-ins (password from SEED_PASSWORD): ${summary.logins.length}. Examples:`);
   const pick = [
     "platform.admin@",

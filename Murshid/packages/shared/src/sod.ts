@@ -52,6 +52,22 @@ export const SOD_RULES = {
       en: "An assessor cannot confirm the maturity level of a control they own.",
     },
   },
+  approval_requester_approver: {
+    overridable: false,
+    relaxable: false,
+    message: {
+      ar: "لا يمكن لمقدّم طلب الاعتماد أن يعتمده.",
+      en: "Whoever requested an approval cannot approve it.",
+    },
+  },
+  approval_repeat_approver: {
+    overridable: true,
+    relaxable: true,
+    message: {
+      ar: "لا يمكن للشخص نفسه اعتماد أكثر من مرحلة في الطلب نفسه.",
+      en: "The same person cannot approve more than one step of a request.",
+    },
+  },
 } as const satisfies Record<string, { overridable: boolean; relaxable: boolean; message: LocalizedText }>;
 
 export type SodRuleId = keyof typeof SOD_RULES;

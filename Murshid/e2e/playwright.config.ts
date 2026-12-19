@@ -8,7 +8,7 @@ if (existsSync(path.join(root, ".env"))) process.loadEnvFile(path.join(root, ".e
 const baseURL = process.env.E2E_BASE_URL ?? "http://localhost:3100";
 
 /**
- * Phase 1 smoke tests (docs/DEMO.md), in Arabic and English, with axe accessibility checks.
+ * Smoke tests for each phase (docs/DEMO.md), in Arabic and English, with axe accessibility checks.
  * Needs a seeded database (pnpm db:reset) and a built app (pnpm build). The tests share the
  * seeded data, so they run in one worker, in order.
  */
@@ -18,7 +18,8 @@ export default defineConfig({
   fullyParallel: false,
   workers: 1,
   retries: 0,
-  timeout: 60_000,
+  // Long enough for a sign-in to wait out the rate limit window once (helpers.ts).
+  timeout: 180_000,
   expect: { timeout: 10_000 },
   reporter: [["list"]],
   use: { baseURL, trace: "off", screenshot: "only-on-failure", locale: "ar-SA", timezoneId: "Asia/Riyadh" },

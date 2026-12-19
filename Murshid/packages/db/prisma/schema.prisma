@@ -25,15 +25,15 @@ datasource db {
 // ─────────────────────────────────────────────────────────────────────────────
 
 model User {
-  id               String    @id @db.Uuid
+  id               String   @id @db.Uuid
   name             String
-  email            String    @unique
-  emailVerified    Boolean   @default(false) @map("email_verified")
+  email            String   @unique
+  emailVerified    Boolean  @default(false) @map("email_verified")
   image            String?
-  twoFactorEnabled Boolean?  @default(false) @map("two_factor_enabled")
+  twoFactorEnabled Boolean? @default(false) @map("two_factor_enabled")
   locale           String?
-  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt        DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   sessions      Session[]
   accounts      Account[]
@@ -175,24 +175,24 @@ enum MembershipStatus {
 }
 
 model TenantMembership {
-  id             String           @id @db.Uuid
-  tenantId       String           @map("tenant_id") @db.Uuid
-  tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: Restrict)
-  userId         String           @map("user_id") @db.Uuid
-  user           User             @relation(fields: [userId], references: [id], onDelete: Restrict)
-  status         MembershipStatus @default(active)
-  departmentId   String?          @map("department_id") @db.Uuid
-  department     Department?      @relation(fields: [departmentId], references: [id], onDelete: SetNull)
-  managerId      String?          @map("manager_id") @db.Uuid
+  id             String             @id @db.Uuid
+  tenantId       String             @map("tenant_id") @db.Uuid
+  tenant         Tenant             @relation(fields: [tenantId], references: [id], onDelete: Restrict)
+  userId         String             @map("user_id") @db.Uuid
+  user           User               @relation(fields: [userId], references: [id], onDelete: Restrict)
+  status         MembershipStatus   @default(active)
+  departmentId   String?            @map("department_id") @db.Uuid
+  department     Department?        @relation(fields: [departmentId], references: [id], onDelete: SetNull)
+  managerId      String?            @map("manager_id") @db.Uuid
   manager        TenantMembership?  @relation("MembershipManager", fields: [managerId], references: [id], onDelete: SetNull)
   reports        TenantMembership[] @relation("MembershipManager")
   /// LocalizedText
-  jobTitle       Json?            @map("job_title")
-  employeeNumber String?          @map("employee_number")
+  jobTitle       Json?              @map("job_title")
+  employeeNumber String?            @map("employee_number")
   /// External consultants are members of several tenants.
-  isExternal     Boolean          @default(false) @map("is_external")
-  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
-  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+  isExternal     Boolean            @default(false) @map("is_external")
+  createdAt      DateTime           @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime           @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   roleAssignments RoleAssignment[]
   groupMembers    GroupMember[]
@@ -492,6 +492,7 @@ model Framework {
   domains       FrameworkDomain[]
   controls      Control[]
   maturityModel MaturityModel?
+  assessments   Assessment[]
 
   /// NULLS NOT DISTINCT in SQL.
   @@unique([tenantId, code, version])
@@ -542,6 +543,9 @@ model Control {
   criteria     MaturityCriterion[]
   mappingsFrom ControlMapping[]     @relation("MappingFrom")
   mappingsTo   ControlMapping[]     @relation("MappingTo")
+  assessments  ControlAssessment[]
+  answers      AssessmentAnswer[]
+  statuses     ControlStatus[]
 
   @@unique([frameworkId, code])
   @@index([domainId])
@@ -666,6 +670,8 @@ model MaturityCriterion {
   evidenceTypes String[]      @map("evidence_types")
   sortOrder     Int           @map("sort_order")
 
+  results CriterionResult[]
+
   @@unique([modelId, code])
   @@map("maturity_criterion")
   @@schema("app")
@@ -753,5 +759,656 @@ model AuditLog {
   @@index([tenantId, entityType, entityId])
   @@index([tenantId, actorId])
   @@map("audit_log")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: AI records (Phase 2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Whether an AI answer rests on retrieved knowledge-base chunks.
+enum AiGrounding {
+  knowledge_base
+  general
+  none
+
+  @@schema("app")
+}
+
+enum AiOutcome {
+  ok
+  refused
+  invalid_output
+  error
+
+  @@schema("app")
+}
+
+/// One row per AI call. Append-only for the app role except the human-decision columns.
+model AiInteraction {
+  id                String      @id @db.Uuid
+  tenantId          String      @map("tenant_id") @db.Uuid
+  membershipId      String?     @map("membership_id") @db.Uuid
+  feature           String
+  provider          String
+  model             String
+  promptId          String      @map("prompt_id")
+  promptVersion     Int         @map("prompt_version")
+  /// SHA-256 of the redacted input.
+  inputHash         String      @map("input_hash")
+  retrievedChunkIds String[]    @map("retrieved_chunk_ids") @db.Uuid
+  output            Json?
+  citations         Json?
+  grounding         AiGrounding @default(none)
+  redactions        Int         @default(0)
+  inputTokens       Int?        @map("input_tokens")
+  outputTokens      Int?        @map("output_tokens")
+  latencyMs         Int         @map("latency_ms")
+  outcome           AiOutcome
+  error             String?
+  /// accepted | modified | rejected
+  humanDecision     String?     @map("human_decision")
+  decidedById       String?     @map("decided_by_id") @db.Uuid
+  decidedAt         DateTime?   @map("decided_at") @db.Timestamptz(6)
+  createdAt         DateTime    @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([tenantId, feature, createdAt(sort: Desc)])
+  @@map("ai_interaction")
+  @@schema("app")
+}
+
+model AdvisorConversation {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  membershipId String   @map("membership_id") @db.Uuid
+  frameworkId  String?  @map("framework_id") @db.Uuid
+  controlId    String?  @map("control_id") @db.Uuid
+  title        String
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  messages AdvisorMessage[]
+
+  @@index([tenantId, membershipId, updatedAt(sort: Desc)])
+  @@map("advisor_conversation")
+  @@schema("app")
+}
+
+enum AdvisorRole {
+  user
+  assistant
+
+  @@schema("app")
+}
+
+model AdvisorMessage {
+  id              String              @id @db.Uuid
+  tenantId        String              @map("tenant_id") @db.Uuid
+  conversationId  String              @map("conversation_id") @db.Uuid
+  conversation    AdvisorConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role            AdvisorRole
+  content         String
+  /// Citation[] (see @murshid/core/knowledge)
+  citations       Json?
+  grounding       AiGrounding?
+  aiInteractionId String?             @map("ai_interaction_id") @db.Uuid
+  createdAt       DateTime            @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@index([conversationId, createdAt])
+  @@map("advisor_message")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: knowledge engine (Phase 2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// public: shown verbatim. licensed: verbatim to tenants that hold the licence. summary_only:
+/// only Murshid's own summaries are stored. internal: the tenant's own material.
+enum LicenceStatus {
+  public
+  licensed
+  summary_only
+  internal
+
+  @@schema("app")
+}
+
+enum IngestionStatus {
+  pending
+  processing
+  ready
+  failed
+
+  @@schema("app")
+}
+
+enum ChunkKind {
+  verbatim
+  summary
+
+  @@schema("app")
+}
+
+enum TagStatus {
+  suggested
+  confirmed
+
+  @@schema("app")
+}
+
+model ReferenceSource {
+  id             String        @id @db.Uuid
+  tenantId       String?       @map("tenant_id") @db.Uuid
+  code           String
+  /// LocalizedText
+  title          Json
+  /// LocalizedText
+  publisher      Json?
+  licence        LicenceStatus
+  frameworkCodes String[]      @map("framework_codes")
+  url            String?
+  note           String?
+  createdById    String?       @map("created_by_id") @db.Uuid
+  createdAt      DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  documents SourceDocument[]
+  chunks    KnowledgeChunk[]
+
+  /// NULLS NOT DISTINCT in SQL.
+  @@unique([tenantId, code])
+  @@map("reference_source")
+  @@schema("app")
+}
+
+model SourceDocument {
+  id           String          @id @db.Uuid
+  tenantId     String?         @map("tenant_id") @db.Uuid
+  sourceId     String          @map("source_id") @db.Uuid
+  source       ReferenceSource @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  title        String
+  fileName     String          @map("file_name")
+  mimeType     String          @map("mime_type")
+  /// ar | en | mixed
+  language     String
+  sha256       String
+  sizeBytes    Int             @map("size_bytes")
+  status       IngestionStatus @default(pending)
+  pageCount    Int?            @map("page_count")
+  chunkCount   Int             @default(0) @map("chunk_count")
+  error        String?
+  uploadedById String?         @map("uploaded_by_id") @db.Uuid
+  createdAt    DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime        @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  chunks KnowledgeChunk[]
+
+  @@unique([sourceId, sha256])
+  @@index([tenantId])
+  @@map("source_document")
+  @@schema("app")
+}
+
+/// Search columns (search_text, tsv, embedding) are written by the knowledge module; tsv is
+/// kept in step with search_text by a trigger.
+model KnowledgeChunk {
+  id             String                       @id @db.Uuid
+  tenantId       String?                      @map("tenant_id") @db.Uuid
+  documentId     String                       @map("document_id") @db.Uuid
+  document       SourceDocument               @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  sourceId       String                       @map("source_id") @db.Uuid
+  source         ReferenceSource              @relation(fields: [sourceId], references: [id], onDelete: Cascade)
+  ordinal        Int
+  /// e.g. "3.3 › 3.3.8 › Control requirements"
+  sectionPath    String                       @map("section_path")
+  heading        String?
+  content        String
+  kind           ChunkKind
+  /// ar | en
+  language       String
+  pageStart      Int?                         @map("page_start")
+  pageEnd        Int?                         @map("page_end")
+  frameworkCodes String[]                     @map("framework_codes")
+  /// "<framework code>:<control code>", e.g. "SAMA-ITGF:3.3.8"
+  controlKeys    String[]                     @map("control_keys")
+  tagStatus      TagStatus                    @default(suggested) @map("tag_status")
+  tokenCount     Int                          @map("token_count")
+  /// Normalized text used for full-text and trigram search.
+  searchText     String                       @map("search_text")
+  tsv            Unsupported("tsvector")?
+  embedding      Unsupported("vector(1024)")?
+  createdAt      DateTime                     @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([documentId, ordinal])
+  @@index([tenantId, sourceId])
+  @@index([controlKeys], type: Gin)
+  @@map("knowledge_chunk")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: assessment and maturity (Phase 2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum AssessmentStatus {
+  draft
+  in_progress
+  in_review
+  completed
+
+  @@schema("app")
+}
+
+enum ControlAssessmentStatus {
+  open
+  suggested
+  confirmed
+
+  @@schema("app")
+}
+
+enum CriterionOutcome {
+  met
+  partial
+  not_met
+
+  @@schema("app")
+}
+
+model Assessment {
+  id             String           @id @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  frameworkId    String           @map("framework_id") @db.Uuid
+  framework      Framework        @relation(fields: [frameworkId], references: [id], onDelete: Restrict)
+  /// LocalizedText
+  title          Json
+  /// Domain codes in scope; empty means the whole framework.
+  domainCodes    String[]         @map("domain_codes")
+  periodStart    DateTime?        @map("period_start") @db.Date
+  periodEnd      DateTime?        @map("period_end") @db.Date
+  leadAssessorId String?          @map("lead_assessor_id") @db.Uuid
+  status         AssessmentStatus @default(draft)
+  createdById    String?          @map("created_by_id") @db.Uuid
+  completedAt    DateTime?        @map("completed_at") @db.Timestamptz(6)
+  createdAt      DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  controls ControlAssessment[]
+  answers  AssessmentAnswer[]
+
+  @@index([tenantId, frameworkId])
+  @@map("assessment")
+  @@schema("app")
+}
+
+model AssessmentAnswer {
+  id              String     @id @db.Uuid
+  tenantId        String     @map("tenant_id") @db.Uuid
+  assessmentId    String     @map("assessment_id") @db.Uuid
+  assessment      Assessment @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  controlId       String     @map("control_id") @db.Uuid
+  control         Control    @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  questionKey     String     @map("question_key")
+  /// LocalizedText
+  question        Json
+  /// Maturity level the question tests, and the criterion code when it tests one.
+  level           Int        @default(1)
+  criterionCode   String?    @map("criterion_code")
+  /// yes_no | yes_partial_no | text
+  answerType      String     @default("yes_partial_no") @map("answer_type")
+  /// LocalizedText: what record would show the answer.
+  evidenceHint    Json?      @map("evidence_hint")
+  sortOrder       Int        @default(0) @map("sort_order")
+  /// Empty until answered: yes | partial | no | unknown, or free text.
+  answer          String     @default("")
+  note            String?
+  answeredById    String?    @map("answered_by_id") @db.Uuid
+  aiInteractionId String?    @map("ai_interaction_id") @db.Uuid
+  createdAt       DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([assessmentId, controlId, questionKey])
+  @@map("assessment_answer")
+  @@schema("app")
+}
+
+/// Point-in-time result for one control. The AI columns are a suggestion; current_level is set
+/// only when a named assessor confirms.
+model ControlAssessment {
+  id               String                  @id @db.Uuid
+  tenantId         String                  @map("tenant_id") @db.Uuid
+  assessmentId     String                  @map("assessment_id") @db.Uuid
+  assessment       Assessment              @relation(fields: [assessmentId], references: [id], onDelete: Cascade)
+  controlId        String                  @map("control_id") @db.Uuid
+  control          Control                 @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  status           ControlAssessmentStatus @default(open)
+  aiSuggestedLevel Int?                    @map("ai_suggested_level")
+  /// LocalizedText
+  aiRationale      Json?                   @map("ai_rationale")
+  /// LocalizedText[]
+  aiGaps           Json?                   @map("ai_gaps")
+  aiSourceChunkIds String[]                @map("ai_source_chunk_ids") @db.Uuid
+  aiInteractionId  String?                 @map("ai_interaction_id") @db.Uuid
+  currentLevel     Int?                    @map("current_level")
+  targetLevel      Int?                    @map("target_level")
+  rationale        String?
+  gaps             String[]
+  assessorId       String?                 @map("assessor_id") @db.Uuid
+  confirmedById    String?                 @map("confirmed_by_id") @db.Uuid
+  confirmedAt      DateTime?               @map("confirmed_at") @db.Timestamptz(6)
+  createdAt        DateTime                @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt        DateTime                @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  criteria CriterionResult[]
+
+  @@unique([assessmentId, controlId])
+  @@map("control_assessment")
+  @@schema("app")
+}
+
+model CriterionResult {
+  id                  String            @id @db.Uuid
+  tenantId            String            @map("tenant_id") @db.Uuid
+  controlAssessmentId String            @map("control_assessment_id") @db.Uuid
+  controlAssessment   ControlAssessment @relation(fields: [controlAssessmentId], references: [id], onDelete: Cascade)
+  criterionId         String            @map("criterion_id") @db.Uuid
+  criterion           MaturityCriterion @relation(fields: [criterionId], references: [id], onDelete: Restrict)
+  result              CriterionOutcome
+  note                String?
+  /// Evidence arrives in Phase 3.
+  evidenceIds         String[]          @map("evidence_ids") @db.Uuid
+  recordedById        String?           @map("recorded_by_id") @db.Uuid
+  createdAt           DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([controlAssessmentId, criterionId])
+  @@map("criterion_result")
+  @@schema("app")
+}
+
+/// Live state of each control for each tenant.
+model ControlStatus {
+  id                  String    @id @db.Uuid
+  tenantId            String    @map("tenant_id") @db.Uuid
+  controlId           String    @map("control_id") @db.Uuid
+  control             Control   @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  frameworkId         String    @map("framework_id") @db.Uuid
+  assessedLevel       Int?      @map("assessed_level")
+  evidenceBackedLevel Int?      @map("evidence_backed_level")
+  targetLevel         Int?      @map("target_level")
+  ownerId             String?   @map("owner_id") @db.Uuid
+  departmentId        String?   @map("department_id") @db.Uuid
+  lastAssessmentId    String?   @map("last_assessment_id") @db.Uuid
+  changedAt           DateTime? @map("changed_at") @db.Timestamptz(6)
+  changedById         String?   @map("changed_by_id") @db.Uuid
+  createdAt           DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, controlId])
+  @@index([tenantId, frameworkId])
+  @@map("control_status")
+  @@schema("app")
+}
+
+enum SnapshotScope {
+  control
+  domain
+  framework
+  department
+  person
+
+  @@schema("app")
+}
+
+enum SnapshotSource {
+  assessment
+  evidence
+  nightly
+  simulation
+
+  @@schema("app")
+}
+
+model MaturitySnapshot {
+  id          String         @id @db.Uuid
+  tenantId    String         @map("tenant_id") @db.Uuid
+  frameworkId String         @map("framework_id") @db.Uuid
+  scope       SnapshotScope
+  scopeId     String         @map("scope_id") @db.Uuid
+  level       Float?
+  target      Float?
+  /// Share of controls at or above target, 0–1.
+  atTarget    Float?         @map("at_target")
+  source      SnapshotSource
+  takenAt     DateTime       @default(now()) @map("taken_at") @db.Timestamptz(6)
+
+  @@index([tenantId, scope, scopeId, takenAt])
+  @@map("maturity_snapshot")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: goals, roadmaps and quick wins (Phase 2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum RoadmapStatus {
+  draft
+  proposed
+  approved
+  active
+  superseded
+
+  @@schema("app")
+}
+
+model Goal {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  frameworkIds String[] @map("framework_ids") @db.Uuid
+  /// LocalizedText
+  statement    Json
+  targetLevel  Int      @map("target_level")
+  deadline     DateTime @db.Date
+  createdById  String?  @map("created_by_id") @db.Uuid
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt    DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  roadmaps Roadmap[]
+
+  @@index([tenantId])
+  @@map("goal")
+  @@schema("app")
+}
+
+model Roadmap {
+  id                String        @id @db.Uuid
+  tenantId          String        @map("tenant_id") @db.Uuid
+  goalId            String        @map("goal_id") @db.Uuid
+  goal              Goal          @relation(fields: [goalId], references: [id], onDelete: Cascade)
+  version           Int
+  status            RoadmapStatus @default(draft)
+  /// LocalizedText
+  summary           Json?
+  aiInteractionId   String?       @map("ai_interaction_id") @db.Uuid
+  approvalRequestId String?       @map("approval_request_id") @db.Uuid
+  approvedAt        DateTime?     @map("approved_at") @db.Timestamptz(6)
+  createdById       String?       @map("created_by_id") @db.Uuid
+  createdAt         DateTime      @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime      @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  phases    RoadmapPhase[]
+  quickWins QuickWin[]
+
+  @@unique([goalId, version])
+  @@map("roadmap")
+  @@schema("app")
+}
+
+model RoadmapPhase {
+  id           String   @id @db.Uuid
+  tenantId     String   @map("tenant_id") @db.Uuid
+  roadmapId    String   @map("roadmap_id") @db.Uuid
+  roadmap      Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  sortOrder    Int      @map("sort_order")
+  /// LocalizedText
+  name         Json
+  startDate    DateTime @map("start_date") @db.Date
+  endDate      DateTime @map("end_date") @db.Date
+  /// LocalizedText[]
+  gateCriteria Json     @map("gate_criteria")
+
+  milestones Milestone[]
+
+  @@unique([roadmapId, sortOrder])
+  @@map("roadmap_phase")
+  @@schema("app")
+}
+
+model Milestone {
+  id           String       @id @db.Uuid
+  tenantId     String       @map("tenant_id") @db.Uuid
+  phaseId      String       @map("phase_id") @db.Uuid
+  phase        RoadmapPhase @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  sortOrder    Int          @map("sort_order")
+  /// LocalizedText
+  title        Json
+  dueDate      DateTime     @map("due_date") @db.Date
+  /// { [controlId]: level }
+  targetLevels Json         @map("target_levels")
+
+  items RoadmapItem[]
+
+  @@map("roadmap_milestone")
+  @@schema("app")
+}
+
+model RoadmapItem {
+  id               String    @id @db.Uuid
+  tenantId         String    @map("tenant_id") @db.Uuid
+  milestoneId      String    @map("milestone_id") @db.Uuid
+  milestone        Milestone @relation(fields: [milestoneId], references: [id], onDelete: Cascade)
+  sortOrder        Int       @map("sort_order")
+  /// LocalizedText
+  title            Json
+  /// LocalizedText
+  description      Json?
+  controlIds       String[]  @map("control_ids") @db.Uuid
+  targetLevel      Int       @map("target_level")
+  effortDays       Int       @map("effort_days")
+  dependsOnIds     String[]  @map("depends_on_ids") @db.Uuid
+  /// LocalizedText[]
+  requiredEvidence Json      @map("required_evidence")
+  frameworkCodes   String[]  @map("framework_codes")
+  sourceChunkIds   String[]  @map("source_chunk_ids") @db.Uuid
+
+  @@map("roadmap_item")
+  @@schema("app")
+}
+
+model QuickWin {
+  id             String   @id @db.Uuid
+  tenantId       String   @map("tenant_id") @db.Uuid
+  roadmapId      String   @map("roadmap_id") @db.Uuid
+  roadmap        Roadmap  @relation(fields: [roadmapId], references: [id], onDelete: Cascade)
+  /// LocalizedText
+  title          Json
+  /// LocalizedText
+  description    Json?
+  controlIds     String[] @map("control_ids") @db.Uuid
+  /// Maturity points gained across the controls (sum of level increases).
+  impact         Float
+  /// Effort in person-days.
+  effort         Float
+  /// impact ÷ effort, highest first.
+  score          Float
+  frameworkCodes String[] @map("framework_codes")
+
+  @@index([roadmapId, score(sort: Desc)])
+  @@map("quick_win")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: approvals (Phase 2)
+// ─────────────────────────────────────────────────────────────────────────────
+
+enum ApprovalStatus {
+  pending
+  approved
+  rejected
+  cancelled
+
+  @@schema("app")
+}
+
+enum ApprovalVerdict {
+  approve
+  reject
+
+  @@schema("app")
+}
+
+model ApprovalFlow {
+  id          String   @id @db.Uuid
+  tenantId    String   @map("tenant_id") @db.Uuid
+  /// roadmap | ai_plan | document_version | regulatory_impact | service_request | change
+  subjectType String   @map("subject_type")
+  /// LocalizedText
+  name        Json
+  /// ApprovalStep[] (see @murshid/shared/approvals)
+  steps       Json
+  isActive    Boolean  @default(true) @map("is_active")
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  requests ApprovalRequest[]
+
+  @@unique([tenantId, subjectType])
+  @@map("approval_flow")
+  @@schema("app")
+}
+
+model ApprovalRequest {
+  id            String         @id @db.Uuid
+  tenantId      String         @map("tenant_id") @db.Uuid
+  flowId        String         @map("flow_id") @db.Uuid
+  flow          ApprovalFlow   @relation(fields: [flowId], references: [id], onDelete: Restrict)
+  subjectType   String         @map("subject_type")
+  subjectId     String         @map("subject_id") @db.Uuid
+  /// LocalizedText
+  title         Json
+  /// The flow's steps when the request was made.
+  steps         Json
+  currentStep   Int            @default(0) @map("current_step")
+  status        ApprovalStatus @default(pending)
+  requestedById String         @map("requested_by_id") @db.Uuid
+  decidedAt     DateTime?      @map("decided_at") @db.Timestamptz(6)
+  createdAt     DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  decisions ApprovalDecision[]
+
+  @@index([tenantId, status])
+  @@index([tenantId, subjectType, subjectId])
+  @@map("approval_request")
+  @@schema("app")
+}
+
+/// Append-only for the app role.
+model ApprovalDecision {
+  id                String          @id @db.Uuid
+  tenantId          String          @map("tenant_id") @db.Uuid
+  requestId         String          @map("request_id") @db.Uuid
+  request           ApprovalRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  stepIndex         Int             @map("step_index")
+  approverId        String          @map("approver_id") @db.Uuid
+  verdict           ApprovalVerdict
+  reason            String?
+  sodOverrideReason String?         @map("sod_override_reason")
+  createdAt         DateTime        @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([requestId, stepIndex, approverId])
+  @@map("approval_decision")
   @@schema("app")
 }

@@ -24,6 +24,11 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@murshid/core", "@murshid/db", "@murshid/shared", "@murshid/ui"],
   serverExternalPackages: ["pg", "pino", "ioredis", "samlify", "@prisma/adapter-pg", "@prisma/client"],
   typedRoutes: false,
+  // Knowledge-base and supporting-document uploads go through server actions (up to 20 MB).
+  experimental: {
+    serverActions: { bodySizeLimit: "21mb" },
+    proxyClientMaxBodySize: "21mb",
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

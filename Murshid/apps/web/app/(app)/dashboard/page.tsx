@@ -1,4 +1,6 @@
 import { hasPermission } from "@murshid/core";
+import { approvalInboxCount } from "@murshid/core/approvals";
+import { maturityHeatmap } from "@murshid/core/assessment";
 import { listFrameworks } from "@murshid/core/frameworks";
 import { scopeLabels } from "@murshid/core/identity";
 import { pickText, SYSTEM_ROLES } from "@murshid/shared";
@@ -13,12 +15,13 @@ import {
   PageHeader,
   Stat,
 } from "@murshid/ui";
-import { BookOpen, ScrollText, ShieldCheck } from "lucide-react";
+import { BookOpen, Grid3x3, ScrollText, ShieldCheck, Stamp } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { pageContext } from "@/lib/context";
-import { currentLocale } from "@/lib/i18n";
+import { currentLocale, textPicker } from "@/lib/i18n";
+import { LevelBadge } from "@/components/level-badge";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("dashboard"))("title") };
@@ -35,6 +38,11 @@ export default async function DashboardPage() {
   const controls = loaded.reduce((n, f) => n + f.controlCount, 0);
   const pending = loaded.reduce((n, f) => n + f.pendingTitles, 0);
   const scopes = await scopeLabels(ctx, ctx.subject.assignments);
+  const text = await textPicker();
+  const primary = loaded[0];
+  const maturity = primary && hasPermission(ctx, "assessment:read") ? await maturityHeatmap(ctx, primary.id) : null;
+  const waiting = await approvalInboxCount(ctx);
+  const level = (value: number | null) => (value == null ? "—" : format.number(value, { maximumFractionDigits: 1 }));
 
   return (
     <>
@@ -65,6 +73,59 @@ export default async function DashboardPage() {
         </Card>
         <Card>
           <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <Stamp aria-hidden className="size-4 text-teal-700" />
+              {t("approvalsCard")}
+            </CardTitle>
+            <CardDescription>{t("approvalsWaiting", { count: waiting })}</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Button asChild variant={waiting ? "accent" : "outline"}>
+              <Link href="/approvals">{t("openApprovals")}</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        {maturity ? (
+          <Card className="lg:col-span-2">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Grid3x3 aria-hidden className="size-4 text-teal-700" />
+                {t("maturityCard")}
+              </CardTitle>
+              <CardDescription>
+                {t("maturityBody", { framework: text(maturity.framework.name) })}{" "}
+                {t("assessed", { assessed: maturity.overall.assessed, total: maturity.overall.total })}
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="flex flex-col gap-4">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+                <Stat label={t("overall")} value={level(maturity.overall.level)} />
+                <Stat label={t("target")} value={level(maturity.overall.target)} />
+                <Stat
+                  label={t("atTarget")}
+                  value={maturity.overall.atTarget == null ? "—" : format.number(maturity.overall.atTarget, { style: "percent" })}
+                />
+              </div>
+              <ul className="grid gap-2 text-sm sm:grid-cols-2">
+                {maturity.domains.map((d) => (
+                  <li key={d.id} className="flex items-center gap-2">
+                    <LevelBadge level={d.aggregate.level == null ? null : Math.floor(d.aggregate.level)} label={level(d.aggregate.level)} />
+                    <span>
+                      <bdi className="tabular-nums">{d.code}</bdi> {text(d.title)}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+              <div>
+                <Button asChild variant="outline">
+                  <Link href="/maturity">{t("openHeatmap")}</Link>
+                </Button>
+              </div>
+            </CardContent>
+          </Card>
+        ) : null}
+        <Card>
+          <CardHeader>
             <CardTitle>{t("yourRoles")}</CardTitle>
           </CardHeader>
           <CardContent>
@@ -76,7 +137,7 @@ export default async function DashboardPage() {
                     : a.roleKey;
                 return (
                   <li key={`${a.roleKey}-${i}`}>
-                    <Badge variant={a.scopeType === "tenant" ? "default" : "accent"}>
+                    <Badge variant={a.scopeType === "tenant" ? "default" : "accent"} className="whitespace-normal text-start">
                       {name}
                       {a.scopeType !== "tenant"
                         ? ` · ${t("scopedTo", { scope: a.scopeId && scopes[a.scopeId] ? pickText(scopes[a.scopeId], locale) : a.scopeType })}`

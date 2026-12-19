@@ -26,6 +26,21 @@ module.exports = {
       to: { path: ["^packages/(db|core|ui)/", "^apps/"] },
     },
     {
+      name: "ai-is-provider-only",
+      severity: "error",
+      comment:
+        "packages/ai talks to model providers and nothing else: no database, no domain services, no UI. core decides what to send and records it.",
+      from: { path: "^packages/ai/" },
+      to: { path: ["^packages/(db|core|ui)/", "^apps/", "node_modules/(next|react|react-dom|bullmq|@prisma)/"] },
+    },
+    {
+      name: "only-core-calls-ai",
+      severity: "error",
+      comment: "Apps reach the model through core services, which log every call (AiInteraction) and apply redaction.",
+      from: { path: "^apps/" },
+      to: { path: ["^packages/ai/src/(?!prompts/).+"] },
+    },
+    {
       name: "db-below-core",
       severity: "error",
       from: { path: "^packages/db/" },
@@ -71,8 +86,8 @@ module.exports = {
     {
       name: "no-test-imports-in-runtime-code",
       severity: "error",
-      from: { pathNot: ["\\.test\\.ts$", "^e2e/", "^scripts/"] },
-      to: { path: ["\\.test\\.ts$", "^packages/db/src/testing\\.ts$"] },
+      from: { pathNot: ["\\.test\\.ts$", "^e2e/", "^scripts/", "^packages/core/src/testing/"] },
+      to: { path: ["\\.test\\.ts$", "^packages/db/src/testing\\.ts$", "^packages/core/src/testing/"] },
     },
   ],
   options: {

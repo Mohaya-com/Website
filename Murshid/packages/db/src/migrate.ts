@@ -24,8 +24,30 @@ export function migrateDeploy(target: "main" | "test"): void {
   });
 }
 
+/**
+ * Indexes created in hand-written migration SQL that Prisma cannot express (HNSW, and GIN on
+ * tsvector or with trigram operators). The diff would otherwise propose dropping them.
+ */
+export const SQL_ONLY_INDEXES = [
+  "knowledge_chunk_embedding_idx",
+  "knowledge_chunk_trgm_idx",
+  "knowledge_chunk_tsv_idx",
+] as const;
+
+function withoutSqlOnlyIndexDrops(sql: string): string {
+  let out = sql;
+  for (const name of SQL_ONLY_INDEXES) {
+    out = out.replace(new RegExp(`-- DropIndex\\s*\\nDROP INDEX "app"\\."${name}";\\s*`, "g"), "");
+  }
+  return out;
+}
+
 /** Returns the SQL that would bring the migrations in line with schema.prisma ("" when in sync). */
 export function pendingSchemaDiff(): string {
+  return withoutSqlOnlyIndexDrops(rawSchemaDiff());
+}
+
+function rawSchemaDiff(): string {
   return execFileSync(
     prismaBin,
     [

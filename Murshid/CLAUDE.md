@@ -52,20 +52,27 @@ Local services in this container (Docker Hub may be rate-limited): `pg_ctlcluste
 
 ```
 apps/web/app/(auth)          sign-in, mfa, mfa/setup, select-tenant
-apps/web/app/(app)           dashboard, frameworks, admin/{users,groups,roles,sso,frameworks,audit}, forbidden
+apps/web/app/(app)           dashboard, frameworks, advisor, assessments, maturity (heat map, controls),
+                             roadmaps (goals, roadmaps), approvals,
+                             admin/{users,groups,roles,sso,frameworks,audit,ai,knowledge}, forbidden
 apps/web/app/platform        platform admin: tenants, break-glass
 apps/web/app/api             auth/[...all], v1/*, health/{live,ready}
-apps/web/lib                 context.ts (pageContext, requirePage, actionContext), api.ts (apiRoute), i18n.ts
+apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute), i18n.ts
 apps/web/messages            ar.json, en.json (keys must match; see lib/messages.test.ts)
-apps/web/components          shell/, auth/, admin/
+apps/web/components          shell/, auth/, admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/
 apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification
-packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts (can), sod.ts, tenant.ts, ids.ts, locale.ts
-packages/db/prisma           schema.prisma, migrations/ (SQL with RLS, triggers, functions)
+packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts (can), sod.ts, approvals.ts (flow logic),
+                             text.ts (Arabic normalization), tenant.ts, ids.ts, locale.ts
+packages/db/prisma           schema.prisma, migrations/ (SQL with RLS, triggers, functions, search indexes)
 packages/db/src              client.ts (db(role)), tenant.ts (withTenant), bootstrap.ts, migrate.ts, testing.ts
-packages/core/src/<module>   auth, identity, audit, frameworks, platform, context, sod, jobs, health, telemetry, seed, config, logger, errors
+packages/ai/src              providers/ (anthropic, openai-compatible, mock), embeddings/, prompts/ (versioned), redaction.ts
+packages/core/src/<module>   auth, identity, audit, frameworks, platform, context, sod, jobs, health, telemetry, config,
+                             logger, errors; Phase 2: ai (gateway), knowledge, advisor, assessment (maturity engine,
+                             wizard, heat map), approvals, planning (goals, roadmaps, quick wins); testing (fixtures);
+                             seed (index.ts, phase2.ts + phase2-data.ts for Demo Bank's assessment and roadmaps)
 packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, phase2.spec.ts
 ```
 
 ## Conventions
@@ -102,6 +109,10 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts
 - `core` modules import each other only through `index.ts`; `core` never imports Next.js,
   React, BullMQ or `packages/ui` (dependency-cruiser enforces this).
 - Side effects across modules go through the outbox (`app.outbox_event`), relayed by the worker.
+- Model calls go only through `core/ai` (`runAi`), never a provider directly: it applies the
+  tenant's provider, quota, redaction and the `ai_interaction` log (ADR 0008). Prompts live in
+  `packages/ai/src/prompts` with a version; bump it when the prompt or the mock output changes.
+- The mock provider must stay good enough to demo every AI feature without a key.
 
 **UI**
 
@@ -113,6 +124,8 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts
   disabled until hydrated (`useHydrated()`).
 - Interactive elements whose visible text differs from their purpose: put the purpose in
   `sr-only` text next to the visible text, not in `aria-label` (axe `label-content-name-mismatch`).
+- User or AI text of unknown direction: `dir="auto"` on blocks, `<bdi>` inline. Tables that can
+  scroll sideways take `scrollLabel` (axe `scrollable-region-focusable`).
 
 **Testing**
 
@@ -121,6 +134,8 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts
   helpers for fixtures.
 - e2e tests share seeded data and run in one worker. Select by role and accessible name;
   `form button[type=submit]` also matches the language switcher.
+- Phase 1's admin e2e test adds a role to a seeded user, so run `pnpm db:reset` before a full
+  `pnpm e2e`. The Phase 2 tests can be rerun on the same data.
 
 ## Gotchas
 
@@ -134,6 +149,21 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts
 - `next start` runs with `NODE_ENV=production`, so `config()` rejects the development
   `BETTER_AUTH_SECRET`. Use a random secret in `.env` when running a production build locally.
 - Changing `BETTER_AUTH_SECRET` invalidates stored TOTP secrets: re-seed afterwards.
-- Sign-in is rate limited (10 per minute per IP); repeated e2e runs within a minute can hit it.
+- Sign-in is rate limited (10 per minute per IP). The e2e `signIn` helper waits out the limit
+  and retries, so a full run takes a few minutes.
+- Stop the production server with `pkill -f next-server` (`pkill -f "next start"` misses it). A
+  server left running across `pnpm build` serves 500s.
+- Next.js page files may export only what Next.js expects; shared maps go in `components/*.ts`.
+- Props from server to client components must be serializable: pass bound server actions
+  (`action.bind(null, id)`) and strings, never functions. Typecheck and build don't catch it;
+  the page returns a 500 at runtime.
+- Uploads go through server actions; the 20 MB limit is set twice in `next.config.ts`
+  (`serverActions.bodySizeLimit`, `proxyClientMaxBodySize`).
+- Search indexes (GIN, trigram, HNSW) exist only in migration SQL: list new ones in
+  `SQL_ONLY_INDEXES` (`packages/db/src/migrate.ts`), or the drift check reports them.
+- The audit trigger names actions `<table>.<operation>` (e.g. `roadmap.update`).
+- `sod:override` is held by no system role; tests and demos that need it use a custom role.
+- Prisma's pg adapter logs a DeprecationWarning about parallel queries in a transaction
+  (`Promise.all` inside `withContext`). It is harmless.
 - Postgres trigger `TG_ARGV` is NULL when a trigger has no arguments; `coalesce` it.
 - Zod 4: `.prefault({})` for defaulted objects; `z.uuid()`, `z.url()`, `z.iso.date()`.

@@ -12,6 +12,7 @@ import {
 import { base32Encode, createCredentialUser, enrollTotpForDemo } from "../auth";
 import { config } from "../config";
 import { importPackFile } from "../frameworks";
+import { seedDemoBankPhase2, type Phase2Summary } from "./phase2";
 import {
   CONSULTANT,
   CONSULTANT_DOMAIN,
@@ -44,6 +45,7 @@ export interface SeedSummary {
   tenants: Array<{ slug: string; created: boolean; members: number }>;
   logins: Array<{ email: string; tenant: string; roles: string[] }>;
   totpUri: string | null;
+  phase2: Phase2Summary | null;
 }
 
 /** System roles and the skill catalogue: global rows, written by the platform role. */
@@ -124,7 +126,8 @@ async function createTenant(slug: string, name: LocalizedText): Promise<{ id: st
   const found = existing.find((t) => t.slug === slug);
   if (found) return { id: found.id, created: false };
   const id = newId();
-  const settings = TenantSettingsSchema.parse({ isDemo: true });
+  // Demo tenants use the deterministic mock AI provider; a Tenant Admin can switch it.
+  const settings = TenantSettingsSchema.parse({ isDemo: true, ai: { provider: "mock" } });
   await withTenant(
     { tenantId: null, actorType: "system" },
     (tx) =>
@@ -283,7 +286,7 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
   log("Importing framework packs…");
   const frameworks = await importGlobalFrameworks();
 
-  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null };
+  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null };
   const adminId = await ensureUser(PLATFORM_ADMIN.email, PLATFORM_ADMIN.name, options.password, "en");
   await db("owner").platformAdmin.upsert({
     where: { userId: adminId },
@@ -361,6 +364,15 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       },
     );
     summary.tenants.push({ slug: t.slug, created: true, members });
+    if (t.slug === "demo-bank") {
+      log("Seeding demo-bank assessment, knowledge base and roadmaps…");
+      summary.phase2 = await seedDemoBankPhase2({
+        tenantId: tenant.id,
+        userIds: new Map(people.filter((p) => !p.external).map((p) => [p.handle, p.userId])),
+        consultantUserId: consultantId,
+        log,
+      });
+    }
   }
 
   if (options.totpSecret) {

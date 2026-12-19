@@ -2,6 +2,11 @@ import { z } from "zod";
 import { LOCALES } from "./locale";
 import { RELAXABLE_SOD_RULES, type SodRuleId } from "./sod";
 
+export const AI_PROVIDERS = ["anthropic", "openai-compatible", "mock", "disabled"] as const;
+export type AiProviderSetting = (typeof AI_PROVIDERS)[number];
+/** Providers that send data outside the deployment. */
+export const EXTERNAL_AI_PROVIDERS: readonly AiProviderSetting[] = ["anthropic"];
+
 /** Per-tenant settings stored in app.tenant.settings (jsonb). Unknown keys are dropped. */
 export const TenantSettingsSchema = z.object({
   defaultLocale: z.enum(LOCALES).default("ar"),
@@ -10,10 +15,16 @@ export const TenantSettingsSchema = z.object({
   workweek: z.array(z.number().int().min(0).max(6)).default([0, 1, 2, 3, 4]),
   ai: z
     .object({
-      provider: z.enum(["anthropic", "openai-compatible", "disabled"]).default("disabled"),
+      /** "mock" gives deterministic demo answers and is refused outside demo tenants in production. */
+      provider: z.enum(AI_PROVIDERS).default("disabled"),
+      /** Overrides the deployment's default model for this provider. */
+      model: z.string().max(100).nullable().default(null),
       /** When a Tenant Admin acknowledged that data leaves the deployment (external provider). */
       externalAcknowledgedAt: z.string().nullable().default(null),
+      externalAcknowledgedById: z.string().nullable().default(null),
       redactPii: z.boolean().default(true),
+      /** Input plus output tokens per calendar month; null means no quota. */
+      monthlyTokenQuota: z.number().int().min(1000).nullable().default(null),
     })
     .prefault({}),
   session: z
@@ -26,6 +37,18 @@ export const TenantSettingsSchema = z.object({
     .object({
       /** Relaxable segregation-of-duties rules switched off by a Tenant Admin. */
       relaxed: z.array(z.enum(RELAXABLE_SOD_RULES as [SodRuleId, ...SodRuleId[]])).default([]),
+    })
+    .prefault({}),
+  maturity: z
+    .object({
+      /** How domain and framework levels are computed from control levels (ARCHITECTURE §9). */
+      aggregation: z.enum(["mean", "min", "weighted"]).default("mean"),
+      /** Weights for "weighted", keyed "<framework code>:<control code>"; missing controls weigh 1. */
+      weights: z.record(z.string(), z.number().min(0).max(100)).default({}),
+      /** Whether evidence-driven level changes apply at once or wait for an assessor. */
+      evidenceChanges: z.enum(["auto", "confirm"]).default("auto"),
+      /** Target level for controls that have none of their own. */
+      defaultTarget: z.number().int().min(1).max(5).default(3),
     })
     .prefault({}),
   /** Demo tenants show a banner on every screen. */

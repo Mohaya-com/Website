@@ -7,6 +7,12 @@ export interface NavItem {
     | "dashboard"
     | "frameworks"
     | "assessments"
+    | "advisor"
+    | "maturity"
+    | "roadmaps"
+    | "approvals"
+    | "ai"
+    | "knowledge"
     | "tasks"
     | "itsm"
     | "reports"
@@ -25,7 +31,11 @@ export interface NavItem {
 export const MAIN_NAV: NavItem[] = [
   { href: "/dashboard", labelKey: "dashboard", icon: "dashboard" },
   { href: "/frameworks", labelKey: "frameworks", icon: "frameworks", permission: "framework:read" },
-  { href: "/assessments", labelKey: "assessments", icon: "assessments", soon: true },
+  { href: "/advisor", labelKey: "advisor", icon: "advisor", permission: "advisor:use" },
+  { href: "/assessments", labelKey: "assessments", icon: "assessments", permission: "assessment:read" },
+  { href: "/maturity", labelKey: "maturity", icon: "maturity", permission: "assessment:read" },
+  { href: "/roadmaps", labelKey: "roadmaps", icon: "roadmaps", permission: "roadmap:read" },
+  { href: "/approvals", labelKey: "approvals", icon: "approvals" },
   { href: "/tasks", labelKey: "tasks", icon: "tasks", soon: true },
   { href: "/itsm", labelKey: "itsm", icon: "itsm", soon: true },
   { href: "/reports", labelKey: "reports", icon: "reports", soon: true },
@@ -37,5 +47,7 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/roles", labelKey: "roles", icon: "roles", permission: "user:read" },
   { href: "/admin/sso", labelKey: "sso", icon: "sso", permission: "sso:manage" },
   { href: "/admin/frameworks", labelKey: "frameworkPacks", icon: "packs", permission: "framework:import" },
+  { href: "/admin/knowledge", labelKey: "knowledge", icon: "knowledge", permission: "knowledge:manage" },
+  { href: "/admin/ai", labelKey: "ai", icon: "ai", permission: "ai:configure" },
   { href: "/admin/audit", labelKey: "audit", icon: "audit", permission: "audit:read" },
 ];

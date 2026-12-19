@@ -1,4 +1,5 @@
 import { ForbiddenError, SodViolationError, type LocalizedText } from "@murshid/shared";
+import { ZodError } from "zod";
 
 /** Errors that services throw and route handlers map to HTTP responses. */
 export class AppError extends Error {
@@ -60,6 +61,18 @@ export function toErrorResponse(error: unknown): { status: number; body: ErrorBo
           message: error.message,
           details: error.details,
           localized: error.localized,
+        },
+      },
+    };
+  }
+  if (error instanceof ZodError) {
+    return {
+      status: 422,
+      body: {
+        error: {
+          code: "validation_failed",
+          message: "The input is not valid",
+          details: { issues: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) },
         },
       },
     };

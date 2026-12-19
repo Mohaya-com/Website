@@ -100,7 +100,7 @@ describe("segregation of duties", () => {
   });
 
   it("lets a tenant relax only relaxable rules", () => {
-    expect(RELAXABLE_SOD_RULES).toEqual(["assessor_control_owner"]);
+    expect(RELAXABLE_SOD_RULES).toEqual(["assessor_control_owner", "approval_repeat_approver"]);
     const policy = { relaxed: ["assessor_control_owner", "task_owner_reviewer"] as const };
     expect(
       evaluateSod({ rule: "assessor_control_owner", actorId: "m1", conflictingIds: ["m1"] }, { policy })

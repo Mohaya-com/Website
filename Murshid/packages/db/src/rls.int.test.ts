@@ -6,7 +6,17 @@ import { createDepartment, createMembership, createTenant, createUser, uid } fro
 import { databaseUrls } from "./urls";
 
 /** Tables that are deliberately not row-audited. */
-const NOT_AUDITED = new Set(["audit_log", "outbox_event", "notification"]);
+const NOT_AUDITED = new Set([
+  "audit_log",
+  "outbox_event",
+  "notification",
+  // Phase 2: high-volume or records in their own right; private advisor chats (see migration).
+  "knowledge_chunk",
+  "ai_interaction",
+  "maturity_snapshot",
+  "advisor_conversation",
+  "advisor_message",
+]);
 
 interface TableInfo {
   relname: string;

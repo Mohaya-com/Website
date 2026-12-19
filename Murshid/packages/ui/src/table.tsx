@@ -2,9 +2,16 @@ import type { ComponentProps } from "react";
 import { cn } from "./cn";
 
 /** Data table primitives. Columns align to the start edge, so they follow the text direction. */
-export function Table({ className, ...props }: ComponentProps<"table">) {
+/**
+ * A table in a horizontally scrolling frame. Give wide tables a `scrollLabel`: the frame then
+ * becomes a named, focusable region so keyboard users can scroll it (axe scrollable-region-focusable).
+ */
+export function Table({ className, scrollLabel, ...props }: ComponentProps<"table"> & { scrollLabel?: string }) {
   return (
-    <div className="w-full overflow-x-auto rounded-lg border border-border bg-surface">
+    <div
+      className="w-full overflow-x-auto rounded-lg border border-border bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700"
+      {...(scrollLabel ? { role: "region", "aria-label": scrollLabel, tabIndex: 0 } : {})}
+    >
       <table className={cn("w-full border-collapse text-sm", className)} {...props} />
     </div>
   );
