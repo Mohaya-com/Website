@@ -8,12 +8,16 @@ import {
   bestPractice,
   chunkTagging,
   evidenceCoach,
+  inspectionFindings,
+  inspectionPlan,
   levelSuggestion,
   longestSharedRun,
   roadmapGeneration,
+  regulatoryImpact,
   ruleTags,
   sectionSummary,
   taskHelp,
+  templateTailoring,
   type LevelSuggestionInput,
   type TagCandidate,
 } from "./index";
@@ -262,5 +266,92 @@ describe("evidence and task prompts", () => {
     expect(out.steps.length).toBeGreaterThanOrEqual(2);
     expect(out.example?.en).toContain("Incidents are logged");
     expect(taskHelp.schema.parse(taskHelp.mock({ ...input, documents: [] })).example).toBeNull();
+  });
+});
+
+describe("studio prompts (Phase 5)", () => {
+  const t = (ar: string, en: string) => ({ ar, en });
+
+  it("tailoring fills every labelled placeholder and keeps the regulatory text rule", () => {
+    const input = {
+      template: { title: "IT incident management procedure", kind: "procedure", sections: [{ key: "scope", heading: "Scope" }, { key: "roles", heading: "Roles" }] },
+      placeholders: [
+        { name: "organisation_name", label: "Organisation" },
+        { name: "service_desk", label: "Service desk" },
+        { name: "p1_response", label: "P1 response" },
+        { name: "effective_date", label: "Effective date" },
+        { name: "made_up", label: "Unknown" },
+      ],
+      organisation: {
+        name: t("البنك التجريبي", "Demo Bank"),
+        members: 42,
+        departments: ["IT Operations"],
+        groups: [{ code: "AG-SD-L1", name: t("مكتب الخدمة", "Service desk L1") }],
+        p1Targets: { response: "15 minutes", resolution: "4 hours" },
+      },
+      effectiveDate: "2027-04-01",
+      documents: [],
+    };
+    const out = templateTailoring.schema.parse(templateTailoring.mock(input));
+    const values = Object.fromEntries(out.values.map((v) => [v.name, v.value]));
+    expect(values.organisation_name).toEqual(t("البنك التجريبي", "Demo Bank"));
+    expect(values.service_desk?.en).toContain("Service desk L1");
+    expect(values.p1_response?.en).toBe("15 minutes");
+    // Arabic text gets the date in words; a hyphenated date would read back to front there.
+    expect(values.effective_date).toEqual(t("1 أبريل 2027", "2027-04-01"));
+    expect(values.made_up).toBeUndefined();
+    expect(out.summary.en).toContain("made_up");
+    expect(templateTailoring.system).toContain("not regulatory text");
+  });
+
+  it("the inspector asks only about the controls it was given", () => {
+    const controls = [
+      { code: "3.3.8", title: "IT Incident Management", level: 2, target: 3, criteria: [{ key: "L3-KPIS", text: "KPIs", met: false }], openTasks: 1 },
+      { code: "3.3.9", title: "", level: null, target: 3, criteria: [], openTasks: 0 },
+    ];
+    const plan = inspectionPlan.schema.parse(inspectionPlan.mock({ frameworkName: "ITGF", scope: "3.3", controls, documents: [] }));
+    expect(new Set(plan.items.map((i) => i.controlCode))).toEqual(new Set(["3.3.8", "3.3.9"]));
+    expect(plan.items.find((i) => i.kind === "evidence_request")?.criterionKey).toBe("L3-KPIS");
+    expect(plan.opening.en).toContain("does not represent SAMA");
+    const findings = inspectionFindings.schema.parse(
+      inspectionFindings.mock({
+        scope: "3.3",
+        readiness: 0.42,
+        rating: "not_ready",
+        gaps: [{ ref: "G1", controlCode: "3.3.8", severity: "high", issue: "No evidence", criterionKey: "L3-KPIS" }],
+      }),
+    );
+    expect(findings.gaps.map((g) => g.ref)).toEqual(["G1"]);
+    expect(findings.summary.en).toContain("42%");
+  });
+
+  it("regulatory impact proposes only given controls that match the update's topic", () => {
+    const out = regulatoryImpact.schema.parse(
+      regulatoryImpact.mock({
+        update: { issuer: "SAMA", reference: "DEMO-1", title: t("تعميم تجريبي", "Demo circular on patching"), summary: t("ملخص", "Critical patches must be deployed faster."), effectiveOn: "2027-06-30" },
+        controls: [
+          { ref: "SAMA-ITGF:3.3.8", code: "3.3.8", title: "IT Incident Management", domain: "IT Operations Management" },
+          { ref: "SAMA-ITGF:3.4.9", code: "3.4.9", title: "Patch Management", domain: "System Change Management" },
+        ],
+        documents: [],
+      }),
+    );
+    expect(out.impacts.map((i) => i.controlRef)).toEqual(["SAMA-ITGF:3.4.9"]);
+    expect(out.impacts[0]!.tasks.length).toBeGreaterThan(0);
+
+    // A topic whose controls have no confirmed title falls back to its domain; a passing mention
+    // of a committee doesn't make a backup circular a governance one.
+    const backup = regulatoryImpact.schema.parse(
+      regulatoryImpact.mock({
+        update: { issuer: "Fictional", reference: null, title: t("تعميم افتراضي", "Backup restoration testing"), summary: t("ملخص", "Test restoring backups quarterly and report to the IT Steering Committee."), effectiveOn: null },
+        controls: [
+          { ref: "SAMA-ITGF:3.1.1", code: "3.1.1", title: "", domain: "Information Technology Governance and Leadership" },
+          { ref: "SAMA-ITGF:3.3.1", code: "3.3.1", title: "", domain: "IT Operations Management" },
+        ],
+        documents: [],
+      }),
+    );
+    expect(backup.impacts.map((i) => i.controlRef)).toEqual(["SAMA-ITGF:3.3.1"]);
+    expect(regulatoryImpact.system).toContain("Use only the control references you are given");
   });
 });

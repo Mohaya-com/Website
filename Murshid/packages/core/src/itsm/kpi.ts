@@ -312,6 +312,11 @@ async function kpiViews(tx: Tx, where: { controlId?: string }, month: string, mo
   });
 }
 
+/** For reports that already hold a transaction and check their own permission. */
+export function kpiViewsIn(tx: Tx, month: string, months: number): Promise<KpiView[]> {
+  return kpiViews(tx, {}, month, months);
+}
+
 /** Every active KPI with the last `months` months, ending at `month`. */
 export async function kpiDashboard(ctx: RequestContext, month: string, months = 6): Promise<KpiView[]> {
   requirePermission(ctx, "kpi:read");

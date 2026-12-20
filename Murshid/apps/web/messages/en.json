@@ -75,7 +75,11 @@
     "allNotifications": "All notifications",
     "notificationSettings": "Notification settings",
     "markAllRead": "Mark all as read",
-    "unreadCount": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}"
+    "unreadCount": "{count, plural, =0 {No unread notifications} one {# unread notification} other {# unread notifications}}",
+    "studio": "Template studio",
+    "inspections": "Mock inspection",
+    "simulator": "What-if simulator",
+    "regulatory": "Regulatory watch"
   },
   "auth": {
     "signInTitle": "Sign in to Murshid",
@@ -120,7 +124,7 @@
   "dashboard": {
     "title": "Dashboard",
     "welcome": "Welcome, {name}",
-    "subtitle": "Phase 3: execute and prove. ITSM and reports arrive in later phases.",
+    "subtitle": "Your compliance at a glance: maturity, approvals and security.",
     "yourRoles": "Your roles",
     "scopedTo": "scoped to {scope}",
     "frameworksCard": "Frameworks",
@@ -303,7 +307,22 @@
       "after": "After",
       "ip": "IP address",
       "requestId": "Request ID",
-      "platformAdmin": "Platform administrator"
+      "platformAdmin": "Platform administrator",
+      "filters": "Audit log filters",
+      "filterActor": "Actor",
+      "filterId": "Record ID",
+      "filterFrom": "From",
+      "filterTo": "To",
+      "clear": "Clear filters",
+      "export": "Export",
+      "exportBody": "Exports up to 10,000 entries that match the filters, newest first. Each export is itself recorded in the log.",
+      "exportFiltered": "Filtered entries",
+      "exportAll": "All entries",
+      "pages": "Audit log pages",
+      "history": "Record history",
+      "metadata": "Metadata",
+      "recordTitle": "Record history",
+      "recordCount": "{count, plural, =0 {no entries} one {# entry} other {# entries}}"
     },
     "ai": {
       "title": "AI settings",
@@ -665,7 +684,10 @@
     "inbox": "Waiting for you ({count})",
     "empty": "Nothing is waiting for your approval.",
     "subject": {
-      "roadmap": "Roadmap"
+      "roadmap": "Roadmap",
+      "document": "Document",
+      "inspection": "Inspection tasks",
+      "regulatory_update": "Regulatory update"
     },
     "requestedBy": "Requested by {name} on {date}",
     "history": "Your requests and decisions",
@@ -2412,6 +2434,436 @@
       "hint": "KPIs and evidence packages drawn from the IT service records linked to this control.",
       "packages": "Evidence packages",
       "more": "All KPIs and packages"
+    }
+  },
+  "reports": {
+    "title": "Reports and board dashboard",
+    "subtitle": "Maturity, delivery and service performance as of {date}.",
+    "noFrameworks": "No framework is loaded yet.",
+    "noRows": "Nothing to show yet.",
+    "exports": {
+      "title": "Exports",
+      "body": "Download the SAMA-ready compliance report or the board report. Each download is recorded in the audit log.",
+      "board": "Board report",
+      "sama": "Compliance report: {code}",
+      "noPdf": "PDF is not available on this server; spreadsheets are.",
+      "link": "{format} · {lang}",
+      "lang": {
+        "ar": "Arabic",
+        "en": "English"
+      }
+    },
+    "framework": {
+      "assessed": "{assessed} of {total} controls assessed",
+      "level": "Level",
+      "target": "Target",
+      "atTarget": "At target",
+      "domains": "{code} domains",
+      "domain": "Domain"
+    },
+    "plan": {
+      "status": {
+        "ahead": "Ahead of plan",
+        "on_track": "On track",
+        "behind": "Behind plan",
+        "unknown": "No plan data"
+      },
+      "plannedToday": "Planned for today",
+      "deadline": "Deadline {date}",
+      "none": "No approved roadmap",
+      "chartLabel": "Maturity, planned against actual. Planned for today {planned}, actual {actual}: {status}.",
+      "planned": "Planned",
+      "actual": "Actual"
+    },
+    "delivery": {
+      "title": "Task delivery",
+      "open": "Open tasks",
+      "overdue": "Overdue",
+      "dueToDate": "Due to date",
+      "doneOfDue": "{done} done",
+      "onTime": "Done of due",
+      "trend": {
+        "open": "Open tasks, last 30 days",
+        "overdue": "Overdue tasks, last 30 days",
+        "done": "Tasks done per day, last 30 days"
+      },
+      "trendLabel": "Over {days} days: from {first} to {last}.",
+      "noTrend": "The trend starts after the first daily snapshot."
+    },
+    "departments": {
+      "title": "By department",
+      "name": "Department"
+    },
+    "people": {
+      "title": "By owner",
+      "name": "Owner"
+    },
+    "itsm": {
+      "title": "Service management",
+      "incidentsOpen": "Open incidents",
+      "slaBreachedOpen": "Open records past SLA",
+      "evidenceAwaiting": "Evidence awaiting review",
+      "slaCompliance": "SLA met in {month}",
+      "slaCounts": "{met} of {stopped} clocks",
+      "kpis": "KPIs this month",
+      "kpi": "KPI",
+      "value": "Value",
+      "target": "Target",
+      "status": "Status"
+    },
+    "more": {
+      "label": "More reports",
+      "simulator": "What-if simulator",
+      "inspections": "Mock SAMA inspection",
+      "regulatory": "Regulatory watch",
+      "crossImpact": "Cross-framework impact"
+    }
+  },
+  "studio": {
+    "title": "Template studio",
+    "subtitle": "Policies, procedures, RACI matrices, committee charters and KPI sheets, tailored to the bank and approved before use.",
+    "documents": {
+      "title": "Our documents",
+      "empty": "No documents yet.",
+      "emptyHint": "Open a template from the library below and create a document from it.",
+      "document": "Document",
+      "kind": "Type",
+      "status": "Status",
+      "version": "Version",
+      "owner": "Owner",
+      "updated": "Updated",
+      "versionValue": "Version {current}",
+      "approvedVersion": "Approved: version {version}"
+    },
+    "library": {
+      "title": "Template library",
+      "body": "Starting points written by Murshid. They are not official SAMA text: adapt them to the bank and have them approved.",
+      "meta": "Version {version} · {placeholders} placeholders · {documents} documents",
+      "controls": "Controls:"
+    },
+    "template": {
+      "note": "A template is a starting point, not official SAMA text. Highlighted words are placeholders the bank fills in.",
+      "body": "Template text",
+      "create": "Create a document",
+      "createHint": "Leave the title empty to use the template's title.",
+      "createSubmit": "Create document",
+      "titleAr": "Title in Arabic",
+      "titleEn": "Title in English",
+      "details": "Details",
+      "version": "Current version",
+      "controls": "Related controls",
+      "documents": "Documents made from it",
+      "placeholders": "Placeholders"
+    },
+    "versions": {
+      "title": "Version history",
+      "version": "Version {version}",
+      "change": {
+        "added": "Added",
+        "removed": "Removed",
+        "changed": "Changed"
+      },
+      "note": {
+        "created": "Created from the template",
+        "tailored": "Tailored with AI",
+        "edited": "Edited",
+        "revision": "Revision started"
+      },
+      "approved": "Approved",
+      "shown": "Shown",
+      "ai": "AI suggestion",
+      "download": "DOCX ({lang})",
+      "lang": {
+        "ar": "Arabic",
+        "en": "English"
+      }
+    },
+    "document": {
+      "note": "Internal document of the bank, built from a Murshid template. It is not official SAMA text.",
+      "missing": "{count, plural, one {# placeholder is still empty} other {# placeholders are still empty}}: {names}.",
+      "viewingOld": "You are viewing version {version}.",
+      "viewCurrent": "Show the current version",
+      "content": "Text of version {version}",
+      "actions": "Actions",
+      "submit": "Send for approval",
+      "submitConfirm": "Send this version for approval? It can't be edited while in review.",
+      "submitBlocked": "Fill in every placeholder in both languages first.",
+      "publish": "Publish",
+      "publishConfirm": "Publish the approved version?",
+      "revise": "Start a revision",
+      "inReview": "Waiting for approval.",
+      "download": "Download",
+      "downloadApproved": "The approved version {version}, the text in force.",
+      "downloadDraft": "Nothing is approved yet: the files carry the draft.",
+      "approval": "Approval",
+      "details": "Details",
+      "kind": "Type",
+      "template": "Template",
+      "templateVersion": "{title}, version {version}",
+      "owner": "Owner",
+      "approvedVersion": "Approved version",
+      "approvedAt": "Approved on",
+      "publishedAt": "Published on",
+      "controls": "Related controls"
+    },
+    "editor": {
+      "title": "Edit the draft",
+      "hint": "Fill each placeholder in Arabic and English, and add paragraphs that tailor a section to the bank. Every save is a new version.",
+      "tailor": "Tailor with AI",
+      "tailoring": "Tailoring…",
+      "fields": "Placeholders and tailoring paragraphs",
+      "valueAr": "{label} (Arabic)",
+      "valueEn": "{label} (English)",
+      "noteAr": "Extra paragraph for “{section}” (Arabic)",
+      "noteEn": "Extra paragraph for “{section}” (English)",
+      "changeNote": "What changed (optional)",
+      "save": "Save as a new version",
+      "saved": "Saved."
+    }
+  },
+  "inspections": {
+    "title": "Mock SAMA inspection",
+    "subtitle": "Rehearse an inspection: the AI inspector asks for evidence and asks questions; a fixed rubric scores the answers.",
+    "disclaimer": "A rehearsal inside Murshid. The inspector is simulated and the result is not a SAMA assessment.",
+    "empty": "No inspections yet.",
+    "start": {
+      "title": "Start an inspection",
+      "hint": "The inspector samples the controls most at risk in the scope and prepares its requests.",
+      "submit": "Start the inspection",
+      "framework": "Framework",
+      "domain": "Scope",
+      "wholeFramework": "The whole framework"
+    },
+    "list": {
+      "inspection": "Inspection",
+      "status": "Status",
+      "readiness": "Readiness",
+      "answered": "Answered",
+      "gaps": "Gaps",
+      "started": "Started",
+      "answeredValue": "{answered} of {items}"
+    },
+    "status": {
+      "in_progress": "In progress",
+      "scored": "Scored",
+      "cancelled": "Cancelled"
+    },
+    "severity": {
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "gapStatus": {
+      "open": "Open",
+      "proposed": "Awaiting approval",
+      "accepted": "Task created",
+      "rejected": "Not pursued"
+    },
+    "detail": {
+      "subtitle": "Answer each request, attach evidence on file, then score.",
+      "findings": "The inspector's findings",
+      "aiNote": "Written by AI from the rubric scores. Review it before sharing.",
+      "score": "Score",
+      "scoreHint": "Scoring closes the answers. Unanswered requests count as missing.",
+      "scoreConfirm": "Score the inspection now? Answers can't be changed afterwards.",
+      "scoring": "Scoring…",
+      "scoreSubmit": "Score the inspection",
+      "details": "Details",
+      "readiness": "Readiness",
+      "startedBy": "Started by",
+      "started": "Started",
+      "scored": "Scored",
+      "rubric": "How it is scored",
+      "rubric1": "Each answer scores 0 to 3: current, approved evidence scores highest; a written answer alone scores less.",
+      "rubric2": "Readiness weights the answers 70% and the controls' maturity against target 30%.",
+      "rubric3": "80% or more is ready, 50% or more partially ready, below that not ready.",
+      "approval": "Approval of the gap tasks"
+    },
+    "gaps": {
+      "title": "{count, plural, one {# gap} other {# gaps}}",
+      "control": "Control",
+      "gap": "Gap and recommendation",
+      "severity": "Severity",
+      "status": "Status",
+      "choose": "Gaps to turn into tasks",
+      "proposeHint": "The tasks are created only after leadership approves.",
+      "propose": "Send for approval as tasks"
+    },
+    "items": {
+      "control": "Control {code}",
+      "kind": {
+        "evidence_request": "Evidence request",
+        "question": "Question"
+      },
+      "score": "Score {score} of 3",
+      "response": "Your answer",
+      "evidence": "Attach evidence on file",
+      "save": "Save the answer",
+      "saved": "Saved.",
+      "noResponse": "No answer was given.",
+      "attached": "Evidence:",
+      "noCandidates": "No approved or submitted evidence is on file for this control."
+    }
+  },
+  "simulator": {
+    "title": "What-if simulator",
+    "subtitle": "Test a scenario against the same maturity engine and plan the dashboards use. Nothing is saved.",
+    "note": "Results are projections from today's data: the rules are the maturity engine's, the dates come from the tasks and their dependencies.",
+    "noFramework": "No framework is loaded yet.",
+    "framework": "Framework",
+    "change": "Change",
+    "crossImpactLink": "Which tasks serve more than one framework?",
+    "slip": {
+      "title": "If a team slips",
+      "hint": "Moves the team's open tasks, and the tasks that depend on them, by the months chosen; overdue ones count from today. Deadline: {deadline}.",
+      "team": "Team or department",
+      "choose": "Choose…",
+      "groups": "Teams",
+      "departments": "Departments",
+      "months": "Months",
+      "submit": "Simulate the slip",
+      "result": "If {team} slips {months, plural, one {# month} other {# months}}",
+      "noDeadline": "No approved deadline",
+      "meets": "Still meets the deadline",
+      "misses": "Misses the deadline",
+      "teamTasks": "{count} team tasks move; {pushed} more follow through dependencies.",
+      "deadline": "Deadline",
+      "finish": "Last task finishes",
+      "before": "Before: {value}",
+      "lateTasks": "Tasks after the deadline",
+      "maturityAtDeadline": "Maturity at the deadline",
+      "milestones": "Milestones",
+      "milestone": "Milestone",
+      "due": "Due",
+      "readyBefore": "Ready before",
+      "readyAfter": "Ready after",
+      "newlyLate": "Now late",
+      "shifted": "{count, plural, =0 {No task moves} one {# task moves} other {# tasks move}}",
+      "task": "Task",
+      "oldDue": "Due now",
+      "newDue": "New due date",
+      "cause": "Why",
+      "shiftDays": "(+{days} days)",
+      "causes": {
+        "slipped": "Team's task",
+        "dependency": "Depends on one"
+      },
+      "nothingShifted": "None of the team's open tasks has a due date."
+    },
+    "completion": {
+      "title": "If we complete these tasks",
+      "hint": "Choose open tasks; the engine counts their required evidence as approved.",
+      "tasks": "Open tasks",
+      "noTasks": "No open tasks for this framework.",
+      "due": "due {date}",
+      "noCriteria": "names no criteria",
+      "submit": "Simulate completion",
+      "result": "{count, plural, one {If # task is completed} other {If # tasks are completed}}",
+      "levelBefore": "Level today",
+      "levelAfter": "Level after",
+      "atTargetBefore": "At target today",
+      "atTargetAfter": "At target after",
+      "withoutCriteria": "{count, plural, one {# chosen task names} other {# chosen tasks name}} no criteria, so it moves no level by itself.",
+      "domains": "Domains",
+      "domain": "Domain",
+      "before": "Before",
+      "after": "After",
+      "controls": "Controls that change",
+      "control": "Control",
+      "target": "Target",
+      "noChange": "No control level changes."
+    }
+  },
+  "crossImpact": {
+    "title": "Cross-framework impact",
+    "subtitle": "Open tasks ranked by how many frameworks they serve through control mappings.",
+    "back": "What-if simulator",
+    "frameworks": "Frameworks",
+    "stub": "placeholder pack",
+    "mappings": "{count, plural, =0 {No control mappings yet.} one {# control mapping.} other {# control mappings.}}",
+    "empty": "No open task serves more than one framework yet.",
+    "emptyHint": "Mappings between controls appear when a full second framework is loaded and mapped; the other packs are placeholders.",
+    "task": "Task",
+    "control": "Control",
+    "serves": "Serves",
+    "due": "Due"
+  },
+  "regulatory": {
+    "title": "Regulatory watch",
+    "subtitle": "Register circulars and framework updates, see which controls they touch, and turn the approved impact into tasks.",
+    "disclaimer": "Murshid does not fetch circulars. Each update is written here by the bank; text is marked working until it quotes the published wording.",
+    "empty": "No updates registered yet.",
+    "register": {
+      "title": "Register an update",
+      "open": "New update",
+      "submit": "Register",
+      "issuer": "Issuer",
+      "defaultIssuer": "Saudi Central Bank (SAMA)",
+      "reference": "Reference number",
+      "referenceHint": "As printed on the circular, if there is one.",
+      "titleAr": "Title in Arabic",
+      "titleEn": "Title in English",
+      "summaryAr": "Summary in Arabic",
+      "summaryEn": "Summary in English",
+      "summaryHint": "In your own words, at least 20 characters in one language.",
+      "issuedOn": "Issued on",
+      "effectiveOn": "Effective from",
+      "framework": "Framework",
+      "anyFramework": "Any loaded framework",
+      "textStatus": "Text status",
+      "textStatusHint": "Choose official only when the summary quotes the published text."
+    },
+    "textStatus": {
+      "working": "Working text",
+      "official": "Official text",
+      "pending": "Awaiting official text"
+    },
+    "list": {
+      "update": "Update",
+      "issuer": "Issuer",
+      "dates": "Dates",
+      "status": "Status",
+      "impacts": "Impact",
+      "issued": "Issued {date}",
+      "effective": "Effective {date}",
+      "impactsValue": "{accepted} of {impacts} controls accepted · {tasks} tasks"
+    },
+    "detail": {
+      "summary": "Summary",
+      "actions": "Actions",
+      "analyse": "Analyse with AI",
+      "reanalyse": "Analyse again",
+      "analysing": "Analysing…",
+      "submit": "Send for approval",
+      "submitConfirm": "Send the accepted impacts for approval? Tasks are created when it is approved.",
+      "undecided": "{count, plural, one {# proposal still needs a decision.} other {# proposals still need a decision.}}",
+      "details": "Details",
+      "issued": "Issued on",
+      "effective": "Effective from",
+      "createdBy": "Registered by",
+      "approval": "Approval"
+    },
+    "impacts": {
+      "title": "{count, plural, =0 {Affected controls} one {# affected control} other {# affected controls}}",
+      "aiNote": "Proposed by AI on {date}. Accept or reject each one.",
+      "none": "Not analysed yet.",
+      "type": {
+        "new": "New requirement",
+        "changed": "Changed requirement",
+        "retired": "Retired requirement"
+      },
+      "decision": {
+        "proposed": "Proposed",
+        "accepted": "Accepted",
+        "rejected": "Rejected"
+      },
+      "tasks": "Proposed tasks:",
+      "dueIn": "within {days} days",
+      "created": "Tasks created:",
+      "decidedBy": "Decided by {name}",
+      "accept": "Accept",
+      "reject": "Reject",
+      "undo": "Undo"
     }
   }
 }

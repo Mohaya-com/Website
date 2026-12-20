@@ -1,23 +1,13 @@
-import { auditActionLabel, listAuditEntries, verifyAuditChain } from "@murshid/core/audit";
-import {
-  Alert,
-  Badge,
-  Button,
-  EmptyState,
-  Input,
-  Label,
-  PageHeader,
-  Table,
-  TBody,
-  TD,
-  TH,
-  THead,
-  TR,
-} from "@murshid/ui";
+import { hasPermission } from "@murshid/core";
+import { auditEntityLabel, auditFilterOptions, listAuditEntries, verifyAuditChain } from "@murshid/core/audit";
+import { Alert, Button, EmptyState, Input, Label, PageHeader, Select } from "@murshid/ui";
 import { ScrollText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getFormatter, getTranslations } from "next-intl/server";
+import { getTranslations } from "next-intl/server";
+import { AuditTable } from "@/components/admin/audit-table";
+import { qs, Section } from "@/components/itsm/parts";
+import { ExportLinks } from "@/components/reports/export-links";
 import { requirePage } from "@/lib/context";
 import { textPicker } from "@/lib/i18n";
 
@@ -25,207 +15,115 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("admin.audit"))("title") };
 }
 
-const ENTITY_TYPES = [
-  "tenant_membership",
-  "role_assignment",
-  "group",
-  "department",
-  "tenant",
-  "tenant_sso_config",
-  "framework",
-  "break_glass_grant",
-];
+const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-function Json({ value }: { value: unknown }) {
-  if (value === null || value === undefined) return <span className="text-muted-foreground">—</span>;
-  return (
-    <pre className="max-h-64 overflow-auto rounded-sm bg-muted p-2 text-xs" dir="ltr">
-      {JSON.stringify(value, null, 2)}
-    </pre>
-  );
-}
+type Params = { action?: string; type?: string; id?: string; actor?: string; from?: string; to?: string; before?: string };
 
-export default async function AuditPage({
-  searchParams,
-}: {
-  searchParams: Promise<{ action?: string; entity?: string; before?: string }>;
-}) {
-  const { ctx } = await requirePage("audit:read");
+export default async function AuditPage({ searchParams }: { searchParams: Promise<Params> }) {
+  const { ctx } = await requirePage("audit:read", { tenantWide: true });
   const sp = await searchParams;
   const t = await getTranslations("admin.audit");
   const tc = await getTranslations("common");
-  const format = await getFormatter();
   const text = await textPicker();
   const before = sp.before && /^\d+$/.test(sp.before) ? sp.before : undefined;
-  const [{ entries, nextBefore }, chain] = await Promise.all([
+  const filter = {
+    action: sp.action?.trim() || undefined,
+    type: sp.type || undefined,
+    id: sp.id?.trim() || undefined,
+    actor: sp.actor || undefined,
+    from: sp.from && DAY.test(sp.from) ? sp.from : undefined,
+    to: sp.to && DAY.test(sp.to) ? sp.to : undefined,
+  };
+  const [{ entries, nextBefore }, chain, options] = await Promise.all([
     listAuditEntries(ctx, {
       before,
-      action: sp.action?.trim() || undefined,
-      entityType: sp.entity || undefined,
+      action: filter.action,
+      entityType: filter.type,
+      entityId: filter.id,
+      actorId: filter.actor,
+      from: filter.from,
+      to: filter.to,
       limit: 50,
     }),
     verifyAuditChain(ctx),
+    auditFilterOptions(ctx),
   ]);
-  const query = (extra: Record<string, string>) =>
-    `?${new URLSearchParams({ ...(sp.action ? { action: sp.action } : {}), ...(sp.entity ? { entity: sp.entity } : {}), ...extra })}`;
+  const filtered = Object.values(filter).some(Boolean);
 
   return (
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
       <Alert tone={chain.firstBrokenId ? "error" : "success"} className="mb-4" role="status">
-        {chain.firstBrokenId
-          ? t("chainBroken", { id: chain.firstBrokenId })
-          : t("chainOk", { count: chain.checked })}
+        {chain.firstBrokenId ? t("chainBroken", { id: chain.firstBrokenId }) : t("chainOk", { count: chain.checked })}
       </Alert>
-      <form className="mb-4 flex flex-wrap items-end gap-3" role="search">
+      <form className="mb-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4" role="search" aria-label={t("filters")}>
         <div className="flex flex-col gap-1.5">
-          <Label htmlFor="action">{t("filterAction")}</Label>
-          <Input
-            id="action"
-            name="action"
-            defaultValue={sp.action}
-            placeholder="auth."
-            dir="ltr"
-            className="w-56"
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <Label htmlFor="entity">{t("filterEntity")}</Label>
-          <select
-            id="entity"
-            name="entity"
-            defaultValue={sp.entity ?? ""}
-            className="h-10 rounded-md border border-input bg-surface px-3 text-sm"
-          >
+          <Label htmlFor="actor">{t("filterActor")}</Label>
+          <Select id="actor" name="actor" defaultValue={filter.actor ?? ""}>
             <option value="">{tc("all")}</option>
-            {ENTITY_TYPES.map((e) => (
-              <option key={e} value={e}>
-                {e}
+            {options.actors.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
               </option>
             ))}
-          </select>
+          </Select>
         </div>
-        <Button type="submit" variant="outline">
-          {tc("apply")}
-        </Button>
-      </form>
-      {entries.length === 0 ? (
-        <EmptyState icon={<ScrollText />} title={t("empty")} />
-      ) : (
-        <Table>
-          <THead>
-            <TR>
-              <TH>{t("when")}</TH>
-              <TH>{t("actor")}</TH>
-              <TH>{t("action")}</TH>
-              <TH>{t("entity")}</TH>
-              <TH>{t("changes")}</TH>
-            </TR>
-          </THead>
-          <TBody>
-            {entries.map((e) => {
-              const label = auditActionLabel(e.action);
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="type">{t("filterEntity")}</Label>
+          <Select id="type" name="type" defaultValue={filter.type ?? ""}>
+            <option value="">{tc("all")}</option>
+            {options.entityTypes.map((e) => {
+              const label = auditEntityLabel(e);
               return (
-                <TR key={e.id} className="align-top">
-                  <TD className="whitespace-nowrap tabular-nums">
-                    {format.dateTime(e.occurredAt, { dateStyle: "medium", timeStyle: "medium" })}
-                    <div className="text-xs text-muted-foreground">#{e.id}</div>
-                  </TD>
-                  <TD>
-                    {e.actor ? (
-                      (e.actor.name ?? (e.actorType === "platform" ? t("platformAdmin") : "—"))
-                    ) : (
-                      <span className="text-muted-foreground">{t("system")}</span>
-                    )}
-                    {e.actorType === "platform" ? (
-                      <Badge variant="warning" className="ms-1">
-                        {t("platform")}
-                      </Badge>
-                    ) : null}
-                  </TD>
-                  <TD>
-                    <div className="font-medium">{label ? text(label) : e.action}</div>
-                    <code className="text-xs text-muted-foreground" dir="ltr">
-                      {e.action}
-                    </code>
-                  </TD>
-                  <TD>
-                    {e.entityType ? (
-                      <code className="text-xs" dir="ltr">
-                        {e.entityType}
-                      </code>
-                    ) : (
-                      "—"
-                    )}
-                    {e.entityId ? (
-                      <div
-                        className="max-w-48 truncate text-xs text-muted-foreground"
-                        dir="ltr"
-                        title={e.entityId}
-                      >
-                        {e.entityId}
-                      </div>
-                    ) : null}
-                  </TD>
-                  <TD className="max-w-md">
-                    {e.changedFields.length ? (
-                      <div className="text-xs" dir="ltr">
-                        {e.changedFields.join(", ")}
-                      </div>
-                    ) : null}
-                    {e.reason ? (
-                      <div className="text-xs">
-                        <span className="text-muted-foreground">{tc("reason")}:</span> {e.reason}
-                      </div>
-                    ) : null}
-                    <details className="mt-1">
-                      <summary className="cursor-pointer text-xs text-accent">{t("showDetails")}</summary>
-                      <dl className="mt-2 grid gap-2 text-xs">
-                        <div>
-                          <dt className="font-medium">{t("before")}</dt>
-                          <dd>
-                            <Json value={e.before} />
-                          </dd>
-                        </div>
-                        <div>
-                          <dt className="font-medium">{t("after")}</dt>
-                          <dd>
-                            <Json value={e.after} />
-                          </dd>
-                        </div>
-                        {e.metadata ? (
-                          <div>
-                            <dt className="font-medium">metadata</dt>
-                            <dd>
-                              <Json value={e.metadata} />
-                            </dd>
-                          </div>
-                        ) : null}
-                        <div>
-                          <dt className="font-medium">{t("ip")}</dt>
-                          <dd dir="ltr">{e.ip ?? "—"}</dd>
-                        </div>
-                        <div>
-                          <dt className="font-medium">{t("requestId")}</dt>
-                          <dd dir="ltr">{e.requestId ?? "—"}</dd>
-                        </div>
-                      </dl>
-                    </details>
-                  </TD>
-                </TR>
+                <option key={e} value={e}>
+                  {label ? `${text(label)} (${e})` : e}
+                </option>
               );
             })}
-          </TBody>
-        </Table>
-      )}
-      <nav className="mt-4 flex gap-4 text-sm" aria-label="pagination">
+          </Select>
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="action">{t("filterAction")}</Label>
+          <Input id="action" name="action" defaultValue={filter.action} placeholder="auth." dir="ltr" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="id">{t("filterId")}</Label>
+          <Input id="id" name="id" defaultValue={filter.id} dir="ltr" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="from">{t("filterFrom")}</Label>
+          <Input id="from" name="from" type="date" defaultValue={filter.from} dir="ltr" />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <Label htmlFor="to">{t("filterTo")}</Label>
+          <Input id="to" name="to" type="date" defaultValue={filter.to} dir="ltr" />
+        </div>
+        <div className="flex gap-2">
+          <Button type="submit" variant="outline">
+            {tc("apply")}
+          </Button>
+          {filtered ? (
+            <Link href="/admin/audit" className="inline-flex items-center px-2 text-sm text-accent hover:underline">
+              {t("clear")}
+            </Link>
+          ) : null}
+        </div>
+      </form>
+      {hasPermission(ctx, "audit:export") ? (
+        <Section title={t("export")} className="mb-4">
+          <p className="mb-2 text-xs text-muted-foreground">{t("exportBody")}</p>
+          <ExportLinks label={filtered ? t("exportFiltered") : t("exportAll")} base={`/api/v1/audit/export${qs(filter)}`} pdf={false} formats={["csv", "xlsx"]} />
+        </Section>
+      ) : null}
+      {entries.length === 0 ? <EmptyState icon={<ScrollText />} title={t("empty")} /> : <AuditTable entries={entries} label={t("title")} />}
+      <nav className="mt-4 flex gap-4 text-sm" aria-label={t("pages")}>
         {before ? (
-          <Link className="underline" href={query({})}>
+          <Link className="underline" href={`/admin/audit${qs(filter)}`}>
             {t("newest")}
           </Link>
         ) : null}
         {nextBefore ? (
-          <Link className="underline" href={query({ before: nextBefore })}>
+          <Link className="underline" href={`/admin/audit${qs({ ...filter, before: nextBefore })}`}>
             {t("older")}
           </Link>
         ) : null}

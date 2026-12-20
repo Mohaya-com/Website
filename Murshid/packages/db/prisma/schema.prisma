@@ -551,6 +551,9 @@ model Control {
   itsmTags     ItsmControlTag[]
   kpis         KpiControl[]
   packages     EvidencePackage[]
+  inspectionItems   InspectionItem[]
+  inspectionGaps    InspectionGap[]
+  regulatoryImpacts RegulatoryImpact[]
 
   @@unique([frameworkId, code])
   @@index([domainId])
@@ -2951,5 +2954,326 @@ model SyncRun {
 
   @@index([tenantId, startedAt])
   @@map("sync_run")
+  @@schema("app")
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// app schema: reporting, templates, inspections and regulatory watch (Phase 5)
+// ─────────────────────────────────────────────────────────────────────────────
+
+/// Pre-aggregated daily figures for dashboards (docs/ARCHITECTURE.md §19). Rebuilt by the worker;
+/// never edited by hand. dimension: tenant | framework | domain | department | person | group.
+model DailyRollup {
+  tenantId    String   @map("tenant_id") @db.Uuid
+  day         DateTime @db.Date
+  metric      String
+  dimension   String
+  /// "-" for the tenant dimension.
+  dimensionId String   @map("dimension_id")
+  value       Float
+  computedAt  DateTime @default(now()) @map("computed_at") @db.Timestamptz(6)
+
+  @@id([tenantId, day, metric, dimension, dimensionId])
+  @@index([tenantId, metric, dimension, day])
+  @@map("daily_rollup")
+  @@schema("app")
+}
+
+enum TemplateKind {
+  policy
+  procedure
+  raci
+  committee_charter
+  kpi_sheet
+
+  @@schema("app")
+}
+
+/// A document template: global library rows (tenant_id NULL) or a tenant's own.
+model Template {
+  id             String       @id @db.Uuid
+  tenantId       String?      @map("tenant_id") @db.Uuid
+  key            String
+  kind           TemplateKind
+  /// LocalizedText
+  title          Json
+  /// LocalizedText
+  description    Json
+  /// "<FRAMEWORK-CODE>:<control code>" references the template helps meet.
+  controlRefs    String[]     @map("control_refs")
+  currentVersion Int          @default(1) @map("current_version")
+  createdAt      DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime     @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  versions  TemplateVersion[]
+  documents GeneratedDocument[]
+
+  @@unique([tenantId, key])
+  @@map("template")
+  @@schema("app")
+}
+
+model TemplateVersion {
+  id           String   @id @db.Uuid
+  tenantId     String?  @map("tenant_id") @db.Uuid
+  templateId   String   @map("template_id") @db.Uuid
+  template     Template @relation(fields: [templateId], references: [id], onDelete: Cascade)
+  version      Int
+  /// { sections: [{ key, heading: LocalizedText, body: LocalizedText }] } with {{placeholders}}.
+  body         Json
+  placeholders String[]
+  changeNote   String?  @map("change_note")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([templateId, version])
+  @@map("template_version")
+  @@schema("app")
+}
+
+enum DocumentStatus {
+  draft
+  in_review
+  approved
+  published
+  retired
+
+  @@schema("app")
+}
+
+/// A tenant document made from a template (policy, procedure, charter...).
+model GeneratedDocument {
+  id                String         @id @db.Uuid
+  tenantId          String         @map("tenant_id") @db.Uuid
+  number            Int
+  templateId        String         @map("template_id") @db.Uuid
+  template          Template       @relation(fields: [templateId], references: [id], onDelete: Restrict)
+  templateVersion   Int            @map("template_version")
+  /// LocalizedText
+  title             Json
+  status            DocumentStatus @default(draft)
+  currentVersion    Int            @default(1) @map("current_version")
+  /// The version that was approved (the published text).
+  approvedVersion   Int?           @map("approved_version")
+  ownerId           String?        @map("owner_id") @db.Uuid
+  departmentId      String?        @map("department_id") @db.Uuid
+  approvalRequestId String?        @map("approval_request_id") @db.Uuid
+  approvedAt        DateTime?      @map("approved_at") @db.Timestamptz(6)
+  publishedAt       DateTime?      @map("published_at") @db.Timestamptz(6)
+  createdById       String?        @map("created_by_id") @db.Uuid
+  createdAt         DateTime       @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime       @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  versions DocumentVersion[]
+
+  @@unique([tenantId, number])
+  @@index([tenantId, status])
+  @@map("generated_document")
+  @@schema("app")
+}
+
+/// Append-only: every edit or AI tailoring is a new version.
+model DocumentVersion {
+  id              String            @id @db.Uuid
+  tenantId        String            @map("tenant_id") @db.Uuid
+  documentId      String            @map("document_id") @db.Uuid
+  document        GeneratedDocument @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  version         Int
+  /// Placeholder values used: { [name]: LocalizedText }
+  values          Json
+  /// Resolved text: { sections: [{ key, heading: LocalizedText, body: LocalizedText }] }
+  content         Json
+  aiInteractionId String?           @map("ai_interaction_id") @db.Uuid
+  changeNote      String?           @map("change_note")
+  createdById     String?           @map("created_by_id") @db.Uuid
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([documentId, version])
+  @@map("document_version")
+  @@schema("app")
+}
+
+enum InspectionStatus {
+  in_progress
+  scored
+  cancelled
+
+  @@schema("app")
+}
+
+/// A mock SAMA inspection: an AI inspector's requests and questions, scored by a fixed rubric.
+model Inspection {
+  id                String           @id @db.Uuid
+  tenantId          String           @map("tenant_id") @db.Uuid
+  number            Int
+  frameworkId       String           @map("framework_id") @db.Uuid
+  /// Scope: one domain, or the whole framework when null.
+  domainId          String?          @map("domain_id") @db.Uuid
+  status            InspectionStatus @default(in_progress)
+  /// 0–1 readiness score.
+  readiness         Float?
+  /// ready | partially_ready | not_ready
+  rating            String?
+  /// LocalizedText
+  summary           Json?
+  aiInteractionId   String?          @map("ai_interaction_id") @db.Uuid
+  approvalRequestId String?          @map("approval_request_id") @db.Uuid
+  startedById       String?          @map("started_by_id") @db.Uuid
+  scoredAt          DateTime?        @map("scored_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  items InspectionItem[]
+  gaps  InspectionGap[]
+
+  @@unique([tenantId, number])
+  @@map("inspection")
+  @@schema("app")
+}
+
+enum InspectionItemKind {
+  evidence_request
+  question
+
+  @@schema("app")
+}
+
+model InspectionItem {
+  id           String             @id @db.Uuid
+  tenantId     String             @map("tenant_id") @db.Uuid
+  inspectionId String             @map("inspection_id") @db.Uuid
+  inspection   Inspection         @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  controlId    String             @map("control_id") @db.Uuid
+  control      Control            @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  kind         InspectionItemKind
+  sortOrder    Int                @map("sort_order")
+  /// LocalizedText
+  prompt       Json
+  /// Criterion key the evidence request is about (e.g. L2-DOCUMENTED).
+  criterionKey String?            @map("criterion_key")
+  response     String?
+  evidenceIds  String[]           @map("evidence_ids") @db.Uuid
+  respondedById String?           @map("responded_by_id") @db.Uuid
+  respondedAt  DateTime?          @map("responded_at") @db.Timestamptz(6)
+  /// Rubric score 0–3.
+  score        Int?
+  /// LocalizedText
+  finding      Json?
+
+  @@index([tenantId, inspectionId])
+  @@map("inspection_item")
+  @@schema("app")
+}
+
+enum GapStatus {
+  open
+  proposed
+  accepted
+  rejected
+
+  @@schema("app")
+}
+
+model InspectionGap {
+  id             String     @id @db.Uuid
+  tenantId       String     @map("tenant_id") @db.Uuid
+  inspectionId   String     @map("inspection_id") @db.Uuid
+  inspection     Inspection @relation(fields: [inspectionId], references: [id], onDelete: Cascade)
+  controlId      String     @map("control_id") @db.Uuid
+  control        Control    @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  /// high | medium | low
+  severity       String
+  /// LocalizedText
+  title          Json
+  /// LocalizedText
+  recommendation Json
+  status         GapStatus  @default(open)
+  taskId         String?    @map("task_id") @db.Uuid
+  createdAt      DateTime   @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime   @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@index([tenantId, inspectionId])
+  @@map("inspection_gap")
+  @@schema("app")
+}
+
+enum RegulatoryStatus {
+  registered
+  analysed
+  in_review
+  approved
+  rejected
+
+  @@schema("app")
+}
+
+/// A circular or framework update the tenant registers. Its text is the tenant's own entry, so
+/// it carries a text status like framework content (docs/ARCHITECTURE.md §8).
+model RegulatoryUpdate {
+  id                String           @id @db.Uuid
+  tenantId          String           @map("tenant_id") @db.Uuid
+  number            Int
+  issuer            String
+  referenceNumber   String?          @map("reference_number")
+  /// LocalizedText
+  title             Json
+  /// LocalizedText
+  summary           Json
+  issuedOn          DateTime         @map("issued_on") @db.Date
+  effectiveOn       DateTime?        @map("effective_on") @db.Date
+  textStatus        TextStatus       @default(working) @map("text_status")
+  frameworkId       String?          @map("framework_id") @db.Uuid
+  status            RegulatoryStatus @default(registered)
+  aiInteractionId   String?          @map("ai_interaction_id") @db.Uuid
+  approvalRequestId String?          @map("approval_request_id") @db.Uuid
+  createdById       String?          @map("created_by_id") @db.Uuid
+  analysedAt        DateTime?        @map("analysed_at") @db.Timestamptz(6)
+  decidedAt         DateTime?        @map("decided_at") @db.Timestamptz(6)
+  createdAt         DateTime         @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime         @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  impacts RegulatoryImpact[]
+
+  @@unique([tenantId, number])
+  @@map("regulatory_update")
+  @@schema("app")
+}
+
+enum ImpactType {
+  new
+  changed
+  retired
+
+  @@schema("app")
+}
+
+enum ImpactDecision {
+  proposed
+  accepted
+  rejected
+
+  @@schema("app")
+}
+
+model RegulatoryImpact {
+  id             String           @id @db.Uuid
+  tenantId       String           @map("tenant_id") @db.Uuid
+  updateId       String           @map("update_id") @db.Uuid
+  update         RegulatoryUpdate @relation(fields: [updateId], references: [id], onDelete: Cascade)
+  controlId      String?          @map("control_id") @db.Uuid
+  control        Control?         @relation(fields: [controlId], references: [id], onDelete: Restrict)
+  controlRef     String           @map("control_ref")
+  impactType     ImpactType       @map("impact_type")
+  sortOrder      Int              @map("sort_order")
+  /// LocalizedText
+  rationale      Json
+  /// [{ title: LocalizedText, description: LocalizedText, dueInDays, priority }]
+  proposedTasks  Json             @map("proposed_tasks")
+  decision       ImpactDecision   @default(proposed)
+  decidedById    String?          @map("decided_by_id") @db.Uuid
+  decidedAt      DateTime?        @map("decided_at") @db.Timestamptz(6)
+  createdTaskIds String[]         @map("created_task_ids") @db.Uuid
+
+  @@index([tenantId, updateId])
+  @@map("regulatory_impact")
   @@schema("app")
 }

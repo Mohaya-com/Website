@@ -61,7 +61,9 @@ minutes), the deliveries sweep (every minute), the workload snapshot (23:30), ev
 (07:50) and the weekly digest check (hourly). Phase 4 adds the SLA sweep (every minute), the
 ITSM close sweep for resolved incidents and fulfilled requests (hourly at :10), the patch sweep
 for lapsed exceptions (06:40) and ITSM reporting (03:20: this month's KPIs, and the previous
-month's evidence packages on the package day). Times are Asia/Riyadh. Every sweep claims rows
+month's evidence packages on the package day). Phase 5 adds the dashboards' daily rollup
+(today's rows rebuilt every 15 minutes and at 23:58) and the nightly maturity snapshot (23:55); the
+worker also syncs the template library at startup. Times are Asia/Riyadh. Every sweep claims rows
 with `SKIP LOCKED` and is idempotent.
 
 ## Folder map
@@ -73,23 +75,30 @@ apps/web/app/(app)           dashboard, frameworks, advisor, assessments, maturi
                              new, [id]), my-work, evidence ([id]), team, notifications, settings/notifications;
                              admin/{users,groups,roles,sso,frameworks,audit,ai,knowledge}, forbidden; Phase 4:
                              itsm/ (overview, portal, incidents, problems, changes, cab, calendar, releases,
-                             patches, catalog, requests, cmdb (+ reconcile), kb, sla, kpis; actions.ts)
+                             patches, catalog, requests, cmdb (+ reconcile), kb, sla, kpis; actions.ts); Phase 5:
+                             reports (board dashboard, exports), studio (templates/[id], documents/[id]), inspections
+                             ([id]), simulator (+ cross-impact), regulatory ([id]), admin/audit (filters, export,
+                             record history)
 apps/web/app/platform        platform admin: tenants, break-glass
 apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download, v1/notifications/stream SSE,
-                             v1/itsm/packages/[id]/[kind], v1/itsm/sla-report), health/{live,ready}
+                             v1/itsm/packages/[id]/[kind], v1/itsm/sla-report; Phase 5: v1/reports/{sama,board},
+                             v1/audit/export, v1/documents/[id]/file), health/{live,ready}
 apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute; apiRawRoute
                              for files and streams), download.ts (attachment headers), i18n.ts, rich.tsx (`bdi` tag for t.rich)
 apps/web/messages            ar.json, en.json (keys must match and contain no dots; see lib/messages.test.ts)
 apps/web/components          shell/, auth/, admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/,
                              tasks/ (board, gantt, calendar, assignment), evidence/, notifications/, itsm/ (ActionForm
-                             driven by field specs, *-fields.ts, kpi-card, dependency-map, month navigation)
+                             driven by field specs, *-fields.ts, kpi-card, dependency-map, month navigation),
+                             reports/ (SVG charts, export links, status maps), studio/ (document body view),
+                             admin/audit-table
 apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification, per-tenant sweeps
 packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts (can), sod.ts, approvals.ts (flow logic),
                              itsm.ts (state machines, priority matrix, risk scoring, CAB rules, ITSM_PERMISSIONS),
                              sla.ts (timer engine), business-time.ts (business calendars),
                              tasks.ts (state machine, refs), notifications.ts (types, channels), time.ts (zoned dates),
                              text.ts (Arabic normalization), tenant.ts, ids.ts, locale.ts
-packages/integrations/src    storage/ (FileStore: fs and S3, write-once keys), mail.ts (nodemailer), teams.ts (stub), ics.ts
+packages/integrations/src    storage/ (FileStore: fs and S3, write-once keys), mail.ts (nodemailer), teams.ts (stub), ics.ts,
+                             report.ts (XLSX and PDF from a report model), docx.ts (Word documents, RTL)
 packages/db/prisma           schema.prisma, migrations/ (SQL with RLS, triggers, functions, search indexes)
 packages/db/src              client.ts (db(role)), tenant.ts (withTenant), bootstrap.ts, migrate.ts, testing.ts
 packages/ai/src              providers/ (anthropic, openai-compatible, mock), embeddings/, prompts/ (versioned), redaction.ts
@@ -100,12 +109,17 @@ packages/core/src/<module>   auth, identity, audit, frameworks, platform, contex
                              team health), reminders (schedule, sweeps), evidence (service, checks), notifications
                              (notify, deliveries, email, live), digest, channels; Phase 4: itsm (incidents, problems,
                              changes, cab, releases, patches, catalog/requests, cmdb, kb, sla, bridge, kpi + kpi-calc,
-                             packages, sla-report, sync adapter); errors (arabic.ts: Arabic for every service error);
+                             packages, sla-report, sync adapter); Phase 5: reporting (rollups, planned curve, board
+                             dashboard, SAMA and board report models, exports), templates (library in code, documents,
+                             versions, tailoring, DOCX/PDF), inspection (rubric, service), simulation (completion, slip,
+                             cross-impact), regulatory (updates, impacts, approval → tasks); audit also has filters,
+                             record history and export; errors (arabic.ts: Arabic for every service error);
                              testing (fixtures); seed (index.ts, phase2.ts + phase2-data.ts, phase3.ts + phase3-data.ts,
-                             phase4.ts + phase4-data.ts for a year of Demo Bank's ITSM)
+                             phase4.ts + phase4-data.ts for a year of Demo Bank's ITSM, phase5.ts for documents, an
+                             inspection, a fictional circular, the plan timeline and rollups)
 packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase4.spec.ts
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase5.spec.ts
 load/                        k6 scripts (itsm-smoke.js); results go in docs/load/
 docs/demo/                   sample evidence files for the Phase 3 demo
 ```
@@ -158,6 +172,17 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   tenant's provider, quota, redaction and the `ai_interaction` log (ADR 0008). Prompts live in
   `packages/ai/src/prompts` with a version; bump it when the prompt or the mock output changes.
 - The mock provider must stay good enough to demo every AI feature without a key.
+- AI proposes, people decide (ADR 0023): tailoring is saved as a version marked as an AI
+  suggestion; an inspection's score comes from the fixed rubric, never the model; gap and
+  regulatory tasks are inserted only in the approval's transaction (`insertTask(…,
+  { authorizedBy: "approval" })`). A new approval subject needs a default flow in
+  `approvals/index.ts`, a case in `app/(app)/approvals/actions.ts` and a link in
+  `approvals/page.tsx`.
+- Reports are built on request from a report model (`reporting/model.ts`) and never stored; every
+  download writes an audit event (`report.exported`, `audit.exported`, `document.exported`).
+- Dashboards read `daily_rollup` for trends (ADR 0021). Past days are never recomputed outside the
+  seed. The simulator reuses the maturity engine's functions on an in-memory copy and writes
+  nothing (ADR 0024).
 
 **UI**
 
@@ -259,3 +284,10 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   scroll sideways, which the e2e side-scroll checks catch.
 - In e2e tests, prefer `getByRole("textbox", { name, exact: true })` to `getByLabel`: the change
   form has a risk question and a plan with the same label ("خطة التراجع").
+- Inside an SVG, set `style={{ direction: "ltr" }}` and mirror x yourself for RTL: an inherited
+  `direction: rtl` flips every `text-anchor` and clips labels. Give text that holds an Arabic date
+  its own `direction` attribute, because the date carries direction marks.
+- A hyphenated ISO date inside Arabic text reads back to front (2027-01-03 shows as 03-01-2027).
+  In Arabic prose, write the date in words (`3 يناير 2027`) or isolate it in a `<bdi>`.
+- Fictional regulatory content stays fictional all the way down: in seeds, tests and demos the
+  issuer, title and summary of a circular must all say it is invented.

@@ -27,6 +27,8 @@ const NOT_AUDITED = new Set([
   "kpi_measurement",
   "external_record_ref",
   "sync_run",
+  // Phase 5: derived dashboard rollups.
+  "daily_rollup",
 ]);
 
 interface TableInfo {

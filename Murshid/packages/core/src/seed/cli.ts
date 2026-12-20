@@ -55,6 +55,10 @@ async function main() {
     console.log(`\nDemo Bank ITSM: ${p.cis} configuration items; ${p.incidents} incidents (${p.majors} major), ${p.problems} problems, ${p.changes} changes, ${p.meetings} CAB meetings.`);
     console.log(`  ${p.requests} service requests, ${p.patches} patches, ${p.articles} knowledge articles; KPIs for ${p.kpiMonths} months, ${p.packages} evidence packages.`);
   }
+  if (summary.phase5) {
+    const p = summary.phase5;
+    console.log(`\nDemo Bank reports: ${p.documents} published document, ${p.inspections} scored inspection, ${p.regulatory} fictional regulatory update, ${p.rollupDays} days of rollups.`);
+  }
   console.log(`\nDemo sign-ins (password from SEED_PASSWORD): ${summary.logins.length}. Examples:`);
   const pick = [
     "platform.admin@",

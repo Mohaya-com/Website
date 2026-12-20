@@ -4,8 +4,8 @@ An Arabic-first compliance advisor and IT service management platform for Saudi 
 assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM
 processes that produce compliance evidence as a side effect.
 
-**Status:** Phases 1–4 are built. Reports, the regulatory radar and scale work come in later
-phases.
+**Status:** Phases 1–5 are built. Scale work (integrations, hardening, load tests, deployment
+kit) comes in Phase 6.
 
 - **Phase 1, foundation:** sign-in with TOTP and per-tenant SSO, tenants and roles with
   row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF structure,
@@ -30,6 +30,17 @@ phases.
   - a CMDB with discovery reconciliation;
   - every record tagged to the ITGF controls it evidences, with monthly KPIs and evidence
     packages.
+- **Phase 5, report and differentiate:**
+  - a board dashboard: maturity against plan over time, delivery trends, maturity by
+    department and owner, and service management;
+  - the SAMA-ready compliance report and the board report as Excel or PDF, in Arabic or English,
+    with every download audited;
+  - an audit trail with filters, record history and export;
+  - a template studio that tailors policies and procedures to the bank, versions them and sends
+    them for approval (DOCX and PDF);
+  - a mock SAMA inspection scored by a fixed rubric, whose gaps become tasks after approval;
+  - a what-if simulator and a cross-framework impact map;
+  - a regulatory watch that turns an approved circular's impact into tasks.
 
 See [docs/PLAN.md](docs/PLAN.md) for the phases and [docs/DEMO.md](docs/DEMO.md) for the demo
 script.

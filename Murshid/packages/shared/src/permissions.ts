@@ -157,6 +157,9 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       ...READ_ALL,
       "roadmap:approve",
       "regulatory:approve",
+      "regulatory:manage",
+      "document:approve",
+      "inspection:run",
       "report:export",
       "audit:export",
       "advisor:use",
@@ -179,6 +182,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "report:export",
       "advisor:use",
       "itsm.change:approve",
+      "document:approve",
     ]),
   },
   pmo: {
@@ -200,6 +204,9 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "report:export",
       "advisor:use",
       "kpi:manage",
+      "template:manage",
+      "inspection:run",
+      "regulatory:manage",
     ]),
   },
   domain_owner: {

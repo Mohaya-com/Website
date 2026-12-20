@@ -12,10 +12,12 @@ import {
 import { base32Encode, createCredentialUser, enrollTotpForDemo } from "../auth";
 import { config } from "../config";
 import { importPackFile } from "../frameworks";
+import { syncTemplateLibrary } from "../templates";
 import { seedDemoBankPhase2, type Phase2Summary } from "./phase2";
 import { ensureBridge, ensureSlaDefaults } from "../itsm";
 import { seedDemoBankPhase3, type Phase3Summary } from "./phase3";
 import { seedDemoBankPhase4, type Phase4Summary } from "./phase4";
+import { seedDemoBankPhase5, type Phase5Summary } from "./phase5";
 import {
   CONSULTANT,
   CONSULTANT_DOMAIN,
@@ -51,6 +53,7 @@ export interface SeedSummary {
   phase2: Phase2Summary | null;
   phase3: Phase3Summary | null;
   phase4: Phase4Summary | null;
+  phase5: Phase5Summary | null;
 }
 
 /** System roles and the skill catalogue: global rows, written by the platform role. */
@@ -290,8 +293,10 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
   await syncGlobalCatalogue();
   log("Importing framework packs…");
   const frameworks = await importGlobalFrameworks();
+  log("Syncing the template library…");
+  await syncTemplateLibrary();
 
-  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null, phase4: null };
+  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null, phase4: null, phase5: null };
   const adminId = await ensureUser(PLATFORM_ADMIN.email, PLATFORM_ADMIN.name, options.password, "en");
   await db("owner").platformAdmin.upsert({
     where: { userId: adminId },
@@ -382,6 +387,8 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       summary.phase3 = await seedDemoBankPhase3({ tenantId: tenant.id, userIds, log });
       log("Seeding demo-bank IT service management (a year of history)…");
       summary.phase4 = await seedDemoBankPhase4({ tenantId: tenant.id, userIds, log });
+      log("Seeding demo-bank documents, a mock inspection, regulatory watch and rollups…");
+      summary.phase5 = await seedDemoBankPhase5({ tenantId: tenant.id, userIds, log });
     }
   }
 

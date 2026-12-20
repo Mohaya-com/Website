@@ -309,20 +309,36 @@ export const TaskCreateSchema = z.object({
 export type TaskCreateInput = z.input<typeof TaskCreateSchema>;
 
 export async function createTask(ctx: RequestContext, raw: TaskCreateInput): Promise<string> {
+  return withContext(ctx, (tx) => insertTask(tx, ctx, raw));
+}
+
+/**
+ * Creates a task inside the caller's transaction. With `authorizedBy`, the caller has already
+ * authorised the creation (an approval that creates tasks: a regulatory impact, inspection gaps),
+ * so the approver needs no `task:create` of their own.
+ */
+export async function insertTask(
+  tx: Tx,
+  ctx: RequestContext,
+  raw: TaskCreateInput,
+  options: { authorizedBy?: "approval" } = {},
+): Promise<string> {
   const input = TaskCreateSchema.parse(raw);
   const startDate = toDate(input.startDate);
   const dueDate = toDate(input.dueDate);
   checkDates(startDate, dueDate);
-  return withContext(ctx, async (tx) => {
+  {
     const control = input.controlId
       ? await tx.control.findUnique({ where: { id: input.controlId }, select: { id: true, frameworkId: true, domainId: true } })
       : null;
     if (input.controlId && !control) throw new NotFoundError("Control");
-    requirePermission(ctx, "task:create", {
-      frameworkId: control?.frameworkId,
-      domainId: control?.domainId,
-      groupIds: input.groupId ? [input.groupId] : [],
-    });
+    if (options.authorizedBy !== "approval") {
+      requirePermission(ctx, "task:create", {
+        frameworkId: control?.frameworkId,
+        domainId: control?.domainId,
+        groupIds: input.groupId ? [input.groupId] : [],
+      });
+    }
     if (input.groupId && !(await tx.group.findUnique({ where: { id: input.groupId }, select: { id: true } }))) {
       throw new NotFoundError("Group");
     }
@@ -356,7 +372,7 @@ export async function createTask(ctx: RequestContext, raw: TaskCreateInput): Pro
     await refreshRaci(tx, ctx.tenantId, task);
     await syncReminders(tx, ctx, task);
     return task.id;
-  });
+  }
 }
 
 export interface TaskFormOptions {

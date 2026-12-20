@@ -1,5 +1,11 @@
 # Murshid demo
 
+**Phase 5, report and differentiate:** the board dashboard (maturity against plan, delivery,
+departments, people, service management), the SAMA-ready compliance report and the board report as
+Excel or PDF in Arabic or English, an audit trail you can filter, export and follow record by
+record, a template studio that tailors policies and procedures for approval, a mock SAMA
+inspection, a what-if simulator, and a regulatory watch that turns an approved circular into tasks.
+
 **Phase 4, IT service management:** a year of Demo Bank's IT operations: incidents with SLA
 clocks, major incidents and their reports, problems and known errors, changes through a
 fortnightly CAB, releases, patches, a service catalog with approvals, and a CMDB. Every record
@@ -22,9 +28,9 @@ break-glass.
 Everything here is fictional. **Demo Bank** and **Sample Finance Company** are not real
 institutions; the people are invented; email addresses use the reserved `.example` domain.
 
-The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase4.spec.ts` (`pnpm e2e`).
-The Phase 3 and Phase 4 tests make their own tasks, incidents and changes, so the seeded demo
-records below stay as they are for you.
+The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase5.spec.ts` (`pnpm e2e`).
+The Phase 3 to Phase 5 tests make their own tasks, incidents, changes, documents, inspections and
+circulars, so the seeded demo records below stay as they are for you.
 
 **AI in this demo.** Demo tenants use Murshid's built-in **mock** AI provider: deterministic
 answers built from the knowledge base, with no API key and no data leaving the machine. Every AI
@@ -62,6 +68,8 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 | Domain Owner 3.3 | `saad.alghamdi@demobank.example` | Domain Owner for ITGF 3.3; owns 3.3.1 and 3.3.6 | Arabic |
 | Executor | `lama.alsubaie@demobank.example` | IT Governance Specialist: Control Owner (3.1.1, 3.1.2) and Task Executor | Arabic |
 | Chief Internal Auditor | `hessa.aldawsari@demobank.example` | Internal Auditor | Arabic |
+| Chief Compliance Officer | `khalid.aldosari@demobank.example` | CRO / CCO: reports, regulatory watch, approves inspection gaps | Arabic |
+| Chief Risk Officer | `noura.alshammari@demobank.example` | CRO / CCO: approves regulatory impact | Arabic |
 | External consultant | `layla.consultant@advisory.example` | External Consultant in both tenants: lead assessor, first roadmap approver | Arabic |
 | Platform admin | `platform.admin@murshid.example` | Platform administrator (no tenant) | English |
 | Others | 40 Demo Bank staff, for example `omar.alshehri` (Change Manager), `hind.alrashid` (Problem Manager), `mona.alhajri` (Service Desk), `noura.alshammari` (CRO), `reem.alzahrani` (PMO) | | |
@@ -85,7 +93,146 @@ external consultant can't.
 
 Administration → Users lists everyone, with their department, roles and two-step status.
 
-## 3. Phase 4 script: IT service management
+## 3. Phase 5 script: report and differentiate
+
+New in the sidebar: **التقارير** (Reports), **استوديو القوالب** (Template studio), **التفتيش
+التجريبي** (Mock inspection), **محاكي السيناريوهات** (What-if simulator) and **الرصد التنظيمي**
+(Regulatory watch). Each person sees the ones their roles allow: the executor sees none of them.
+
+What the seed adds to Demo Bank (through the same services as the screens):
+
+- **The timeline.** The assessment and the level 3 roadmap's approval are moved back to early
+  July, before the first roadmap task starts, so the planned-against-actual chart spans the
+  plan. No control has changed level since, and weekly maturity snapshots say so.
+- **Daily rollups** for the last 30 days, so the delivery trends have a history. Past days are
+  reconstructed from task dates; this is seed only, since a past day can't be recomputed from
+  today's data. From then on the worker writes them.
+- **A published policy:** **سياسة إدارة التحديثات الأمنية** (Patch management policy), created
+  from the template library by the PMO, tailored by the (mock) AI, approved by the CIO and
+  published. It has two versions.
+- **A scored mock inspection** of domain 3.2, with two gaps still open. Domain 3.3 is left for
+  you.
+- **A fictional circular**, REG-0001, from **جهة رقابية افتراضية (للعرض فقط)** (a fictional
+  regulator, demo only). Its title and summary say it is invented, and its text is marked as
+  working text. It is analysed, with one of its three proposed impacts accepted.
+
+The live steps below create the incident management procedure, the 3.3 inspection and a second
+circular, none of which exist yet.
+
+### Step 1: The board dashboard and the SAMA report in Arabic (CCO)
+
+1. Sign in as **خالد الدوسري** (khalid.aldosari, Chief Compliance Officer) and open **التقارير**
+   (Reports). As of today:
+   - **SAMA-ITGF** is at 1.8 against a target of 3.0. The chart shows the roadmap's planned curve
+     (dashed) against the actual level (solid) from July to the August 2027 deadline. By now the
+     plan expects about 2.1, so the badge reads **متأخر عن الخطة** (Behind plan). The domain table
+     shows the four ITGF domains.
+   - **إنجاز المهام** (Task delivery) shows open, overdue and due-to-date tasks, with 30-day
+     trends.
+   - Maturity **by department** and **by owner**, with open and overdue work.
+   - **إدارة الخدمات** (Service management) shows open incidents, records past SLA, evidence
+     awaiting review, this month's SLA compliance and the month's KPIs against target.
+2. Under **التصدير** (Exports), download **تقرير الامتثال: SAMA-ITGF** as **XLSX · عربي** and as
+   **PDF · عربي**. The report covers maturity by domain and by control, with the evidence behind
+   each level, the overdue remediation, the KPIs and the plan. It quotes no regulatory text: each
+   control title says whether it is official, working or pending. **تقرير مجلس الإدارة** (Board
+   report) works the same way in either language.
+3. Open **سجل التدقيق** (Audit log) and filter the action by `report.`. Every download is there as
+   **تصدير تقرير** (Report exported), with the format and language.
+
+### Step 2: Tailor and approve the incident management procedure (PMO, then CIO)
+
+1. Sign in as **ريم الزهراني** (reem.alzahrani, PMO) and open **استوديو القوالب** (Template
+   studio). **وثائقنا** (Our documents) lists the seeded patch policy. Below it, **مكتبة
+   القوالب** (Template library) holds the starting points:
+   - the patch policy;
+   - the incident and problem procedures;
+   - an incident RACI;
+   - the IT Steering Committee charter;
+   - an ITSM KPI sheet.
+
+   Each says it is Murshid's text, not SAMA's.
+2. Open **إجراء إدارة حوادث تقنية المعلومات** (IT incident management procedure). Highlighted
+   words are placeholders. Choose **أنشئ الوثيقة** (Create document).
+3. The new draft lists the placeholders that are still empty, and **أرسل للاعتماد** (Send for
+   approval) stays disabled until all of them are filled in both languages. Choose **كيّف
+   بالذكاء الاصطناعي** (Tailor with AI). The mock fills them from Demo Bank's own data: its name,
+   the IT department, the service desk group and the P1 targets from the SLA policy. The version
+   history shows a new version marked **اقتراح الذكاء الاصطناعي** (AI suggestion), with what
+   changed. You can still edit any field and save a new version.
+4. **أرسل للاعتماد** (Send for approval). The draft is locked while it is in review.
+5. Sign in as the **CIO** (abdullah.alharbi, in English). Under **Approvals**, approve the
+   document with a comment. Back on the document, it reads **Approved**, and the PMO can
+   **Publish** it. **Download** gives the approved text as DOCX or PDF, in Arabic or English.
+   The approver can't be the person who sent it.
+
+### Step 3: A mock inspection of domain 3.3 turns two gaps into tasks (PMO, then CCO)
+
+1. As the **PMO**, open **التفتيش التجريبي** (Mock inspection). The banner says it is a
+   rehearsal: the inspector is simulated and the result is not a SAMA assessment. The seeded
+   inspection of 3.2 is in the list.
+2. Choose **SAMA-ITGF** and the scope **3.3 IT Operations Management**, then **ابدأ التفتيش**
+   (Start the inspection). The inspector samples the controls most at risk, such as those below
+   target or with overdue work, and asks for evidence and explanations for each one.
+3. Answer one request and attach evidence already on file, then choose **قيّم التفتيش** (Score
+   the inspection). A fixed rubric scores each answer from 0 to 3; **طريقة التقييم** (How it is
+   scored) explains it. Readiness weighs the answers 70% and the controls' maturity 30%.
+   Unanswered requests count as missing, so the gaps appear, each with a recommendation.
+4. Tick two gaps under **الفجوات التي تتحول إلى مهام** (Gaps to turn into tasks) and choose
+   **أرسلها للاعتماد كمهام** (Send for approval as tasks).
+5. Sign in as the **CCO** (or the CIO: either can approve) and approve the inspection under
+   **الاعتمادات** (Approvals). On the
+   inspection, both gaps now read **أُنشئت مهمة** (Task created), with links to the new tasks.
+
+### Step 4: What if the infrastructure team slips two months? (PMO)
+
+1. Open **محاكي السيناريوهات** (What-if simulator). It runs on the same maturity engine and plan
+   as the dashboards, and saves nothing.
+2. Under **لو تأخر فريق** (If a team slips), choose **فريق البنية التحتية** (Infrastructure team)
+   and 2 months, then **حاكِ التأخير** (Simulate the slip). The result shows:
+   - the team's open tasks moved by two months, with overdue ones moved from today;
+   - the tasks that depend on them, pushed only by what their slack can't absorb;
+   - milestones that become late;
+   - whether the deadline still holds, and the maturity expected at the deadline.
+3. Under **لو أنجزنا هذه المهام** (If we complete these tasks), tick a few open tasks and choose
+   **حاكِ الإنجاز** (Simulate completion). The engine counts their evidence as approved and
+   shows the level before and after, by domain and by control.
+4. **ما المهام التي تخدم أكثر من إطار؟** (Which tasks serve more than one framework?) opens the
+   cross-framework map. Today it explains why it is empty: the other framework packs are
+   placeholders, so there are no control mappings yet.
+
+### Step 5: Register a fictional circular and approve its impact (CCO, then CRO)
+
+1. As the **CCO**, open **الرصد التنظيمي** (Regulatory watch). The banner says Murshid doesn't
+   fetch circulars: the bank writes each update, and its text stays working text until it quotes
+   the published wording. The seeded REG-0001 is in the list.
+2. Open **تحديث جديد** (New update) and register a clearly fictional circular. Set the issuer to
+   something like "جهة رقابية افتراضية", start the title with "تعميم افتراضي" and keep **نص عمل**
+   (Working text). For example, a summary saying major incidents must be reported within two
+   hours.
+3. On the update, choose **حلّل بالذكاء الاصطناعي** (Analyse with AI). It proposes the affected
+   controls (3.3.8 incident management for this example), why each is affected, and one to three
+   tasks due before the effective date. **اقبل** (Accept) or **ارفض** (Reject) each proposal,
+   then **أرسل للاعتماد** (Send for approval).
+4. Sign in as **نورة الشمري** (noura.alshammari, CRO) and approve it. The person who registered it
+   can't. The accepted impacts now list **المهام المنشأة** (Tasks created), each linked to its
+   control and quoting the update's reference.
+
+### The audit trail, record by record (internal auditor)
+
+1. Sign in as the **Chief Internal Auditor** and open **سجل التدقيق** (Audit log). Filter by
+   person, record type, action, record ID or dates. For example, choose the type **وثيقة**
+   (Document).
+2. **تاريخ السجل** (Record history) on any entry shows everything that happened to that record,
+   oldest first: the document's creation, every version, the approval and the publication.
+3. Under **التصدير** (Export), download the filtered entries, or all of them, as CSV or Excel
+   (up to 10,000 entries, newest first). The export is itself audited (`audit.exported`).
+
+The worker keeps the dashboards current: it rebuilds today's rollups every 15 minutes and once
+more at 23:58, and records each framework's closing maturity at 23:55. It also syncs the template
+library at startup.
+
+## 4. Phase 4 script: IT service management
 
 Open **إدارة خدمات تقنية المعلومات** (IT service management) in the sidebar. The tabs across the
 top are the module's sections; each person sees the ones their roles allow.
@@ -215,7 +362,7 @@ The worker keeps this running:
 - Each night it refreshes the month's KPIs. On the tenant's package day (the 1st by default) it
   closes the previous month and generates that month's evidence packages.
 
-## 4. Phase 3 script: execute and prove
+## 5. Phase 3 script: execute and prove
 
 What the seed adds to Demo Bank:
 
@@ -362,7 +509,7 @@ Two ready-made files for the evidence steps are in [docs/demo/](demo/):
    the bank: open, overdue and escalated work, evidence awaiting review, and maturity movement.
    **Tasks → Timeline** is the same Gantt, left to right.
 
-## 5. Phase 2 script: assess and plan
+## 6. Phase 2 script: assess and plan
 
 What the seed adds to Demo Bank:
 
@@ -448,7 +595,7 @@ What the seed adds to Demo Bank:
    Choosing Anthropic needs an acknowledgement that data leaves the deployment; names are
    replaced by placeholders before sending unless that is switched off.
 
-## 6. Phase 1 script: foundation
+## 7. Phase 1 script: foundation
 
 ### Step 1: Tenant Admin in Arabic, CIO in English
 
@@ -504,7 +651,7 @@ What the seed adds to Demo Bank:
    "You don't have access to this page". The server enforces the same rules: the buttons are
    hidden because the actions would be refused.
 
-## 7. More to show
+## 8. More to show
 
 - **Break-glass.** Sign in as the **platform admin**, who sees tenants but no tenant data. Open
   break-glass access on Demo Bank with a reason (10+ characters) and a duration. You can then
@@ -524,7 +671,7 @@ What the seed adds to Demo Bank:
 - **Health.** http://localhost:3100/api/health/ready reports the database, migrations, Redis and
   the worker heartbeat.
 
-## 8. Reset
+## 9. Reset
 
 `pnpm db:reset` drops the database, migrates and seeds again. It refuses to run when
 `NODE_ENV=production`.

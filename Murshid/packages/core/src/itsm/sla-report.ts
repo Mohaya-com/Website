@@ -1,7 +1,8 @@
 import { buildWorkbook } from "@murshid/integrations";
 import { itsmRef, type ItsmRecordType, type LocalizedText } from "@murshid/shared";
 import { requirePermission, withContext, type RequestContext } from "../context";
-import { monthRef } from "./kpi";
+import type { Tx } from "@murshid/db";
+import { monthRef, type MonthRef } from "./kpi";
 
 /**
  * The monthly SLA report (PLAN 4.1): every clock that stopped in the month, per policy and kind,
@@ -60,21 +61,49 @@ function pct(n: number, d: number): number | null {
 export async function slaReport(ctx: RequestContext, month: string, maxBreaches = 500): Promise<SlaReport> {
   requirePermission(ctx, "kpi:read");
   const m = monthRef(month, ctx.settings.timeZone);
+  return withContext(ctx, (tx) => slaReportIn(tx, m, maxBreaches));
+}
+
+/** For reports that already hold a transaction and check their own permission. */
+export async function slaReportIn(tx: Tx, m: MonthRef, maxBreaches = 500): Promise<SlaReport> {
   const { start, end } = m.period;
-  return withContext(ctx, async (tx) => {
+  {
     const timers = await tx.slaTimer.findMany({
-      where: { OR: [{ stoppedAt: { gte: start, lt: end } }, { stoppedAt: null, breached: true, breachedAt: { lt: end } }, { stoppedAt: { gte: end }, breached: true, breachedAt: { lt: end } }] },
+      where: {
+        OR: [
+          { stoppedAt: { gte: start, lt: end } },
+          { stoppedAt: null, breached: true, breachedAt: { lt: end } },
+          { stoppedAt: { gte: end }, breached: true, breachedAt: { lt: end } },
+        ],
+      },
       include: { policy: { select: { id: true, code: true, name: true, position: true } } },
       orderBy: [{ breachedAt: "asc" }],
     });
-    const ids = (type: ItsmRecordType) => [...new Set(timers.filter((t) => t.recordType === type).map((t) => t.recordId))];
+    const ids = (type: ItsmRecordType) => [
+      ...new Set(timers.filter((t) => t.recordType === type).map((t) => t.recordId)),
+    ];
     const [incidents, requests] = await Promise.all([
-      tx.incident.findMany({ where: { id: { in: ids("incident") } }, select: { id: true, number: true, title: true, priority: true, status: true } }),
-      tx.serviceRequest.findMany({ where: { id: { in: ids("request") } }, select: { id: true, number: true, status: true, item: { select: { name: true } } } }),
+      tx.incident.findMany({
+        where: { id: { in: ids("incident") } },
+        select: { id: true, number: true, title: true, priority: true, status: true },
+      }),
+      tx.serviceRequest.findMany({
+        where: { id: { in: ids("request") } },
+        select: { id: true, number: true, status: true, item: { select: { name: true } } },
+      }),
     ]);
-    const records = new Map<string, { number: number; title: string; priority: number | null; status: string }>();
+    const records = new Map<
+      string,
+      { number: number; title: string; priority: number | null; status: string }
+    >();
     for (const r of incidents) records.set(r.id, r);
-    for (const r of requests) records.set(r.id, { number: r.number, title: (r.item.name as LocalizedText).en, priority: null, status: r.status });
+    for (const r of requests)
+      records.set(r.id, {
+        number: r.number,
+        title: (r.item.name as LocalizedText).en,
+        priority: null,
+        status: r.status,
+      });
 
     const groups = new Map<string, SlaReportRow & { minutes: number[] }>();
     const breaches: SlaBreachRow[] = [];
@@ -133,20 +162,35 @@ export async function slaReport(ctx: RequestContext, month: string, maxBreaches 
         compliance: pct(g.met, g.stopped),
         avgMinutes: minutes.length ? Math.round(minutes.reduce((a, b) => a + b, 0) / minutes.length) : null,
       }))
-      .sort((a, b) => (positions.get(a.policyId) ?? 0) - (positions.get(b.policyId) ?? 0) || a.policyCode.localeCompare(b.policyCode) || a.kind.localeCompare(b.kind));
+      .sort(
+        (a, b) =>
+          (positions.get(a.policyId) ?? 0) - (positions.get(b.policyId) ?? 0) ||
+          a.policyCode.localeCompare(b.policyCode) ||
+          a.kind.localeCompare(b.kind),
+      );
     const stopped = rows.reduce((a, r) => a + r.stopped, 0);
     const met = rows.reduce((a, r) => a + r.met, 0);
     return {
       month: m.key,
       rows,
       breaches,
-      totals: { stopped, met, breached: stopped - met, compliance: pct(met, stopped), openBreached: rows.reduce((a, r) => a + r.openBreached, 0) },
+      totals: {
+        stopped,
+        met,
+        breached: stopped - met,
+        compliance: pct(met, stopped),
+        openBreached: rows.reduce((a, r) => a + r.openBreached, 0),
+      },
     };
-  });
+  }
 }
 
 /** The SLA report as a bilingual workbook (one sheet per section). */
-export async function slaReportWorkbook(ctx: RequestContext, month: string, locale: "ar" | "en"): Promise<Uint8Array> {
+export async function slaReportWorkbook(
+  ctx: RequestContext,
+  month: string,
+  locale: "ar" | "en",
+): Promise<Uint8Array> {
   const report = await slaReport(ctx, month, 5000);
   const ar = locale === "ar";
   const name = (t: LocalizedText) => (ar ? t.ar : t.en) || t.en || t.ar;
@@ -194,7 +238,15 @@ export async function slaReportWorkbook(ctx: RequestContext, month: string, loca
           { key: "breachedAt", header: ar ? "وقت التجاوز" : "Breached at", width: 22 },
           { key: "stoppedAt", header: ar ? "وقت الإيقاف" : "Stopped at", width: 22 },
         ],
-        rows: report.breaches.map((b) => ({ ref: b.ref, title: b.title, priority: b.priority, kind: b.kind, policy: b.policyCode, breachedAt: b.breachedAt, stoppedAt: b.stoppedAt })),
+        rows: report.breaches.map((b) => ({
+          ref: b.ref,
+          title: b.title,
+          priority: b.priority,
+          kind: b.kind,
+          policy: b.policyCode,
+          breachedAt: b.breachedAt,
+          stoppedAt: b.stoppedAt,
+        })),
       },
     ],
     { title: `SLA report ${report.month}`, created: new Date() },

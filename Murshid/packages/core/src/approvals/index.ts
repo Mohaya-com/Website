@@ -30,13 +30,16 @@ export class NotApproverError extends AppError {
   }
 }
 
-export const APPROVAL_SUBJECT_TYPES = ["roadmap", "service_request"] as const;
+export const APPROVAL_SUBJECT_TYPES = ["roadmap", "service_request", "document", "inspection", "regulatory_update"] as const;
 export type ApprovalSubjectType = (typeof APPROVAL_SUBJECT_TYPES)[number];
 
 /** Who may read a request about a subject, besides its requester and its approvers. */
 const SUBJECT_READ_PERMISSION: Record<ApprovalSubjectType, Permission> = {
   roadmap: "roadmap:read",
   service_request: "itsm.request:manage",
+  document: "template:read",
+  inspection: "report:read",
+  regulatory_update: "report:read",
 };
 
 const DEFAULT_FLOWS: Record<ApprovalSubjectType, { name: LocalizedText; steps: unknown[] }> = {
@@ -62,6 +65,29 @@ const DEFAULT_FLOWS: Record<ApprovalSubjectType, { name: LocalizedText; steps: u
   service_request: {
     name: lt("اعتماد طلب الخدمة", "Service request approval"),
     steps: [{ key: "it_manager", name: lt("اعتماد مدير تقنية المعلومات", "IT manager approval"), roleKeys: ["cio"] }],
+  },
+  // Phase 5. A document is approved by anyone who holds document:approve (CIO, CRO/CCO by default).
+  document: {
+    name: lt("اعتماد وثيقة", "Document approval"),
+    steps: [{ key: "document_approval", name: lt("اعتماد الوثيقة", "Document approval"), permission: "document:approve" }],
+  },
+  // Gaps from a mock inspection become tasks only after leadership agrees.
+  inspection: {
+    name: lt("تحويل فجوات التفتيش إلى مهام", "Inspection gaps to tasks"),
+    steps: [
+      { key: "leadership", name: lt("موافقة القيادة", "Leadership approval"), roleKeys: ["cio", "cro_cco"] },
+    ],
+  },
+  regulatory_update: {
+    name: lt("اعتماد الأثر التنظيمي", "Regulatory impact approval"),
+    steps: [
+      {
+        key: "compliance_approval",
+        name: lt("اعتماد رئيس الالتزام", "Chief Compliance Officer approval"),
+        roleKeys: ["cro_cco"],
+        permission: "regulatory:approve",
+      },
+    ],
   },
 };
 

@@ -19,6 +19,10 @@ export interface NavItem {
     | "team"
     | "itsm"
     | "reports"
+    | "studio"
+    | "inspections"
+    | "simulator"
+    | "regulatory"
     | "users"
     | "groups"
     | "roles"
@@ -46,7 +50,11 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/evidence", labelKey: "evidence", icon: "evidence", permission: "evidence:read" },
   { href: "/team", labelKey: "team", icon: "team", permission: "task:assign" },
   { href: "/itsm", labelKey: "itsm", icon: "itsm", anyOf: ITSM_PERMISSIONS },
-  { href: "/reports", labelKey: "reports", icon: "reports", soon: true },
+  { href: "/reports", labelKey: "reports", icon: "reports", permission: "report:read" },
+  { href: "/studio", labelKey: "studio", icon: "studio", permission: "template:read" },
+  { href: "/inspections", labelKey: "inspections", icon: "inspections", anyOf: ["report:read", "inspection:run"] },
+  { href: "/simulator", labelKey: "simulator", icon: "simulator", permission: "report:read" },
+  { href: "/regulatory", labelKey: "regulatory", icon: "regulatory", anyOf: ["report:read", "regulatory:manage"] },
 ];
 
 export const ADMIN_NAV: NavItem[] = [

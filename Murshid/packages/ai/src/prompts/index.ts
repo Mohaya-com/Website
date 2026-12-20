@@ -9,3 +9,4 @@ export * from "./assessment";
 export * from "./roadmap";
 export * from "./knowledge";
 export * from "./evidence";
+export * from "./studio";

@@ -23,6 +23,10 @@ import {
   Inbox,
   FileCheck2,
   HeartPulse,
+  FileText,
+  SearchCheck,
+  FlaskConical,
+  Landmark,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -44,6 +48,10 @@ const ICONS = {
   team: HeartPulse,
   itsm: Server,
   reports: BarChart3,
+  studio: FileText,
+  inspections: SearchCheck,
+  simulator: FlaskConical,
+  regulatory: Landmark,
   users: Users,
   groups: UsersRound,
   roles: ShieldCheck,

@@ -20,6 +20,12 @@ function subjectHref(r: ApprovalRequestView): string {
       return `/roadmaps/${r.subjectId}`;
     case "service_request":
       return `/itsm/requests/${r.subjectId}`;
+    case "document":
+      return `/studio/documents/${r.subjectId}`;
+    case "inspection":
+      return `/inspections/${r.subjectId}`;
+    case "regulatory_update":
+      return `/regulatory/${r.subjectId}`;
     default:
       return "#";
   }

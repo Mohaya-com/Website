@@ -12,6 +12,10 @@ export const AI_FEATURES = [
   "knowledge.summarize",
   "evidence.coach",
   "task.help",
+  "template.tailor",
+  "inspection.plan",
+  "inspection.findings",
+  "regulatory.impact",
 ] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 

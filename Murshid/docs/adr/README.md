@@ -26,3 +26,7 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0018](0018-change-approval.md) | Changes are approved only by recorded CAB votes, with security review first and freezes checked at scheduling | Accepted (Phase 4) |
 | [0019](0019-compliance-bridge-and-kpis.md) | The compliance bridge tags records to controls; snapshot KPIs freeze when a month ends; packages are evidence | Accepted (Phase 4) |
 | [0020](0020-arabic-error-messages.md) | Service errors stay in English in code; an Arabic catalogue is attached at the edge and checked by a test | Accepted (Phase 4) |
+| [0021](0021-reporting-read-models.md) | Dashboards read daily rollups and maturity snapshots; past days are never recomputed | Accepted (Phase 5) |
+| [0022](0022-report-exports-on-request.md) | Reports are built on request from live records, and every download is audited | Accepted (Phase 5) |
+| [0023](0023-ai-proposes-people-approve.md) | In the studio, the inspection and the regulatory watch, AI proposes and people decide | Accepted (Phase 5) |
+| [0024](0024-what-if-simulator.md) | The what-if simulator reuses the maturity engine on an in-memory copy and writes nothing | Accepted (Phase 5) |

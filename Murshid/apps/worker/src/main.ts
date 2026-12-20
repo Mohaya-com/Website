@@ -6,8 +6,9 @@
  * Jobs: heartbeat (read by /api/health/ready), outbox → BullMQ relay, the nightly audit
  * hash-chain verification, the per-tenant sweeps of Phase 3 (reminders, escalations, notification
  * deliveries) and of Phase 4 (SLA clocks, auto-closing incidents and requests, patch exceptions,
- * KPIs and monthly evidence packages). Each sweep is idempotent and claims rows with SKIP LOCKED,
- * so several workers can run them.
+ * KPIs and monthly evidence packages) and of Phase 5 (the dashboards' daily rollups). Each sweep
+ * is idempotent and claims rows with SKIP LOCKED or rewrites its own rows, so several workers can
+ * run them. On start, the worker loads the template library into the database (idempotent).
  */
 import { config, createLogger } from "@murshid/core";
 import { snapshotWorkload } from "@murshid/core/assignment";
@@ -18,6 +19,8 @@ import { runItsmReporting, sweepIncidents, sweepPatches, sweepRequests, sweepSla
 import { forEachTenant, relayOutbox, verifyAllAuditChains, type OutboxMessage } from "@murshid/core/jobs";
 import { closeLive, NOTIFICATIONS_CREATED, scheduleDeliveries, sendDueDeliveries } from "@murshid/core/notifications";
 import { sweepEscalations, sweepReminders } from "@murshid/core/reminders";
+import { rebuildRollup, snapshotMaturity } from "@murshid/core/reporting";
+import { syncTemplateLibrary } from "@murshid/core/templates";
 import { startTelemetry } from "@murshid/core/telemetry";
 import { disconnectAll } from "@murshid/db";
 import { Queue, Worker, type ConnectionOptions } from "bullmq";
@@ -64,10 +67,17 @@ const SWEEPS: Sweep[] = [
   { name: "patch-sweep", pattern: "40 6 * * *", run: (tenantId) => sweepPatches(tenantId) },
   // KPIs for the current month; on the tenant's package day, last month's evidence packages.
   { name: "itsm-reporting", pattern: "20 3 * * *", run: (tenantId) => runItsmReporting(tenantId) },
+  // Dashboards: today's rollup rows, rebuilt every 15 minutes and once more just before midnight.
+  { name: "daily-rollup", everyMs: 15 * 60_000, run: (tenantId) => rebuildRollup(tenantId) },
+  { name: "daily-rollup-close", pattern: "58 23 * * *", run: (tenantId) => rebuildRollup(tenantId) },
+  // The day's closing maturity level per framework, for the planned-against-actual chart.
+  { name: "maturity-snapshot", pattern: "55 23 * * *", run: (tenantId) => snapshotMaturity(tenantId) },
 ];
 
 async function main() {
   await startTelemetry("murshid-worker");
+  const library = await syncTemplateLibrary();
+  if (library.created || library.updated) log.info(library, "template library synced");
   const { REDIS_URL } = config();
   // BullMQ needs its own connections (blocking commands), separate from the app's Redis client.
   const connection: ConnectionOptions = new Redis(REDIS_URL, { maxRetriesPerRequest: null });

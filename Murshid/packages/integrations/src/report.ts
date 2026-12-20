@@ -56,6 +56,17 @@ export async function readWorkbook(bytes: Uint8Array): Promise<Record<string, un
   return out;
 }
 
+/** Which sheets are right-to-left (tests): sheet name → rightToLeft. */
+export async function workbookDirections(bytes: Uint8Array): Promise<Record<string, boolean>> {
+  const wb = new ExcelJS.Workbook();
+  await wb.xlsx.load(bytes as unknown as ArrayBuffer);
+  const out: Record<string, boolean> = {};
+  wb.eachSheet((ws) => {
+    out[ws.name] = !!ws.views[0]?.rightToLeft;
+  });
+  return out;
+}
+
 /**
  * Renders HTML to an A4 PDF with Chromium at `chromiumPath`. Returns null when no path is set or
  * the browser can't start: a PDF is a convenience, never required.
