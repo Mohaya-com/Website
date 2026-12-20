@@ -21,7 +21,7 @@ const VIEWS = ["published", "draft", "review", "retired", "all"] as const;
 type View = (typeof VIEWS)[number];
 
 export default async function KbPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {
-  const { ctx } = await requirePage("itsm.kb:read");
+  const { ctx } = await requirePage("itsm.kb:read", { tenantWide: true });
   const sp = await searchParams;
   const editor = hasPermission(ctx, "itsm.kb:manage");
   const view: View = editor && VIEWS.includes(sp.view as View) ? (sp.view as View) : "published";

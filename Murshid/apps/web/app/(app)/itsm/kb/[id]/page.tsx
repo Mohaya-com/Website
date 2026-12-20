@@ -15,7 +15,7 @@ import { requirePage } from "@/lib/context";
 
 /** Cached per request: the metadata and the page share one read. */
 const load = cache(async (id: string) => {
-  const page = await requirePage("itsm.kb:read");
+  const page = await requirePage("itsm.kb:read", { tenantWide: true });
   if (!isId(id)) notFound();
   try {
     return { ...page, article: await getArticle(page.ctx, id) };

@@ -20,7 +20,7 @@ type View = (typeof VIEWS)[number];
 const PAGE_SIZE = 25;
 
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; page?: string }> }) {
-  const { ctx } = await requirePage("itsm.request:manage");
+  const { ctx } = await requirePage("itsm.request:manage", { tenantWide: true });
   const sp = await searchParams;
   const view: View = VIEWS.includes(sp.view as View) ? (sp.view as View) : "open";
   const page = Math.max(1, Number(sp.page) || 1);

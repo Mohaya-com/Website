@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ProblemsPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {
-  const { ctx } = await requirePage("itsm.problem:read");
+  const { ctx } = await requirePage("itsm.problem:read", { tenantWide: true });
   const sp = await searchParams;
   const view = sp.view === "all" ? "all" : "open";
   const t = await getTranslations("itsm.problem");

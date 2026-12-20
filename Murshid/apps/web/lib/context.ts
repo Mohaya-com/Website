@@ -3,6 +3,7 @@ import { checkTenantIdle, getAuthSession, type AuthSession } from "@murshid/core
 import {
   AppError,
   config,
+  hasPermission,
   isPlatformAdmin,
   listUserTenants,
   resolveContext,
@@ -65,10 +66,18 @@ export const pageContext = cache(async (): Promise<PageContext> => {
   return { session, ctx, tenants, platformAdmin };
 });
 
-/** For pages that need a permission: renders the 403 page when it is missing. */
-export async function requirePage(permission: Permission): Promise<PageContext> {
+/**
+ * For pages that need a permission: renders the 403 page when it is missing. By default a grant
+ * in any scope will do (the page then filters by scope). Pass `{ tenantWide: true }` when the
+ * page's services check the permission tenant-wide, as ITSM and KPI services do: a role scoped
+ * to one domain that carries the permission must not reach a page whose service then refuses.
+ */
+export async function requirePage(permission: Permission, opts: { tenantWide?: boolean } = {}): Promise<PageContext> {
   const page = await pageContext();
-  if (!page.ctx.subject.assignments.some((a) => a.permissions.includes(permission))) redirect("/forbidden");
+  const allowed = opts.tenantWide
+    ? hasPermission(page.ctx, permission)
+    : page.ctx.subject.assignments.some((a) => a.permissions.includes(permission));
+  if (!allowed) redirect("/forbidden");
   return page;
 }
 

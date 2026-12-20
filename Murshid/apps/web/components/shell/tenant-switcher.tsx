@@ -24,20 +24,21 @@ export function TenantSwitcher({
   const inputRef = useRef<HTMLInputElement>(null);
   const single = tenants.length <= 1;
   const trigger = (
-    <span className="inline-flex max-w-64 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium">
-      <Building2 aria-hidden className="size-4 text-navy-700" />
+    <span className="flex max-w-64 min-w-0 items-center gap-2 rounded-md px-2 py-1.5 text-sm font-medium">
+      <Building2 aria-hidden className="size-4 shrink-0 text-navy-700" />
       <span className="truncate">{current.name}</span>
-      {single ? null : <ChevronDown aria-hidden className="size-4 text-muted-foreground" />}
+      {single ? null : <ChevronDown aria-hidden className="size-4 shrink-0 text-muted-foreground" />}
     </span>
   );
-  if (single) return <div aria-label={labels.current}>{trigger}</div>;
+  // The name gives way (truncates) before the header overflows on a narrow phone.
+  if (single) return <div aria-label={labels.current} className="min-w-0">{trigger}</div>;
   return (
     <>
       <form ref={formRef} action={switchTenantAction} className="hidden">
         <input ref={inputRef} type="hidden" name="tenantId" />
       </form>
       <DropdownMenu>
-        <DropdownMenuTrigger className="rounded-md hover:bg-muted">
+        <DropdownMenuTrigger className="min-w-0 rounded-md hover:bg-muted">
           <span className="sr-only">{`${labels.switch}: `}</span>
           {trigger}
         </DropdownMenuTrigger>

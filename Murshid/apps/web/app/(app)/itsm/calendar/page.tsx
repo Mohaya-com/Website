@@ -25,7 +25,7 @@ type Entry =
   | { kind: "meeting"; id: string; ref: string; emergency: boolean; start: string; end: string };
 
 export default async function CalendarPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const { ctx } = await requirePage("itsm.change:read");
+  const { ctx } = await requirePage("itsm.change:read", { tenantWide: true });
   const tz = ctx.settings.timeZone;
   const month = monthParam((await searchParams).month, new Date(), tz);
   const { period } = monthRef(month, tz);

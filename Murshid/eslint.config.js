@@ -37,6 +37,11 @@ export default tseslint.config(
     },
   },
   {
+    // k6 scripts run in k6's own runtime, which provides these globals.
+    files: ["load/**/*.js"],
+    languageOptions: { globals: { __ENV: "readonly", __VU: "readonly", __ITER: "readonly" } },
+  },
+  {
     files: ["apps/web/**/*.tsx", "packages/ui/**/*.tsx"],
     plugins: { "react-hooks": reactHooks },
     rules: reactHooks.configs.recommended.rules,

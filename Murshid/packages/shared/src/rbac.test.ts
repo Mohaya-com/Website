@@ -31,9 +31,17 @@ describe("permission catalogue", () => {
     }
   });
 
-  it("keeps the internal auditor read-only apart from evidence testing and audit export", () => {
+  it("keeps the internal auditor read-only apart from evidence testing, audit export and their own service requests", () => {
+    // Raising a request in the self-service portal (a laptop, an account) changes no record under audit.
     const writes = SYSTEM_ROLES.internal_auditor.permissions.filter((p) => !p.endsWith(":read"));
-    expect(writes.sort()).toEqual(["audit:export", "evidence:test"]);
+    expect(writes.sort()).toEqual(["audit:export", "evidence:test", "itsm.request:submit"]);
+  });
+
+  it("lets every internal role use the self-service portal, but not external consultants", () => {
+    for (const [key, def] of Object.entries(SYSTEM_ROLES)) {
+      if (key === "external_consultant") expect(def.permissions).not.toContain("itsm.request:submit");
+      else expect(def.permissions, key).toContain("itsm.request:submit");
+    }
   });
 
   it("gives approval rights only to the roles the brief names", () => {

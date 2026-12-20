@@ -20,7 +20,7 @@ import { currentLocale, textPicker } from "@/lib/i18n";
 
 /** Cached per request: the metadata and the page share one read. */
 const load = cache(async (id: string) => {
-  const page = await requirePage("itsm.cmdb:read");
+  const page = await requirePage("itsm.cmdb:read", { tenantWide: true });
   if (!isId(id)) notFound();
   try {
     return { ...page, ci: await getCi(page.ctx, id) };

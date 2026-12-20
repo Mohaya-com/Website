@@ -6,6 +6,7 @@ import { systemContext, tenantSettings } from "./common";
 import {
   CALCULATORS,
   isCalculator,
+  SNAPSHOT_KPIS,
   kpiStatus,
   monthPeriod,
   parseMonth,
@@ -60,7 +61,8 @@ export async function loadKpiInputs(tx: Tx, period: Period, settings: TenantSett
     }),
     tx.slaTimer.findMany({ where: { stoppedAt: inPeriod }, select: { recordType: true, recordId: true, kind: true, stoppedAt: true, breached: true } }),
     tx.problem.findMany({
-      where: { openedAt: { lt: end }, NOT: [{ closedAt: { lt: start } }, { resolvedAt: { lt: start } }] },
+      // Spelled with explicit nulls: NOT (closed_at < start) is NULL, so false, for an open problem.
+      where: { openedAt: { lt: end }, AND: [{ OR: [{ closedAt: null }, { closedAt: { gte: start } }] }, { OR: [{ resolvedAt: null }, { resolvedAt: { gte: start } }] }] },
       select: { openedAt: true, status: true, resolvedAt: true, closedAt: true },
     }),
     tx.knownError.findMany({ where: { publishedAt: inPeriod }, select: { publishedAt: true } }),
@@ -158,13 +160,24 @@ export async function computeKpisIn(tx: Tx, tenantId: string, month: MonthRef, n
   const settings = await tenantSettings(tx, tenantId);
   const defs = await tx.kpiDefinition.findMany({ where: { isActive: true, calculator: { not: null } } });
   if (!defs.length) return [];
-  const inputs = await loadKpiInputs(tx, month.period, settings);
+  // The month in progress is measured up to now: a patch due next week is not late yet, and an
+  // open problem's age is its age today.
+  const { start, end } = month.period;
+  const current = now.getTime() >= start.getTime() && now.getTime() < end.getTime();
+  const inputs = await loadKpiInputs(tx, current ? { start, end: now } : month.period, settings);
   const out: ComputedKpi[] = [];
   const periodStart = new Date(`${month.firstDate}T00:00:00Z`);
   for (const def of defs) {
     if (!isCalculator(def.calculator)) continue;
-    const result = CALCULATORS[def.calculator](inputs);
     const existing = await tx.kpiMeasurement.findUnique({ where: { kpiId_periodStart: { kpiId: def.id, periodStart } } });
+    // Snapshot KPIs read the CMDB as it is now, so a past month keeps the value it had when its
+    // month ended (or none, if nothing measured it then).
+    if (SNAPSHOT_KPIS.has(def.calculator) && now.getTime() >= end.getTime()) {
+      const value = existing?.value ?? null;
+      out.push({ code: def.code, value, status: kpiStatus(def as { direction: KpiDirection; target: number | null; warning: number | null }, value) });
+      continue;
+    }
+    const result = CALCULATORS[def.calculator](inputs);
     if (existing?.source === "manual") {
       out.push({ code: def.code, value: existing.value, status: kpiStatus(def as { direction: KpiDirection; target: number | null; warning: number | null }, existing.value) });
       continue;

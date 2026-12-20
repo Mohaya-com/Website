@@ -1,5 +1,5 @@
 import "server-only";
-import { AppError, toErrorResponse, type RequestContext } from "@murshid/core";
+import { AppError, ARABIC_GENERIC, toErrorResponse, type RequestContext } from "@murshid/core";
 import { ForbiddenError, pickText, SodViolationError } from "@murshid/shared";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
@@ -11,8 +11,13 @@ export type ActionResult<T = null> = { ok: true; data: T } | { ok: false; code: 
 /** Maps a thrown error to a result whose message is in the user's language where we have one. */
 export async function actionError(error: unknown): Promise<ActionResult<never>> {
   const locale = await currentLocale();
+  // Zod's issue messages are English only: the Arabic interface gets the generic sentence.
   if (error instanceof ZodError)
-    return { ok: false, code: "validation_failed", message: error.issues.map((i) => i.message).join("; ") };
+    return {
+      ok: false,
+      code: "validation_failed",
+      message: locale === "ar" ? ARABIC_GENERIC.validation : error.issues.map((i) => i.message).join("; "),
+    };
   if (error instanceof SodViolationError)
     return { ok: false, code: "sod_violation", message: pickText(error.localized, locale) || error.message };
   if (error instanceof ForbiddenError || error instanceof AppError) {

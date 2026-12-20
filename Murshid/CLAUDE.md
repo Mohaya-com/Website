@@ -43,17 +43,26 @@ pnpm build && pnpm start:web # needed before pnpm e2e
 pnpm e2e                     # Playwright, Arabic + English, axe
 pnpm framework:import frameworks/x.yaml [--dry-run] [--tenant <slug>]
 pnpm demo:totp               # current TOTP code for seeded admins
+k6 run --no-usage-report load/itsm-smoke.js   # smoke run against a running, seeded app (SEED_PASSWORD set)
 ```
 
 Local services in this container (Docker Hub may be rate-limited): `pg_ctlcluster 16 main start`
 (port 5432) and `redis-server --port 6380 --daemonize yes`; `.env` points at them. For email,
 run a Mailpit binary (`mailpit --smtp 127.0.0.1:1025 --listen 127.0.0.1:8025`); the Phase 3 e2e
 test reads its API. With `SMTP_HOST` empty, deliveries are recorded as skipped.
+These services don't survive a container restart: if sign-in suddenly fails with "wrong
+password" or pages return 500, check `pg_ctlcluster 16 main status` and start them again. k6
+isn't installed and its GitHub releases are blocked here; build it through the Go module proxy
+(`GOBIN=<dir> go install go.k6.io/k6@latest`). Evidence package PDFs need `PDF_CHROMIUM_PATH`
+(here `/opt/pw-browsers/chromium`); without it a package has no PDF.
 
 The worker runs, per active tenant, the reminders sweep (every minute), the escalations sweep (5
 minutes), the deliveries sweep (every minute), the workload snapshot (23:30), evidence expiry
-(07:50) and the weekly digest check (hourly). Times are Asia/Riyadh. Every sweep claims rows with
-`SKIP LOCKED` and is idempotent.
+(07:50) and the weekly digest check (hourly). Phase 4 adds the SLA sweep (every minute), the
+ITSM close sweep for resolved incidents and fulfilled requests (hourly at :10), the patch sweep
+for lapsed exceptions (06:40) and ITSM reporting (03:20: this month's KPIs, and the previous
+month's evidence packages on the package day). Times are Asia/Riyadh. Every sweep claims rows
+with `SKIP LOCKED` and is idempotent.
 
 ## Folder map
 
@@ -62,17 +71,22 @@ apps/web/app/(auth)          sign-in, mfa, mfa/setup, select-tenant
 apps/web/app/(app)           dashboard, frameworks, advisor, assessments, maturity (heat map, controls),
                              roadmaps (goals, roadmaps), approvals; Phase 3: tasks (board, list, gantt, calendar;
                              new, [id]), my-work, evidence ([id]), team, notifications, settings/notifications;
-                             admin/{users,groups,roles,sso,frameworks,audit,ai,knowledge}, forbidden
+                             admin/{users,groups,roles,sso,frameworks,audit,ai,knowledge}, forbidden; Phase 4:
+                             itsm/ (overview, portal, incidents, problems, changes, cab, calendar, releases,
+                             patches, catalog, requests, cmdb (+ reconcile), kb, sla, kpis; actions.ts)
 apps/web/app/platform        platform admin: tenants, break-glass
-apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download, v1/notifications/stream SSE),
-                             health/{live,ready}
+apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download, v1/notifications/stream SSE,
+                             v1/itsm/packages/[id]/[kind], v1/itsm/sla-report), health/{live,ready}
 apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute; apiRawRoute
-                             for files and streams), i18n.ts, rich.tsx (`bdi` tag for t.rich)
+                             for files and streams), download.ts (attachment headers), i18n.ts, rich.tsx (`bdi` tag for t.rich)
 apps/web/messages            ar.json, en.json (keys must match and contain no dots; see lib/messages.test.ts)
 apps/web/components          shell/, auth/, admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/,
-                             tasks/ (board, gantt, calendar, assignment), evidence/, notifications/
+                             tasks/ (board, gantt, calendar, assignment), evidence/, notifications/, itsm/ (ActionForm
+                             driven by field specs, *-fields.ts, kpi-card, dependency-map, month navigation)
 apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification, per-tenant sweeps
 packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts (can), sod.ts, approvals.ts (flow logic),
+                             itsm.ts (state machines, priority matrix, risk scoring, CAB rules, ITSM_PERMISSIONS),
+                             sla.ts (timer engine), business-time.ts (business calendars),
                              tasks.ts (state machine, refs), notifications.ts (types, channels), time.ts (zoned dates),
                              text.ts (Arabic normalization), tenant.ts, ids.ts, locale.ts
 packages/integrations/src    storage/ (FileStore: fs and S3, write-once keys), mail.ts (nodemailer), teams.ts (stub), ics.ts
@@ -84,11 +98,15 @@ packages/core/src/<module>   auth, identity, audit, frameworks, platform, contex
                              wizard, heat map), approvals, planning (goals, roadmaps, quick wins); Phase 3: tasks
                              (service, plan from roadmap, dependency graph, access, in-task help), assignment (engine,
                              team health), reminders (schedule, sweeps), evidence (service, checks), notifications
-                             (notify, deliveries, email, live), digest, channels; testing (fixtures); seed (index.ts,
-                             phase2.ts + phase2-data.ts, phase3.ts + phase3-data.ts for Demo Bank's work and evidence)
+                             (notify, deliveries, email, live), digest, channels; Phase 4: itsm (incidents, problems,
+                             changes, cab, releases, patches, catalog/requests, cmdb, kb, sla, bridge, kpi + kpi-calc,
+                             packages, sla-report, sync adapter); errors (arabic.ts: Arabic for every service error);
+                             testing (fixtures); seed (index.ts, phase2.ts + phase2-data.ts, phase3.ts + phase3-data.ts,
+                             phase4.ts + phase4-data.ts for a year of Demo Bank's ITSM)
 packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts, phase2.spec.ts, phase3.spec.ts
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase4.spec.ts
+load/                        k6 scripts (itsm-smoke.js); results go in docs/load/
 docs/demo/                   sample evidence files for the Phase 3 demo
 ```
 
@@ -115,6 +133,16 @@ docs/demo/                   sample evidence files for the Phase 3 demo
 - Services start with `requirePermission(ctx, "x:y", resource?)`. Pages use
   `requirePage(permission)`; server actions use `actionContext()`; API routes use `apiRoute()`.
   Hide buttons with `hasPermission`, but always enforce on the server.
+- `requirePage(p)` accepts a grant in any scope (the page filters by scope). When the page's
+  services check the permission tenant-wide, as every ITSM and KPI service does, use
+  `requirePage(p, { tenantWide: true })`. Otherwise someone whose only grant is domain-scoped
+  passes the page check and gets a 500 from the service.
+- Every internal role carries `itsm.request:submit` (the self-service portal); the external
+  consultant doesn't. `rbac.test.ts` checks this. A new tenant gets its SLA defaults and bridge
+  rules (`ensureSlaDefaults`, `ensureBridge`) in the transaction that creates it.
+- Service errors are written in English. Add the Arabic for every new message to
+  `packages/core/src/errors/arabic.ts`; `errors/arabic.test.ts` scans the code and fails
+  otherwise (ADR 0020).
 - System roles' permissions come from `SYSTEM_ROLES` in code, not the database row.
 - Writes that change access (roles, SSO, break-glass) take a reason: pass
   `{ reason }` to `withContext`/`withTenant` so the audit trigger records it.
@@ -220,3 +248,14 @@ docs/demo/                   sample evidence files for the Phase 3 demo
 - FullCalendar is pinned to v6 (MIT). `components/tasks/calendar.tsx` patches its markup for axe.
   Re-run the Phase 3 e2e test after any upgrade.
 - The demo seed marks its outbox events processed, so the worker doesn't email seeded history.
+- Prisma turns `NOT: { col: { lt: x } }` into `NOT (col < x)`, which is NULL, so false, when the
+  column is NULL: open records vanish. Write `OR: [{ col: null }, { col: { gte: x } }]`.
+- `lib/messages.test.ts` reads `{Word}` and `{word,` in a message as placeholders, so an ICU
+  branch that is a single word (`=0 {Today}`) fails the placeholder check. Use two words or more.
+- Snapshot KPIs (`SNAPSHOT_KPIS` in `itsm/kpi-calc.ts`) keep their value once their month has
+  ended; other KPIs are recomputed, and the current month is measured up to now (ADR 0019).
+- In a header or any flex row that must fit a 390 px phone, give the text item `min-w-0` (and
+  `truncate`) and the fixed items `shrink-0`. In RTL an overflow to the left makes the page
+  scroll sideways, which the e2e side-scroll checks catch.
+- In e2e tests, prefer `getByRole("textbox", { name, exact: true })` to `getByLabel`: the change
+  form has a risk question and a plan with the same label ("خطة التراجع").

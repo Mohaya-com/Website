@@ -1,5 +1,8 @@
 import { ForbiddenError, SodViolationError, type LocalizedText } from "@murshid/shared";
 import { ZodError } from "zod";
+import { ARABIC_GENERIC, arabicErrorMessage } from "./arabic";
+
+export { ARABIC_GENERIC, arabicErrorMessage } from "./arabic";
 
 /** Errors that services throw and route handlers map to HTTP responses. */
 export class AppError extends Error {
@@ -50,6 +53,12 @@ export interface ErrorBody {
   error: { code: string; message: string; details?: unknown; localized?: LocalizedText };
 }
 
+/** The message with its Arabic from the catalogue, when the catalogue has it. */
+function withArabic(message: string): LocalizedText | undefined {
+  const ar = arabicErrorMessage(message);
+  return ar ? { ar, en: message } : undefined;
+}
+
 /** Maps any thrown value to a status and a body that is safe to return to the client. */
 export function toErrorResponse(error: unknown): { status: number; body: ErrorBody } {
   if (error instanceof AppError) {
@@ -60,7 +69,7 @@ export function toErrorResponse(error: unknown): { status: number; body: ErrorBo
           code: error.code,
           message: error.message,
           details: error.details,
-          localized: error.localized,
+          localized: error.localized ?? withArabic(error.message),
         },
       },
     };
@@ -73,6 +82,7 @@ export function toErrorResponse(error: unknown): { status: number; body: ErrorBo
           code: "validation_failed",
           message: "The input is not valid",
           details: { issues: error.issues.map((i) => ({ path: i.path.join("."), message: i.message })) },
+          localized: { ar: ARABIC_GENERIC.validation, en: "The input is not valid" },
         },
       },
     };
@@ -81,7 +91,12 @@ export function toErrorResponse(error: unknown): { status: number; body: ErrorBo
     return {
       status: 403,
       body: {
-        error: { code: "forbidden", message: error.message, details: { permission: error.permission } },
+        error: {
+          code: "forbidden",
+          message: error.message,
+          details: { permission: error.permission },
+          localized: { ar: ARABIC_GENERIC.forbidden, en: "You don't have permission to do that." },
+        },
       },
     };
   }

@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ReconcilePage({ searchParams }: { searchParams: Promise<{ run?: string }> }) {
-  const { ctx } = await requirePage("itsm.cmdb:manage");
+  const { ctx } = await requirePage("itsm.cmdb:manage", { tenantWide: true });
   const t = await getTranslations("itsm.cmdb");
   const tc = await getTranslations("itsm.common");
   const format = await getFormatter();

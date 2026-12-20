@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const MEETING_VARIANT: Record<string, "accent" | "success" | "muted"> = { planned: "accent", held: "success", cancelled: "muted" };
 
 export default async function CabPage() {
-  const { ctx } = await requirePage("itsm.change:read");
+  const { ctx } = await requirePage("itsm.change:read", { tenantWide: true });
   const t = await getTranslations("itsm.cab");
   const tc = await getTranslations("itsm.common");
   const tch = await getTranslations("itsm.change");

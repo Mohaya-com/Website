@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 const RECORD_PATH: Record<string, string> = { incident: "incidents", request: "requests", problem: "problems", change: "changes" };
 
 export default async function SlaPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const { ctx } = await requirePage("kpi:read");
+  const { ctx } = await requirePage("kpi:read", { tenantWide: true });
   const tz = ctx.settings.timeZone;
   const month = monthParam((await searchParams).month, new Date(), tz);
   const t = await getTranslations("itsm.slaPage");

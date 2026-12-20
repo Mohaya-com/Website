@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ReleasesPage() {
-  const { ctx } = await requirePage("itsm.change:read");
+  const { ctx } = await requirePage("itsm.change:read", { tenantWide: true });
   const t = await getTranslations("itsm.release");
   const tc = await getTranslations("itsm.common");
   const tch = await getTranslations("itsm.change");

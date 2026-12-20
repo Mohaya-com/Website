@@ -1,6 +1,6 @@
 # Murshid (مُرشِد): Delivery Plan
 
-> **Status: approved; Phases 1 and 2 reviewed; Phase 3 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
+> **Status: approved; Phases 1–3 reviewed; Phase 4 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
 
 ## How each phase works
 
@@ -70,7 +70,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** diagnose ITGF maturity with AI help and human confirmation, see it on a heat map, ask the advisor questions with citations, and produce an approved 12-month roadmap with quick wins.
 
-**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §4 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
+**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §5 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
 
 | # | Milestone | Deliverables |
 |---|---|---|
@@ -102,7 +102,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** an approved roadmap becomes assigned work. Tasks move with reminders and escalations, evidence is coached and reviewed, and approved evidence raises maturity.
 
-**Status:** built on the mock AI provider; waiting for review. See [DEMO.md](DEMO.md) §3 and ADRs 0012–0016. Changes from the plan:
+**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §4 and ADRs 0012–0016. Changes from the plan:
 
 - Only the ITGF pack's level 3 criteria exist (working text), so evidence raises a control's level only to 3. Tasks targeting level 2 carry no criteria.
 - The seeded level 3 roadmap now starts three months earlier, so part of it is already under way. Two rounds of control self-checks are seeded alongside it, to reach about 150 tasks in every state.
@@ -138,6 +138,16 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 ## Phase 4: ITSM
 
 **Goal:** an ITIL-aligned ITSM module whose records keep ITGF controls supplied with KPIs and evidence automatically.
+
+**Status:** built; waiting for review. See [DEMO.md](DEMO.md) §3, ADRs 0017–0020 and the first k6 smoke run in [load/phase4-smoke.md](load/phase4-smoke.md). Changes from the plan:
+
+- The seed holds about 650 records rather than 500: about 320 incidents, 9 problems, 72 changes with 27 CAB meetings, 24 patches deployed server by server, 120 requests and 101 CIs. Busier recent days and two rough months give the queues and KPIs something to show.
+- Evidence package PDFs are rendered by a local Chromium (`PDF_CHROMIUM_PATH`). Without it, a package has its workbook and manifest but no PDF.
+- KPIs that describe a state rather than a month (CMDB ownership, reconciliation and mapped services) are measured during the month and kept once it ends, instead of being rebuilt from later data (ADR 0019). The current month is measured up to now.
+- Every internal role can use the self-service portal (`itsm.request:submit`); the external consultant can't.
+- Every new tenant gets the default SLA calendar and policies, bridge rules and KPI definitions when it is created, instead of on first use.
+- Service error messages now have Arabic text everywhere, not only in ITSM. A catalogue is checked by a test so no new message ships English-only (ADR 0020).
+- The ServiceNow and Jira adapters stay in Phase 6, as planned. The in-memory adapter exercises the sync and read-only rules.
 
 | # | Milestone | Deliverables |
 |---|---|---|
@@ -214,7 +224,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 | 1 | Tenant, about 40 users with departments, groups, skills, certifications and roles; ITGF pack; framework stubs; a second fictional tenant for isolation tests. |
 | 2 | ITGF assessment (levels 1–3), approved 12-month roadmap, quick wins, knowledge base content we may use, mock AI fixtures. |
 | 3 | About 150 tasks in all states (some overdue), comments, evidence (approved, rejected, expiring), escalations, assignment decisions. |
-| 4 | About 500 ITSM records over 12 months, about 100 CIs, SLA history, KPI measurements, evidence packages. |
+| 4 | About 650 ITSM records over 12 months (incidents, problems, changes and CAB meetings, releases, patches, requests), 101 CIs, SLA history, KPI measurements, evidence packages. |
 | 5 | Maturity history for trend charts, generated documents, an inspection run, a regulatory update. |
 
 All names, people and organizations in the seed are fictional. The seed refuses to run in production.

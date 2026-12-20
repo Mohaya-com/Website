@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function KpisPage({ searchParams }: { searchParams: Promise<{ month?: string }> }) {
-  const { ctx } = await requirePage("kpi:read");
+  const { ctx } = await requirePage("kpi:read", { tenantWide: true });
   const tz = ctx.settings.timeZone;
   const now = currentMonth(new Date(), tz);
   const month = monthParam((await searchParams).month, new Date(), tz);

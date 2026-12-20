@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function PortalPage() {
-  const { ctx } = await requirePage("itsm.request:submit");
+  const { ctx } = await requirePage("itsm.request:submit", { tenantWide: true });
   const t = await getTranslations("itsm.portal");
   const ti = await getTranslations("itsm.incident");
   const tr = await getTranslations("itsm.request");

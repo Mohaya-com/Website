@@ -285,6 +285,9 @@ export const KPI_CATALOGUE: KpiCatalogueEntry[] = [
   { code: "sla_met", name: lt("مهل الخدمة المحققة لكل خدمة", "SLAs met per service"), unit: "percent", direction: "higher", target: 95, warning: 90, source: "sla" },
 ];
 
+/** KPIs computed from the current state of the CMDB, which has no history: only the month in progress can be measured. */
+export const SNAPSHOT_KPIS: ReadonlySet<string> = new Set(["cmdb_owner", "cmdb_reconciled", "cmdb_services_mapped"]);
+
 export type KpiStatus = "met" | "warning" | "missed" | "no_target" | "no_data";
 
 /** Where a value stands against its target and warning threshold. */

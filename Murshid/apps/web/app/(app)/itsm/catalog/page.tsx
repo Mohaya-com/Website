@@ -18,7 +18,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function CatalogPage() {
-  const { ctx } = await requirePage("itsm.request:submit");
+  const { ctx } = await requirePage("itsm.request:submit", { tenantWide: true });
   const t = await getTranslations("itsm.catalog");
   const tc = await getTranslations("itsm.common");
   const text = await textPicker();

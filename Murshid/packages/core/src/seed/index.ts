@@ -13,7 +13,9 @@ import { base32Encode, createCredentialUser, enrollTotpForDemo } from "../auth";
 import { config } from "../config";
 import { importPackFile } from "../frameworks";
 import { seedDemoBankPhase2, type Phase2Summary } from "./phase2";
+import { ensureBridge, ensureSlaDefaults } from "../itsm";
 import { seedDemoBankPhase3, type Phase3Summary } from "./phase3";
+import { seedDemoBankPhase4, type Phase4Summary } from "./phase4";
 import {
   CONSULTANT,
   CONSULTANT_DOMAIN,
@@ -48,6 +50,7 @@ export interface SeedSummary {
   totpUri: string | null;
   phase2: Phase2Summary | null;
   phase3: Phase3Summary | null;
+  phase4: Phase4Summary | null;
 }
 
 /** System roles and the skill catalogue: global rows, written by the platform role. */
@@ -288,7 +291,7 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
   log("Importing framework packs…");
   const frameworks = await importGlobalFrameworks();
 
-  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null };
+  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null, phase4: null };
   const adminId = await ensureUser(PLATFORM_ADMIN.email, PLATFORM_ADMIN.name, options.password, "en");
   await db("owner").platformAdmin.upsert({
     where: { userId: adminId },
@@ -358,8 +361,13 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
     log(`Seeding ${t.slug}…`);
     const members = await withTenant(
       { tenantId: tenant.id, actorType: "system" },
-      (tx) =>
-        seedTenantData(tx, { tenantId: tenant.id, departments: t.departments, groups: t.groups, people }),
+      async (tx) => {
+        const count = await seedTenantData(tx, { tenantId: tenant.id, departments: t.departments, groups: t.groups, people });
+        // A new tenant starts with the default SLA calendar and policies, KPIs and bridge rules.
+        await ensureSlaDefaults(tx, tenant.id);
+        await ensureBridge(tx, tenant.id);
+        return count;
+      },
       {
         reason: SEED_REASON,
         timeoutMs: 120_000,
@@ -372,6 +380,8 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       summary.phase2 = await seedDemoBankPhase2({ tenantId: tenant.id, userIds, consultantUserId: consultantId, log });
       log("Seeding demo-bank tasks, evidence, reviews and escalations…");
       summary.phase3 = await seedDemoBankPhase3({ tenantId: tenant.id, userIds, log });
+      log("Seeding demo-bank IT service management (a year of history)…");
+      summary.phase4 = await seedDemoBankPhase4({ tenantId: tenant.id, userIds, log });
     }
   }
 

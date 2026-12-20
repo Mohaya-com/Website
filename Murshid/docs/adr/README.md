@@ -22,3 +22,7 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0014](0014-reminders-and-escalations.md) | Reminders and escalations are planned rows, swept with SKIP LOCKED | Accepted (Phase 3) |
 | [0015](0015-notifications.md) | Notifications: in-app rows first, then planned deliveries per channel | Accepted (Phase 3) |
 | [0016](0016-task-views.md) | Task views: a custom SVG Gantt, FullCalendar's MIT build, dnd-kit for the board | Accepted (Phase 3) |
+| [0017](0017-sla-clocks.md) | SLA clocks count business minutes in pure functions, and predict breaches with two explainable rules | Accepted (Phase 4) |
+| [0018](0018-change-approval.md) | Changes are approved only by recorded CAB votes, with security review first and freezes checked at scheduling | Accepted (Phase 4) |
+| [0019](0019-compliance-bridge-and-kpis.md) | The compliance bridge tags records to controls; snapshot KPIs freeze when a month ends; packages are evidence | Accepted (Phase 4) |
+| [0020](0020-arabic-error-messages.md) | Service errors stay in English in code; an Arabic catalogue is attached at the edge and checked by a test | Accepted (Phase 4) |

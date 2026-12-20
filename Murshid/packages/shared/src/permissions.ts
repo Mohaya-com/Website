@@ -127,6 +127,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: true,
     permissions: uniq([
+      "itsm.request:submit",
       ...READ_ALL,
       "tenant:manage",
       "user:manage",
@@ -152,6 +153,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: true,
     permissions: uniq([
+      "itsm.request:submit",
       ...READ_ALL,
       "roadmap:approve",
       "regulatory:approve",
@@ -169,6 +171,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: true,
     permissions: uniq([
+      "itsm.request:submit",
       ...READ_ALL,
       "roadmap:approve",
       "task:assign",
@@ -187,6 +190,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: true,
     permissions: uniq([
+      "itsm.request:submit",
       ...READ_ALL,
       "roadmap:manage",
       "task:create",
@@ -207,6 +211,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: false,
     permissions: uniq([
+      "itsm.request:submit",
       "framework:read",
       "knowledge:read",
       "assessment:read",
@@ -234,6 +239,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: false,
     permissions: uniq([
+      "itsm.request:submit",
       "framework:read",
       "knowledge:read",
       "assessment:read",
@@ -277,7 +283,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       en: "Approves or rejects evidence and task completion.",
     },
     privileged: false,
-    permissions: uniq(["framework:read", "task:read", "evidence:read", "evidence:approve", "template:read"]),
+    permissions: uniq(["itsm.request:submit", "framework:read", "task:read", "evidence:read", "evidence:approve", "template:read"]),
   },
   internal_auditor: {
     key: "internal_auditor",
@@ -287,7 +293,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       en: "Read-only across the tenant, plus evidence testing.",
     },
     privileged: false,
-    permissions: uniq([...READ_ALL, "evidence:test", "audit:export"]),
+    permissions: uniq(["itsm.request:submit", ...READ_ALL, "evidence:test", "audit:export"]),
   },
   external_consultant: {
     key: "external_consultant",
@@ -340,6 +346,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: false,
     permissions: uniq([
+      "itsm.request:submit",
       "itsm.change:read",
       "itsm.change:manage",
       "itsm.cab:manage",
@@ -355,7 +362,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     name: { ar: "عضو مجلس التغيير", en: "CAB Member" },
     description: { ar: "التصويت على التغييرات في مجلسه.", en: "Votes on changes in their CAB." },
     privileged: false,
-    permissions: uniq(["itsm.change:read", "itsm.change:approve", "itsm.cmdb:read"]),
+    permissions: uniq(["itsm.request:submit", "itsm.change:read", "itsm.change:approve", "itsm.cmdb:read"]),
   },
   problem_manager: {
     key: "problem_manager",
@@ -366,6 +373,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
     },
     privileged: false,
     permissions: uniq([
+      "itsm.request:submit",
       "itsm.problem:read",
       "itsm.problem:manage",
       "itsm.incident:read",

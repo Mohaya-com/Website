@@ -23,7 +23,7 @@ const VIEWS = ["open", "overdue", "exception", "all"] as const;
 type View = (typeof VIEWS)[number];
 
 export default async function PatchesPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string }> }) {
-  const { ctx } = await requirePage("itsm.change:read");
+  const { ctx } = await requirePage("itsm.change:read", { tenantWide: true });
   const sp = await searchParams;
   const view: View = VIEWS.includes(sp.view as View) ? (sp.view as View) : "open";
   const t = await getTranslations("itsm.patch");

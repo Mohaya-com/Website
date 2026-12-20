@@ -25,7 +25,7 @@ type View = (typeof VIEWS)[number];
 const PAGE_SIZE = 50;
 
 export default async function CmdbPage({ searchParams }: { searchParams: Promise<{ view?: string; q?: string; class?: string; page?: string }> }) {
-  const { ctx } = await requirePage("itsm.cmdb:read");
+  const { ctx } = await requirePage("itsm.cmdb:read", { tenantWide: true });
   const sp = await searchParams;
   const view: View = VIEWS.includes(sp.view as View) ? (sp.view as View) : "all";
   const ciClass = CI_CLASSES.includes(sp.class as CiClass) ? (sp.class as CiClass) : undefined;

@@ -7,6 +7,7 @@ import { createItsmFixture, testActor, type ItsmFixture, type TestActor } from "
 import {
   computeKpis,
   createIncident,
+  createProblem,
   generateMonthlyPackages,
   generatePackages,
   getIncident,
@@ -84,6 +85,15 @@ describe("KPI measurements", () => {
     expect(sla?.periodEnd.toISOString().slice(0, 10)).toBe("2027-03-31");
     // P1/P2 incidents linked to a problem: two counted (the cancelled one is not), none linked.
     expect(await measurement("prb_p12_linked")).toMatchObject({ value: 0, numerator: 0, denominator: 2 });
+  });
+
+  it("counts a problem that is still open in the average age of open problems", async () => {
+    await createProblem(fx.problemManager.ctx, { title: "Recurring gateway timeouts", description: "Three timeouts in a week", priority: 2, groupId: fx.groups.l1 }, T0);
+    const out = await computeKpis(fx.tenantId, "2027-03", AFTER);
+    // Opened on 7 March at 09:00 and open at the end of the month: about 24.6 days old.
+    const age = out.find((k) => k.code === "prb_open_age")?.value;
+    expect(age).toBeGreaterThan(24);
+    expect(age).toBeLessThan(25);
   });
 
   it("keeps a value entered by hand through recalculations, and needs a note for it", async () => {

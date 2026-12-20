@@ -4,7 +4,8 @@ An Arabic-first compliance advisor and IT service management platform for Saudi 
 assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM
 processes that produce compliance evidence as a side effect.
 
-**Status:** Phases 1–3 are built. ITSM and reports come in later phases.
+**Status:** Phases 1–4 are built. Reports, the regulatory radar and scale work come in later
+phases.
 
 - **Phase 1, foundation:** sign-in with TOTP and per-tenant SSO, tenants and roles with
   row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF structure,
@@ -18,6 +19,17 @@ processes that produce compliance evidence as a side effect.
   - reminders and escalations;
   - evidence with a coach, review and immutable storage that raises maturity;
   - notifications by email and in the app, and weekly digests.
+- **Phase 4, IT service management:**
+  - incidents with business-hours SLA clocks and breach warnings, and major incidents with
+    post-incident reports;
+  - problems and known errors;
+  - changes with a risk questionnaire, security review and a CAB that votes and publishes
+    minutes;
+  - releases, and patches tracked server by server;
+  - a service catalog with approvals and a self-service portal;
+  - a CMDB with discovery reconciliation;
+  - every record tagged to the ITGF controls it evidences, with monthly KPIs and evidence
+    packages.
 
 See [docs/PLAN.md](docs/PLAN.md) for the phases and [docs/DEMO.md](docs/DEMO.md) for the demo
 script.
@@ -60,6 +72,7 @@ Without Docker, point the `DATABASE_*` URLs and `REDIS_URL` in `.env` at your ow
 | `pnpm typecheck` / `pnpm lint`                                | TypeScript; ESLint, module boundaries and RTL class check                   |
 | `pnpm e2e`                                                    | Playwright tests in Arabic and English with axe (needs a built, seeded app) |
 | `pnpm check`                                                  | typecheck + lint + test                                                     |
+| `k6 run --no-usage-report load/itsm-smoke.js`                 | k6 smoke run against a running, seeded app (results in `docs/load/`)        |
 
 ## Layout
 
@@ -70,13 +83,14 @@ packages/shared   Types, permission matrix, segregation-of-duties rules, tenant 
 packages/db       Prisma schema and migrations (RLS, triggers, functions), withTenant()
 packages/core     Domain modules: auth, identity, audit, frameworks, ai, knowledge, advisor,
                   assessment, planning, approvals, tasks, assignment, reminders, evidence,
-                  notifications, digest, seed
+                  notifications, digest, itsm, seed
 packages/ai       Model providers (Anthropic, OpenAI-compatible, mock), embeddings, prompts
 packages/integrations  File storage (filesystem, S3), SMTP, Teams stub, calendar files
 packages/ui       Design tokens and RTL-checked components
 frameworks/       Framework packs (YAML)
 e2e/              Playwright tests
-docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/
+load/             k6 scripts
+docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/, load/ (load test results)
 ```
 
 ## Documentation

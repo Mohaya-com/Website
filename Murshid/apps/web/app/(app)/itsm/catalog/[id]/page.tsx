@@ -16,7 +16,7 @@ import { currentLocale, textPicker } from "@/lib/i18n";
 
 /** Cached per request: the metadata and the page share one read. */
 const load = cache(async (id: string) => {
-  const page = await requirePage("itsm.request:submit");
+  const page = await requirePage("itsm.request:submit", { tenantWide: true });
   if (!isId(id)) notFound();
   try {
     return { ...page, item: await getCatalogItem(page.ctx, id) };

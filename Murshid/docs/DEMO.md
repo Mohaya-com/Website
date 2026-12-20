@@ -1,5 +1,11 @@
 # Murshid demo
 
+**Phase 4, IT service management:** a year of Demo Bank's IT operations: incidents with SLA
+clocks, major incidents and their reports, problems and known errors, changes through a
+fortnightly CAB, releases, patches, a service catalog with approvals, and a CMDB. Every record
+is tagged to the ITGF controls it evidences, and the monthly KPIs and evidence packages come
+from them.
+
 **Phase 3, execute and prove:** the approved roadmap becomes assigned work, with recommendations
 the PMO can accept or override. Evidence goes past a coach and a reviewer. Approved evidence raises
 the control on the heat map. Overdue work escalates, and everyone gets notifications and a weekly
@@ -16,9 +22,9 @@ break-glass.
 Everything here is fictional. **Demo Bank** and **Sample Finance Company** are not real
 institutions; the people are invented; email addresses use the reserved `.example` domain.
 
-The same steps run automatically in `e2e/phase1.spec.ts`, `e2e/phase2.spec.ts` and
-`e2e/phase3.spec.ts` (`pnpm e2e`). The Phase 3 tests make their own tasks, so the seeded demo task
-below stays as it is for you.
+The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase4.spec.ts` (`pnpm e2e`).
+The Phase 3 and Phase 4 tests make their own tasks, incidents and changes, so the seeded demo
+records below stay as they are for you.
 
 **AI in this demo.** Demo tenants use Murshid's built-in **mock** AI provider: deterministic
 answers built from the knowledge base, with no API key and no data leaving the machine. Every AI
@@ -60,9 +66,156 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 | Platform admin | `platform.admin@murshid.example` | Platform administrator (no tenant) | English |
 | Others | 40 Demo Bank staff, for example `omar.alshehri` (Change Manager), `hind.alrashid` (Problem Manager), `mona.alhajri` (Service Desk), `noura.alshammari` (CRO), `reem.alzahrani` (PMO) | | |
 
+The IT service management roles, all `@demobank.example`:
+
+| Who | Handle | Does |
+|---|---|---|
+| Service desk supervisor | `mona.alhajri` | Leads first line; logs, routes and resolves incidents |
+| Service desk agents | `ahmed.alfaifi`, `sara.alotaibi`, `hamad.alkhaldi`, `joud.alshahrani` | First line |
+| Problem manager | `hind.alrashid` | Opens problems from recurring incidents, publishes known errors |
+| Change manager | `omar.alshehri` | Assesses changes, chairs the CAB and the emergency CAB |
+| CAB members | `saad.alghamdi` (infrastructure), `sultan.alqurashi` (applications), `ibrahim.alsulami` (cybersecurity) | Vote on normal changes |
+| Security reviewers | `wael.albalawi`, `shahad.almalki` | Review security-relevant changes before the CAB |
+| Resolvers | 13 engineers in network, servers, databases, core banking and security operations, e.g. `yousef.alanazi`, `nasser.albaqami`, `faisal.alenezi` | Work incidents and requests for their group |
+| Request approvers | `abdullah.alharbi` (CIO), `noura.alshammari` (CRO), `omar.alshehri` | Approve catalog requests that need it |
+| Catalog owner | `fahad.alqahtani` (Tenant Admin) | Maintains the catalog and the bridge rules |
+
+Every internal employee, `lama.alsubaie` for example, can use the self-service portal. The
+external consultant can't.
+
 Administration → Users lists everyone, with their department, roles and two-step status.
 
-## 3. Phase 3 script: execute and prove
+## 3. Phase 4 script: IT service management
+
+Open **إدارة خدمات تقنية المعلومات** (IT service management) in the sidebar. The tabs across the
+top are the module's sections; each person sees the ones their roles allow.
+
+What the seed adds to Demo Bank (it runs through the same services as the screens, so every
+clock, history entry and control tag is real):
+
+- **CMDB:** 101 configuration items: 10 business services, 15 applications, about 40 servers,
+  10 databases, 16 network and security devices, and storage. Dependencies run from each
+  business service down to its servers. Two discovery imports: one applied nine days ago, and one
+  waiting for review, with a server whose OS version drifted and an unknown server
+  (`srv-legacy-07`).
+- **Incidents:** about 320 over twelve months, one or two a working day and monitoring alerts at
+  weekends. The last three working days are busier, and most of their incidents are still open,
+  so the queues have work in every state. Two rough months (nine months ago and last month) have
+  more SLA breaches, which shows on the KPIs.
+- **Major incidents:** four. Three have post-incident reports. Yesterday's outbound instant
+  payments outage (**انقطاع المدفوعات الفورية الصادرة**) is resolved and waiting for its report.
+- **Problems:** a recurring incident becomes a problem on its third occurrence. There are nine
+  problems: three are known errors with published workarounds, one card-switch problem has a
+  root cause analysis, and some are resolved or closed. Their later incidents are linked to them.
+- **Changes:** about 70.
+  - Standard changes from three templates (restart a service, extend a disk, renew an internal
+    certificate).
+  - Normal changes through a CAB every second Tuesday: 27 meetings with agendas, votes and
+    published minutes. Each change went through assessment by the change manager and, when
+    security-relevant, a security review.
+  - Five emergency changes approved by the emergency CAB.
+  - Three changes failed or were rolled back. Each one caused an incident that is linked to it.
+  - The next CAB meeting is on Tuesday. Two changes are on its agenda and one is still waiting
+    for assessment.
+  - A draft core banking upgrade, and a change freeze on three critical services from day 8 to
+    day 18 from today.
+- **Releases and patches:** four releases (one in progress, one planned). 24 patches over twelve
+  months, deployed server by server: one is overdue, a firewall patch runs under an approved
+  exception, and development and test servers are marked not applicable.
+- **Service catalog and requests:** nine catalog services, some with approval steps, and about
+  120 requests. This week's are spread over every stage: awaiting approval, waiting in the
+  queue, being fulfilled and done. About one in thirteen older requests was rejected.
+- **Knowledge:** fourteen articles, including the published known errors.
+- **KPIs and evidence:** twelve months of KPIs, and 21 evidence packages for the last three
+  months (Excel, PDF and a signed manifest), each filed against its ITGF control.
+
+### Step 1: An employee reports a fault (portal)
+
+1. Sign in as **لمى السبيعي** (lama.alsubaie), who is not in IT. The ITSM section shows only
+   **بوابة الخدمة الذاتية** (Self-service portal), the service catalog, knowledge articles and the
+   overview.
+2. Under **الإبلاغ عن عطل** (Report a fault), describe a problem, choose the urgency and press
+   **إرسال البلاغ** (Send). The incident opens: it has a priority from the impact/urgency matrix,
+   SLA clocks for response and resolution in business hours (Sunday to Thursday, 08:00–16:00),
+   and is routed to the first-line service desk group.
+3. Back on the portal, the incident is under **بلاغاتي** (My incidents). Opening **الحوادث**
+   (Incidents) directly shows the "no access" page: the queues belong to the service desk.
+4. Open **دليل الخدمات** (Service catalog), pick **صلاحية الشبكة الافتراضية الخاصة** (VPN access)
+   or **جهاز محمول** (Laptop), fill in the form and submit. Requests that need approval go to the approver's **الاعتمادات** (Approvals)
+   inbox.
+
+### Step 2: The service desk works the queue (service desk)
+
+1. Sign in as **منى الهاجري** (mona.alhajri). **الحوادث** (Incidents) opens on the open queue.
+   Each row shows the priority, the assignee and the SLA state; the views switch between open,
+   mine, major and all.
+2. Open Lama's incident. Under **تغيير الحالة** (Change status), move it to **قيد المعالجة**
+   (In progress): the person starting work takes it, and the response clock stops. Then move it
+   to **محلول** (Resolved) with a resolution code and notes. The history shows each step with
+   who and when, and **الضوابط المرتبطة** (Linked controls) shows the ITGF controls this record
+   evidences.
+3. Open the instant payments major incident from the **الجسيمة** (Major) view. It is resolved,
+   but it can't be closed until its **تقرير ما بعد الحادث** (Post-incident report) is written.
+   Fill in the summary, impact, timeline and root cause; leave **فتح مشكلة لمتابعة السبب الجذري**
+   (Open a problem) ticked, and a problem is opened from it for the problem manager.
+4. Open a known error from **المشكلات** (Problems) as `hind.alrashid` to see the root cause, the
+   workaround and the incidents linked to it.
+
+### Step 3: A change through the CAB (change manager)
+
+1. Sign in as **عمر الشهري** (omar.alshehri). Open **التغييرات** (Changes) and **طلب تغيير جديد**
+   (New change). Fill in the plans and the planned window, then save the draft.
+2. Move it to **مُقدَّم** (Submitted) without answering the risk questions: it is refused with
+   "أجب عن جميع أسئلة تقييم المخاطر." Answer them under **تحرير الطلب** (Edit), and the risk level
+   and score appear. Submit again: the change goes to assessment.
+3. Give a change on core banking, card payments or instant payments a planned window between
+   day 8 and day 18 from today. On submission the change page warns about the period-end freeze;
+   scheduling it is refused until the window moves (an emergency change may go ahead, because this
+   freeze allows emergencies).
+4. Open **مجلس التغيير** (CAB). Tuesday's meeting lists its agenda. Past meetings have
+   attendees, each member's vote and published minutes. CAB members (for example
+   `saad.alghamdi`) vote from the change's page; the change is approved once the board's votes
+   are in, never by a status change.
+5. **تقويم التغييرات** (Change calendar) shows the month's scheduled changes, CAB meetings and
+   freeze windows.
+
+### Step 4: Patches, requests and the CMDB
+
+1. **التحديثات** (Patches): the overdue network patch is flagged. The firewall patch shows its
+   approved exception, with the reason and expiry. Each patch lists its servers, with the
+   deployment state of each.
+2. As **عبدالله الحربي** (abdullah.alharbi, CIO), open **الاعتمادات** (Approvals): catalog
+   requests that need the CIO's approval are waiting there, each linked to its request.
+3. As **منى الهاجري**, open **قاعدة بيانات الإعدادات** (CMDB) and the pending discovery import
+   under reconciliation. It shows the drifted server and the unknown one, and **تطبيق** (Apply)
+   updates the CMDB. A business service's page shows what it depends on.
+
+### Step 5: KPIs, the SLA report and evidence packages (CIO, in English)
+
+1. Sign in as the **CIO** (abdullah.alharbi), whose interface is in English. Open **KPIs and
+   packages**. Each KPI card shows this month's value against its target, a six-month trend, the
+   numerator and denominator, and the controls it supports. Mean time to resolve (target 8
+   hours) misses in the months with long, breached incidents, and the average age of open
+   problems is high because three known errors are still open: the demo has things to improve.
+2. Go back a month with the month navigation. The evidence packages for that month are listed
+   per control: download the PDF, the Excel workbook or the manifest. The manifest holds a
+   SHA-256 for every file, so an auditor can check nothing changed.
+3. **Service levels** shows the monthly SLA report per policy and priority; **Download as Excel**
+   gives the same report as a workbook.
+4. Open ITGF control **3.3.8** from the maturity heat map. Its **IT service measurements** panel
+   shows the KPIs and packages that evidence it.
+
+The worker keeps this running:
+
+- Every minute it re-evaluates the running SLA clocks. When one is at risk or breached, it
+  notifies the assignee and the group lead.
+- Every hour it closes incidents and requests that have stayed resolved for the set number of
+  days.
+- Each morning it reopens patches whose exception has lapsed.
+- Each night it refreshes the month's KPIs. On the tenant's package day (the 1st by default) it
+  closes the previous month and generates that month's evidence packages.
+
+## 4. Phase 3 script: execute and prove
 
 What the seed adds to Demo Bank:
 
@@ -209,7 +362,7 @@ Two ready-made files for the evidence steps are in [docs/demo/](demo/):
    the bank: open, overdue and escalated work, evidence awaiting review, and maturity movement.
    **Tasks → Timeline** is the same Gantt, left to right.
 
-## 4. Phase 2 script: assess and plan
+## 5. Phase 2 script: assess and plan
 
 What the seed adds to Demo Bank:
 
@@ -295,7 +448,7 @@ What the seed adds to Demo Bank:
    Choosing Anthropic needs an acknowledgement that data leaves the deployment; names are
    replaced by placeholders before sending unless that is switched off.
 
-## 5. Phase 1 script: foundation
+## 6. Phase 1 script: foundation
 
 ### Step 1: Tenant Admin in Arabic, CIO in English
 
@@ -351,7 +504,7 @@ What the seed adds to Demo Bank:
    "You don't have access to this page". The server enforces the same rules: the buttons are
    hidden because the actions would be refused.
 
-## 6. More to show
+## 7. More to show
 
 - **Break-glass.** Sign in as the **platform admin**, who sees tenants but no tenant data. Open
   break-glass access on Demo Bank with a reason (10+ characters) and a duration. You can then
@@ -371,7 +524,7 @@ What the seed adds to Demo Bank:
 - **Health.** http://localhost:3100/api/health/ready reports the database, migrations, Redis and
   the worker heartbeat.
 
-## 7. Reset
+## 8. Reset
 
 `pnpm db:reset` drops the database, migrates and seeds again. It refuses to run when
 `NODE_ENV=production`.

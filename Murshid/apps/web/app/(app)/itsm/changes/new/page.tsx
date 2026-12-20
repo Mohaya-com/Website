@@ -17,7 +17,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function NewChangePage() {
-  const { ctx } = await requirePage("itsm.change:manage");
+  const { ctx } = await requirePage("itsm.change:manage", { tenantWide: true });
   const t = await getTranslations("itsm.change");
   const tc = await getTranslations("itsm.common");
   const tci = await getTranslations("itsm.cmdb");

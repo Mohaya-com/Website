@@ -94,7 +94,7 @@ export async function AppShell({ page, children }: { page: PageContext; children
               }))}
               labels={{ switch: t("switchTenant"), current: t("currentTenant") }}
             />
-            <div className="ms-auto flex items-center gap-2">
+            <div className="ms-auto flex shrink-0 items-center gap-2">
               <LocaleSwitcher />
               <NotificationBell />
               <UserMenu
