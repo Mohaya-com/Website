@@ -79,7 +79,9 @@
     "studio": "استوديو القوالب",
     "inspections": "التفتيش التجريبي",
     "simulator": "محاكي السيناريوهات",
-    "regulatory": "الرصد التنظيمي"
+    "regulatory": "الرصد التنظيمي",
+    "integrations": "التكاملات",
+    "benchmark": "المقارنة بالنظراء"
   },
   "auth": {
     "signInTitle": "تسجيل الدخول إلى مُرشِد",
@@ -391,6 +393,131 @@
         "modified": "عُدّل",
         "rejected": "رُفض"
       }
+    },
+    "integrations": {
+      "title": "التكاملات",
+      "subtitle": "اربط أداة إدارة خدمات تقنية المعلومات في البنك وMicrosoft 365. تُشفَّر الأسرار ولا تُعرض مرة أخرى.",
+      "noKeyRing": "لا توجد على الخادم حلقة مفاتيح للأسرار (SECRETS_KEYRING)، لذا لا يمكن بعدُ حفظ الاتصالات التي تحتاج كلمة مرور أو رمزًا أو رابط Webhook.",
+      "notConnected": "غير مرتبط",
+      "connected": "مرتبط",
+      "off": "متوقف",
+      "save": "حفظ",
+      "saved": "تم الحفظ.",
+      "test": "اختبار الاتصال",
+      "testing": "جارٍ الاختبار…",
+      "syncNow": "مزامنة الآن",
+      "syncing": "جارٍ المزامنة…",
+      "remove": "إزالة الاتصال",
+      "removeConfirm": "إزالة هذا الاتصال؟ تبقى السجلات المستوردة وتتوقف المزامنة.",
+      "name": "الاسم المعروض",
+      "baseUrl": "رابط النسخة",
+      "enabled": "الاتصال مفعّل",
+      "secretKeep": "اتركه فارغًا للإبقاء على القيمة المحفوظة.",
+      "secretStored": "يوجد سرّ محفوظ (مشفّر).",
+      "lastTest": "آخر اختبار",
+      "never": "لم يحدث بعد",
+      "lastRun": "آخر مزامنة",
+      "runSummary": "{created} جديد، {updated} محدَّث، {unchanged} دون تغيير، {failed} تعذّر",
+      "testOk": "الاتصال يعمل.",
+      "syncDone": "اكتملت المزامنة: {created} جديد، {updated} محدَّث، {failed} تعذّر.",
+      "syncStopped": "توقفت المزامنة: {error}",
+      "runs": "آخر عمليات المزامنة",
+      "runsEmpty": "لا توجد عمليات مزامنة بعد.",
+      "started": "البدء",
+      "trigger": "المصدر",
+      "triggers": {
+        "manual": "يدويًا",
+        "schedule": "مجدولة"
+      },
+      "result": "النتيجة",
+      "errors": "المشكلات",
+      "readOnlyNote": "السجلات المستوردة للقراءة فقط في مُرشِد؛ تبقى الأداة هي المرجع.",
+      "schedule": "مزامنة تلقائية",
+      "everyMinutes": "كل (دقيقة)",
+      "timeZone": "المنطقة الزمنية لمستخدم التكامل",
+      "timeZoneHint": "تُقرأ تواريخ الاستعلام بمنطقة هذا المستخدم الزمنية؛ اضبطه على UTC إن أمكن.",
+      "mapping": "مطابقة الحقول",
+      "mappingHint": "قيمة في كل سطر: قيمة الأداة = قيمة مُرشِد. لا يُفرَّق بين الأحرف الكبيرة والصغيرة.",
+      "mappings": {
+        "status": "الحالة",
+        "impact": "الأثر (1 مرتفع … 3 منخفض)",
+        "urgency": "الإلحاح (1 مرتفع … 3 منخفض)",
+        "category": "الفئة",
+        "resolution": "رمز الحل",
+        "group": "مجموعة الإسناد ← رمز المجموعة في مُرشِد"
+      },
+      "authType": "طريقة المصادقة",
+      "auth": {
+        "basic": "مستخدم وكلمة مرور (Basic)",
+        "bearer": "رمز وصول (Bearer)"
+      },
+      "kinds": {
+        "servicenow": "ServiceNow",
+        "jira_sm": "Jira Service Management",
+        "teams_webhook": "Microsoft Teams",
+        "microsoft_graph": "تقويم Outlook (Microsoft 365)"
+      },
+      "about": {
+        "servicenow": "يستورد الحوادث عبر Table API بمستخدم تكامل للقراءة فقط.",
+        "jira_sm": "يستورد طلبات الحوادث من مشروع خدمة واحد (Cloud أو Data Center).",
+        "teams_webhook": "ينشر الإشعارات في قناة Teams عبر Webhook من تطبيق Workflows مع الإشارة إلى الشخص.",
+        "microsoft_graph": "يكتب مواعيد تسليم المهام واجتماعات المجلس الاستشاري للتغيير في تقويمات Outlook (صلاحية التطبيق Calendars.ReadWrite)."
+      },
+      "sn": {
+        "username": "مستخدم التكامل",
+        "password": "كلمة المرور أو الرمز",
+        "table": "الجدول"
+      },
+      "jira": {
+        "deployment": "نوع النشر",
+        "deployments": {
+          "cloud": "Cloud",
+          "datacenter": "Data Center"
+        },
+        "email": "بريد الحساب (Cloud)",
+        "token": "رمز API أو رمز وصول شخصي",
+        "projectKey": "مفتاح المشروع",
+        "issueTypes": "أنواع الطلبات (مفصولة بفواصل)",
+        "impactField": "حقل الأثر",
+        "urgencyField": "حقل الإلحاح",
+        "groupField": "حقل الفريق (اختياري)",
+        "categoryField": "حقل الفئة (اختياري)"
+      },
+      "teams": {
+        "webhook": "رابط Webhook من Workflows",
+        "webhookHint": "في Teams: ‏Workflows ‹ \"Send webhook alerts to a channel\". من يملك الرابط يستطيع النشر، لذا يُحفظ كسرّ.",
+        "mention": "الإشارة إلى الشخص في البطاقة"
+      },
+      "graph": {
+        "directoryId": "معرّف الدليل (المستأجر)",
+        "clientId": "معرّف التطبيق (العميل)",
+        "clientSecret": "سرّ العميل",
+        "authorityUrl": "جهة تسجيل الدخول",
+        "graphUrl": "عنوان Graph",
+        "syncTasks": "مواعيد تسليم المهام (تقويم المسؤول)",
+        "syncCab": "اجتماعات المجلس الاستشاري للتغيير (تقويمات أعضائه)",
+        "mailboxDomains": "نطاقات البريد المسموح بها فقط (مفصولة بفواصل، اختياري)",
+        "testMailbox": "صندوق بريد للاختبار",
+        "policyHint": "اقصر التطبيق على صناديق بريد الموظفين بسياسة وصول التطبيقات في Exchange."
+      },
+      "codes": {
+        "ok": "يعمل",
+        "config": "الإعدادات غير مكتملة",
+        "error": "خطأ غير متوقع",
+        "blocked_url": "العنوان غير مسموح به",
+        "unreachable": "تعذّر الوصول إلى الخادم",
+        "timeout": "لم يصل رد في الوقت المحدد",
+        "unauthorized": "بيانات الدخول غير صحيحة",
+        "forbidden": "غير مصرّح",
+        "not_found": "غير موجود",
+        "rate_limited": "طلبات كثيرة جدًا",
+        "server_error": "خطأ في الخادم",
+        "bad_response": "رد غير متوقع"
+      },
+      "badLine": "السطر {line} ليس بصيغة \"قيمة = قيمة\".",
+      "edit": "تعديل الإعدادات",
+      "connect": "إعداد الاتصال",
+      "running": "قيد التنفيذ…"
     }
   },
   "platform": {
@@ -1378,7 +1505,8 @@
       "back": "رجوع",
       "monthNav": "التنقل بين الأشهر",
       "previousMonth": "الشهر السابق",
-      "nextMonth": "الشهر التالي"
+      "nextMonth": "الشهر التالي",
+      "openExternal": "فتح في {source}:"
     },
     "priority": {
       "1": "P1 حرجة",

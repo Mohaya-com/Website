@@ -85,3 +85,10 @@ export const PACKAGE_STATUS_VARIANT: Record<string, Variant> = {
 
 /** True for a v4 UUID-looking route parameter. */
 export const isId = (value: string) => /^[0-9a-f-]{36}$/i.test(value);
+
+/** Product names of the systems incidents are imported from; other sources show as stored. */
+const SOURCE_NAMES: Record<string, string> = { servicenow: "ServiceNow", jira_sm: "Jira Service Management" };
+
+export function sourceName(source: string | null): string | null {
+  return source ? (SOURCE_NAMES[source] ?? source) : null;
+}

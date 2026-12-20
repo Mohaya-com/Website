@@ -1,16 +1,20 @@
 import { existsSync } from "node:fs";
 import path from "node:path";
+import type { Tx } from "@murshid/db";
 import {
   createSmtpMailer,
   createTeamsStub,
+  createTeamsWebhookChannel,
   FsFileStore,
   S3FileStore,
   type FileStore,
+  type HttpPolicy,
   type Mailer,
   type TeamsChannel,
 } from "@murshid/integrations";
 import { config } from "../config";
 import { logger } from "../logger";
+import { keyRing, open } from "../secrets";
 
 /**
  * The outside systems core talks to: object storage, SMTP and Teams. Built once from the
@@ -19,7 +23,9 @@ import { logger } from "../logger";
 
 let store: FileStore | undefined;
 let mail: Mailer | null | undefined;
-let teams: TeamsChannel | null | undefined;
+/** Set by tests; undefined means "use the configuration". */
+let teamsOverride: TeamsChannel | null | undefined;
+let teamsStub: TeamsChannel | undefined;
 
 /** The workspace root (the folder with pnpm-workspace.yaml), so relative paths mean the same in every app. */
 export function workspaceRoot(from: string = process.cwd()): string {
@@ -67,10 +73,38 @@ export function mailer(): Mailer | null {
   return mail;
 }
 
+/** The policy every outbound integration call follows (HTTPS, allowed hosts). */
+export function integrationHttpPolicy(): HttpPolicy {
+  const cfg = config();
+  return { allowHttp: cfg.INTEGRATIONS_ALLOW_HTTP, allowedHosts: cfg.INTEGRATIONS_ALLOWED_HOSTS };
+}
+
+/** The deployment-wide Teams stub (TEAMS_MODE=stub), or null. */
 export function teamsChannel(): TeamsChannel | null {
-  if (teams !== undefined) return teams;
-  teams = config().TEAMS_MODE === "stub" ? createTeamsStub((entry, msg) => logger().info(entry, msg)) : null;
-  return teams;
+  if (teamsOverride !== undefined) return teamsOverride;
+  if (config().TEAMS_MODE !== "stub") return null;
+  teamsStub ??= createTeamsStub((entry, msg) => logger().info(entry, msg));
+  return teamsStub;
+}
+
+/**
+ * The Teams channel for a tenant: its connected Workflows webhook (TEAMS_MODE=webhook), else the
+ * stub when TEAMS_MODE=stub, else null. Reads the connection inside the caller's transaction.
+ */
+export async function teamsChannelFor(tx: Tx, tenantId: string): Promise<{ channel: TeamsChannel; mention: boolean } | null> {
+  if (teamsOverride !== undefined) return teamsOverride ? { channel: teamsOverride, mention: true } : null;
+  const mode = config().TEAMS_MODE;
+  if (mode === "off") return null;
+  if (mode === "webhook" && keyRing()) {
+    const conn = await tx.integrationConnection.findFirst({ where: { tenantId, kind: "teams_webhook", enabled: true } });
+    if (conn?.secret) {
+      const { value } = open<{ value: string }>(conn.secret, `integration:${tenantId}:${conn.id}`);
+      const mention = (conn.settings as { mention?: unknown } | null)?.mention !== false;
+      return { channel: createTeamsWebhookChannel(value, integrationHttpPolicy()), mention };
+    }
+  }
+  const stub = teamsChannel();
+  return stub ? { channel: stub, mention: true } : null;
 }
 
 export function setChannelsForTesting(channels: {
@@ -80,5 +114,5 @@ export function setChannelsForTesting(channels: {
 }): void {
   if ("store" in channels) store = channels.store;
   if ("mailer" in channels) mail = channels.mailer;
-  if ("teams" in channels) teams = channels.teams;
+  if ("teams" in channels) teamsOverride = channels.teams;
 }

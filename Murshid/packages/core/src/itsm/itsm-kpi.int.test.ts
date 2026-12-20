@@ -245,7 +245,7 @@ describe("External ITSM sync", () => {
     adapter.put({ externalId: "EXT-2", title: "Printer queue stuck", impact: 3, urgency: 3, status: "new", openedAt: OPENED });
     adapter.put({ externalId: "EXT-BAD", title: "", impact: 9, urgency: 1, status: "new", openedAt: OPENED });
 
-    const first = await syncIncidents(fx.tenantId, adapter, new Date(OPENED.getTime() + min(30)));
+    const first = await syncIncidents(fx.tenantId, adapter, { now: new Date(OPENED.getTime() + min(30)) });
     expect(first).toMatchObject({ created: 2, updated: 0, unchanged: 0, failed: 1 });
     expect(first.errors[0]?.externalId).toBe("EXT-BAD");
 
@@ -258,7 +258,7 @@ describe("External ITSM sync", () => {
     await expect(updateIncident(fx.resolver.ctx, ref.recordId, { title: "Renamed here" })).rejects.toBeInstanceOf(ConflictError);
 
     adapter.put({ externalId: "EXT-1", title: "Card switch latency", impact: 1, urgency: 1, status: "resolved", openedAt: OPENED, respondedAt: new Date(OPENED.getTime() + min(5)), resolvedAt: new Date(OPENED.getTime() + min(90)), resolutionCode: "fixed", groupCode: "AG-SD-L1" });
-    const second = await syncIncidents(fx.tenantId, adapter, new Date(OPENED.getTime() + min(120)));
+    const second = await syncIncidents(fx.tenantId, adapter, { now: new Date(OPENED.getTime() + min(120)) });
     expect(second).toMatchObject({ created: 0, updated: 1, unchanged: 1, failed: 1 });
     const resolved = await getIncident(fx.resolver.ctx, ref.recordId);
     expect(resolved.status).toBe("resolved");

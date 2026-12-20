@@ -29,6 +29,8 @@ const NOT_AUDITED = new Set([
   "sync_run",
   // Phase 5: derived dashboard rollups.
   "daily_rollup",
+  // Phase 6: calendar sync bookkeeping.
+  "calendar_event_link",
 ]);
 
 interface TableInfo {

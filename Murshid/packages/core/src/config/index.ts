@@ -70,8 +70,32 @@ const ConfigSchema = z.object({
   SMTP_USER: optional(z.string().min(1)),
   SMTP_PASSWORD: optional(z.string().min(1)),
   MAIL_FROM: z.string().default("Murshid <no-reply@murshid.example>"),
-  /** Microsoft Teams: only the stub exists before Phase 6. */
-  TEAMS_MODE: z.enum(["stub", "off"]).default("stub"),
+  /**
+   * Microsoft Teams: "webhook" posts to the channel a tenant connects in Admin › Integrations
+   * (falling back to the stub for tenants without one); "stub" only logs; "off" disables it.
+   */
+  TEAMS_MODE: z.enum(["webhook", "stub", "off"]).default("webhook"),
+  /** Key ring for integration secrets: "kid:base64key,…" (32-byte keys). See ADR 0025. */
+  SECRETS_KEYRING: optional(z.string().min(1)),
+  /** The key new secrets are wrapped with; defaults to the last key in the ring. */
+  SECRETS_ACTIVE_KEY: optional(z.string().min(1)),
+  /** Hosts integrations may call: "servicenow.bank.example,.atlassian.net" (a leading dot allows subdomains). Empty: any host. */
+  INTEGRATIONS_ALLOWED_HOSTS: z
+    .string()
+    .default("")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  /** Allow plain http:// integration URLs (local mocks in development and tests only). */
+  INTEGRATIONS_ALLOW_HTTP: z
+    .enum(["true", "false"])
+    .default("false")
+    .transform((v) => v === "true"),
+  /** Requests per minute per signed-in person for the API and server actions (0 turns it off). */
+  RATE_LIMIT_PER_MINUTE: z.coerce.number().int().min(0).max(100_000).default(600),
   /** Chromium for PDF reports (ITSM evidence packages). Empty: packages carry XLSX and JSON only. */
   PDF_CHROMIUM_PATH: optional(z.string().min(1)),
   AUTH_RATE_LIMIT: z
@@ -93,6 +117,9 @@ export function config(): Config {
   }
   if (parsed.data.NODE_ENV === "production" && parsed.data.BETTER_AUTH_SECRET.startsWith("dev-only")) {
     throw new Error("BETTER_AUTH_SECRET still has the development value; set a real secret in production.");
+  }
+  if (parsed.data.NODE_ENV === "production" && parsed.data.INTEGRATIONS_ALLOW_HTTP) {
+    throw new Error("INTEGRATIONS_ALLOW_HTTP is for local development; integrations use HTTPS in production.");
   }
   cached = parsed.data;
   return cached;

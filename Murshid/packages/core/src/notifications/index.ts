@@ -20,7 +20,7 @@ import {
   type NotificationType,
 } from "@murshid/shared";
 import { z } from "zod";
-import { mailer, teamsChannel } from "../channels";
+import { mailer, teamsChannelFor } from "../channels";
 import { config } from "../config";
 import { requirePermission, withContext, type RequestContext } from "../context";
 import { ValidationError } from "../errors";
@@ -215,14 +215,24 @@ export async function sendDueDeliveries(tenantId: string, limit = 25): Promise<S
               data: { status: "sent", sentAt: new Date(), subject: content.subject, attempts: { increment: 1 }, lastError: null },
             });
           } else {
-            const teams = teamsChannel();
+            const teams = await teamsChannelFor(tx, tenantId);
             if (!teams) {
-              await tx.notificationDelivery.update({ where: { id: d.id }, data: { status: "skipped", lastError: "Teams is off" } });
+              await tx.notificationDelivery.update({
+                where: { id: d.id },
+                data: { status: "skipped", lastError: "Teams is not connected for this tenant" },
+              });
               result.skipped += 1;
               continue;
             }
             const { title, body } = notificationText(n.type, payload, person.locale);
-            await teams.send(person.email, { title, text: body, link: `${appUrl}${payload.link}` });
+            await teams.channel.send(person.email, {
+              title,
+              text: body,
+              link: `${appUrl}${payload.link}`,
+              rtl: person.locale === "ar",
+              actionLabel: person.locale === "ar" ? "فتح في مُرشِد" : "Open in Murshid",
+              ...(teams.mention ? { recipientName: person.name ?? person.email } : {}),
+            });
             await tx.notificationDelivery.update({
               where: { id: d.id },
               data: { status: "sent", sentAt: new Date(), subject: title, attempts: { increment: 1 }, lastError: null },
@@ -441,7 +451,7 @@ export interface NotificationSettingsView {
   quietEnd: number | null;
   weeklyDigest: boolean;
   emailConfigured: boolean;
-  teamsMode: "stub" | "off";
+  teamsMode: "webhook" | "stub" | "off";
 }
 
 export async function getNotificationSettings(ctx: RequestContext): Promise<NotificationSettingsView> {

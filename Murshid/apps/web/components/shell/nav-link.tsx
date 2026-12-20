@@ -27,6 +27,8 @@ import {
   SearchCheck,
   FlaskConical,
   Landmark,
+  Plug,
+  Scale,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -52,6 +54,8 @@ const ICONS = {
   inspections: SearchCheck,
   simulator: FlaskConical,
   regulatory: Landmark,
+  benchmark: Scale,
+  integrations: Plug,
   users: Users,
   groups: UsersRound,
   roles: ShieldCheck,

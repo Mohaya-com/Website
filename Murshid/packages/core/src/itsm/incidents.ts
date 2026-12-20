@@ -663,6 +663,8 @@ export interface IncidentDetail {
   isCaller: boolean;
   /** The external tool the incident was imported from (read-only here), or null. */
   source: string | null;
+  externalKey: string | null;
+  externalUrl: string | null;
 }
 
 export async function getIncident(ctx: RequestContext, id: string, now: Date = new Date()): Promise<IncidentDetail> {
@@ -675,7 +677,10 @@ export async function getIncident(ctx: RequestContext, id: string, now: Date = n
       },
     });
     if (!row || !canRead(ctx, row)) throw new NotFoundError("Incident");
-    const ref = await tx.externalRecordRef.findUnique({ where: { recordType_recordId: { recordType: "incident", recordId: id } }, select: { source: true } });
+    const ref = await tx.externalRecordRef.findUnique({
+      where: { recordType_recordId: { recordType: "incident", recordId: id } },
+      select: { source: true, externalKey: true, url: true },
+    });
     const canManage = hasPermission(ctx, "itsm.incident:manage") && !ref;
     const [service, change, names, sla, activity, tags, links] = await Promise.all([
       row.serviceId ? tx.configurationItem.findUnique({ where: { id: row.serviceId }, select: { id: true, name: true } }) : null,
@@ -730,6 +735,8 @@ export async function getIncident(ctx: RequestContext, id: string, now: Date = n
       canManage,
       isCaller,
       source: ref?.source ?? null,
+      externalKey: ref?.externalKey ?? null,
+      externalUrl: ref?.url ?? null,
     };
   });
 }

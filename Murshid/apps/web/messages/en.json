@@ -79,7 +79,9 @@
     "studio": "Template studio",
     "inspections": "Mock inspection",
     "simulator": "What-if simulator",
-    "regulatory": "Regulatory watch"
+    "regulatory": "Regulatory watch",
+    "integrations": "Integrations",
+    "benchmark": "Peer benchmark"
   },
   "auth": {
     "signInTitle": "Sign in to Murshid",
@@ -391,6 +393,131 @@
         "modified": "Modified",
         "rejected": "Rejected"
       }
+    },
+    "integrations": {
+      "title": "Integrations",
+      "subtitle": "Connect the bank's ITSM tool and Microsoft 365. Secrets are encrypted and never shown again.",
+      "noKeyRing": "The server has no key ring for secrets (SECRETS_KEYRING), so connections that need a password, token or webhook can't be saved yet.",
+      "notConnected": "Not connected",
+      "connected": "Connected",
+      "off": "Switched off",
+      "save": "Save",
+      "saved": "Saved.",
+      "test": "Test connection",
+      "testing": "Testing…",
+      "syncNow": "Sync now",
+      "syncing": "Syncing…",
+      "remove": "Remove connection",
+      "removeConfirm": "Remove this connection? Imported records stay; syncing stops.",
+      "name": "Display name",
+      "baseUrl": "Instance URL",
+      "enabled": "Connection is on",
+      "secretKeep": "Leave empty to keep the stored value.",
+      "secretStored": "A secret is stored (encrypted).",
+      "lastTest": "Last test",
+      "never": "Never",
+      "lastRun": "Last sync",
+      "runSummary": "{created} new, {updated} updated, {unchanged} unchanged, {failed} failed",
+      "testOk": "The connection works.",
+      "syncDone": "Sync finished: {created} new, {updated} updated, {failed} failed.",
+      "syncStopped": "The sync stopped: {error}",
+      "runs": "Recent syncs",
+      "runsEmpty": "No syncs yet.",
+      "started": "Started",
+      "trigger": "Trigger",
+      "triggers": {
+        "manual": "By hand",
+        "schedule": "Scheduled"
+      },
+      "result": "Result",
+      "errors": "Problems",
+      "readOnlyNote": "Imported records are read-only in Murshid; the tool stays the system of record.",
+      "schedule": "Sync automatically",
+      "everyMinutes": "Every (minutes)",
+      "timeZone": "Time zone of the integration user",
+      "timeZoneHint": "Query dates are read in this user's time zone; set the integration user to UTC if you can.",
+      "mapping": "Field mapping",
+      "mappingHint": "One per line: the tool's value = Murshid's value. Values are matched without regard to case.",
+      "mappings": {
+        "status": "Status",
+        "impact": "Impact (1 high … 3 low)",
+        "urgency": "Urgency (1 high … 3 low)",
+        "category": "Category",
+        "resolution": "Resolution code",
+        "group": "Assignment group → Murshid group code"
+      },
+      "authType": "Authentication",
+      "auth": {
+        "basic": "User and password (basic)",
+        "bearer": "Token (bearer)"
+      },
+      "kinds": {
+        "servicenow": "ServiceNow",
+        "jira_sm": "Jira Service Management",
+        "teams_webhook": "Microsoft Teams",
+        "microsoft_graph": "Outlook calendar (Microsoft 365)"
+      },
+      "about": {
+        "servicenow": "Imports incidents through the Table API with a read-only integration user.",
+        "jira_sm": "Imports incident issues from one service project (Cloud or Data Center).",
+        "teams_webhook": "Posts notifications to a Teams channel through a Workflows webhook, mentioning the person.",
+        "microsoft_graph": "Writes task due dates and CAB meetings to people's Outlook calendars (app permission Calendars.ReadWrite)."
+      },
+      "sn": {
+        "username": "Integration user",
+        "password": "Password or token",
+        "table": "Table"
+      },
+      "jira": {
+        "deployment": "Deployment",
+        "deployments": {
+          "cloud": "Cloud",
+          "datacenter": "Data Center"
+        },
+        "email": "Account email (Cloud)",
+        "token": "API token or personal access token",
+        "projectKey": "Project key",
+        "issueTypes": "Issue types (comma-separated)",
+        "impactField": "Impact field",
+        "urgencyField": "Urgency field",
+        "groupField": "Team field (optional)",
+        "categoryField": "Category field (optional)"
+      },
+      "teams": {
+        "webhook": "Workflows webhook URL",
+        "webhookHint": "In Teams: Workflows › \"Send webhook alerts to a channel\". Anyone with this URL can post, so it is kept as a secret.",
+        "mention": "Mention the person in the card"
+      },
+      "graph": {
+        "directoryId": "Directory (tenant) ID",
+        "clientId": "Application (client) ID",
+        "clientSecret": "Client secret",
+        "authorityUrl": "Sign-in authority",
+        "graphUrl": "Graph endpoint",
+        "syncTasks": "Task due dates (owner's calendar)",
+        "syncCab": "CAB meetings (board members' calendars)",
+        "mailboxDomains": "Only these mailbox domains (comma-separated, optional)",
+        "testMailbox": "Mailbox to test with",
+        "policyHint": "Limit the app to staff mailboxes with an Exchange application access policy."
+      },
+      "codes": {
+        "ok": "Works",
+        "config": "Incomplete settings",
+        "error": "Unexpected error",
+        "blocked_url": "Address not allowed",
+        "unreachable": "Can't reach the server",
+        "timeout": "No answer in time",
+        "unauthorized": "Wrong credentials",
+        "forbidden": "Not permitted",
+        "not_found": "Not found",
+        "rate_limited": "Too many requests",
+        "server_error": "Server error",
+        "bad_response": "Unexpected answer"
+      },
+      "badLine": "Line {line} is not \"value = value\".",
+      "edit": "Edit settings",
+      "connect": "Set up the connection",
+      "running": "Running…"
     }
   },
   "platform": {
@@ -1378,7 +1505,8 @@
       "back": "Back",
       "monthNav": "Month navigation",
       "previousMonth": "Previous month",
-      "nextMonth": "Next month"
+      "nextMonth": "Next month",
+      "openExternal": "Open in {source}:"
     },
     "priority": {
       "1": "P1 critical",

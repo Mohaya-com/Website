@@ -171,6 +171,12 @@ const EXACT: Record<string, string> = {
   "Analyse the update before sending it for approval": "حلّل المستجد قبل إرساله للاعتماد.",
   "Accept or reject every proposed impact first": "اقبل كل أثر مقترح أو ارفضه أولًا.",
   "Choose at least one open task of this framework": "اختر مهمة مفتوحة واحدة على الأقل من هذا الإطار.",
+  // Phase 6: integrations
+  "This connection needs the instance URL": "يحتاج هذا الاتصال إلى عنوان النظام.",
+  "Integration secrets need SECRETS_KEYRING to be configured on the server":
+    "لا يمكن حفظ أسرار التكاملات قبل ضبط مفاتيح التشفير (SECRETS_KEYRING) على الخادم.",
+  "This connection does not import ITSM records": "هذا الاتصال لا يستورد سجلات إدارة الخدمات.",
+  "The connection is switched off": "هذا الاتصال متوقف.",
 };
 
 /** Messages built from values, in the order they are tried. */
@@ -181,6 +187,7 @@ const PATTERNS: Array<[RegExp, string]> = [
   [/^A release can't move from \S+ to \S+$/, "لا يمكن نقل الإصدار إلى هذه الحالة من حالته الحالية."],
   [/^A request can't move from \S+ to \S+$/, "لا يمكن نقل الطلب إلى هذه الحالة من حالته الحالية."],
   [/^A task cannot move from \S+ to \S+$/, "لا يمكن نقل المهمة إلى هذه الحالة من حالتها الحالية."],
+  [/^The URL is not allowed: .+$/s, "هذا العنوان غير مسموح به؛ يجب أن يكون HTTPS وضمن قائمة الخوادم المسموح بها."],
   [/^This incident is managed in .+; change it there$/, "يُدار هذا الحادث في النظام المصدر؛ عدّله هناك."],
   [/^This request is already \S+$/, "صدر قرار في هذا الطلب من قبل."],
   [/^Give a reason of at least \d+ characters for choosing someone else$/, "اكتب سببًا لا يقل عن عشرة أحرف لاختيار شخص آخر."],
@@ -227,6 +234,7 @@ const ENTITIES: Record<string, string> = {
   Goal: "الهدف",
   Group: "المجموعة",
   Incident: "الحادث",
+  Integration: "الاتصال",
   KPI: "المؤشر",
   "Known error": "الخطأ المعروف",
   Meeting: "الاجتماع",

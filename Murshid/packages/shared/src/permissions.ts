@@ -16,6 +16,7 @@ export const PERMISSIONS = [
   "sso:manage",
   "settings:manage",
   "ai:configure",
+  "integration:manage",
   // Audit
   "audit:read",
   "audit:export",
@@ -76,6 +77,7 @@ export const PERMISSIONS = [
   // Segregation of duties and benchmarking
   "sod:override",
   "benchmark:read",
+  "benchmark:manage",
 ] as const;
 
 export type Permission = (typeof PERMISSIONS)[number];
@@ -136,6 +138,8 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "sso:manage",
       "settings:manage",
       "ai:configure",
+      "integration:manage",
+      "benchmark:manage",
       "audit:export",
       "framework:import",
       "knowledge:manage",

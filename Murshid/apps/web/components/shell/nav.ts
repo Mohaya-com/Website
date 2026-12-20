@@ -23,6 +23,8 @@ export interface NavItem {
     | "inspections"
     | "simulator"
     | "regulatory"
+    | "benchmark"
+    | "integrations"
     | "users"
     | "groups"
     | "roles"
@@ -55,6 +57,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/inspections", labelKey: "inspections", icon: "inspections", anyOf: ["report:read", "inspection:run"] },
   { href: "/simulator", labelKey: "simulator", icon: "simulator", permission: "report:read" },
   { href: "/regulatory", labelKey: "regulatory", icon: "regulatory", anyOf: ["report:read", "regulatory:manage"] },
+  { href: "/benchmark", labelKey: "benchmark", icon: "benchmark", permission: "benchmark:read" },
 ];
 
 export const ADMIN_NAV: NavItem[] = [
@@ -65,5 +68,6 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/frameworks", labelKey: "frameworkPacks", icon: "packs", permission: "framework:import" },
   { href: "/admin/knowledge", labelKey: "knowledge", icon: "knowledge", permission: "knowledge:manage" },
   { href: "/admin/ai", labelKey: "ai", icon: "ai", permission: "ai:configure" },
+  { href: "/admin/integrations", labelKey: "integrations", icon: "integrations", permission: "integration:manage" },
   { href: "/admin/audit", labelKey: "audit", icon: "audit", permission: "audit:read" },
 ];

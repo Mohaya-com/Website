@@ -33,6 +33,7 @@ export const SQL_ONLY_INDEXES = [
   "knowledge_chunk_embedding_idx",
   "knowledge_chunk_trgm_idx",
   "knowledge_chunk_tsv_idx",
+  "tenant_membership_scim_external_id_key",
 ] as const;
 
 function withoutSqlOnlyIndexDrops(sql: string): string {

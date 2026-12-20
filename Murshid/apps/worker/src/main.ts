@@ -15,6 +15,7 @@ import { snapshotWorkload } from "@murshid/core/assignment";
 import { sendWeeklyDigests } from "@murshid/core/digest";
 import { expireEvidence } from "@murshid/core/evidence";
 import { WORKER_HEARTBEAT_KEY } from "@murshid/core/health";
+import { syncCalendars, syncDueConnections } from "@murshid/core/integrations";
 import { runItsmReporting, sweepIncidents, sweepPatches, sweepRequests, sweepSla } from "@murshid/core/itsm";
 import { forEachTenant, relayOutbox, verifyAllAuditChains, type OutboxMessage } from "@murshid/core/jobs";
 import { closeLive, NOTIFICATIONS_CREATED, scheduleDeliveries, sendDueDeliveries } from "@murshid/core/notifications";
@@ -72,6 +73,10 @@ const SWEEPS: Sweep[] = [
   { name: "daily-rollup-close", pattern: "58 23 * * *", run: (tenantId) => rebuildRollup(tenantId) },
   // The day's closing maturity level per framework, for the planned-against-actual chart.
   { name: "maturity-snapshot", pattern: "55 23 * * *", run: (tenantId) => snapshotMaturity(tenantId) },
+  // Phase 6: ServiceNow and Jira imports (each connection runs on its own interval when due).
+  { name: "itsm-import", everyMs: 5 * 60_000, run: (tenantId) => syncDueConnections(tenantId) },
+  // Outlook events for task due dates and CAB meetings (tenants with a Microsoft 365 connection).
+  { name: "calendar-sync", everyMs: 10 * 60_000, run: async (tenantId) => ({ ...((await syncCalendars(tenantId)) ?? {}) }) },
 ];
 
 async function main() {

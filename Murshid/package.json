@@ -1,7 +1,7 @@
 {
   "name": "murshid",
   "private": true,
-  "description": "Murshid (مُرشِد): AI compliance advisor, GRC and ITSM platform for Saudi banks",
+  "description": "Murshid (\u0645\u064f\u0631\u0634\u0650\u062f): AI compliance advisor, GRC and ITSM platform for Saudi banks",
   "packageManager": "pnpm@10.28.0",
   "type": "module",
   "engines": {
@@ -21,6 +21,7 @@
     "db:seed": "pnpm --filter @murshid/core seed",
     "db:reset": "pnpm --filter @murshid/core reset",
     "demo:totp": "pnpm --filter @murshid/core demo:totp",
+    "mock:integrations": "pnpm --filter @murshid/integrations mock",
     "framework:import": "pnpm --filter @murshid/core framework:import",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",

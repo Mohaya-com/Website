@@ -18,7 +18,7 @@ import {
   updateIncidentAction,
 } from "@/app/(app)/itsm/actions";
 import { ActionForm } from "@/components/itsm/action-form";
-import { INCIDENT_STATUS_VARIANT, isId, PRIORITY_VARIANT } from "@/components/itsm/labels";
+import { INCIDENT_STATUS_VARIANT, isId, PRIORITY_VARIANT, sourceName } from "@/components/itsm/labels";
 import { enumOptions, formOptions } from "@/components/itsm/options";
 import { ActivityFeed, BackLink, ControlTags, Facts, Panel, Section, SlaClocks } from "@/components/itsm/parts";
 import { pageContext } from "@/lib/context";
@@ -62,6 +62,7 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
   const rules = i.next.map((to) => ({ to, rule: incidentTransition(i.status, to as IncidentStatus) }));
   const needs = (key: "reason" | "resolution") => rules.filter((r) => r.rule?.[key]).map((r) => r.to);
   const canPir = desk && i.major && ["resolved", "closed"].includes(i.status);
+  const source = sourceName(i.source);
 
   return (
     <>
@@ -80,13 +81,24 @@ export default async function IncidentPage({ params }: { params: Promise<{ id: s
             <Badge variant={INCIDENT_STATUS_VARIANT[i.status]}>{t(`status.${i.status}`)}</Badge>
             <Badge variant={PRIORITY_VARIANT[i.priority]}>{tp(String(i.priority))}</Badge>
             {i.major ? <Badge variant="destructive">{t("major.badge")}</Badge> : null}
-            {i.source ? <Badge variant="outline">{t("imported", { source: i.source })}</Badge> : null}
+            {source ? <Badge variant="outline">{t("imported", { source })}</Badge> : null}
           </span>
         }
       />
-      {i.source ? (
+      {source ? (
         <Alert tone="info" className="mb-4">
-          {tc("readOnly", { source: i.source })}
+          {tc("readOnly", { source })}
+          {i.externalKey ? (
+            <span className="mt-1 block">
+              {i.externalUrl ? (
+                <a href={i.externalUrl} target="_blank" rel="noopener noreferrer" className="font-medium underline underline-offset-2">
+                  {tc("openExternal", { source })} <bdi className="font-mono">{i.externalKey}</bdi>
+                </a>
+              ) : (
+                <bdi className="font-mono">{i.externalKey}</bdi>
+              )}
+            </span>
+          ) : null}
         </Alert>
       ) : null}
 
