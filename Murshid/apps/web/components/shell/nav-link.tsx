@@ -29,6 +29,7 @@ import {
   Landmark,
   Plug,
   Scale,
+  UserCog,
 } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -56,6 +57,7 @@ const ICONS = {
   regulatory: Landmark,
   benchmark: Scale,
   integrations: Plug,
+  scim: UserCog,
   users: Users,
   groups: UsersRound,
   roles: ShieldCheck,

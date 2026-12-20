@@ -81,7 +81,8 @@
     "simulator": "What-if simulator",
     "regulatory": "Regulatory watch",
     "integrations": "Integrations",
-    "benchmark": "Peer benchmark"
+    "benchmark": "Peer benchmark",
+    "scim": "Provisioning (SCIM)"
   },
   "auth": {
     "signInTitle": "Sign in to Murshid",
@@ -519,6 +520,34 @@
       "edit": "Edit settings",
       "connect": "Set up the connection",
       "running": "Running…"
+    },
+    "scim": {
+      "title": "User provisioning (SCIM)",
+      "subtitle": "Lets the bank's directory (such as Entra ID or Okta) create and deactivate accounts automatically over SCIM 2.0. Every change is recorded in the audit log.",
+      "endpoint": "SCIM endpoint",
+      "endpointHint": "Enter this URL in the identity provider's enterprise application, with one of the tokens below as a Bearer token.",
+      "ruleDeactivate": "Deactivating or deleting a user in the directory ends their access to Murshid at their next request; their history stays.",
+      "ruleRoles": "SCIM grants no roles: roles come from SSO group mapping or an administrator. Deleting a user removes their roles.",
+      "ruleEmail": "SCIM never changes the sign-in email, and changes the name only when the person belongs to this tenant alone.",
+      "newToken": "New token",
+      "tokenName": "Token name",
+      "tokenNameHint": "For example: Entra ID – production",
+      "create": "Create token",
+      "creating": "Creating…",
+      "shownOnce": "Copy the token now: it won't be shown again, and only its hash is kept.",
+      "copy": "Copy token",
+      "copied": "Copied",
+      "empty": "No SCIM tokens yet",
+      "prefix": "Starts with",
+      "created": "Created",
+      "lastUsed": "Last used",
+      "never": "Never used",
+      "status": "Status",
+      "active": "Active",
+      "revoked": "Revoked",
+      "actions": "Actions",
+      "revoke": "Revoke token",
+      "revokeConfirm": "The identity provider using this token will stop provisioning at once. Continue?"
     }
   },
   "platform": {

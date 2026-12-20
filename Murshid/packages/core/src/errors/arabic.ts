@@ -172,6 +172,7 @@ const EXACT: Record<string, string> = {
   "Accept or reject every proposed impact first": "اقبل كل أثر مقترح أو ارفضه أولًا.",
   "Choose at least one open task of this framework": "اختر مهمة مفتوحة واحدة على الأقل من هذا الإطار.",
   // Phase 6: integrations
+  "Too many requests; wait a moment and try again": "طلبات كثيرة جدًا؛ انتظر قليلًا ثم حاول مرة أخرى.",
   "This connection needs the instance URL": "يحتاج هذا الاتصال إلى عنوان النظام.",
   "Integration secrets need SECRETS_KEYRING to be configured on the server":
     "لا يمكن حفظ أسرار التكاملات قبل ضبط مفاتيح التشفير (SECRETS_KEYRING) على الخادم.",
@@ -235,6 +236,7 @@ const ENTITIES: Record<string, string> = {
   Group: "المجموعة",
   Incident: "الحادث",
   Integration: "الاتصال",
+  "SCIM token": "رمز SCIM",
   KPI: "المؤشر",
   "Known error": "الخطأ المعروف",
   Meeting: "الاجتماع",

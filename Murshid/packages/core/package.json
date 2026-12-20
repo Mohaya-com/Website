@@ -12,7 +12,8 @@
     "reset": "tsx --env-file-if-exists=../../.env src/seed/cli.ts --reset",
     "framework:import": "tsx --env-file-if-exists=../../.env src/frameworks/cli.ts",
     "typecheck": "tsc -p tsconfig.json",
-    "demo:totp": "tsx --env-file-if-exists=../../.env src/seed/totp-cli.ts"
+    "demo:totp": "tsx --env-file-if-exists=../../.env src/seed/totp-cli.ts",
+    "secrets:rotate": "tsx --env-file-if-exists=../../.env src/secrets/rotate-cli.ts"
   },
   "dependencies": {
     "@better-auth/sso": "1.7.31",

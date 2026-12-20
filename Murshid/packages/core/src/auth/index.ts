@@ -6,6 +6,7 @@ export { provisionSsoUser, type JitInput, type JitResult } from "./provisioning"
 export { recordAuthEvent, type AuthEventInput } from "./events";
 export { rolesFromGroups, emailInDomains } from "./sso-mapping";
 export { sessionState, type SessionPolicy, type SessionState, type SessionTimes } from "./session-policy";
-export { closeRedis, redisClient, redisLockout, type Lockout, type LockoutPolicy } from "./limits";
+export { closeRedis, consumeRequestBudget, redisClient, redisLockout, type Lockout, type LockoutPolicy } from "./limits";
+export { enforceRequestLimit } from "./request-limit";
 export * from "./session";
 export * from "./sso-admin";

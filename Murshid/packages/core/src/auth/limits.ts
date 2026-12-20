@@ -89,3 +89,19 @@ export function redisLockout(redis: Redis, policy: LockoutPolicy, prefix = "murs
     },
   };
 }
+
+/**
+ * Requests per person per minute for the API and server actions (PLAN 6.4; RATE_LIMIT_PER_MINUTE,
+ * 0 turns it off). A fixed one-minute window per member of a tenant. If Redis can't answer, the
+ * request goes through and a warning is logged: the limit protects capacity, and sign-in has its
+ * own limiter and lockout.
+ */
+export async function consumeRequestBudget(
+  redis: Redis,
+  key: string,
+  perMinute: number,
+): Promise<{ allowed: true } | { allowed: false; retryAfter: number }> {
+  if (perMinute <= 0) return { allowed: true };
+  const [allowed, value] = (await redis.eval(CONSUME, 1, `murshid:req:${key}`, perMinute, 60)) as [number, number];
+  return allowed === 1 ? { allowed: true } : { allowed: false, retryAfter: Math.max(1, value) };
+}

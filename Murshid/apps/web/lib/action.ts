@@ -1,5 +1,6 @@
 import "server-only";
 import { AppError, ARABIC_GENERIC, toErrorResponse, type RequestContext } from "@murshid/core";
+import { enforceRequestLimit } from "@murshid/core/auth";
 import { ForbiddenError, pickText, SodViolationError } from "@murshid/shared";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
@@ -39,6 +40,7 @@ export async function runAction<T>(
 ): Promise<ActionResult<T>> {
   try {
     const ctx = await actionContext();
+    await enforceRequestLimit(ctx);
     const data = await fn(ctx);
     for (const path of revalidate) revalidatePath(path, path.includes("[") ? "page" : undefined);
     return { ok: true, data };

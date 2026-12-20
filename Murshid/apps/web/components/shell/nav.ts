@@ -25,6 +25,7 @@ export interface NavItem {
     | "regulatory"
     | "benchmark"
     | "integrations"
+    | "scim"
     | "users"
     | "groups"
     | "roles"
@@ -69,5 +70,6 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/knowledge", labelKey: "knowledge", icon: "knowledge", permission: "knowledge:manage" },
   { href: "/admin/ai", labelKey: "ai", icon: "ai", permission: "ai:configure" },
   { href: "/admin/integrations", labelKey: "integrations", icon: "integrations", permission: "integration:manage" },
+  { href: "/admin/scim", labelKey: "scim", icon: "scim", permission: "user:manage" },
   { href: "/admin/audit", labelKey: "audit", icon: "audit", permission: "audit:read" },
 ];

@@ -1,12 +1,13 @@
 import "server-only";
 import {
   listUserTenants,
+  RateLimitedError,
   resolveContext,
   toErrorResponse,
   UnauthenticatedError,
   type RequestContext,
 } from "@murshid/core";
-import { getAuthSession } from "@murshid/core/auth";
+import { enforceRequestLimit, getAuthSession } from "@murshid/core/auth";
 import { logger } from "@murshid/core";
 import { newId } from "@murshid/shared";
 import { NextResponse, type NextRequest } from "next/server";
@@ -43,7 +44,9 @@ function noTenant(requestId: string) {
 function errorResponse(error: unknown, req: NextRequest, requestId: string) {
   const { status, body } = toErrorResponse(error);
   if (status >= 500) logger().error({ err: error, requestId, path: req.nextUrl.pathname }, "api error");
-  return NextResponse.json(body, { status, headers: { "x-request-id": requestId } });
+  const headers: Record<string, string> = { "x-request-id": requestId };
+  if (error instanceof RateLimitedError) headers["retry-after"] = String(error.retryAfterSeconds);
+  return NextResponse.json(body, { status, headers });
 }
 
 /**
@@ -58,6 +61,7 @@ export function apiRoute<P = Record<string, string>>(
     try {
       const ctx = await apiContext(req, requestId);
       if (!ctx) return noTenant(requestId);
+      await enforceRequestLimit(ctx);
       const data = await handler(req, ctx, await route.params);
       return NextResponse.json({ data }, { headers: { "x-request-id": requestId, "cache-control": "no-store" } });
     } catch (error) {
@@ -78,6 +82,7 @@ export function apiRawRoute<P = Record<string, string>>(
     try {
       const ctx = await apiContext(req, requestId);
       if (!ctx) return noTenant(requestId);
+      await enforceRequestLimit(ctx);
       const response = await handler(req, ctx, await route.params, requestId);
       response.headers.set("x-request-id", requestId);
       return response;

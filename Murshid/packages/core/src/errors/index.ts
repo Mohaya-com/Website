@@ -49,6 +49,12 @@ export class UnauthenticatedError extends AppError {
   }
 }
 
+export class RateLimitedError extends AppError {
+  constructor(readonly retryAfterSeconds: number) {
+    super("rate_limited", 429, "Too many requests; wait a moment and try again", { details: { retryAfter: retryAfterSeconds } });
+  }
+}
+
 export interface ErrorBody {
   error: { code: string; message: string; details?: unknown; localized?: LocalizedText };
 }
