@@ -49,7 +49,7 @@ export default async function ScimPage() {
       {tokens.length === 0 ? (
         <EmptyState icon={<UserCog />} title={t("empty")} />
       ) : (
-        <Table>
+        <Table scrollLabel={t("tokens")}>
           <THead>
             <TR>
               <TH>{t("tokenName")}</TH>

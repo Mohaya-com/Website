@@ -15,3 +15,5 @@ playwright-report/
 packages/db/src/generated/
 dump.rdb
 .data/
+artifacts/
+backups/

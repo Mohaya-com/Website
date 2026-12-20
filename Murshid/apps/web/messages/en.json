@@ -547,7 +547,8 @@
       "revoked": "Revoked",
       "actions": "Actions",
       "revoke": "Revoke token",
-      "revokeConfirm": "The identity provider using this token will stop provisioning at once. Continue?"
+      "revokeConfirm": "The identity provider using this token will stop provisioning at once. Continue?",
+      "tokens": "SCIM tokens"
     }
   },
   "platform": {

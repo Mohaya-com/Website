@@ -32,7 +32,11 @@
     "format:check": "prettier --check .",
     "e2e": "playwright test --config e2e/playwright.config.ts --trace off",
     "check": "pnpm typecheck && pnpm lint && pnpm test",
-    "secrets:rotate": "pnpm --filter @murshid/core secrets:rotate"
+    "secrets:rotate": "pnpm --filter @murshid/core secrets:rotate",
+    "sbom": "node scripts/sbom.mjs",
+    "backup": "bash scripts/backup.sh",
+    "restore": "bash scripts/restore.sh",
+    "backup:drill": "bash scripts/backup-drill.sh"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",

@@ -172,3 +172,84 @@ test("the CIO reads the benchmark in English; the platform sees aggregates only;
   await expect(page.getByText("البنك التجريبي")).toHaveCount(0);
   await expectAccessible(page);
 });
+
+test("the admin creates a SCIM token; the directory provisions, deactivates and removes a user; a revoked token is refused", async ({ page }) => {
+  const stamp = Date.now();
+  const tokenName = `Entra ID e2e ${stamp}`;
+  await signIn(page, ADMIN);
+  await page.goto("/admin/scim");
+  await expect(page.getByRole("heading", { level: 1, name: "التزويد التلقائي للمستخدمين (SCIM)" })).toBeVisible();
+  await page.getByRole("textbox", { name: "اسم الرمز", exact: true }).fill(tokenName);
+  await page.getByRole("button", { name: "إنشاء رمز" }).click();
+  await expect(page.getByText("انسخ الرمز الآن")).toBeVisible();
+  const token = (await page.getByText(/^msc_[A-Za-z0-9_-]{40,}$/).textContent())!.trim();
+  await expectAccessible(page);
+
+  const auth = { authorization: `Bearer ${token}` };
+  const userName = `scim.e2e.${stamp}@${DEMO}`;
+  const created = await page.request.post("/api/scim/v2/Users", {
+    headers: { ...auth, "content-type": "application/scim+json" },
+    data: { schemas: ["urn:ietf:params:scim:schemas:core:2.0:User"], userName, externalId: `e2e-${stamp}`, displayName: "SCIM E2E", active: true },
+  });
+  expect(created.status()).toBe(201);
+  expect(created.headers()["content-type"]).toContain("application/scim+json");
+  const user = (await created.json()) as { id: string; active: boolean };
+  expect(user.active).toBe(true);
+
+  const found = await page.request.get(`/api/scim/v2/Users?filter=${encodeURIComponent(`userName eq "${userName}"`)}`, { headers: auth });
+  expect(((await found.json()) as { totalResults: number }).totalResults).toBe(1);
+  const off = await page.request.patch(`/api/scim/v2/Users/${user.id}`, {
+    headers: auth,
+    data: { schemas: ["urn:ietf:params:scim:api:messages:2.0:PatchOp"], Operations: [{ op: "Replace", path: "active", value: "False" }] },
+  });
+  expect(((await off.json()) as { active: boolean }).active).toBe(false);
+  expect((await page.request.delete(`/api/scim/v2/Users/${user.id}`, { headers: auth })).status()).toBe(204);
+  expect((await page.request.get(`/api/scim/v2/Users/${user.id}`, { headers: auth })).status()).toBe(404);
+  const config = await page.request.get("/api/scim/v2/ServiceProviderConfig", { headers: auth });
+  expect(((await config.json()) as { patch: { supported: boolean } }).patch.supported).toBe(true);
+  expect((await page.request.get("/api/scim/v2/Users", { headers: { authorization: "Bearer msc_wrong" } })).status()).toBe(401);
+
+  // The list shows the token's last use; revoking it stops the directory at once.
+  await page.reload();
+  const row = page.getByRole("row", { name: new RegExp(tokenName) });
+  await expect(row.getByText("فعّال")).toBeVisible();
+  await expect(row.getByText("لم يُستخدم")).toHaveCount(0);
+  page.once("dialog", (d) => void d.accept());
+  await row.getByRole("button", { name: /إلغاء الرمز/ }).click();
+  await expect(row.getByText("مُلغى")).toBeVisible();
+  expect((await page.request.get("/api/scim/v2/Users", { headers: auth })).status()).toBe(401);
+});
+
+test("the Content-Security-Policy lets each page's own scripts run and blocks injected ones", async ({ page }) => {
+  const violations: string[] = [];
+  page.on("console", (m) => {
+    if (m.type() === "error" && /Content Security Policy|Refused to/i.test(m.text())) violations.push(m.text());
+  });
+  await signIn(page, ADMIN);
+  for (const path of ["/dashboard", "/tasks", "/tasks?view=calendar", "/tasks?view=gantt", "/reports", "/itsm", "/benchmark", "/admin/scim"]) {
+    const res = await page.goto(path);
+    const csp = res!.headers()["content-security-policy"] ?? "";
+    expect(csp).toMatch(/script-src 'self' 'nonce-[A-Za-z0-9+/=]+' 'strict-dynamic'/);
+    expect(csp).not.toContain("unsafe-eval");
+    expect(csp).toContain("frame-ancestors 'none'");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Next.js's own scripts carry the request's nonce.
+    const nonce = /'nonce-([^']+)'/.exec(csp)![1];
+    expect(await page.evaluate((n) => [...document.scripts].every((s) => s.nonce === n), nonce)).toBe(true);
+  }
+  // The page hydrated under the policy: the token form's button is enabled only once React runs.
+  await expect(page.getByRole("button", { name: "إنشاء رمز" })).toBeEnabled();
+  expect(violations).toEqual([]);
+
+  // Markup injected into the page can't run code: inline handlers are refused.
+  const blocked = await page.evaluate(
+    () =>
+      new Promise<boolean>((resolve) => {
+        document.addEventListener("securitypolicyviolation", () => resolve(true), { once: true });
+        document.body.insertAdjacentHTML("beforeend", '<img src="data:," onerror="window.__injected = 1" alt="">');
+        setTimeout(() => resolve(false), 2000);
+      }),
+  );
+  expect(blocked).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { __injected?: number }).__injected)).toBeUndefined();
+});
