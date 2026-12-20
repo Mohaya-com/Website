@@ -72,6 +72,8 @@ const ConfigSchema = z.object({
   MAIL_FROM: z.string().default("Murshid <no-reply@murshid.example>"),
   /** Microsoft Teams: only the stub exists before Phase 6. */
   TEAMS_MODE: z.enum(["stub", "off"]).default("stub"),
+  /** Chromium for PDF reports (ITSM evidence packages). Empty: packages carry XLSX and JSON only. */
+  PDF_CHROMIUM_PATH: optional(z.string().min(1)),
   AUTH_RATE_LIMIT: z
     .enum(["true", "false"])
     .default("true")

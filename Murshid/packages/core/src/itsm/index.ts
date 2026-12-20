@@ -17,3 +17,7 @@ export * from "./reconcile";
 export * from "./requests";
 export * from "./patches";
 export * from "./cmdb";
+export * from "./kpi";
+export * from "./packages";
+export * from "./sla-report";
+export * from "./sync";

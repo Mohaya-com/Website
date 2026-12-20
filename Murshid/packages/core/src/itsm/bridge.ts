@@ -314,7 +314,7 @@ export async function listBridgeRules(ctx: RequestContext): Promise<BridgeRuleVi
   });
 }
 
-/** Updates a rule; tags are refreshed by `retagAll` (run from the admin page or the seed). */
+/** Creates or updates a rule. Existing tags are refreshed by `retagAll`, which the caller runs next. */
 export async function saveBridgeRule(ctx: RequestContext, id: string | null, raw: BridgeRuleInput & { code?: string }): Promise<string> {
   requirePermission(ctx, "kpi:manage");
   const input = BridgeRuleInputSchema.parse(raw);

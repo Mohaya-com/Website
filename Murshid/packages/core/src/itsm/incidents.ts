@@ -81,10 +81,19 @@ const ReportSchema = z.object({
 });
 export type ReportInput = z.input<typeof ReportSchema>;
 
-async function lockIncident(tx: Tx, id: string): Promise<IncidentRow> {
+/**
+ * Locks an incident for an update. Incidents imported from an external tool are read-only here
+ * (the tool stays the system of record); only Murshid-side analysis (PIR, problem links) may
+ * touch them, with `allowImported`.
+ */
+async function lockIncident(tx: Tx, id: string, allowImported = false): Promise<IncidentRow> {
   await tx.$queryRaw`SELECT id FROM app.incident WHERE id = ${id}::uuid FOR UPDATE`;
   const row = await tx.incident.findUnique({ where: { id } });
   if (!row) throw new NotFoundError("Incident");
+  if (!allowImported) {
+    const ref = await tx.externalRecordRef.findUnique({ where: { recordType_recordId: { recordType: "incident", recordId: id } }, select: { source: true } });
+    if (ref) throw new ConflictError(`This incident is managed in ${ref.source}; change it there`);
+  }
   return row;
 }
 
@@ -469,7 +478,7 @@ export async function savePostIncidentReport(
   return withContext(
     ctx,
     async (tx) => {
-      const before = await lockIncident(tx, id);
+      const before = await lockIncident(tx, id, true);
       if (!before.major) throw new ConflictError("Post-incident reports are for major incidents");
       if (before.status !== "resolved" && before.status !== "closed") throw new ConflictError("Resolve the incident before writing its report");
       let problemId = before.problemId;
@@ -517,7 +526,7 @@ export async function savePostIncidentReport(
 export async function linkIncidentToProblem(ctx: RequestContext, id: string, problemId: string | null): Promise<void> {
   requirePermission(ctx, "itsm.incident:manage");
   await withContext(ctx, async (tx) => {
-    await lockIncident(tx, id);
+    await lockIncident(tx, id, true);
     if (problemId) {
       const problem = await tx.problem.findUnique({ where: { id: problemId }, select: { id: true } });
       if (!problem) throw new ValidationError("Unknown problem", { field: "problemId" });
@@ -652,6 +661,8 @@ export interface IncidentDetail {
   next: IncidentStatus[];
   canManage: boolean;
   isCaller: boolean;
+  /** The external tool the incident was imported from (read-only here), or null. */
+  source: string | null;
 }
 
 export async function getIncident(ctx: RequestContext, id: string, now: Date = new Date()): Promise<IncidentDetail> {
@@ -664,7 +675,8 @@ export async function getIncident(ctx: RequestContext, id: string, now: Date = n
       },
     });
     if (!row || !canRead(ctx, row)) throw new NotFoundError("Incident");
-    const canManage = hasPermission(ctx, "itsm.incident:manage");
+    const ref = await tx.externalRecordRef.findUnique({ where: { recordType_recordId: { recordType: "incident", recordId: id } }, select: { source: true } });
+    const canManage = hasPermission(ctx, "itsm.incident:manage") && !ref;
     const [service, change, names, sla, activity, tags, links] = await Promise.all([
       row.serviceId ? tx.configurationItem.findUnique({ where: { id: row.serviceId }, select: { id: true, name: true } }) : null,
       row.causedByChangeId ? tx.changeRequest.findUnique({ where: { id: row.causedByChangeId }, select: { id: true, number: true, title: true } }) : null,
@@ -711,12 +723,13 @@ export async function getIncident(ctx: RequestContext, id: string, now: Date = n
       closedAt: row.closedAt?.toISOString() ?? null,
       sla,
       // The caller sees comments and status changes, not internal work notes.
-      activity: canManage || hasPermission(ctx, "itsm.incident:read") ? activity : activity.filter((a) => a.kind !== "work_note"),
+      activity: hasPermission(ctx, "itsm.incident:read") ? activity : activity.filter((a) => a.kind !== "work_note"),
       tags,
       articles: links.map((l) => ({ id: l.article.id, ref: itsmRef("kb_article", l.article.number), title: l.article.title })),
-      next: canManage ? nextIncidentStatuses(row.status as IncidentStatus) : isCaller && row.status === "resolved" ? ["in_progress"] : [],
+      next: canManage ? nextIncidentStatuses(row.status as IncidentStatus) : isCaller && !ref && row.status === "resolved" ? ["in_progress"] : [],
       canManage,
       isCaller,
+      source: ref?.source ?? null,
     };
   });
 }

@@ -68,3 +68,20 @@ describe("file store", () => {
     expect(() => assertSafeKey("tenants/1/evidence/abc")).not.toThrow();
   });
 });
+
+describe("report files", () => {
+  it("writes a workbook that reads back with its header and rows", async () => {
+    const { buildWorkbook, readWorkbook } = await import("./report");
+    const bytes = await buildWorkbook(
+      [{ name: "KPIs", rtl: true, columns: [{ key: "code", header: "الرمز" }, { key: "value", header: "القيمة" }], rows: [{ code: "inc_mtta", value: 22.5 }] }],
+      { title: "Test", created: new Date("2027-04-02T00:00:00Z") },
+    );
+    const sheets = await readWorkbook(bytes);
+    expect(sheets.KPIs).toEqual([["الرمز", "القيمة"], ["inc_mtta", 22.5]]);
+  });
+
+  it("returns no PDF without a browser", async () => {
+    const { renderPdf } = await import("./report");
+    expect(await renderPdf("<p>x</p>", undefined)).toBeNull();
+  });
+});

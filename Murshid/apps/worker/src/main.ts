@@ -4,15 +4,17 @@
  *   pnpm dev:worker
  *
  * Jobs: heartbeat (read by /api/health/ready), outbox → BullMQ relay, the nightly audit
- * hash-chain verification, and (Phase 3) the per-tenant sweeps: reminders, escalations and
- * notification deliveries. Each sweep is idempotent and claims rows with SKIP LOCKED, so several
- * workers can run them.
+ * hash-chain verification, the per-tenant sweeps of Phase 3 (reminders, escalations, notification
+ * deliveries) and of Phase 4 (SLA clocks, auto-closing incidents and requests, patch exceptions,
+ * KPIs and monthly evidence packages). Each sweep is idempotent and claims rows with SKIP LOCKED,
+ * so several workers can run them.
  */
 import { config, createLogger } from "@murshid/core";
 import { snapshotWorkload } from "@murshid/core/assignment";
 import { sendWeeklyDigests } from "@murshid/core/digest";
 import { expireEvidence } from "@murshid/core/evidence";
 import { WORKER_HEARTBEAT_KEY } from "@murshid/core/health";
+import { runItsmReporting, sweepIncidents, sweepPatches, sweepRequests, sweepSla } from "@murshid/core/itsm";
 import { forEachTenant, relayOutbox, verifyAllAuditChains, type OutboxMessage } from "@murshid/core/jobs";
 import { closeLive, NOTIFICATIONS_CREATED, scheduleDeliveries, sendDueDeliveries } from "@murshid/core/notifications";
 import { sweepEscalations, sweepReminders } from "@murshid/core/reminders";
@@ -54,6 +56,14 @@ const SWEEPS: Sweep[] = [
   // Hourly; sends only on the tenant's first working day from its notification hour, once per person.
   { name: "weekly-digest", pattern: "5 * * * *", run: async (tenantId) => ({ ...(await sendWeeklyDigests(tenantId)) }) },
   { name: "evidence-expiry", pattern: "50 7 * * *", run: async (tenantId) => ({ ...(await expireEvidence(tenantId)) }) },
+  // ITSM: SLA clocks (at-risk warnings and breaches) every minute.
+  { name: "sla-sweep", everyMs: 60_000, run: async (tenantId) => ({ ...(await sweepSla(tenantId)) }) },
+  // Auto-close resolved incidents and fulfilled requests after their grace period.
+  { name: "itsm-close-sweep", pattern: "10 * * * *", run: async (tenantId) => ({ incidents: await sweepIncidents(tenantId), requests: await sweepRequests(tenantId) }) },
+  // Lapsed patch exceptions reopen the patch.
+  { name: "patch-sweep", pattern: "40 6 * * *", run: (tenantId) => sweepPatches(tenantId) },
+  // KPIs for the current month; on the tenant's package day, last month's evidence packages.
+  { name: "itsm-reporting", pattern: "20 3 * * *", run: (tenantId) => runItsmReporting(tenantId) },
 ];
 
 async function main() {
