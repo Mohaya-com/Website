@@ -1,10 +1,24 @@
 import { z } from "zod";
 import { LocalizedTextSchema } from "./locale";
+import type { Permission } from "./permissions";
 
 /**
  * ITSM state machines and rules (docs/ARCHITECTURE.md §11, §14). Pure and declarative: the core
  * services check the guards that need data (who is acting, linked records) and audit every move.
  */
+
+/** Any of these opens the ITSM area (its pages check their own permission). */
+export const ITSM_PERMISSIONS: readonly Permission[] = [
+  "itsm.incident:read",
+  "itsm.problem:read",
+  "itsm.change:read",
+  "itsm.request:submit",
+  "itsm.request:manage",
+  "itsm.cmdb:read",
+  "itsm.kb:read",
+  "itsm.sla:manage",
+  "kpi:read",
+];
 
 export const ITSM_RECORD_TYPES = ["incident", "problem", "change", "request", "patch", "release", "ci", "kb_article"] as const;
 export type ItsmRecordType = (typeof ITSM_RECORD_TYPES)[number];

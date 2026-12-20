@@ -491,7 +491,7 @@ export async function saveRelease(ctx: RequestContext, id: string | null, raw: R
 
 const ReleaseMoveSchema = z.object({ to: z.enum(RELEASE_STATUSES), reason: z.string().trim().max(2000).optional() });
 
-const RELEASE_FLOW: Record<ReleaseStatus, ReleaseStatus[]> = {
+export const RELEASE_FLOW: Record<ReleaseStatus, readonly ReleaseStatus[]> = {
   planned: ["in_progress", "cancelled"],
   in_progress: ["deployed", "cancelled", "planned"],
   deployed: [],
@@ -540,6 +540,7 @@ export interface ReleaseView {
   plannedDate: string | null;
   deployedAt: string | null;
   status: ReleaseStatus;
+  ownerId: string | null;
   ownerName: string | null;
   changes: Array<{ id: string; ref: string; title: string; type: string; status: string }>;
 }
@@ -562,6 +563,7 @@ export async function listReleases(ctx: RequestContext): Promise<ReleaseView[]> 
       plannedDate: r.plannedDate ? dateOnly(r.plannedDate) : null,
       deployedAt: r.deployedAt?.toISOString() ?? null,
       status: r.status as ReleaseStatus,
+      ownerId: r.ownerId,
       ownerName: r.ownerId ? (people.get(r.ownerId) ?? null) : null,
       changes: r.changes.map((c) => ({ id: c.id, ref: itsmRef("change", c.number), title: c.title, type: c.type, status: c.status })),
     }));

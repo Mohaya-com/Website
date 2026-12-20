@@ -14,7 +14,7 @@ import { TenantSwitcher } from "./tenant-switcher";
 import { UserMenu } from "./user-menu";
 
 function visible(items: NavItem[], perms: Set<string>) {
-  return items.filter((i) => !i.permission || perms.has(i.permission));
+  return items.filter((i) => (!i.permission || perms.has(i.permission)) && (!i.anyOf || i.anyOf.some((p) => perms.has(p))));
 }
 
 export async function AppShell({ page, children }: { page: PageContext; children: ReactNode }) {

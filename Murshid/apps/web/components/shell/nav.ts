@@ -1,4 +1,4 @@
-import type { Permission } from "@murshid/shared";
+import { ITSM_PERMISSIONS, type Permission } from "@murshid/shared";
 
 export interface NavItem {
   href: string;
@@ -27,6 +27,8 @@ export interface NavItem {
     | "audit"
     | "tenants";
   permission?: Permission;
+  /** Shown with any one of these permissions. */
+  anyOf?: readonly Permission[];
   /** Later phase: shown disabled. */
   soon?: boolean;
 }
@@ -43,7 +45,7 @@ export const MAIN_NAV: NavItem[] = [
   { href: "/tasks", labelKey: "tasks", icon: "tasks", permission: "task:read" },
   { href: "/evidence", labelKey: "evidence", icon: "evidence", permission: "evidence:read" },
   { href: "/team", labelKey: "team", icon: "team", permission: "task:assign" },
-  { href: "/itsm", labelKey: "itsm", icon: "itsm", soon: true },
+  { href: "/itsm", labelKey: "itsm", icon: "itsm", anyOf: ITSM_PERMISSIONS },
   { href: "/reports", labelKey: "reports", icon: "reports", soon: true },
 ];
 

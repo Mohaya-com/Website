@@ -21,3 +21,4 @@ export * from "./kpi";
 export * from "./packages";
 export * from "./sla-report";
 export * from "./sync";
+export * from "./overview";

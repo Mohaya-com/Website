@@ -64,8 +64,7 @@ export function changeFacts(c: Pick<ChangeRow, "type" | "riskLevel" | "status" |
   return { type: c.type, riskLevel: c.riskLevel, status: c.status, category: c.category, outcome: c.outcome };
 }
 
-const CHANGE_CATEGORIES = ["infrastructure", "application", "network", "database", "security", "configuration", "patch"] as const;
-export { CHANGE_CATEGORIES };
+export const CHANGE_CATEGORIES = ["infrastructure", "application", "network", "database", "security", "configuration", "patch"] as const;
 
 const RiskAnswersSchema = z
   .object(Object.fromEntries(RISK_QUESTIONS.map((q) => [q.key, z.enum(Object.keys(q.answers) as [string, ...string[]]).optional()])))

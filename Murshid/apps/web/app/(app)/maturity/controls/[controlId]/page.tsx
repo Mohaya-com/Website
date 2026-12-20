@@ -1,6 +1,7 @@
 import { hasPermission, NotFoundError } from "@murshid/core";
 import { aiStatus } from "@murshid/core/ai";
 import { assignableMembers, controlMaturity } from "@murshid/core/assessment";
+import { controlKpis, listPackages } from "@murshid/core/itsm";
 import { Badge, Button, Card, CardContent, CardDescription, CardHeader, CardTitle, PageHeader, Stat, Table, TBody, TD, TH, THead, TR } from "@murshid/ui";
 import { MessageSquareText } from "lucide-react";
 import type { Metadata } from "next";
@@ -8,6 +9,9 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getFormatter, getTranslations } from "next-intl/server";
 import { BestPracticePanel } from "@/components/advisor/best-practice";
+import { KpiCard } from "@/components/itsm/kpi-card";
+import { currentMonth } from "@/components/itsm/month";
+import { PackagesTable } from "@/components/itsm/packages-table";
 import { LevelBadge } from "@/components/level-badge";
 import { OwnerForm } from "@/components/maturity/owner-form";
 import { requirePage } from "@/lib/context";
@@ -39,6 +43,11 @@ export default async function ControlMaturityPage({ params }: { params: Promise<
   const lvl = (n: number | null) => (n == null ? t("notAssessed") : t("levelShort", { level: n }));
   const canManage = hasPermission(ctx, "assessment:manage", { frameworkId: m.control.frameworkId });
   const members = canManage ? await assignableMembers(ctx) : [];
+  const ti = await getTranslations("itsm.controlPage");
+  const kpiReader = hasPermission(ctx, "kpi:read");
+  const [kpis, packages] = kpiReader
+    ? await Promise.all([controlKpis(ctx, m.control.id, currentMonth(new Date(), ctx.settings.timeZone), 6), listPackages(ctx, { controlId: m.control.id })])
+    : [[], []];
 
   return (
     <>
@@ -144,6 +153,30 @@ export default async function ControlMaturityPage({ params }: { params: Promise<
               </Table>
             )}
           </section>
+          {kpis.length || packages.length ? (
+            <section aria-labelledby="itsm-measures" className="flex flex-col gap-4">
+              <div>
+                <h2 id="itsm-measures" className="font-semibold text-navy-900">
+                  {ti("title")}
+                </h2>
+                <p className="text-sm text-muted-foreground">{ti("hint")}</p>
+              </div>
+              {kpis.length ? (
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+                  {kpis.map((k) => (
+                    <KpiCard key={k.id} kpi={k} />
+                  ))}
+                </div>
+              ) : null}
+              <div>
+                <h3 className="mb-2 text-sm font-medium">{ti("packages")}</h3>
+                <PackagesTable packages={packages.slice(0, 12)} showControl={false} />
+              </div>
+              <Link href="/itsm/kpis" className="self-start text-sm text-accent hover:underline">
+                {ti("more")}
+              </Link>
+            </section>
+          ) : null}
         </div>
         <aside className="flex flex-col gap-4">
           <Card>
