@@ -13,3 +13,4 @@ export * from "./business-time";
 export * from "./sla";
 export * from "./itsm";
 export * from "./bridge";
+export * from "./benchmark";

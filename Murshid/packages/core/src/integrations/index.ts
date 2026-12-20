@@ -2,13 +2,14 @@ import { withTenant } from "@murshid/db";
 import { checkUrl, HTTP_ERROR_CODES, IntegrationHttpError, snValue, type HttpErrorCode } from "@murshid/integrations";
 import { newId } from "@murshid/shared";
 import { z } from "zod";
-import { integrationHttpPolicy, teamsChannelFor } from "../channels";
+import { integrationHttpPolicy } from "../channels";
+import { config } from "../config";
 import { requirePermission, withContext, type RequestContext } from "../context";
 import { NotFoundError, ValidationError } from "../errors";
 import { syncIncidents, type ItsmAdapter, type SyncResult } from "../itsm";
 import { logger } from "../logger";
 import { keyRing, seal } from "../secrets";
-import { aadFor, ConfigProblem, graphClient, jiraClient, serviceNowClient, type ConnectionRow } from "./clients";
+import { aadFor, ConfigProblem, graphClient, jiraClient, serviceNowClient, teamsWebhookChannel, type ConnectionRow } from "./clients";
 import { jiraFields, jiraToIncident, serviceNowToIncident } from "./mapping";
 import {
   INTEGRATION_KINDS,
@@ -62,6 +63,8 @@ export interface IntegrationsOverview {
   connections: Partial<Record<IntegrationKind, ConnectionView>>;
   /** Whether the server can store secrets (SECRETS_KEYRING is set). */
   secretsConfigured: boolean;
+  /** The server's TEAMS_MODE: notifications reach Teams only in "webhook" mode. */
+  teamsMode: "webhook" | "stub" | "off";
 }
 
 
@@ -117,7 +120,7 @@ export async function getIntegrations(ctx: RequestContext): Promise<Integrations
       const last = await tx.syncRun.findFirst({ where: { connectionId: row.id }, orderBy: { startedAt: "desc" } });
       connections[row.kind] = view(row, last ? runView(last) : null);
     }
-    return { connections, secretsConfigured: !!keyRing() };
+    return { connections, secretsConfigured: !!keyRing(), teamsMode: config().TEAMS_MODE };
   });
 }
 
@@ -263,12 +266,12 @@ export async function testConnection(ctx: RequestContext, kind: IntegrationKind)
       const r = await graphClient(row, s).test(s.testMailbox || undefined);
       detail = r.calendar ? `${s.testMailbox}: ${r.calendar}` : "token";
     } else {
-      const teams = await withContext(ctx, (tx) => teamsChannelFor(tx, ctx.tenantId));
-      if (!teams || teams.channel.mode !== "webhook") throw new ConfigProblem("TEAMS_MODE is not webhook, or the connection is off");
+      // Tests the saved webhook itself, so an admin can check it before switching it on.
+      const channel = teamsWebhookChannel(row);
       const me = ctx.membershipId
         ? await withContext(ctx, (tx) => tx.tenantMembership.findUnique({ where: { id: ctx.membershipId! }, select: { user: { select: { email: true, name: true } } } }))
         : null;
-      await teams.channel.send(me?.user.email ?? "admin@murshid.example", {
+      await channel.send(me?.user.email ?? "admin@murshid.example", {
         title: "Murshid: connection test",
         text: "This channel will receive Murshid notifications. | ستصل إشعارات مُرشِد إلى هذه القناة.",
         link: "https://murshid.example",

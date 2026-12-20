@@ -374,8 +374,8 @@ export function IntegrationActions({ kind, canSync, connected }: { kind: Integra
         <Alert tone={message.tone} role="status">
           {message.text}
           {message.detail ? (
-            <span className="mt-1 block break-all font-mono text-xs" dir="ltr">
-              {message.detail}
+            <span className="mt-1 block break-all font-mono text-xs">
+              <bdi>{message.detail}</bdi>
             </span>
           ) : null}
         </Alert>

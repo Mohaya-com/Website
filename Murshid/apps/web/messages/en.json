@@ -486,7 +486,8 @@
       "teams": {
         "webhook": "Workflows webhook URL",
         "webhookHint": "In Teams: Workflows › \"Send webhook alerts to a channel\". Anyone with this URL can post, so it is kept as a secret.",
-        "mention": "Mention the person in the card"
+        "mention": "Mention the person in the card",
+        "notLive": "Notifications reach Teams only when this connection is on and the server's TEAMS_MODE is webhook (now: {mode}). The test posts to the channel either way."
       },
       "graph": {
         "directoryId": "Directory (tenant) ID",
@@ -532,7 +533,18 @@
     "minutes": "Duration (minutes)",
     "reasonPlaceholder": "Ticket number and why access is needed",
     "opened": "Grant opened. You can now switch to this tenant in read-only mode.",
-    "notAdmin": "Only platform administrators can open this page."
+    "notAdmin": "Only platform administrators can open this page.",
+    "navLabel": "Platform",
+    "nav": {
+      "tenants": "Tenants",
+      "benchmark": "Benchmark"
+    },
+    "benchmark": {
+      "title": "Benchmark aggregates",
+      "subtitle": "The same anonymous ranges banks see, over every participant. A figure appears only with at least {min} banks; no bank's own level is shown here.",
+      "participants": "Banks taking part with a recent level: {count}",
+      "banks": "Banks"
+    }
   },
   "errors": {
     "validation": "Check the highlighted fields.",
@@ -2993,5 +3005,62 @@
       "reject": "Reject",
       "undo": "Undo"
     }
+  },
+  "benchmark": {
+    "title": "Peer benchmark",
+    "subtitle": "How your maturity compares with other banks that take part, as anonymous ranges.",
+    "howTitle": "How the comparison works",
+    "how1": "Only aggregates are shown: the 25th percentile, median and 75th percentile of other banks' levels, rounded to one decimal.",
+    "how2": "A figure appears only when at least {min} other banks have a level for it; otherwise nothing is shown.",
+    "how3": "Only banks that take part see the comparison, and your own level is never part of what you see.",
+    "how4": "Each bank's latest maturity snapshot counts if it is less than 180 days old; simulated levels never count.",
+    "how5": "Levels are each bank's self-assessment in Murshid. This is not a regulator's rating or an official comparison.",
+    "participation": "Taking part",
+    "participating": "Taking part",
+    "notParticipating": "Not taking part",
+    "since": "Since {date}",
+    "peers": "Other banks taking part with a recent level: {count}",
+    "askAdmin": "The tenant administrator decides whether the bank takes part.",
+    "segment": "Size band (optional)",
+    "segmentHint": "Lets you compare with banks of your size too. Other banks never see your band.",
+    "segments": {
+      "all": "Not stated",
+      "large": "Large bank",
+      "medium": "Medium-sized bank",
+      "small": "Small bank"
+    },
+    "join": "Take part",
+    "leave": "Stop taking part",
+    "saveBand": "Save the band",
+    "leaveConfirm": "Stop taking part? Your levels leave every other bank's comparison and you no longer see theirs.",
+    "comparison": "Comparison by domain",
+    "framework": "Framework",
+    "cohort": "Compare with",
+    "cohorts": {
+      "all": "All banks taking part",
+      "segment": "Banks in my band ({band})"
+    },
+    "show": "Show",
+    "joinToSee": "Take part to see how other banks compare. Until then you see only your own levels.",
+    "tooFew": "Not enough banks to compare yet: {count} other banks have a recent level, and a figure needs at least {min}.",
+    "domain": "Domain",
+    "overall": "Framework overall",
+    "yourLevel": "Your level",
+    "range": "Peers' middle half",
+    "p25": "25th percentile",
+    "median": "Median",
+    "p75": "75th percentile",
+    "position": "Where you are",
+    "positions": {
+      "below_p25": "Below most peers",
+      "p25_median": "Lower middle",
+      "median_p75": "Upper middle",
+      "above_p75": "Ahead of most peers"
+    },
+    "notEnough": "Fewer than {min} banks",
+    "noLevel": "No level yet",
+    "legend": "Band: the middle half of peers (25th to 75th percentile); line: their median; dot: your level, on a 0–5 scale.",
+    "levelAt": "Your level is from the snapshot of {date}.",
+    "noFramework": "No shared framework to compare on."
   }
 }

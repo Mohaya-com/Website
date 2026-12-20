@@ -58,6 +58,15 @@ describe("ServiceNow mapping", () => {
     expect(loose).toMatchObject({ category: "service", impact: 3, groupCode: "AG-NETWORK" });
   });
 
+  it("keeps the default for every part of the mapping a connection leaves out", () => {
+    const s = ServiceNowSettingsSchema.parse({ mapping: { group: { "Service Desk": "AG-SD-L1" } } });
+    expect(s.mapping.group).toEqual({ "service desk": "AG-SD-L1" });
+    expect(s.mapping.status["7"]).toBe("closed");
+    expect(s.mapping.impact["1"]).toBe(1);
+    // A part given, even empty, replaces the default.
+    expect(ServiceNowSettingsSchema.parse({ mapping: { status: {} } }).mapping.status).toEqual({});
+  });
+
   it("matches mapping keys without regard to case or spaces", () => {
     const m = IncidentMappingSchema.parse({ status: { " In Progress ": "in_progress" } });
     expect(m.status["in progress"]).toBe("in_progress");

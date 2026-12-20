@@ -1,10 +1,19 @@
+import { lookup as dnsLookup, type LookupAddress } from "node:dns";
+import { BlockList, isIP } from "node:net";
+import { Agent } from "undici";
+
 /**
  * Outbound HTTP for integrations (ServiceNow, Jira, Microsoft Graph, Teams webhooks).
  *
- * Tenant admins type these URLs, so every call goes through one policy: HTTPS only (plain HTTP
- * only for local mocks when the deployment allows it), an optional host allowlist, no redirects
- * (a redirect could carry credentials to another host), a timeout, and a few retries on 429 and
- * 5xx that honour Retry-After. Failures carry a short code the UI translates.
+ * Tenant admins type these URLs, so every call goes through one policy (ADR 0025):
+ * - HTTPS only. Plain HTTP only when the deployment allows it, and then only to this machine
+ *   (loopback), for the local mocks.
+ * - No private, loopback, link-local or other non-public addresses, unless the host is named in
+ *   the deployment's allowlist (an on-premises Jira on 10.x, say). The address is checked when the
+ *   connection opens, so a DNS answer that changes after the check can't get round it.
+ * - An optional host allowlist; no redirects (a redirect could carry credentials to another host);
+ *   a timeout; a few retries on 429 and 5xx that honour Retry-After.
+ * Failures carry a short code the UI translates.
  */
 
 export interface HttpPolicy {
@@ -44,8 +53,104 @@ export class IntegrationHttpError extends Error {
 
 export function hostAllowed(host: string, allowed: string[]): boolean {
   if (!allowed.length) return true;
+  return hostListed(host, allowed);
+}
+
+/** Whether the allowlist names the host (exactly or by a ".suffix" entry). */
+function hostListed(host: string, allowed: string[]): boolean {
   const h = host.toLowerCase();
   return allowed.some((a) => (a.startsWith(".") ? h.endsWith(a) || h === a.slice(1) : h === a));
+}
+
+// IPv4 rules also match IPv4-mapped IPv6 addresses (::ffff:10.0.0.1), so those need no rule.
+const NON_PUBLIC = new BlockList();
+for (const [net, prefix] of [
+  ["0.0.0.0", 8],
+  ["10.0.0.0", 8],
+  ["100.64.0.0", 10],
+  ["127.0.0.0", 8],
+  ["169.254.0.0", 16],
+  ["172.16.0.0", 12],
+  ["192.0.0.0", 24],
+  ["192.0.2.0", 24],
+  ["192.88.99.0", 24],
+  ["192.168.0.0", 16],
+  ["198.18.0.0", 15],
+  ["198.51.100.0", 24],
+  ["203.0.113.0", 24],
+  ["224.0.0.0", 4],
+  ["240.0.0.0", 4],
+] as const)
+  NON_PUBLIC.addSubnet(net, prefix, "ipv4");
+for (const [net, prefix] of [
+  ["::", 127],
+  ["64:ff9b::", 96],
+  ["100::", 64],
+  ["2001:db8::", 32],
+  ["2002::", 16],
+  ["fc00::", 7],
+  ["fe80::", 10],
+  ["ff00::", 8],
+] as const)
+  NON_PUBLIC.addSubnet(net, prefix, "ipv6");
+
+const LOOPBACK = new BlockList();
+LOOPBACK.addSubnet("127.0.0.0", 8, "ipv4");
+LOOPBACK.addAddress("::1", "ipv6");
+
+const family = (ip: string) => (isIP(ip) === 6 ? "ipv6" : "ipv4");
+
+/** A globally routable address (not private, loopback, link-local, reserved or multicast). */
+export function isPublicAddress(ip: string): boolean {
+  return isIP(ip) !== 0 && !NON_PUBLIC.check(ip, family(ip));
+}
+
+export function isLoopbackAddress(ip: string): boolean {
+  return isIP(ip) !== 0 && LOOPBACK.check(ip, family(ip));
+}
+
+/** Which addresses a request to this URL may connect to. */
+type Reach = "public" | "any" | "loopback";
+
+function reachFor(url: URL, policy: HttpPolicy): Reach {
+  if (url.protocol === "http:") return "loopback";
+  return policy.allowedHosts.length && hostListed(url.hostname, policy.allowedHosts) ? "any" : "public";
+}
+
+function addressAllowed(ip: string, reach: Reach): boolean {
+  return reach === "any" || (reach === "loopback" ? isLoopbackAddress(ip) : isPublicAddress(ip));
+}
+
+const BLOCKED = "MURSHID_BLOCKED_ADDRESS";
+
+/** One connection pool per reach, each checking every address DNS returns before connecting. */
+const agents = new Map<Reach, Agent>();
+function agentFor(reach: Reach): Agent {
+  let agent = agents.get(reach);
+  if (!agent) {
+    const lookup = (hostname: string, options: { all?: boolean } & Record<string, unknown>, callback: (...args: unknown[]) => void) => {
+      dnsLookup(hostname, { ...options, all: true }, (error, addresses: LookupAddress[]) => {
+        if (error) return callback(error);
+        const bad = addresses.find((a) => !addressAllowed(a.address, reach));
+        if (bad || !addresses.length) {
+          const reason = Object.assign(new Error(`${hostname} resolves to ${bad?.address ?? "no address"}, which integrations may not reach`), { code: BLOCKED });
+          return callback(reason);
+        }
+        if (options.all) return callback(null, addresses);
+        return callback(null, addresses[0]!.address, addresses[0]!.family);
+      });
+    };
+    agent = new Agent({ connect: { lookup } as never });
+    agents.set(reach, agent);
+  }
+  return agent;
+}
+
+function blockedCause(error: unknown): string | null {
+  for (let e: unknown = error, i = 0; e && i < 5; e = (e as { cause?: unknown }).cause, i++) {
+    if ((e as { code?: string }).code === BLOCKED) return (e as Error).message;
+  }
+  return null;
 }
 
 /** Parses and checks a URL against the policy; throws `blocked_url` otherwise. */
@@ -62,6 +167,16 @@ export function checkUrl(raw: string, policy: HttpPolicy): URL {
   if (url.username || url.password) throw new IntegrationHttpError("blocked_url", "Put credentials in the secret, not the URL");
   if (!hostAllowed(url.hostname, policy.allowedHosts)) {
     throw new IntegrationHttpError("blocked_url", `${url.hostname} is not in INTEGRATIONS_ALLOWED_HOSTS`);
+  }
+  // An IP address in the URL is checked here (no DNS lookup happens for it); names are checked
+  // when the connection opens.
+  const literal = url.hostname.replace(/^\[|\]$/g, "");
+  const reach = reachFor(url, policy);
+  if (isIP(literal) && !addressAllowed(literal, reach)) {
+    throw new IntegrationHttpError(
+      "blocked_url",
+      reach === "loopback" ? "Plain http:// is allowed only to this machine (local mocks)" : `${literal} is not a public address`,
+    );
   }
   return url;
 }
@@ -131,8 +246,12 @@ export async function request<T = unknown>(rawUrl: string, options: RequestOptio
         body,
         redirect: "manual",
         signal: AbortSignal.timeout(policy.timeoutMs ?? 20_000),
-      });
+        // Node's fetch takes an undici dispatcher; the agent checks the addresses it connects to.
+        dispatcher: agentFor(reachFor(url, policy)),
+      } as RequestInit);
     } catch (error) {
+      const blocked = blockedCause(error);
+      if (blocked) throw new IntegrationHttpError("blocked_url", blocked);
       const timedOut = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
       if (attempt < retries) {
         await sleep(retryAfterMs(null, attempt));

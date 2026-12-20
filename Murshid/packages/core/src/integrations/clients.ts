@@ -1,5 +1,5 @@
 import type { Tx } from "@murshid/db";
-import { GraphClient, JiraClient, ServiceNowClient } from "@murshid/integrations";
+import { createTeamsWebhookChannel, GraphClient, JiraClient, ServiceNowClient, type TeamsChannel } from "@murshid/integrations";
 import { integrationHttpPolicy } from "../channels";
 import { open } from "../secrets";
 import type { GraphSettings, JiraSettings, ServiceNowSettings } from "./settings";
@@ -53,4 +53,9 @@ export function graphClient(row: ConnectionRow, s: GraphSettings): GraphClient {
     graphUrl: s.graphUrl,
     policy: integrationHttpPolicy(),
   });
+}
+
+/** The connection's own webhook, whatever TEAMS_MODE says and whether or not it is switched on. */
+export function teamsWebhookChannel(row: ConnectionRow): TeamsChannel {
+  return createTeamsWebhookChannel(secretOf(row), integrationHttpPolicy());
 }

@@ -89,7 +89,10 @@ const ConfigSchema = z.object({
         .map((s) => s.trim().toLowerCase())
         .filter(Boolean),
     ),
-  /** Allow plain http:// integration URLs (local mocks in development and tests only). */
+  /**
+   * Allow plain http:// integration URLs, and then only to this machine (loopback), for the local
+   * mocks. Credentials never cross the network unencrypted, whatever this says.
+   */
   INTEGRATIONS_ALLOW_HTTP: z
     .enum(["true", "false"])
     .default("false")
@@ -117,9 +120,6 @@ export function config(): Config {
   }
   if (parsed.data.NODE_ENV === "production" && parsed.data.BETTER_AUTH_SECRET.startsWith("dev-only")) {
     throw new Error("BETTER_AUTH_SECRET still has the development value; set a real secret in production.");
-  }
-  if (parsed.data.NODE_ENV === "production" && parsed.data.INTEGRATIONS_ALLOW_HTTP) {
-    throw new Error("INTEGRATIONS_ALLOW_HTTP is for local development; integrations use HTTPS in production.");
   }
   cached = parsed.data;
   return cached;

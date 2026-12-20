@@ -100,6 +100,17 @@ export const JIRA_DEFAULT_MAPPING = {
   group: {},
 } satisfies z.input<typeof IncidentMappingSchema>;
 
+/**
+ * A connection's mapping: each part it leaves out (status, impact, …) keeps the kind's default,
+ * so a mapping that only adds groups still maps statuses. A part given, even empty, replaces it.
+ */
+function mappingWithDefaults(defaults: z.input<typeof IncidentMappingSchema>) {
+  return z.preprocess((raw) => {
+    const given = raw && typeof raw === "object" ? Object.fromEntries(Object.entries(raw).filter(([, v]) => v !== undefined)) : {};
+    return { ...defaults, ...given };
+  }, IncidentMappingSchema);
+}
+
 export const ServiceNowSettingsSchema = z.object({
   authType: z.enum(["basic", "bearer"]).default("basic"),
   /** The integration user (basic auth); its password is the secret. */
@@ -111,7 +122,7 @@ export const ServiceNowSettingsSchema = z.object({
   pageSize: z.number().int().min(10).max(1000).default(200),
   timeZone,
   schedule: ScheduleSchema,
-  mapping: IncidentMappingSchema.prefault(SERVICENOW_DEFAULT_MAPPING),
+  mapping: mappingWithDefaults(SERVICENOW_DEFAULT_MAPPING),
 });
 
 export const JiraSettingsSchema = z.object({
@@ -133,7 +144,7 @@ export const JiraSettingsSchema = z.object({
   pageSize: z.number().int().min(10).max(100).default(50),
   timeZone,
   schedule: ScheduleSchema,
-  mapping: IncidentMappingSchema.prefault(JIRA_DEFAULT_MAPPING),
+  mapping: mappingWithDefaults(JIRA_DEFAULT_MAPPING),
 });
 
 export const TeamsSettingsSchema = z.object({

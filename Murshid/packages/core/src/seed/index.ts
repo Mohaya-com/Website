@@ -18,6 +18,7 @@ import { ensureBridge, ensureSlaDefaults } from "../itsm";
 import { seedDemoBankPhase3, type Phase3Summary } from "./phase3";
 import { seedDemoBankPhase4, type Phase4Summary } from "./phase4";
 import { seedDemoBankPhase5, type Phase5Summary } from "./phase5";
+import { seedDemoBankPhase6, type Phase6Summary } from "./phase6";
 import {
   CONSULTANT,
   CONSULTANT_DOMAIN,
@@ -54,6 +55,7 @@ export interface SeedSummary {
   phase3: Phase3Summary | null;
   phase4: Phase4Summary | null;
   phase5: Phase5Summary | null;
+  phase6: Phase6Summary | null;
 }
 
 /** System roles and the skill catalogue: global rows, written by the platform role. */
@@ -296,7 +298,7 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
   log("Syncing the template library…");
   await syncTemplateLibrary();
 
-  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null, phase4: null, phase5: null };
+  const summary: SeedSummary = { frameworks, tenants: [], logins: [], totpUri: null, phase2: null, phase3: null, phase4: null, phase5: null, phase6: null };
   const adminId = await ensureUser(PLATFORM_ADMIN.email, PLATFORM_ADMIN.name, options.password, "en");
   await db("owner").platformAdmin.upsert({
     where: { userId: adminId },
@@ -389,6 +391,8 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       summary.phase4 = await seedDemoBankPhase4({ tenantId: tenant.id, userIds, log });
       log("Seeding demo-bank documents, a mock inspection, regulatory watch and rollups…");
       summary.phase5 = await seedDemoBankPhase5({ tenantId: tenant.id, userIds, log });
+      log("Seeding fictional peer banks for the benchmark and demo-bank's integration connections…");
+      summary.phase6 = await seedDemoBankPhase6({ tenantId: tenant.id, userIds, createPeer: createTenant, log });
     }
   }
 

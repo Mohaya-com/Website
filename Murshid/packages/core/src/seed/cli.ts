@@ -59,6 +59,10 @@ async function main() {
     const p = summary.phase5;
     console.log(`\nDemo Bank reports: ${p.documents} published document, ${p.inspections} scored inspection, ${p.regulatory} fictional regulatory update, ${p.rollupDays} days of rollups.`);
   }
+  if (summary.phase6) {
+    const p = summary.phase6;
+    console.log(`\nBenchmark: ${p.peers} fictional peer banks. Integrations: ${p.connections.join(", ") || "none"}; ${p.imported} records imported from the mocks.`);
+  }
   console.log(`\nDemo sign-ins (password from SEED_PASSWORD): ${summary.logins.length}. Examples:`);
   const pick = [
     "platform.admin@",

@@ -153,12 +153,13 @@ CREATE FUNCTION app.benchmark_cohort(p_framework_id uuid, p_segment text DEFAULT
          -- Only banks that still assess themselves: a framework level within the last 180 days.
          AND EXISTS (SELECT 1 FROM app.maturity_snapshot s
                       WHERE s.tenant_id = b.tenant_id AND s.framework_id = p_framework_id
-                        AND s.scope = 'framework' AND s.taken_at > now() - interval '180 days')
+                        AND s.scope = 'framework' AND s.source <> 'simulation'
+                      AND s.taken_at > now() - interval '180 days')
     ),
     latest AS (
       SELECT DISTINCT ON (s.tenant_id, s.scope, s.scope_id) s.scope::text AS scope, s.scope_id, s.level
         FROM app.maturity_snapshot s JOIN peer p ON p.tenant_id = s.tenant_id
-       WHERE s.framework_id = p_framework_id AND s.scope IN ('framework', 'domain')
+       WHERE s.framework_id = p_framework_id AND s.scope IN ('framework', 'domain') AND s.source <> 'simulation'
        ORDER BY s.tenant_id, s.scope, s.scope_id, s.taken_at DESC
     )
     SELECT l.scope, l.scope_id, count(*)::integer,
@@ -183,7 +184,8 @@ CREATE FUNCTION app.benchmark_peer_count(p_framework_id uuid, p_segment text DEF
        AND (coalesce(p_segment, 'all') = 'all' OR b.segment = p_segment)
        AND EXISTS (SELECT 1 FROM app.maturity_snapshot s
                     WHERE s.tenant_id = b.tenant_id AND s.framework_id = p_framework_id
-                      AND s.scope = 'framework' AND s.taken_at > now() - interval '180 days')
+                      AND s.scope = 'framework' AND s.source <> 'simulation'
+                      AND s.taken_at > now() - interval '180 days')
   $$;
 
 REVOKE ALL ON FUNCTION app.benchmark_cohort(uuid, text), app.benchmark_peer_count(uuid, text) FROM PUBLIC;

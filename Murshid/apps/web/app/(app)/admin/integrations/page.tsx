@@ -86,8 +86,8 @@ export default async function IntegrationsPage() {
                               <span className="text-xs text-muted-foreground">{when(c.lastTestAt)}</span>
                             </span>
                             {test.detail ? (
-                              <span className="break-all font-mono text-xs" dir="ltr">
-                                {test.detail}
+                              <span className="block break-all font-mono text-xs">
+                                <bdi>{test.detail}</bdi>
                               </span>
                             ) : null}
                           </span>
@@ -104,8 +104,8 @@ export default async function IntegrationsPage() {
                             <span className="flex flex-col gap-0.5">
                               <span className="text-xs text-muted-foreground">{when(c.lastRun.startedAt)}</span>
                               {c.lastRun.error ? (
-                                <span className="break-all text-xs text-red-700" dir="ltr">
-                                  {c.lastRun.error}
+                                <span className="block break-all text-xs text-red-700">
+                                  <bdi>{c.lastRun.error}</bdi>
                                 </span>
                               ) : (
                                 <span>{t("runSummary", counts(c.lastRun))}</span>
@@ -118,6 +118,10 @@ export default async function IntegrationsPage() {
                       </div>
                     ) : null}
                   </dl>
+                ) : null}
+
+                {kind === "teams_webhook" && c && (!c.enabled || overview.teamsMode !== "webhook") ? (
+                  <Alert tone="info">{t("teams.notLive", { mode: overview.teamsMode })}</Alert>
                 ) : null}
 
                 <IntegrationActions kind={kind} canSync={ITSM.includes(kind)} connected={!!c} />
@@ -158,8 +162,8 @@ export default async function IntegrationsPage() {
                               <TD>{t(`triggers.${r.trigger === "manual" ? "manual" : "schedule"}`)}</TD>
                               <TD>
                                 {r.error ? (
-                                  <span className="break-all text-xs text-red-700" dir="ltr">
-                                    {r.error}
+                                  <span className="block break-all text-xs text-red-700">
+                                    <bdi>{r.error}</bdi>
                                   </span>
                                 ) : !r.finishedAt ? (
                                   t("running")
