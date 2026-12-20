@@ -258,6 +258,24 @@ function icsFor(
   appUrl: string,
   locale: Locale,
 ): Array<{ filename: string; content: string; contentType: string }> | undefined {
+  if (type === "itsm.cab_scheduled" && payload.startsAt && payload.endsAt && payload.recordRef) {
+    return [
+      {
+        filename: `${payload.recordRef}.ics`,
+        contentType: "text/calendar; charset=utf-8; method=PUBLISH",
+        content: buildIcs({
+          // One calendar entry per meeting: a rescheduling email replaces it.
+          uid: `${payload.link.split("/").pop() ?? notificationId}@murshid`,
+          start: new Date(payload.startsAt),
+          end: new Date(payload.endsAt),
+          summary: `${payload.recordRef} ${payload.recordTitle ?? ""}`.trim(),
+          location: payload.location,
+          url: `${appUrl}${payload.link}`,
+          sequence: Math.floor(Date.now() / 1000),
+        }),
+      },
+    ];
+  }
   if ((type !== "task.assigned" && type !== "task.review_assigned") || !payload.dueDate || !payload.taskNumber) return undefined;
   const ref = taskRef(payload.taskNumber);
   const title = payload.taskTitle ? (payload.taskTitle[locale] || payload.taskTitle.ar || payload.taskTitle.en) : "";

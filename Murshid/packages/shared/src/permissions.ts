@@ -110,6 +110,7 @@ export const SYSTEM_ROLE_KEYS = [
   "change_manager",
   "cab_member",
   "problem_manager",
+  "itsm_resolver",
 ] as const;
 
 export type SystemRoleKey = (typeof SYSTEM_ROLE_KEYS)[number];
@@ -137,6 +138,9 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "audit:export",
       "framework:import",
       "knowledge:manage",
+      "itsm.sla:manage",
+      "itsm.catalog:manage",
+      "itsm.cmdb:manage",
     ]),
   },
   cro_cco: {
@@ -340,6 +344,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "itsm.change:manage",
       "itsm.cab:manage",
       "itsm.cmdb:read",
+      "itsm.cmdb:manage",
       "itsm.incident:read",
       "itsm.problem:read",
       "itsm.kb:read",
@@ -367,6 +372,26 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "itsm.kb:read",
       "itsm.kb:manage",
       "itsm.cmdb:read",
+    ]),
+  },
+  itsm_resolver: {
+    key: "itsm_resolver",
+    name: { ar: "مهندس معالجة", en: "Resolver Engineer" },
+    description: {
+      ar: "يعالج الحوادث وطلبات الخدمة المسندة إلى مجموعته، ويرفع طلبات التغيير، ويطّلع على المشكلات وقاعدة الإعدادات.",
+      en: "Works incidents and requests assigned to their group; raises changes; reads problems and the CMDB.",
+    },
+    privileged: false,
+    permissions: uniq([
+      "itsm.incident:read",
+      "itsm.incident:manage",
+      "itsm.request:submit",
+      "itsm.request:manage",
+      "itsm.problem:read",
+      "itsm.change:read",
+      "itsm.change:manage",
+      "itsm.cmdb:read",
+      "itsm.kb:read",
     ]),
   },
 };

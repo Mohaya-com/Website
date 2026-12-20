@@ -212,7 +212,9 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   `withTenant(…, { role: "owner" })`.
 - Trigger errors raise `check_violation` with a named constraint (`evidence_decided_immutable`,
   `task_dependency_no_cycle` and others). Test them with
-  `isConstraintError(error, "<name>")` (exported by `core/tasks`), not the message text.
+  `isConstraintError(error, "<name>")` (exported by `core/tasks`), not the message text. Start
+  the message with the constraint name too (`'name: …'`): Prisma's pg adapter drops the
+  `constraint` field, so the message is the only place `isConstraintError` can find it.
 - `setAssignee` and other helpers that take a `tx` must run inside the caller's
   `withContext`. Don't open a second transaction for them.
 - FullCalendar is pinned to v6 (MIT). `components/tasks/calendar.tsx` patches its markup for axe.

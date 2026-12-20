@@ -20,6 +20,17 @@ export const NOTIFICATION_TYPES = [
   "evidence.expiring",
   "evidence.expired",
   "approval.requested",
+  "itsm.incident_assigned",
+  "itsm.major_incident",
+  "itsm.incident_resolved",
+  "itsm.sla_at_risk",
+  "itsm.sla_breached",
+  "itsm.problem_assigned",
+  "itsm.change_review",
+  "itsm.change_decided",
+  "itsm.cab_scheduled",
+  "itsm.request_assigned",
+  "itsm.request_update",
 ] as const;
 export type NotificationType = (typeof NOTIFICATION_TYPES)[number];
 
@@ -42,6 +53,17 @@ export const DEFAULT_CHANNELS: Record<NotificationType, ExternalChannel[]> = {
   "evidence.expiring": ["email"],
   "evidence.expired": ["email"],
   "approval.requested": ["email"],
+  "itsm.incident_assigned": ["email"],
+  "itsm.major_incident": ["email", "teams"],
+  "itsm.incident_resolved": ["email"],
+  "itsm.sla_at_risk": ["email"],
+  "itsm.sla_breached": ["email", "teams"],
+  "itsm.problem_assigned": ["email"],
+  "itsm.change_review": ["email"],
+  "itsm.change_decided": ["email"],
+  "itsm.cab_scheduled": ["email"],
+  "itsm.request_assigned": ["email"],
+  "itsm.request_update": ["email"],
 };
 
 export function isNotificationType(value: unknown): value is NotificationType {
@@ -72,7 +94,47 @@ export interface NotificationPayload {
   excerpt?: string;
   validUntil?: string;
   requestTitle?: LocalizedText;
+  /** ITSM record reference (INC-0042) and title. */
+  recordRef?: string;
+  recordTitle?: string;
+  priority?: number;
+  /** response | resolution (SLA notifications). */
+  slaKind?: string;
+  /** Timed events (CAB meetings): ISO instants and a place. */
+  startsAt?: string;
+  endsAt?: string;
+  location?: string;
+  /** The tenant's time zone, to show `startsAt` in local time. */
+  timeZone?: string;
 }
+
+function formatInstant(iso: string | undefined, timeZone: string | undefined, locale: Locale): string {
+  if (!iso) return "";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso;
+  return new Intl.DateTimeFormat(locale === "ar" ? "ar-SA-u-ca-gregory-nu-latn" : "en-GB", {
+    timeZone: timeZone ?? "Asia/Riyadh",
+    dateStyle: "medium",
+    timeStyle: "short",
+  }).format(d);
+}
+
+/** ITSM statuses shown in notifications (incidents, changes, requests). */
+const ITSM_STATUS: Record<string, LocalizedText> = {
+  new: { ar: "جديدة", en: "New" },
+  assigned: { ar: "مُسندة", en: "Assigned" },
+  on_hold: { ar: "معلّقة", en: "On hold" },
+  resolved: { ar: "محلولة", en: "Resolved" },
+  closed: { ar: "مغلقة", en: "Closed" },
+  approved: { ar: "معتمد", en: "Approved" },
+  rejected: { ar: "مرفوض", en: "Rejected" },
+  scheduled: { ar: "مجدول", en: "Scheduled" },
+  submitted: { ar: "مُقدَّم", en: "Submitted" },
+  pending_approval: { ar: "بانتظار الاعتماد", en: "Awaiting approval" },
+  in_fulfilment: { ar: "قيد التنفيذ", en: "In fulfilment" },
+  fulfilled: { ar: "مُنجز", en: "Fulfilled" },
+  cancelled: { ar: "ملغى", en: "Cancelled" },
+};
 
 const STATUS: Record<string, LocalizedText> = {
   backlog: { ar: "قائمة الانتظار", en: "Backlog" },
@@ -193,5 +255,76 @@ export function notificationText(
         title: ar ? `طلب اعتماد بانتظارك` : `An approval request is waiting for you`,
         body: p.requestTitle ? pickText(p.requestTitle, locale) : "",
       };
+  }
+  return itsmText(type, p, locale);
+}
+
+function itsmText(type: NotificationType, p: NotificationPayload, locale: Locale): { title: string; body: string } {
+  const ar = locale === "ar";
+  const record = `${p.recordRef ?? ""} ${p.recordTitle ?? ""}`.trim();
+  const actor = p.actorName ?? (ar ? "النظام" : "System");
+  const prio = p.priority ? `P${p.priority}` : "";
+  const status = p.status && ITSM_STATUS[p.status] ? pickText(ITSM_STATUS[p.status], locale) : (p.status ?? "");
+  const clock = p.slaKind === "response" ? (ar ? "الاستجابة" : "response") : ar ? "الحل" : "resolution";
+  switch (type) {
+    case "itsm.incident_assigned":
+      return {
+        title: ar ? `أُسند إليك ${record}` : `Assigned to you: ${record}`,
+        body: ar ? `الأولوية ${prio}. أسنده ${actor}.` : `Priority ${prio}. Assigned by ${actor}.`,
+      };
+    case "itsm.major_incident":
+      return {
+        title: ar ? `حادثة كبرى: ${record}` : `Major incident: ${record}`,
+        body: ar ? `أعلنها ${actor}. تابع التحديثات في سجل الحادثة.` : `Declared by ${actor}. Follow the updates on the incident.`,
+      };
+    case "itsm.incident_resolved":
+      return {
+        title: ar ? `حُلّت ${record}` : `Resolved: ${record}`,
+        body: ar ? "إذا استمرت المشكلة فأعد فتحها من صفحة الحادثة." : "If the problem continues, reopen it from the incident page.",
+      };
+    case "itsm.sla_at_risk":
+      return {
+        title: ar ? `مهلة ${clock} معرّضة للتجاوز: ${record}` : `SLA ${clock} at risk: ${record}`,
+        body: ar ? `الأولوية ${prio}.` : `Priority ${prio}.`,
+      };
+    case "itsm.sla_breached":
+      return {
+        title: ar ? `تجاوزت مهلة ${clock}: ${record}` : `SLA ${clock} breached: ${record}`,
+        body: ar ? `الأولوية ${prio}.` : `Priority ${prio}.`,
+      };
+    case "itsm.problem_assigned":
+      return {
+        title: ar ? `أُسندت إليك المشكلة ${record}` : `Problem assigned to you: ${record}`,
+        body: ar ? `أسندها ${actor}.` : `Assigned by ${actor}.`,
+      };
+    case "itsm.change_review":
+      return {
+        title: ar ? `تغيير بانتظار قرارك: ${record}` : `A change awaits your decision: ${record}`,
+        body: p.reason ?? "",
+      };
+    case "itsm.change_decided":
+      return {
+        title: ar ? `${record}: ${status}` : `${record}: ${status}`,
+        body: ar ? `قرار ${actor}.${p.reason ? ` السبب: ${p.reason}` : ""}` : `Decision by ${actor}.${p.reason ? ` Reason: ${p.reason}` : ""}`,
+      };
+    case "itsm.cab_scheduled":
+      return {
+        title: ar ? `اجتماع ${record}` : `Meeting ${record}`,
+        body: ar
+          ? `في ${formatInstant(p.startsAt, p.timeZone, locale)}${p.location ? `، ${p.location}` : ""}.`
+          : `On ${formatInstant(p.startsAt, p.timeZone, locale)}${p.location ? `, ${p.location}` : ""}.`,
+      };
+    case "itsm.request_assigned":
+      return {
+        title: ar ? `طلب بانتظار تنفيذك: ${record}` : `A request awaits fulfilment: ${record}`,
+        body: ar ? `أسنده ${actor}.` : `Assigned by ${actor}.`,
+      };
+    case "itsm.request_update":
+      return {
+        title: ar ? `طلبك ${record}: ${status}` : `Your request ${record}: ${status}`,
+        body: p.reason ?? "",
+      };
+    default:
+      return { title: record, body: "" };
   }
 }

@@ -1,11 +1,15 @@
 /**
- * iCalendar (RFC 5545) all-day events, attached to task emails so the due date lands in Outlook
- * or any other calendar without a Graph integration (docs/ARCHITECTURE.md §15).
+ * iCalendar (RFC 5545) events, attached to emails so task due dates (all-day) and CAB meetings
+ * (timed) land in Outlook or any other calendar without a Graph integration (ARCHITECTURE §15).
  */
 export interface IcsEvent {
   uid: string;
-  /** YYYY-MM-DD */
-  date: string;
+  /** YYYY-MM-DD, for an all-day event. */
+  date?: string;
+  /** A timed event (CAB meetings): start and end instants, written in UTC. */
+  start?: Date;
+  end?: Date;
+  location?: string;
   summary: string;
   description?: string;
   url?: string;
@@ -52,23 +56,32 @@ function stampOf(date: Date): string {
   return date.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
 }
 
+function when(event: IcsEvent): string[] {
+  if (event.start && event.end) {
+    if (event.end <= event.start) throw new Error("An event must end after it starts");
+    return [`DTSTART:${stampOf(event.start)}`, `DTEND:${stampOf(event.end)}`];
+  }
+  if (!event.date) throw new Error("An event needs a date or a start and end");
+  return [`DTSTART;VALUE=DATE:${compactDate(event.date)}`, `DTEND;VALUE=DATE:${compactDate(nextDay(event.date))}`];
+}
+
 export function buildIcs(event: IcsEvent): string {
   const lines = [
     "BEGIN:VCALENDAR",
     "VERSION:2.0",
-    "PRODID:-//Murshid//Tasks//EN",
+    "PRODID:-//Murshid//Murshid//EN",
     "CALSCALE:GREGORIAN",
     "METHOD:PUBLISH",
     "BEGIN:VEVENT",
     `UID:${event.uid}`,
     `SEQUENCE:${event.sequence ?? 0}`,
     `DTSTAMP:${stampOf(event.stamp ?? new Date())}`,
-    `DTSTART;VALUE=DATE:${compactDate(event.date)}`,
-    `DTEND;VALUE=DATE:${compactDate(nextDay(event.date))}`,
+    ...when(event),
     `SUMMARY:${escapeIcsText(event.summary)}`,
     ...(event.description ? [`DESCRIPTION:${escapeIcsText(event.description)}`] : []),
+    ...(event.location ? [`LOCATION:${escapeIcsText(event.location)}`] : []),
     ...(event.url ? [`URL:${event.url}`] : []),
-    "TRANSP:TRANSPARENT",
+    event.start ? "TRANSP:OPAQUE" : "TRANSP:TRANSPARENT",
     "END:VEVENT",
     "END:VCALENDAR",
   ];

@@ -1228,6 +1228,19 @@
       },
       "approval": {
         "requested": "An approval waits for me"
+      },
+      "itsm": {
+        "incident_assigned": "Incidents assigned to me",
+        "major_incident": "Major incidents declared",
+        "incident_resolved": "Incidents I reported are resolved",
+        "sla_at_risk": "SLA at risk",
+        "sla_breached": "SLA breached",
+        "problem_assigned": "Problems assigned to me",
+        "change_review": "Changes awaiting my decision",
+        "change_decided": "Decisions on my changes",
+        "cab_scheduled": "CAB meeting invitations",
+        "request_assigned": "Requests for me to fulfil",
+        "request_update": "Updates on my requests"
       }
     },
     "tableLabel": "Channels per event"

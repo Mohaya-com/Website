@@ -15,7 +15,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 function subjectHref(r: ApprovalRequestView): string {
-  return r.subjectType === "roadmap" ? `/roadmaps/${r.subjectId}` : "#";
+  switch (r.subjectType) {
+    case "roadmap":
+      return `/roadmaps/${r.subjectId}`;
+    case "service_request":
+      return `/itsm/requests/${r.subjectId}`;
+    default:
+      return "#";
+  }
 }
 
 export default async function ApprovalsPage() {

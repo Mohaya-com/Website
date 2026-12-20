@@ -19,6 +19,22 @@ describe("ics", () => {
     expect(ics.endsWith("END:VCALENDAR\r\n")).toBe(true);
   });
 
+  it("builds a timed event in UTC for meetings", () => {
+    const ics = buildIcs({
+      uid: "cab-1@murshid",
+      start: new Date("2027-02-28T10:00:00Z"),
+      end: new Date("2027-02-28T11:00:00Z"),
+      summary: "CAB-0001",
+      location: "Room 4",
+      stamp: new Date("2027-01-01T08:00:00Z"),
+    });
+    expect(ics).toContain("DTSTART:20270228T100000Z\r\n");
+    expect(ics).toContain("DTEND:20270228T110000Z\r\n");
+    expect(ics).toContain("LOCATION:Room 4\r\n");
+    expect(ics).toContain("TRANSP:OPAQUE\r\n");
+    expect(() => buildIcs({ uid: "x", summary: "x" })).toThrow();
+  });
+
   it("escapes text and folds long Arabic lines without breaking characters", () => {
     expect(escapeIcsText("a;b,c\\d\ne")).toBe("a\\;b\\,c\\\\d\\ne");
     const line = `SUMMARY:${"مراجعة سياسة إدارة الحوادث ".repeat(5)}`;

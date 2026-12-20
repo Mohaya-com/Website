@@ -21,6 +21,12 @@ const NOT_AUDITED = new Set([
   "reminder",
   "workload_snapshot",
   "notification_delivery",
+  // Phase 4: SLA clock bookkeeping, the ITSM activity log, derived KPI values, sync bookkeeping.
+  "sla_timer",
+  "itsm_activity",
+  "kpi_measurement",
+  "external_record_ref",
+  "sync_run",
 ]);
 
 interface TableInfo {

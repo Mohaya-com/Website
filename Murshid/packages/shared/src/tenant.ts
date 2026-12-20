@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { LOCALES } from "./locale";
+import { DEFAULT_PATCH_TARGET_DAYS, DEFAULT_PRIORITY_MATRIX, PriorityMatrixSchema } from "./itsm";
 import { RELAXABLE_SOD_RULES, type SodRuleId } from "./sod";
 
 export const AI_PROVIDERS = ["anthropic", "openai-compatible", "mock", "disabled"] as const;
@@ -83,6 +84,42 @@ export const TenantSettingsSchema = z.object({
       burnout: z.number().min(0.5).max(3).default(1.2),
       burnoutWeeks: z.number().int().min(2).max(8).default(3),
       overdueTasks: z.number().int().min(1).max(50).default(3),
+    })
+    .prefault({}),
+  /** ITSM (ARCHITECTURE §11, §14). */
+  itsm: z
+    .object({
+      /** Impact (rows) × urgency (columns) → priority 1–4. */
+      priorityMatrix: PriorityMatrixSchema.default(DEFAULT_PRIORITY_MATRIX),
+      /** Share of an SLA target after which a ticket is flagged at risk. */
+      atRiskThreshold: z.number().min(0.5).max(0.95).default(0.75),
+      /** Fewest similar closed tickets before historical prediction is used. */
+      historyMinSamples: z.number().int().min(3).max(100).default(10),
+      /** Days from a vendor's release to the patch target, by severity. */
+      patchTargetDays: z
+        .object({
+          critical: z.number().int().min(1).max(365).default(DEFAULT_PATCH_TARGET_DAYS.critical),
+          high: z.number().int().min(1).max(365).default(DEFAULT_PATCH_TARGET_DAYS.high),
+          medium: z.number().int().min(1).max(365).default(DEFAULT_PATCH_TARGET_DAYS.medium),
+          low: z.number().int().min(1).max(365).default(DEFAULT_PATCH_TARGET_DAYS.low),
+        })
+        .prefault({}),
+      /** Resolved incidents close by themselves after this many days. */
+      autoCloseResolvedDays: z.number().int().min(1).max(30).default(3),
+      /** Code of the group whose members carry out change security reviews. */
+      securityReviewGroup: z.string().max(60).default("AG-SECOPS"),
+      /** Code of the group that handles major incidents (notified on declaration). */
+      majorIncidentGroup: z.string().max(60).default("ITSC"),
+      /** A CI counts as reconciled if checked against discovery data within this many days. */
+      reconcileFreshDays: z.number().int().min(1).max(365).default(30),
+      packages: z
+        .object({
+          /** Approve monthly evidence packages automatically when every KPI meets its target. */
+          autoApprove: z.boolean().default(false),
+          /** Day of the month on which last month's packages are generated. */
+          dayOfMonth: z.number().int().min(1).max(28).default(2),
+        })
+        .prefault({}),
     })
     .prefault({}),
   /** Demo tenants show a banner on every screen. */

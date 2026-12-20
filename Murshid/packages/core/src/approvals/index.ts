@@ -30,12 +30,13 @@ export class NotApproverError extends AppError {
   }
 }
 
-export const APPROVAL_SUBJECT_TYPES = ["roadmap"] as const;
+export const APPROVAL_SUBJECT_TYPES = ["roadmap", "service_request"] as const;
 export type ApprovalSubjectType = (typeof APPROVAL_SUBJECT_TYPES)[number];
 
 /** Who may read a request about a subject, besides its requester and its approvers. */
 const SUBJECT_READ_PERMISSION: Record<ApprovalSubjectType, Permission> = {
   roadmap: "roadmap:read",
+  service_request: "itsm.request:manage",
 };
 
 const DEFAULT_FLOWS: Record<ApprovalSubjectType, { name: LocalizedText; steps: unknown[] }> = {
@@ -55,6 +56,12 @@ const DEFAULT_FLOWS: Record<ApprovalSubjectType, { name: LocalizedText; steps: u
         permission: "roadmap:approve",
       },
     ],
+  },
+  // Catalog items carry their own steps; this flow is used for items that ask for approval
+  // without naming steps, and lets the tenant switch request approvals off.
+  service_request: {
+    name: lt("اعتماد طلب الخدمة", "Service request approval"),
+    steps: [{ key: "it_manager", name: lt("اعتماد مدير تقنية المعلومات", "IT manager approval"), roleKeys: ["cio"] }],
   },
 };
 
@@ -80,6 +87,8 @@ export interface CreateApprovalInput {
   subjectType: ApprovalSubjectType;
   subjectId: string;
   title: LocalizedText;
+  /** Steps for this request only (e.g. a catalog item's); the flow's steps otherwise. */
+  steps?: unknown[] | null;
 }
 
 /**
@@ -102,7 +111,7 @@ export async function createApprovalRequest(tx: Tx, ctx: RequestContext, input: 
       subjectType: input.subjectType,
       subjectId: input.subjectId,
       title: input.title,
-      steps: parseSteps(flow.steps),
+      steps: parseSteps(input.steps?.length ? input.steps : flow.steps),
       requestedById: ctx.membershipId,
     },
   });

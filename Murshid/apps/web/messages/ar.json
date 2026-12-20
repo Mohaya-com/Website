@@ -1228,6 +1228,19 @@
       },
       "approval": {
         "requested": "طلب اعتماد بانتظاري"
+      },
+      "itsm": {
+        "incident_assigned": "إسناد حادثة إليّ",
+        "major_incident": "إعلان حادثة كبرى",
+        "incident_resolved": "حلّ حادثة أبلغتُ عنها",
+        "sla_at_risk": "مهلة خدمة معرّضة للتجاوز",
+        "sla_breached": "تجاوز مهلة خدمة",
+        "problem_assigned": "إسناد مشكلة إليّ",
+        "change_review": "تغيير بانتظار قراري",
+        "change_decided": "قرار على تغيير طلبته",
+        "cab_scheduled": "دعوات اجتماعات مجلس التغيير",
+        "request_assigned": "طلب خدمة بانتظار تنفيذي",
+        "request_update": "تحديثات طلباتي"
       }
     },
     "tableLabel": "القنوات لكل حدث"

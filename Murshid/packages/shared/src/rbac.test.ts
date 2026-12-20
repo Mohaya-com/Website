@@ -20,7 +20,7 @@ describe("permission catalogue", () => {
   });
 
   it("defines every system role from the brief, each with only catalogue permissions", () => {
-    expect(SYSTEM_ROLE_KEYS).toHaveLength(14);
+    expect(SYSTEM_ROLE_KEYS).toHaveLength(15);
     for (const key of SYSTEM_ROLE_KEYS) {
       const def = SYSTEM_ROLES[key];
       expect(def.key).toBe(key);
