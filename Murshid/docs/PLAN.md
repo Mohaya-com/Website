@@ -1,6 +1,6 @@
 # Murshid (مُرشِد): Delivery Plan
 
-> **Status: approved; Phases 1–5 reviewed; Phase 6 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
+> **Status: approved; Phases 1–6 built and reviewed.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
 
 ## How each phase works
 
@@ -216,7 +216,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** enterprise integrations, hardening and proven performance.
 
-**Status:** built; waiting for review. See [DEMO.md](DEMO.md) §3, ADRs 0025–0028, the load test
+**Status:** built and reviewed. See [DEMO.md](DEMO.md) §3, ADRs 0025–0028, the load test
 ([load/phase6-load.md](load/phase6-load.md)), the security reviews ([security/](security/)) and the
 operations guides ([ops/](ops/)). Changes from the plan, and what was not possible here:
 

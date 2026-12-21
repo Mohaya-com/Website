@@ -4,7 +4,7 @@ An Arabic-first compliance advisor and IT service management platform for Saudi 
 assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM
 processes that produce compliance evidence as a side effect.
 
-**Status:** Phases 1–6 are built. Phases 1–5 have been reviewed; Phase 6 is waiting for review.
+**Status:** Phases 1–6 are built and reviewed.
 
 - **Phase 1, foundation:** sign-in with TOTP and per-tenant SSO, tenants and roles with
   row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF structure,
