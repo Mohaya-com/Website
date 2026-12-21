@@ -915,7 +915,7 @@ Definition of done for each phase: typecheck, lint, unit and integration tests a
 ## 22. Deployment
 
 - **Images:** one application image with two commands (`web`, `worker`), plus the `migrate` release job.
-- **Development:** Docker Compose runs `pgvector/pgvector:pg16`, `redis:7`, `minio/minio`, `axllent/mailpit` and the app.
+- **Development:** Docker Compose runs `pgvector/pgvector:pg16`, `redis:7`, `axllent/mailpit` and, with `--profile app`, the app. MinIO is optional (`--profile s3`): its images left Docker Hub, and evidence files use the local driver by default.
 - **Production reference:**
   - Kubernetes or OpenShift, with a Helm chart delivered in Phase 6. A single VM with Compose works for small pilots.
   - PostgreSQL 16 with pgvector (managed or self-run), Redis 7, S3-compatible storage (MinIO, Ceph or a cloud provider's object store), an SMTP relay, the bank's IdP, and optionally an LLM endpoint and an embedding server.

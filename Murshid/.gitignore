@@ -17,3 +17,5 @@ dump.rdb
 .data/
 artifacts/
 backups/
+# Written by `next dev` (Next.js agent notes); the project's agent guide is CLAUDE.md.
+apps/web/AGENTS.md

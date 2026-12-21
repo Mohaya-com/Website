@@ -1,7 +1,13 @@
 # Local development services for Murshid. Not a production configuration.
 #
-#   docker compose up -d            infrastructure only (Postgres, Redis, MinIO, Mailpit)
+#   docker compose up -d            infrastructure only (Postgres, Redis, Mailpit)
 #   docker compose --profile app up  also builds and runs web + worker
+#   docker compose --profile s3 up -d  also an S3-compatible store, for STORAGE_DRIVER=s3
+#
+# Evidence files go to a local directory by default (STORAGE_DRIVER=fs), so the default needs no
+# object store. MinIO no longer publishes images on Docker Hub (minio/minio and minio/mc were gone
+# when checked in December 2026), so the s3 profile takes its images from MINIO_IMAGE and
+# MINIO_MC_IMAGE. The defaults below point at quay.io and have not been tried from this project.
 #
 # Ports avoid the other products in this repository (3000, 5173, 5432, 8787).
 # Credentials come from .env (copy .env.example); none are written in this file.
@@ -31,7 +37,8 @@ services:
       - murshid_redis:/data
 
   minio:
-    image: minio/minio:latest
+    profiles: ["s3"]
+    image: ${MINIO_IMAGE:-quay.io/minio/minio:latest}
     restart: unless-stopped
     command: ["server", "/data", "--console-address", ":9001"]
     environment:
@@ -45,7 +52,8 @@ services:
 
   # Creates the evidence bucket once MinIO is up (STORAGE_DRIVER=s3).
   minio-init:
-    image: minio/mc:latest
+    profiles: ["s3"]
+    image: ${MINIO_MC_IMAGE:-quay.io/minio/mc:latest}
     depends_on: [minio]
     entrypoint:
       - sh

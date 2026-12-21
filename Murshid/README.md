@@ -71,8 +71,9 @@ Requirements: Node 22, pnpm 10, PostgreSQL 16 with pgvector, Redis 7. Docker Com
 the last two.
 
 ```bash
-cp .env.example .env            # set BETTER_AUTH_SECRET (openssl rand -base64 32)
-docker compose up -d            # Postgres + pgvector (5433), Redis (6380), MinIO, Mailpit
+cp .env.example .env            # works as is for a local trial; beyond that, set a random
+                                # BETTER_AUTH_SECRET (openssl rand -base64 32)
+docker compose up -d            # Postgres + pgvector (5433), Redis (6380), Mailpit (8025)
 pnpm install
 pnpm db:bootstrap               # database roles, databases, schemas, pgvector
 pnpm db:reset                   # migrate, then seed the demo tenants and framework packs
@@ -81,6 +82,9 @@ pnpm dev                        # web on http://localhost:3100 and the worker
 
 Sign in as `fahad.alqahtani@demobank.example` (Tenant Admin) with the `SEED_PASSWORD` from
 `.env`. [docs/DEMO.md](docs/DEMO.md) lists the other accounts.
+
+First time on this kind of setup? [docs/GETTING-STARTED.ar.md](docs/GETTING-STARTED.ar.md) walks
+through every step in Arabic, from installing Docker Desktop and Node.js to signing in.
 
 Without Docker, point the `DATABASE_*` URLs and `REDIS_URL` in `.env` at your own PostgreSQL 16
 (with the `vector` extension available) and Redis.
