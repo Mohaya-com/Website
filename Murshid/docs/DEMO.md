@@ -1,5 +1,11 @@
 # Murshid demo
 
+**Phase 6, scale:** ServiceNow and Jira Service Management imports with sync history, Teams and
+Outlook through Microsoft Graph, an anonymous peer benchmark that shows nothing until five other
+banks have a level, SCIM provisioning from the bank's directory, a strict Content-Security-Policy,
+a load test at 50,000 tasks and 100,000 ITSM records, and a deployment kit (Helm chart, install,
+upgrade and sizing guides) for a bank's own data centre.
+
 **Phase 5, report and differentiate:** the board dashboard (maturity against plan, delivery,
 departments, people, service management), the SAMA-ready compliance report and the board report as
 Excel or PDF in Arabic or English, an audit trail you can filter, export and follow record by
@@ -28,9 +34,9 @@ break-glass.
 Everything here is fictional. **Demo Bank** and **Sample Finance Company** are not real
 institutions; the people are invented; email addresses use the reserved `.example` domain.
 
-The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase5.spec.ts` (`pnpm e2e`).
-The Phase 3 to Phase 5 tests make their own tasks, incidents, changes, documents, inspections and
-circulars, so the seeded demo records below stay as they are for you.
+The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase6.spec.ts` (`pnpm e2e`).
+The Phase 3 to Phase 6 tests make their own tasks, incidents, changes, documents, inspections,
+circulars and SCIM users, so the seeded demo records below stay as they are for you.
 
 **AI in this demo.** Demo tenants use Murshid's built-in **mock** AI provider: deterministic
 answers built from the knowledge base, with no API key and no data leaving the machine. Every AI
@@ -54,6 +60,10 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 - Email goes to **Mailpit** at http://localhost:8025 (`docker compose up -d` starts it; SMTP on
   port 1025). The worker sends reminders, escalations, notification emails and the weekly digest.
   It doesn't email the seeded history, only what happens after you start it.
+- The integration demo talks to local mocks of ServiceNow, Jira, Teams and Microsoft Graph.
+  Start them in another terminal with `pnpm mock:integrations` (port 4010) before you sync.
+  `SECRETS_KEYRING` and `MOCK_INTEGRATIONS_SECRET` must be set in `.env` when you seed (the
+  `.env.example` values work); without them the seed skips the connections.
 - If `SEED_TOTP_SECRET` is set, the Tenant Admins and the platform admin have two-step
   verification switched on. The seed prints an `otpauth://` link for an authenticator app, or run
   `pnpm demo:totp` to print the current code.
@@ -93,7 +103,123 @@ external consultant can't.
 
 Administration → Users lists everyone, with their department, roles and two-step status.
 
-## 3. Phase 5 script: report and differentiate
+## 3. Phase 6 script: integrate, compare and deploy
+
+New in the sidebar: **المقارنة بالنظراء** (Peer benchmark) for the CCO, the CIO and the Tenant
+Admin. New under Administration: **التكاملات** (Integrations) and **التزويد التلقائي (SCIM)**
+(Provisioning).
+
+What the seed adds (through the same services as the screens):
+
+- **Seven fictional peer banks**, **بنك نظير وهمي (أ)** to **(ز)** (Fictional Peer Bank A to
+  G), that take part in the benchmark with recent ITGF levels: five medium-sized and two large.
+  Only four of them have a level for domain 3.4, so that row shows the "fewer than five banks"
+  rule. They are invented tenants with no users. No real bank's name or data is used.
+- **Demo Bank takes part**, in the medium band.
+- **Four integration connections** to the local mocks:
+  - ServiceNow and Jira switched on, with automatic sync off, so the demo syncs by hand;
+  - Teams and Outlook switched off, so nothing calls a server that isn't running.
+- **A sync history**: a ServiceNow run the server refused (401), then an import of 8 ServiceNow
+  incidents and 4 Jira issues. If port 4010 was busy during the seed, there is no history.
+
+### Step 1: Connect ServiceNow and Jira (Tenant Admin)
+
+Start `pnpm mock:integrations` first. Then, as `fahad.alqahtani`, open Administration →
+**التكاملات**.
+
+1. **ServiceNow** shows **مرتبط** (connected), its field mapping, and the history: the refused
+   run, then the import. The secret is never shown again, only replaced.
+2. **اختبار الاتصال** (Test connection) answers **الاتصال يعمل.** **مزامنة الآن** (Sync now)
+   finishes with **اكتملت المزامنة** and a new row in the history: nothing new, the same records
+   unchanged.
+3. Do the same for **Jira Service Management**.
+4. Under ServiceNow's **تعديل الإعدادات** (Edit settings), change the instance URL to
+   `https://169.254.169.254/latest` (the cloud metadata address) and save. It is refused before
+   anything is sent: only HTTPS and public addresses, or hosts the deployment allows (ADR 0025).
+5. **Teams** and **Outlook** are switched off (**متوقف**). Their test still reaches the mocks:
+   the mock Teams channel receives a test card.
+
+### Step 2: An imported incident (Tenant Admin or service desk)
+
+ITSM → Incidents, search for **امتلاء مساحة قرص على خادم التقارير** (Disk full on the reporting
+server). The incident is marked **مستورد من ServiceNow** (Imported from ServiceNow) and links to
+the record in ServiceNow (**فتح في ServiceNow**). It has no edit actions: ServiceNow stays the
+system of record. It still counts in the SLA report, the KPIs and the evidence packages like any
+other incident.
+
+### Step 3: Compare with peers (CCO)
+
+As `khalid.aldosari`, open **المقارنة بالنظراء**.
+
+- **مشارك** (Taking part). For each ITGF domain and the framework overall: Demo Bank's level,
+  the peers' middle half (25th to 75th percentile) and median, and where Demo Bank sits.
+- **Domain 3.4** reads **أقل من 5 بنوك** (fewer than 5 banks): only four other banks have a
+  level there, and nothing is shown until there are five.
+- **المقارنة مع** (Compare with) → **البنوك في فئتي (بنك متوسط الحجم)** (banks in my band): the
+  five medium-sized peers. 3.1 still compares, 3.4 still doesn't.
+- The CCO reads the comparison but can't change participation: **مدير المنشأة هو من يقرر مشاركة
+  البنك.** (The tenant administrator decides whether the bank takes part.)
+- The page explains the rules: aggregates only, at least five banks, levels under 180 days old,
+  self-assessed rather than a regulator's rating (ADR 0026).
+
+### Step 4: Leave and rejoin (Tenant Admin)
+
+As `fahad.alqahtani`, open **المقارنة بالنظراء** and choose **إيقاف المشاركة** (Stop taking part).
+The page now shows only Demo Bank's own levels: a bank that doesn't share doesn't see others.
+Choose **بنك متوسط الحجم** (medium) as the size band and **المشاركة** (Take part) to rejoin.
+
+The CIO (`abdullah.alharbi`) sees the same page in English. The executor (`lama.alsubaie`) is
+sent to the "no access" page.
+
+### Step 5: The platform's view (platform admin)
+
+As `platform.admin@murshid.example`, open **/platform/benchmark**. It shows the number of
+participants (8: the seven peers and Demo Bank) and the same aggregates, never a bank's name next
+to a level.
+
+### Step 6: Provision users from the directory (Tenant Admin)
+
+Administration → **التزويد التلقائي (SCIM)**. Create a token named after your directory (say
+"Entra ID"). It is shown once: copy it. Then, from a terminal:
+
+```bash
+TOKEN=msc_…   # the token you copied
+curl -s -X POST http://localhost:3100/api/scim/v2/Users \
+  -H "Authorization: Bearer $TOKEN" -H "Content-Type: application/scim+json" \
+  -d '{"schemas":["urn:ietf:params:scim:schemas:core:2.0:User"],"userName":"new.joiner@demobank.example","displayName":"New Joiner","active":true}'
+```
+
+The person appears in Administration → Users, with no roles until an administrator grants them.
+`PATCH` with `active: false` deactivates them, and `DELETE` removes them from Demo Bank. Back on
+the SCIM page, the token shows its last use. Revoke it, and the same `curl` gets 401 at once.
+
+### Step 7: Security and scale
+
+- **Content-Security-Policy.** In the browser's developer tools, every page's
+  `Content-Security-Policy` header carries a fresh nonce with `strict-dynamic` and no
+  `unsafe-eval`; only the page's own scripts run. The e2e test injects markup with an inline
+  handler and checks it is refused.
+- **Load.** [docs/load/phase6-load.md](load/phase6-load.md): Demo Bank grown to 50,000 tasks and
+  100,000 ITSM records, dashboards at 0.81 s at the 95th percentile with 50 virtual users on one
+  process. To repeat it: [docs/load/README.md](load/README.md).
+- **Security reviews.** [docs/security/](security/): OWASP ASVS, alignment with the SAMA Cyber
+  Security Framework, dependencies and the SBOM.
+
+### Step 8: Install it in a bank (platform team)
+
+The deployment kit is in `deploy/`, and the guides are in `docs/ops/`. Start with
+[INSTALL.md](ops/INSTALL.md), then [UPGRADE.md](ops/UPGRADE.md) and [SIZING.md](ops/SIZING.md).
+Without a cluster, you can still render and check the chart:
+
+```bash
+helm template murshid deploy/helm/murshid --kube-version 1.30.0 --set existingSecret=murshid-env \
+  --set config.APP_URL=https://murshid.bank.example --set config.S3_ENDPOINT=https://s3.bank.example
+```
+
+A real installation creates its first tenant with `pnpm provision` or the chart's provision job.
+It holds no demo data, and AI stays off until the bank approves a provider.
+
+## 4. Phase 5 script: report and differentiate
 
 New in the sidebar: **التقارير** (Reports), **استوديو القوالب** (Template studio), **التفتيش
 التجريبي** (Mock inspection), **محاكي السيناريوهات** (What-if simulator) and **الرصد التنظيمي**
@@ -232,7 +358,7 @@ The worker keeps the dashboards current: it rebuilds today's rollups every 15 mi
 more at 23:58, and records each framework's closing maturity at 23:55. It also syncs the template
 library at startup.
 
-## 4. Phase 4 script: IT service management
+## 5. Phase 4 script: IT service management
 
 Open **إدارة خدمات تقنية المعلومات** (IT service management) in the sidebar. The tabs across the
 top are the module's sections; each person sees the ones their roles allow.
@@ -362,7 +488,7 @@ The worker keeps this running:
 - Each night it refreshes the month's KPIs. On the tenant's package day (the 1st by default) it
   closes the previous month and generates that month's evidence packages.
 
-## 5. Phase 3 script: execute and prove
+## 6. Phase 3 script: execute and prove
 
 What the seed adds to Demo Bank:
 
@@ -509,7 +635,7 @@ Two ready-made files for the evidence steps are in [docs/demo/](demo/):
    the bank: open, overdue and escalated work, evidence awaiting review, and maturity movement.
    **Tasks → Timeline** is the same Gantt, left to right.
 
-## 6. Phase 2 script: assess and plan
+## 7. Phase 2 script: assess and plan
 
 What the seed adds to Demo Bank:
 
@@ -595,7 +721,7 @@ What the seed adds to Demo Bank:
    Choosing Anthropic needs an acknowledgement that data leaves the deployment; names are
    replaced by placeholders before sending unless that is switched off.
 
-## 7. Phase 1 script: foundation
+## 8. Phase 1 script: foundation
 
 ### Step 1: Tenant Admin in Arabic, CIO in English
 
@@ -651,7 +777,7 @@ What the seed adds to Demo Bank:
    "You don't have access to this page". The server enforces the same rules: the buttons are
    hidden because the actions would be refused.
 
-## 8. More to show
+## 9. More to show
 
 - **Break-glass.** Sign in as the **platform admin**, who sees tenants but no tenant data. Open
   break-glass access on Demo Bank with a reason (10+ characters) and a duration. You can then
@@ -671,7 +797,7 @@ What the seed adds to Demo Bank:
 - **Health.** http://localhost:3100/api/health/ready reports the database, migrations, Redis and
   the worker heartbeat.
 
-## 9. Reset
+## 10. Reset
 
 `pnpm db:reset` drops the database, migrates and seeds again. It refuses to run when
 `NODE_ENV=production`.

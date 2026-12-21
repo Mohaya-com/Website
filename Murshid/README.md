@@ -4,8 +4,7 @@ An Arabic-first compliance advisor and IT service management platform for Saudi 
 assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM
 processes that produce compliance evidence as a side effect.
 
-**Status:** Phases 1–5 are built. Scale work (integrations, hardening, load tests, deployment
-kit) comes in Phase 6.
+**Status:** Phases 1–6 are built. Phases 1–5 have been reviewed; Phase 6 is waiting for review.
 
 - **Phase 1, foundation:** sign-in with TOTP and per-tenant SSO, tenants and roles with
   row-level security, a tamper-evident audit log, framework packs with the SAMA ITGF structure,
@@ -41,6 +40,25 @@ kit) comes in Phase 6.
   - a mock SAMA inspection scored by a fixed rubric, whose gaps become tasks after approval;
   - a what-if simulator and a cross-framework impact map;
   - a regulatory watch that turns an approved circular's impact into tasks.
+- **Phase 6, integrate and scale:**
+  - one-way imports from ServiceNow and Jira Service Management, with field mapping and a
+    sync history;
+  - Teams notifications through a Workflows webhook, and task due dates and CAB meetings in
+    Outlook through Microsoft Graph;
+  - peer benchmarking that a bank opts into, shown only for cohorts of five banks or more;
+  - hardening:
+    - a nonce-based Content-Security-Policy and rate limits;
+    - integration credentials encrypted under a key ring that can be rotated;
+    - SCIM user provisioning;
+    - a bill of materials;
+    - backup and restore with a recorded drill;
+    - ASVS and SAMA CSF reviews;
+  - load tests at 50,000 tasks and 100,000 ITSM records;
+  - a deployment kit: container image, Helm chart, the DBA's bootstrap script, and install,
+    upgrade and sizing guides.
+
+  The integrations have been tested only against the local mocks, and the chart has not yet
+  been installed on a real cluster.
 
 See [docs/PLAN.md](docs/PLAN.md) for the phases and [docs/DEMO.md](docs/DEMO.md) for the demo
 script.
@@ -84,6 +102,11 @@ Without Docker, point the `DATABASE_*` URLs and `REDIS_URL` in `.env` at your ow
 | `pnpm e2e`                                                    | Playwright tests in Arabic and English with axe (needs a built, seeded app) |
 | `pnpm check`                                                  | typecheck + lint + test                                                     |
 | `k6 run --no-usage-report load/itsm-smoke.js`                 | k6 smoke run against a running, seeded app (results in `docs/load/`)        |
+| `pnpm mock:integrations`                                      | Mock ServiceNow, Jira, Teams and Graph on port 4010 (demo and tests)        |
+| `pnpm provision --tenant <slug> …`                            | Create a real tenant and its first admin, without demo data                 |
+| `pnpm secrets:rotate`                                         | Re-encrypt integration credentials under the active key                     |
+| `pnpm backup` / `pnpm restore` / `pnpm backup:drill`          | Logical backup, checked restore, and the restore drill                      |
+| `pnpm sbom`                                                   | CycloneDX bill of materials                                                 |
 
 ## Layout
 
@@ -94,14 +117,19 @@ packages/shared   Types, permission matrix, segregation-of-duties rules, tenant 
 packages/db       Prisma schema and migrations (RLS, triggers, functions), withTenant()
 packages/core     Domain modules: auth, identity, audit, frameworks, ai, knowledge, advisor,
                   assessment, planning, approvals, tasks, assignment, reminders, evidence,
-                  notifications, digest, itsm, seed
+                  notifications, digest, itsm, reporting, templates, inspection, simulation,
+                  regulatory, integrations, benchmarking, secrets, scim, setup, seed
 packages/ai       Model providers (Anthropic, OpenAI-compatible, mock), embeddings, prompts
-packages/integrations  File storage (filesystem, S3), SMTP, Teams stub, calendar files
+packages/integrations  File storage (filesystem, S3), SMTP, calendar files, reports, Word;
+                  ServiceNow, Jira, Teams and Graph clients behind one outbound policy; mocks
 packages/ui       Design tokens and RTL-checked components
 frameworks/       Framework packs (YAML)
 e2e/              Playwright tests
 load/             k6 scripts
-docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/, load/ (load test results)
+docker/           Dockerfile (the image for web, worker and the one-off jobs)
+deploy/           Helm chart and the DBA's bootstrap SQL
+docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/, load/ (load test results),
+                  ops/ (install, upgrade, sizing, backup, key rotation), security/ (reviews)
 ```
 
 ## Documentation
@@ -109,4 +137,10 @@ docs/             ARCHITECTURE.md, PLAN.md, DEMO.md, adr/, load/ (load test resu
 - [Architecture](docs/ARCHITECTURE.md) and [decision records](docs/adr/)
 - [Delivery plan](docs/PLAN.md)
 - [Demo script](docs/DEMO.md)
+- Operations: [install](docs/ops/INSTALL.md), [upgrade](docs/ops/UPGRADE.md),
+  [sizing](docs/ops/SIZING.md), [backup and restore](docs/ops/BACKUP-RESTORE.md),
+  [key rotation](docs/ops/KEY-ROTATION.md)
+- Security: [ASVS review](docs/security/ASVS-REVIEW.md),
+  [SAMA CSF alignment](docs/security/SAMA-CSF-ALIGNMENT.md),
+  [dependencies](docs/security/DEPENDENCIES.md)
 - [CLAUDE.md](CLAUDE.md): conventions for contributors and coding agents

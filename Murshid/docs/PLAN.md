@@ -1,6 +1,6 @@
 # Murshid (مُرشِد): Delivery Plan
 
-> **Status: approved; Phases 1–4 reviewed; Phase 5 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
+> **Status: approved; Phases 1–5 reviewed; Phase 6 built and waiting for review.** The design is in [ARCHITECTURE.md](ARCHITECTURE.md). The open questions were answered with their defaults (D1–D6).
 
 ## How each phase works
 
@@ -70,7 +70,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** diagnose ITGF maturity with AI help and human confirmation, see it on a heat map, ask the advisor questions with citations, and produce an approved 12-month roadmap with quick wins.
 
-**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §6 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
+**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §7 and ADRs 0008–0011. Changes from the plan: web pages are ingested by uploading the HTML file (fetching a URL is deferred, since it needs an outbound-fetch policy); uploaded files are kept as text and chunks, not as originals; the seeded assessment leaves 3.2.4 open for the wizard demo, because 3.3.8 is already confirmed.
 
 | # | Milestone | Deliverables |
 |---|---|---|
@@ -102,7 +102,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** an approved roadmap becomes assigned work. Tasks move with reminders and escalations, evidence is coached and reviewed, and approved evidence raises maturity.
 
-**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §5 and ADRs 0012–0016. Changes from the plan:
+**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §6 and ADRs 0012–0016. Changes from the plan:
 
 - Only the ITGF pack's level 3 criteria exist (working text), so evidence raises a control's level only to 3. Tasks targeting level 2 carry no criteria.
 - The seeded level 3 roadmap now starts three months earlier, so part of it is already under way. Two rounds of control self-checks are seeded alongside it, to reach about 150 tasks in every state.
@@ -139,7 +139,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** an ITIL-aligned ITSM module whose records keep ITGF controls supplied with KPIs and evidence automatically.
 
-**Status:** built and reviewed. See [DEMO.md](DEMO.md) §4, ADRs 0017–0020 and the first k6 smoke run in [load/phase4-smoke.md](load/phase4-smoke.md). Changes from the plan:
+**Status:** built and reviewed. See [DEMO.md](DEMO.md) §5, ADRs 0017–0020 and the first k6 smoke run in [load/phase4-smoke.md](load/phase4-smoke.md). Changes from the plan:
 
 - The seed holds about 650 records rather than 500: about 320 incidents, 9 problems, 72 changes with 27 CAB meetings, 24 patches deployed server by server, 120 requests and 101 CIs. Busier recent days and two rough months give the queues and KPIs something to show.
 - Evidence package PDFs are rendered by a local Chromium (`PDF_CHROMIUM_PATH`). Without it, a package has its workbook and manifest but no PDF.
@@ -179,7 +179,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** leadership and SAMA-facing outputs, plus the features that set Murshid apart.
 
-**Status:** built on the mock AI provider; waiting for review. See [DEMO.md](DEMO.md) §3 and ADRs 0021–0024. Changes from the plan:
+**Status:** built on the mock AI provider and reviewed. See [DEMO.md](DEMO.md) §4 and ADRs 0021–0024. Changes from the plan:
 
 - **Read models.** The dashboards read a daily rollup table (tasks, evidence, incidents and SLA by tenant, framework, department and person) and maturity snapshots (ADR 0021). The worker rebuilds today's rollups every 15 minutes and once more at 23:58, and records each framework's closing maturity at 23:55. Past days are never recomputed. The seed reconstructs the last 30 days from task dates, and only the seed does this.
 - **Exports** are built on request from live records rather than stored, and every download is audited with its format and language (ADR 0022). PDFs use the same local Chromium as the Phase 4 evidence packages.
@@ -216,6 +216,39 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 
 **Goal:** enterprise integrations, hardening and proven performance.
 
+**Status:** built; waiting for review. See [DEMO.md](DEMO.md) §3, ADRs 0025–0028, the load test
+([load/phase6-load.md](load/phase6-load.md)), the security reviews ([security/](security/)) and the
+operations guides ([ops/](ops/)). Changes from the plan, and what was not possible here:
+
+- **Integrations are imports, one way.** ServiceNow and Jira incidents are copied into Murshid and
+  stay read-only there, with a link back. The source tool stays the system of record (ADR 0025).
+  Writing back is out of scope.
+- **Teams posts through a channel's Workflows webhook**, not a Graph chat app: no tenant-wide app
+  permission is needed. Outlook uses Microsoft Graph (`Calendars.ReadWrite`) for task due dates
+  and CAB meetings.
+- **Tested against local mocks only.** No real ServiceNow, Jira or Microsoft 365 tenant is
+  reachable from this environment. The mocks follow the documented APIs, but the first real
+  connection at a bank should be tried in staging.
+- **Benchmarking** returns aggregates of at least five other banks from a database function, and
+  only to banks that take part (ADR 0026). The demo's peers are seven fictional tenants.
+- **SCIM** provisions users, not groups. Roles still come from the SSO group map or an
+  administrator.
+- **Open security follow-ups** (named in [security/ASVS-REVIEW.md](security/ASVS-REVIEW.md)):
+  malware scanning of uploads, checking a file's content against its extension, a
+  breached-password check, removing `style-src 'unsafe-inline'`, and an independent penetration
+  test before production.
+- **Load test.** The target is met (dashboards 0.81 s at the 95th percentile with 50 virtual
+  users at 50,000 tasks and 100,000 ITSM records), after the tuning in ADR 0027. The test opens
+  pages only: writes under load were not measured. The worker's sweeps were timed separately on
+  the same data.
+- **Deployment kit.** The chart passes `helm lint` and strict schema validation, and the image ran
+  under the chart's constraints (read-only filesystem, uid 1000, no capabilities) against a
+  freshly bootstrapped database: migrations, provisioning, sign-in, readiness and the worker's
+  liveness check. It has not been installed on a real Kubernetes cluster, since none is
+  available here. The image's Chromium layer (`WITH_PDF=true`) wasn't built here because the
+  Debian mirrors are unreachable, so try that build in the bank's pipeline. A failed-migration
+  recovery was rehearsed (UPGRADE.md).
+
 | # | Milestone | Deliverables |
 |---|---|---|
 | 6.1 | Benchmarking | Opt-in, anonymized cohort comparison via `murshid_platform` aggregate functions, with a minimum cohort size (k ≥ 5) before anything is shown. |
@@ -236,6 +269,7 @@ Everything lives under `Murshid/` and is pushed to the development branch `claud
 | 3 | About 150 tasks in all states (some overdue), comments, evidence (approved, rejected, expiring), escalations, assignment decisions. |
 | 4 | About 650 ITSM records over 12 months (incidents, problems, changes and CAB meetings, releases, patches, requests), 101 CIs, SLA history, KPI measurements, evidence packages. |
 | 5 | Maturity history and 30 days of rollups for the trend charts, a published policy from the template library, a scored mock inspection, a fictional regulatory update. |
+| 6 | Seven fictional peer banks in the benchmark (Demo Bank takes part); ServiceNow, Jira, Teams and Outlook connections to local mocks, with a sync history and 12 imported incidents. |
 
 All names, people and organizations in the seed are fictional. The seed refuses to run in production.
 

@@ -211,7 +211,7 @@ Main application routes (the language is not part of the URL: it comes from the 
 | `templates` | Template library, generated documents and their versions | 5 |
 | `reporting` | Dashboard read models, SAMA report and board report exports | 5 |
 | `regwatch` | Regulatory updates and their proposed impacts | 5 |
-| `benchmarking` | Opt-in anonymized cohort aggregates | 6 |
+| `benchmarking` | Opt-in anonymized cohort aggregates ([ADR 0026](adr/0026-peer-benchmarking.md)) | 6 |
 | `sync` | Connections to external ITSM tools, external record references, sync runs | 6 |
 
 Boundary rules, enforced by dependency-cruiser in CI:
@@ -285,7 +285,7 @@ Better Auth's own tables (users, sessions, accounts, SSO providers, two-factor s
 - **Credentials** (email and password) for development and small tenants, with TOTP two-factor authentication required for privileged roles.
 - **SSO per tenant:** OIDC (Microsoft Entra ID) and SAML 2.0 (AD FS and other IdPs). Each tenant registers its IdP and email domains.
   - Users are provisioned just in time on first sign-in. IdP group claims (for example Entra group object IDs) map to Murshid roles.
-  - SCIM provisioning is a Phase 6 option.
+  - SCIM 2.0 provisioning of users (not groups) was added in Phase 6, at `/api/scim/v2`.
 - **Sessions** are stored in the database and can be revoked, using `HttpOnly`, `Secure`, `SameSite=Lax` cookies. The idle timeout (30 minutes by default) and absolute lifetime (12 hours) are platform settings; a tenant can only shorten the idle timeout.
 - **Just-in-time provisioning:** an SSO sign-in creates the membership in the tenant that owns the identity provider (`app.sso_provider_tenant()`), checks the email domain, and syncs roles from group claims. Role assignments record their `source` (`manual` or `sso`), so removing a user from an IdP group removes only the roles that group gave them ([ADR 0005](adr/0005-sso-jit-role-source.md)). Linking an SSO identity to an existing password account is disabled.
 - **Protections:** account lockout and rate limiting on sign-in (Redis). Step-up re-authentication for sensitive actions (approving a roadmap, exporting the audit log) arrives with the first approval flows in Phase 2; in Phase 1, role changes require a written reason that is stored in the audit log.
@@ -791,7 +791,7 @@ interface ItsmAdapter {
 }
 ```
 
-Imported records are stored with an `ExternalRecordRef` and are read-only in Murshid, because the bank's tool stays the system of record. The compliance bridge treats imported and native records the same way. The real adapters come in Phase 6; the interface and an in-memory fake exist from Phase 4.
+Imported records are stored with an `ExternalRecordRef` and are read-only in Murshid, because the bank's tool stays the system of record. The compliance bridge treats imported and native records the same way. The real adapters come in Phase 6; the interface and an in-memory fake exist from Phase 4. As built in Phase 6, imports are one way and run on a per-connection schedule. Credentials are encrypted with a key ring, and every call goes through one outbound policy ([ADR 0025](adr/0025-integration-secrets-and-outbound-calls.md)).
 
 ---
 
@@ -801,8 +801,8 @@ Imported records are stored with an `ExternalRecordRef` and are read-only in Mur
 |---|---|---|
 | In-app | Notification centre and live updates over Server-Sent Events (Redis pub/sub) | |
 | Email | SMTP (nodemailer) with bilingual RTL HTML templates; Mailpit captures mail in development | |
-| Microsoft Teams | Stub adapter behind the `NotificationChannel` interface; logs the payload it would send | Real adapter (incoming webhook or Graph) in Phase 6 |
-| Outlook calendar | ICS attachments for due dates and CAB meetings (works with any mail client, no Graph needed) | Graph calendar sync in Phase 6 |
+| Microsoft Teams | Stub adapter behind the `NotificationChannel` interface; logs the payload it would send | Phase 6: a Teams Workflows webhook per connection ([ADR 0025](adr/0025-integration-secrets-and-outbound-calls.md)) |
+| Outlook calendar | ICS attachments for due dates and CAB meetings (works with any mail client, no Graph needed) | Phase 6: Graph calendar sync, Microsoft 365 connection per tenant |
 
 Each user sets preferences per notification type and channel, and can choose quiet hours and digest mode. Reminders and escalations go through the same pipeline, so every channel behaves consistently.
 

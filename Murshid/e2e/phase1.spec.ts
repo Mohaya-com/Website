@@ -82,7 +82,7 @@ test("an admin change and the sign-ins appear in the audit viewer", async ({ pag
   await page.keyboard.press("Escape");
 
   await page.goto("/admin/audit");
-  await expect(page.getByText(/تم التحقق من سلسلة التجزئة/)).toBeVisible();
+  await expect(page.getByText(/تم التحقق من سلسلة التجزئة|سلسلة التجزئة سليمة/)).toBeVisible();
   await expect(page.getByText("role_assignment.insert").first()).toBeVisible();
   await expect(page.getByText("Demo: covering the review queue during leave").first()).toBeVisible();
   await expect(page.getByText("auth.sign_in", { exact: true }).first()).toBeVisible();
@@ -98,7 +98,7 @@ test("the internal auditor can read everything but has no edit controls", async 
   await expect(page.getByRole("row", { name: /فهد القحطاني/ })).toBeVisible();
   await expect(page.getByRole("button", { name: "إدارة الأدوار" })).toHaveCount(0);
   await page.goto("/admin/audit");
-  await expect(page.getByText(/تم التحقق من سلسلة التجزئة/)).toBeVisible();
+  await expect(page.getByText(/تم التحقق من سلسلة التجزئة|سلسلة التجزئة سليمة/)).toBeVisible();
   for (const path of ["/admin/sso", "/admin/frameworks"]) {
     await page.goto(path);
     await expect(page).toHaveURL(/\/forbidden/);

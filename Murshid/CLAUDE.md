@@ -50,6 +50,10 @@ k6 run --no-usage-report --out json=r.json load/dashboards.js && node load/by-pa
 pnpm provision --tenant <slug> --name-ar … --name-en … --admin-email … --admin-name …   # real tenant, no demo data
                              # passwords from PROVISION_ADMIN_PASSWORD / PROVISION_PLATFORM_ADMIN_PASSWORD
 helm lint deploy/helm/murshid …; helm template … --kube-version 1.30.0 | kubeconform -strict   # deploy/README.md
+pnpm mock:integrations       # mock ServiceNow, Jira SM, Teams and Graph on :4010 (demo and Phase 6 e2e)
+pnpm secrets:rotate          # re-wrap integration credentials under SECRETS_ACTIVE_KEY (docs/ops/KEY-ROTATION.md)
+pnpm backup [dir] | restore <dir> --database <name> | backup:drill [--record]   # docs/ops/BACKUP-RESTORE.md
+pnpm sbom                    # CycloneDX bill of materials
 ```
 
 Local services in this container (Docker Hub may be rate-limited): `pg_ctlcluster 16 main start`
@@ -69,8 +73,10 @@ ITSM close sweep for resolved incidents and fulfilled requests (hourly at :10), 
 for lapsed exceptions (06:40) and ITSM reporting (03:20: this month's KPIs, and the previous
 month's evidence packages on the package day). Phase 5 adds the dashboards' daily rollup
 (today's rows rebuilt every 15 minutes and at 23:58) and the nightly maturity snapshot (23:55); the
-worker also syncs the template library at startup. Times are Asia/Riyadh. Every sweep claims rows
-with `SKIP LOCKED` and is idempotent.
+worker also syncs the template library at startup. Phase 6 adds the ITSM import (checked every
+5 minutes; each connection runs when its own interval is due) and the Microsoft 365 calendar
+sync (every 10 minutes), and logs a sweep that fails or takes a second or more. Times are
+Asia/Riyadh. Every sweep claims rows with `SKIP LOCKED` and is idempotent.
 
 ## Folder map
 
@@ -84,11 +90,11 @@ apps/web/app/(app)           dashboard, frameworks, advisor, assessments, maturi
                              patches, catalog, requests, cmdb (+ reconcile), kb, sla, kpis; actions.ts); Phase 5:
                              reports (board dashboard, exports), studio (templates/[id], documents/[id]), inspections
                              ([id]), simulator (+ cross-impact), regulatory ([id]), admin/audit (filters, export,
-                             record history)
-apps/web/app/platform        platform admin: tenants, break-glass
+                             record history); Phase 6: benchmark, admin/integrations, admin/scim
+apps/web/app/platform        platform admin: tenants, break-glass, benchmark (aggregates only)
 apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download, v1/notifications/stream SSE,
                              v1/itsm/packages/[id]/[kind], v1/itsm/sla-report; Phase 5: v1/reports/{sama,board},
-                             v1/audit/export, v1/documents/[id]/file), health/{live,ready}
+                             v1/audit/export, v1/documents/[id]/file), health/{live,ready}; Phase 6: scim/v2 (Users)
 apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute; apiRawRoute
                              for files and streams), download.ts (attachment headers), i18n.ts, rich.tsx (`bdi` tag for t.rich)
 apps/web/messages            ar.json, en.json (keys must match and contain no dots; see lib/messages.test.ts)
@@ -103,8 +109,11 @@ packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts 
                              sla.ts (timer engine), business-time.ts (business calendars),
                              tasks.ts (state machine, refs), notifications.ts (types, channels), time.ts (zoned dates),
                              text.ts (Arabic normalization), tenant.ts, ids.ts, locale.ts
-packages/integrations/src    storage/ (FileStore: fs and S3, write-once keys), mail.ts (nodemailer), teams.ts (stub), ics.ts,
-                             report.ts (XLSX and PDF from a report model), docx.ts (Word documents, RTL)
+packages/integrations/src    storage/ (FileStore: fs and S3, write-once keys), mail.ts (nodemailer), ics.ts,
+                             report.ts (XLSX and PDF from a report model), docx.ts (Word documents, RTL); Phase 6:
+                             http.ts (the one outbound policy: HTTPS, public addresses or allowed hosts, no
+                             redirects, timeout), servicenow.ts, jira.ts, teams.ts (Workflows webhook), graph.ts
+                             (Microsoft 365 calendar), mocks/ (:4010)
 packages/db/prisma           schema.prisma, migrations/ (SQL with RLS, triggers, functions, search indexes)
 packages/db/src              client.ts (db(role)), tenant.ts (withTenant), bootstrap.ts, migrate.ts, testing.ts
 packages/ai/src              providers/ (anthropic, openai-compatible, mock), embeddings/, prompts/ (versioned), redaction.ts
@@ -122,15 +131,19 @@ packages/core/src/<module>   auth, identity, audit, frameworks, platform, contex
                              record history and export; errors (arabic.ts: Arabic for every service error);
                              testing (fixtures); seed (index.ts, phase2.ts + phase2-data.ts, phase3.ts + phase3-data.ts,
                              phase4.ts + phase4-data.ts for a year of Demo Bank's ITSM, phase5.ts for documents, an
-                             inspection, a fictional circular, the plan timeline and rollups)
+                             inspection, a fictional circular, the plan timeline and rollups, phase6 for connections,
+                             imports and peer banks); Phase 6: secrets (envelope encryption, key ring, rotate CLI),
+                             integrations (connections, import runs, calendar sync), benchmarking (opt-in, k ≥ 5),
+                             scim (Users), setup (provision CLI)
 packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase5.spec.ts
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase6.spec.ts
 load/                        k6 scripts (itsm-smoke.js, dashboards.js), by-page.mjs (per-page report); results and the
                              how-to in docs/load/
 deploy/                      helm/murshid (chart: web, worker, migrate/provision/bootstrap jobs, ingress, network
                              policies, HPA, PDB), sql/bootstrap.sql (the DBA's script); docker/Dockerfile is the image
 docs/ops/                    INSTALL.md, UPGRADE.md, SIZING.md, BACKUP-RESTORE.md, KEY-ROTATION.md, BACKUP-DRILL.md
+docs/security/               ASVS-REVIEW.md, SAMA-CSF-ALIGNMENT.md, DEPENDENCIES.md
 docs/demo/                   sample evidence files for the Phase 3 demo
 ```
 

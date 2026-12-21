@@ -30,3 +30,7 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0022](0022-report-exports-on-request.md) | Reports are built on request from live records, and every download is audited | Accepted (Phase 5) |
 | [0023](0023-ai-proposes-people-approve.md) | In the studio, the inspection and the regulatory watch, AI proposes and people decide | Accepted (Phase 5) |
 | [0024](0024-what-if-simulator.md) | The what-if simulator reuses the maturity engine on an in-memory copy and writes nothing | Accepted (Phase 5) |
+| [0025](0025-integration-secrets-and-outbound-calls.md) | Integration secrets are sealed with a deployment key ring, and every outbound call goes through one policy | Accepted (Phase 6) |
+| [0026](0026-peer-benchmarking.md) | Peer benchmarking is opt-in, give-to-get, and computed in the database as aggregates of at least five banks | Accepted (Phase 6) |
+| [0027](0027-performance-under-row-level-security.md) | Performance under row-level security: leakproof enum equality, aggregates in SQL, and an audit checkpoint | Accepted (Phase 6) |
+| [0028](0028-deployment-and-readiness.md) | One image and a Helm chart; migrations run as a job; readiness accepts a database ahead and fails closed on a failed migration | Accepted (Phase 6) |
