@@ -32,9 +32,9 @@ export default async function SelectTenantPage({
             <input type="hidden" name="tenantId" value={tenant.tenantId} />
             <button
               type="submit"
-              className="flex w-full items-center gap-3 rounded-md border border-border bg-surface px-4 py-3 text-start hover:border-teal-600 hover:bg-teal-50"
+              className="flex w-full items-center gap-3 rounded-2xl border border-border bg-surface px-4 py-3 text-start hover:border-ring hover:bg-row-hover"
             >
-              <Building2 aria-hidden className="size-5 text-navy-700" />
+              <Building2 aria-hidden className="size-5 text-gold-700" />
               <span className="flex-1 font-medium">
                 {pickText(tenant.name, isLocale(locale) ? locale : "ar")}
               </span>

@@ -3,12 +3,12 @@ import type { ComponentProps } from "react";
 import { cn } from "./cn";
 
 export const badgeVariants = cva(
-  "inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-medium whitespace-nowrap",
+  "inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap",
   {
     variants: {
       variant: {
         default: "bg-navy-100 text-navy-900",
-        accent: "bg-teal-100 text-teal-800",
+        accent: "bg-gold-100 text-gold-900",
         outline: "border border-border text-foreground",
         warning: "bg-warning-bg text-warning",
         success: "bg-success-bg text-success",

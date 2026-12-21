@@ -17,7 +17,7 @@ export function ItsmTabs({ label, items }: { label: string; items: Array<{ href:
               aria-current={active(item.href) ? "page" : undefined}
               className={cn(
                 "inline-block border-b-2 px-3 py-2 text-sm whitespace-nowrap",
-                active(item.href) ? "border-teal-700 font-medium text-teal-800" : "border-transparent text-muted-foreground hover:text-navy-900",
+                active(item.href) ? "border-gold-800 font-medium text-gold-900" : "border-transparent text-muted-foreground hover:text-navy-900",
               )}
             >
               {item.label}

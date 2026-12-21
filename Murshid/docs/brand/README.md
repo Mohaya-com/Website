@@ -21,8 +21,28 @@ Measured from the files above.
 | Light background | `#F6F7F9` | Background of the light lockup |
 | Charcoal | `#3A3F4B` | Background of the one-colour (white) lockup |
 
-The gold is for the mark only. It doesn't meet the 4.5:1 contrast ratio that text needs on white,
-so buttons and links keep the existing navy and teal.
+The logo's gold (`#B8822A`) doesn't meet the 4.5:1 contrast ratio that small text needs on white.
+The interface uses it for the mark, large text, focus rings and decoration, and uses darker golds
+for small text: `gold-800` `#8A6114` (5.5:1 on white, also under white text) and `gold-900`
+`#6B4A0F` on the pale `gold-50`/`gold-100` tints. On navy, `gold-500` `#E9B44C` (8.5:1) works for
+text too. Gold replaced teal as the accent in both looks ([ADR 0030](../adr/0030-two-themes.md)).
+
+## The two looks
+
+The interface has two looks, chosen per user from the user menu ([ADR 0030](../adr/0030-two-themes.md)):
+
+| | Classic «كلاسيكي» (the default) | Motion «حركة» |
+|---|---|---|
+| Page | Paper `#F6F7F9`, white cards | White, `#F5F4EF` bands |
+| Navigation | Grey sidebar (`#E9ECF2` → `#CDD4E0`), white pill for the current page, gold icon | Floating pill tab bar, navy for the current tab, «More» for the rest |
+| Figures and tables | Navy surface boxes; figures in gold `#E9B44C`, sky `#A9C1EE`, coral `#F2A08A`, white `#F4F1E8` | Light cards with navy figures |
+| Headings | Amiri (Arabic), Cormorant Garamond (English) | Readex Pro (Arabic), Bricolage Grotesque (English), large |
+| Numbers | Cormorant Garamond | Martian Mono |
+| Body text | IBM Plex Sans Arabic / IBM Plex Sans | Readex Pro / Bricolage Grotesque |
+| Sign-in | Photo of Riyadh beside a navy card with white fields | Navy panel with a large headline and a moving strip, beside a white card |
+
+Buttons, badges and fields are pills in both. The hero photo is from Pexels (free licence, no
+attribution required); see `apps/web/public/images/CREDITS.md`.
 
 ## In the app
 

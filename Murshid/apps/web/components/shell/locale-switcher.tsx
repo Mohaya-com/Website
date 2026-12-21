@@ -16,7 +16,7 @@ export async function LocaleSwitcher({ back }: { back?: string }) {
           value={l}
           lang={l}
           aria-pressed={locale === l}
-          className="rounded-md px-2 py-1 hover:bg-muted aria-pressed:bg-navy-900 aria-pressed:text-white"
+          className="rounded-full px-3 py-1 hover:bg-muted aria-pressed:bg-navy-900 aria-pressed:text-white"
         >
           {l === "ar" ? t("arabic") : t("english")}
         </button>

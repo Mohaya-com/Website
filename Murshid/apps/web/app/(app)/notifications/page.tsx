@@ -41,11 +41,11 @@ export default async function NotificationsPage() {
       ) : (
         <ol className="flex flex-col divide-y divide-border rounded-lg border border-border bg-surface">
           {items.map((n) => (
-            <li key={n.id} className={cn("flex flex-col gap-0.5 px-4 py-3", !n.read && "bg-teal-50/40")}>
+            <li key={n.id} className={cn("flex flex-col gap-0.5 px-4 py-3", !n.read && "bg-gold-50/40")}>
               <Link href={n.link} className={cn("text-sm hover:underline", n.read ? "text-navy-900" : "font-semibold text-navy-900")} dir="auto">
                 {!n.read ? (
                   <>
-                    <span aria-hidden className="me-2 inline-block size-2 rounded-full bg-teal-600" />
+                    <span aria-hidden className="me-2 inline-block size-2 rounded-full bg-gold-800" />
                     <span className="sr-only">{t("unread")}: </span>
                   </>
                 ) : null}

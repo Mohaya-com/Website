@@ -25,7 +25,7 @@ export function DialogContent({
       <Primitive.Overlay className="fixed inset-0 z-50 bg-navy-950/40" />
       <Primitive.Content
         className={cn(
-          "fixed start-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 rounded-lg border border-border bg-surface p-6 shadow-xl ltr:-translate-x-1/2 rtl:translate-x-1/2",
+          "fixed start-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 rounded-card border border-border bg-surface p-6 shadow-xl ltr:-translate-x-1/2 rtl:translate-x-1/2",
           className,
         )}
         {...props}
@@ -42,7 +42,7 @@ export function DialogContent({
             )}
           </div>
           <Primitive.Close
-            className="rounded-sm p-1 text-muted-foreground hover:bg-muted"
+            className="rounded-full p-1.5 text-muted-foreground hover:bg-muted"
             aria-label={closeLabel}
           >
             <X className="size-4" />

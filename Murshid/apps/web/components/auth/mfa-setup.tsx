@@ -81,7 +81,7 @@ export function MfaSetup() {
         alt=""
         width={200}
         height={200}
-        className="self-center rounded-md border border-border"
+        className="self-center rounded-xl border border-border bg-white p-2"
       />
       <div className="text-xs text-muted-foreground">
         {t("mfaSecret")}: <code className="break-all">{step.secret}</code>

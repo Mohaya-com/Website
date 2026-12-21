@@ -71,7 +71,7 @@ export function AiSettingsForm({
         </div>
       ) : null}
       <label className="flex items-start gap-2 text-sm">
-        <input type="checkbox" className="mt-0.5 size-4 accent-teal-700" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
+        <input type="checkbox" className="mt-0.5 size-4 accent-gold-800" checked={redact} onChange={(e) => setRedact(e.target.checked)} />
         <span>
           {t("redact")}
           <span className="block text-xs text-muted-foreground">{t("redactHint")}</span>
@@ -86,7 +86,7 @@ export function AiSettingsForm({
         <Alert tone="warning" className="flex flex-col gap-2">
           <p>{t("externalWarning")}</p>
           <label className="flex items-start gap-2 font-medium">
-            <input type="checkbox" className="mt-0.5 size-4 accent-teal-700" checked={ack} onChange={(e) => setAck(e.target.checked)} />
+            <input type="checkbox" className="mt-0.5 size-4 accent-gold-800" checked={ack} onChange={(e) => setAck(e.target.checked)} />
             {t("acknowledge")}
           </label>
         </Alert>

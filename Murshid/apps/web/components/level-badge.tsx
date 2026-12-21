@@ -5,9 +5,9 @@ export const LEVEL_STYLES: Record<number, string> = {
   0: "bg-red-100 text-red-900 border-red-200",
   1: "bg-orange-100 text-orange-900 border-orange-200",
   2: "bg-amber-100 text-amber-900 border-amber-300",
-  3: "bg-teal-100 text-teal-800 border-teal-200",
-  4: "bg-teal-200 text-teal-800 border-teal-500",
-  5: "bg-teal-700 text-white border-teal-800",
+  3: "bg-gold-100 text-gold-900 border-gold-200",
+  4: "bg-gold-200 text-gold-900 border-gold-700",
+  5: "bg-gold-800 text-white border-gold-900",
 };
 
 export function levelStyle(level: number | null): string {

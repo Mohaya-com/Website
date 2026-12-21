@@ -82,7 +82,12 @@
     "regulatory": "الرصد التنظيمي",
     "integrations": "التكاملات",
     "benchmark": "المقارنة بالنظراء",
-    "scim": "التزويد التلقائي (SCIM)"
+    "scim": "التزويد التلقائي (SCIM)",
+    "more": "المزيد",
+    "itsmShort": "الخدمات",
+    "appearance": "المظهر",
+    "themeClassic": "كلاسيكي",
+    "themeMotion": "حركة"
   },
   "auth": {
     "signInTitle": "تسجيل الدخول إلى ترياق",
@@ -122,11 +127,13 @@
     "invalidTenant": "لم تعد لديك صلاحية الوصول إلى تلك المنشأة. اختر منشأة أخرى.",
     "noTenants": "حسابك ليس عضواً في أي منشأة بعد. تواصل مع المسؤول.",
     "external": "خارجي",
-    "demo": "تجريبي"
+    "demo": "تجريبي",
+    "panelTitle": "الامتثال،",
+    "panelTitleEm": "بوضوح وثقة.",
+    "panelBody": "النضج وخرائط الطريق والمهام والأدلة وإدارة الخدمات، في مكان واحد ولكل فريق."
   },
   "dashboard": {
     "title": "لوحة المعلومات",
-    "welcome": "مرحباً، {name}",
     "subtitle": "امتثالك في لمحة: النضج والاعتمادات والأمان.",
     "yourRoles": "أدوارك",
     "scopedTo": "ضمن نطاق {scope}",
@@ -153,7 +160,26 @@
     "openHeatmap": "افتح الخريطة الحرارية",
     "approvalsCard": "الاعتمادات",
     "approvalsWaiting": "{count, plural, =0 {لا يوجد طلب بانتظار قرارك.} one {طلب واحد بانتظار قرارك.} two {طلبان بانتظار قرارك.} few {# طلبات بانتظار قرارك.} many {# طلباً بانتظار قرارك.} other {# طلب بانتظار قرارك.}}",
-    "openApprovals": "افتح الاعتمادات"
+    "openApprovals": "افتح الاعتمادات",
+    "greetingMorning": "صباح الخير،",
+    "greetingEvening": "مساء الخير،",
+    "heroMaturity": "{framework} عند المستوى {level} من {target}.",
+    "heroTasks": "المهام المفتوحة: {open}، والمتأخرة منها: {overdue}.",
+    "tasksGroup": "المهام",
+    "evidenceGroup": "الأدلة والاعتمادات",
+    "open": "فتح",
+    "dueSoon": "مستحقة خلال 7 أيام",
+    "toReview": "للمراجعة",
+    "shortcuts": "اختصارات",
+    "sectionLive": "الوضع الآن",
+    "sectionNumbers": "الأسبوع في أرقام",
+    "sectionDomains": "النضج حسب المجال",
+    "sectionDomainsNote": "{framework}: كل مجال نقطة واحدة على مقياس من 0 إلى 5، والخط العمودي هو المستهدف.",
+    "domainLevel": "المستوى {level}، والمستهدف {target}",
+    "legendLevel": "المستوى الحالي",
+    "sectionDue": "ما يستحق قريبًا",
+    "nothingDue": "لا شيء متأخر أو مستحق خلال 7 أيام.",
+    "sectionNext": "إلى أين الآن؟"
   },
   "frameworks": {
     "title": "الأطر التنظيمية",
@@ -856,6 +882,7 @@
     "empty": "لا شيء ينتظر اعتمادك.",
     "subject": {
       "roadmap": "خارطة طريق",
+      "service_request": "طلب خدمة",
       "document": "وثيقة",
       "inspection": "مهام التفتيش",
       "regulatory_update": "تحديث تنظيمي"

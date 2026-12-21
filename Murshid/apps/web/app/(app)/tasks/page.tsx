@@ -95,7 +95,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
               aria-current={s === scope ? "page" : undefined}
               className={cn(
                 "rounded-full border px-3 py-1 text-sm",
-                s === scope ? "border-teal-700 bg-teal-50 text-teal-800" : "border-border text-muted-foreground hover:text-navy-900",
+                s === scope ? "border-gold-800 bg-gold-50 text-gold-900" : "border-border text-muted-foreground hover:text-navy-900",
               )}
             >
               {t(`scope.${s}`)}
@@ -190,7 +190,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
               title: `${task.ref} ${text(task.title)}`,
               date: task.dueDate!,
               url: `/tasks/${task.id}`,
-              color: task.overdue ? "#b42318" : task.status === "done" ? "#0b6e3a" : "#0b6e64",
+              color: task.overdue ? "#b42318" : task.status === "done" ? "#0b6e3a" : "#8a6114",
             }))}
         />
       )}

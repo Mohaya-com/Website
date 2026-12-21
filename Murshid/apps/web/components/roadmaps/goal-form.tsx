@@ -44,7 +44,7 @@ export function GoalForm({ frameworks }: { frameworks: Array<{ id: string; label
               <label key={f.id} className="flex items-center gap-2 text-sm">
                 <input
                   type="checkbox"
-                  className="size-4 accent-teal-700"
+                  className="size-4 accent-gold-800"
                   checked={selected.includes(f.id)}
                   onChange={(e) => setSelected((p) => (e.target.checked ? [...p, f.id] : p.filter((x) => x !== f.id)))}
                 />

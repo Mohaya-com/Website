@@ -53,7 +53,7 @@ export async function SlaClocks({ clocks }: { clocks: SlaClockView[] }) {
               className="h-2 overflow-hidden rounded-full bg-muted"
             >
               <div
-                className={cn("h-full rounded-full", c.breached ? "bg-red-600" : c.atRisk ? "bg-amber-500" : c.stopped ? "bg-green-600" : "bg-teal-600")}
+                className={cn("h-full rounded-full", c.breached ? "bg-red-600" : c.atRisk ? "bg-amber-500" : c.stopped ? "bg-green-600" : "bg-gold-800")}
                 style={{ width: `${share}%` }}
               />
             </div>
@@ -183,7 +183,7 @@ export function FilterChips({ label, items }: { label: string; items: Array<{ hr
           aria-current={item.current ? "page" : undefined}
           className={cn(
             "rounded-full border px-3 py-1 text-sm",
-            item.current ? "border-teal-700 bg-teal-50 text-teal-800" : "border-border text-muted-foreground hover:text-navy-900",
+            item.current ? "border-gold-800 bg-gold-50 text-gold-900" : "border-border text-muted-foreground hover:text-navy-900",
           )}
         >
           {item.label}

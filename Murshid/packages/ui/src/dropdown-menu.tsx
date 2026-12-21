@@ -20,7 +20,7 @@ export function DropdownMenuContent({
         sideOffset={sideOffset}
         align={align}
         className={cn(
-          "z-50 min-w-48 rounded-md border border-border bg-surface p-1 text-sm shadow-lg",
+          "z-50 min-w-48 rounded-2xl border border-border bg-surface p-1.5 text-sm shadow-lg",
           className,
         )}
         {...props}
@@ -33,7 +33,7 @@ export function DropdownMenuItem({ className, ...props }: ComponentProps<typeof 
   return (
     <Primitive.Item
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-muted data-[disabled]:opacity-50",
+        "flex cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 py-1.5 outline-none data-[highlighted]:bg-muted data-[disabled]:opacity-50",
         className,
       )}
       {...props}
@@ -49,12 +49,12 @@ export function DropdownMenuRadioItem({
   return (
     <Primitive.RadioItem
       className={cn(
-        "flex cursor-pointer select-none items-center gap-2 rounded-sm px-2 py-1.5 outline-none data-[highlighted]:bg-muted data-[state=checked]:font-semibold",
+        "flex cursor-pointer select-none items-center gap-2 rounded-xl px-2.5 py-1.5 group outline-none data-[highlighted]:bg-muted data-[state=checked]:font-semibold",
         className,
       )}
       {...props}
     >
-      <span className="inline-flex size-2 rounded-full border border-navy-700 data-[state=checked]:bg-navy-700" />
+      <span aria-hidden className="inline-flex size-2.5 shrink-0 rounded-full border border-gold-800 group-data-[state=checked]:bg-gold-800" />
       {children}
     </Primitive.RadioItem>
   );

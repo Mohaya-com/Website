@@ -3,7 +3,7 @@ import { Alert, Button, Input, Label, Separator } from "@murshid/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { applyUserLocaleAction } from "@/app/actions";
+import { applyUserPreferencesAction } from "@/app/actions";
 import { authClient } from "@/lib/auth-client";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -37,7 +37,7 @@ export function SignInForm() {
     }
     if (data && "twoFactorRedirect" in data && data.twoFactorRedirect) router.push("/mfa");
     else {
-      await applyUserLocaleAction();
+      await applyUserPreferencesAction();
       router.push("/dashboard");
       router.refresh();
     }

@@ -35,7 +35,7 @@ export default async function EvidencePage({ searchParams }: { searchParams: Pro
             aria-current={q === queue ? "page" : undefined}
             className={cn(
               "rounded-full border px-3 py-1 text-sm",
-              q === queue ? "border-teal-700 bg-teal-50 text-teal-800" : "border-border text-muted-foreground hover:text-navy-900",
+              q === queue ? "border-gold-800 bg-gold-50 text-gold-900" : "border-border text-muted-foreground hover:text-navy-900",
             )}
           >
             {t(`queue.${q}`)}

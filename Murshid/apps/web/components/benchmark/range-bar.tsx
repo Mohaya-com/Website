@@ -11,10 +11,10 @@ export function RangeBar({ level, p25, median, p75 }: { level: number | null; p2
     <div className="relative h-5 w-40 min-w-40" aria-hidden="true">
       <div className="absolute inset-x-0 top-1/2 h-1 -translate-y-1/2 rounded-full bg-muted" />
       <div
-        className="absolute top-1/2 h-3 -translate-y-1/2 rounded-sm bg-teal-200"
+        className="absolute top-1/2 h-3 -translate-y-1/2 rounded-sm bg-gold-200"
         style={{ insetInlineStart: at(p25), width: `calc(${at(p75)} - ${at(p25)})` }}
       />
-      <div className="absolute top-0 h-5 w-0.5 bg-teal-800" style={{ insetInlineStart: at(median) }} />
+      <div className="absolute top-0 h-5 w-0.5 bg-gold-900" style={{ insetInlineStart: at(median) }} />
       {level != null ? (
         <div
           className="absolute top-1/2 size-3 -translate-y-1/2 rounded-full border-2 border-surface bg-navy-900 rtl:translate-x-1/2 ltr:-translate-x-1/2"

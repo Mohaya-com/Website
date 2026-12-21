@@ -1,6 +1,15 @@
 /*
- * Murshid design tokens (Tailwind CSS 4, CSS-first). Tiryaq navy and gold for the brand, teal for
- * actions; contrast checked for WCAG AA on the light background. Components use logical properties only (ms/me, ps/pe,
+ * Tiryaq design tokens (Tailwind CSS 4, CSS-first) and its two looks (ADR 0030):
+ *
+ * - classic (the default): paper background, a grey sidebar, serif headings (Amiri, Cormorant
+ *   numbers), and dark navy "surface boxes" for figures and tables.
+ * - motion: white, navy ink and gold, a floating tab bar, large grotesque headings (Readex Pro,
+ *   Bricolage for English) and monospaced numbers (Martian Mono).
+ *
+ * The root element carries data-theme; every component reads these variables, so a page needs no
+ * theme-specific classes. Navy is the brand colour for text and buttons; gold is the accent
+ * (gold-800 for small text, gold-700 for large text and decoration, gold-500 on navy). Contrast
+ * is checked for WCAG AA in both looks. Components use logical properties only (ms/me, ps/pe,
  * start/end) so the same markup works in RTL and LTR.
  */
 @theme {
@@ -15,30 +24,33 @@
   --color-navy-900: #0b1f4b; /* Tiryaq navy */
   --color-navy-950: #071a33;
 
-  --color-teal-50: #eefaf8;
-  --color-teal-100: #d9f3ef;
-  --color-teal-200: #a9e4da;
-  --color-teal-500: #12a594;
-  --color-teal-600: #0e8a7d;
-  --color-teal-700: #0b6e64;
-  --color-teal-800: #095a52;
-
-  /* Tiryaq gold, for the mark: 500 on navy, 700 on light backgrounds. */
+  /* Tiryaq gold. 500 on navy (8.5:1), 700 for the mark, large text and decoration on light
+     backgrounds (3.4:1), 800 for small text and under white text (5.5:1), 900 on gold-50/100. */
+  --color-gold-50: #fbf6ea;
+  --color-gold-100: #f7edd8;
+  --color-gold-200: #ecd9ae;
+  --color-gold-300: #dfc07c;
   --color-gold-500: #e9b44c;
   --color-gold-700: #b8822a;
+  --color-gold-800: #8a6114;
+  --color-gold-900: #6b4a0f;
 
-  --color-background: #f7f9fc;
+  /* Semantic colours: the classic values; [data-theme="motion"] overrides them below. */
+  --color-background: #f6f7f9;
   --color-surface: #ffffff;
   --color-foreground: #0f1c2e;
-  --color-muted: #eef2f7;
+  --color-muted: #eef1f6;
   --color-muted-foreground: #4a5a70;
-  --color-border: #d5dde8;
-  --color-input: #c3cedc;
-  --color-ring: #12a594;
+  --color-border: #d5dce6;
+  --color-input: #b9c3d3;
+  --color-ring: #b8822a;
   --color-primary: #0b1f4b;
+  --color-primary-hover: #13315c;
   --color-primary-foreground: #ffffff;
-  --color-accent: #0b6e64;
+  --color-accent: #8a6114;
+  --color-accent-hover: #6b4a0f;
   --color-accent-foreground: #ffffff;
+  --color-row-hover: rgb(11 31 75 / 0.04);
   --color-destructive: #b42318;
   --color-destructive-foreground: #ffffff;
   --color-warning: #8a5a00;
@@ -48,17 +60,45 @@
   --color-info-bg: #e6edf6;
 
   --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Amiri", "Cormorant Garamond Variable", Georgia, serif;
+  --font-num: "Cormorant Garamond Variable", Georgia, serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
-  --radius-sm: 0.25rem;
-  --radius-md: 0.5rem;
-  --radius-lg: 0.75rem;
+  --radius-sm: 0.375rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-card: 1.75rem;
+
+  --shadow-card: 0 22px 50px -30px rgb(11 31 75 / 0.35);
 }
 
 @layer base {
   html[lang="en"] {
     --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, "Segoe UI", sans-serif;
+    --font-display: "Cormorant Garamond Variable", "Amiri", Georgia, serif;
   }
+
+  html[data-theme="motion"] {
+    --color-background: #ffffff;
+    --color-surface: #ffffff;
+    --color-foreground: #0b1f4b;
+    --color-muted: #f5f4ef;
+    --color-muted-foreground: #5a5f6e;
+    --color-border: #e7e6e0;
+    --color-input: #c9ccd3;
+    --color-primary-hover: #1d3466;
+    --color-row-hover: #faf9f5;
+    --font-sans: "Readex Pro Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-display: "Readex Pro Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+    --font-num: "Martian Mono Variable", ui-monospace, Menlo, monospace;
+    --radius-card: 1.5rem;
+    --shadow-card: none;
+  }
+  html[data-theme="motion"][lang="en"] {
+    --font-sans: "Bricolage Grotesque Variable", "Readex Pro Variable", system-ui, sans-serif;
+    --font-display: "Bricolage Grotesque Variable", "Readex Pro Variable", system-ui, sans-serif;
+  }
+
   html {
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
@@ -67,6 +107,11 @@
     background: var(--color-background);
     color: var(--color-foreground);
     line-height: 1.6;
+  }
+  html[data-theme="classic"] body {
+    background:
+      radial-gradient(1000px 640px at 90% -10%, rgb(233 180 76 / 0.08), transparent 62%),
+      linear-gradient(180deg, #ffffff 0%, var(--color-background) 520px);
   }
   /* Arabic text needs more line height; codes and numbers stay LTR inside RTL text. */
   :where(code, kbd, samp, .ltr) {
@@ -84,5 +129,147 @@
       animation-duration: 0.01ms !important;
       transition-duration: 0.01ms !important;
     }
+  }
+}
+
+/*
+ * Surface boxes: in the classic look, figures and tables sit in dark navy boxes. The box redefines
+ * the semantic colours, so whatever is inside (links, buttons, muted text, inputs) turns light
+ * on its own. Raw light-background text colours are lifted too, unless the element brings its
+ * own background (a badge). In the motion look a surface box is an ordinary light surface.
+ * These rules sit outside the cascade layers on purpose: unlayered rules win over Tailwind's
+ * utilities layer, which the lifted text colours must override.
+ */
+html[data-theme="classic"] .surface-box {
+  --color-surface: #0b1f4b;
+  --color-foreground: #e4e9f2;
+  --color-muted: #13295c;
+  --color-muted-foreground: #b4c0d6;
+  --color-border: #233d74;
+  --color-input: #4a6196;
+  --color-primary: #e9ecf2;
+  --color-primary-hover: #ffffff;
+  --color-primary-foreground: #0b1f4b;
+  --color-accent: #e9b44c;
+  --color-accent-hover: #f0c76e;
+  --color-accent-foreground: #0b1f4b;
+  --color-ring: #e9b44c;
+  --color-row-hover: rgb(255 255 255 / 0.05);
+  background-color: var(--color-surface);
+  color: var(--color-foreground);
+}
+html[data-theme="classic"]
+  .surface-box
+  :is(.text-navy-950, .text-navy-900, .text-navy-800, .text-navy-700, .text-foreground, .ui-card-title, .ui-page-title):not([class*="bg-"]) {
+  color: #f4f1e8;
+}
+html[data-theme="classic"] .surface-box :is(.text-gold-800, .text-gold-900):not([class*="bg-"]) {
+  color: var(--color-gold-500);
+}
+html[data-theme="classic"]
+  .surface-box
+  :is(.text-red-700, .text-red-800, .text-red-900, .text-destructive):not([class*="bg-"]) {
+  color: #f2a08a;
+}
+html[data-theme="classic"]
+  .surface-box
+  :is(.text-warning, .text-amber-900, .text-orange-900):not([class*="bg-"]) {
+  color: #f0c76e;
+}
+html[data-theme="classic"] .surface-box :is(.text-success):not([class*="bg-"]) {
+  color: #a8ddb8;
+}
+
+/* Sign-in in the classic look: white fields on the dark navy card. */
+html[data-theme="classic"] .auth-box :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
+  background-color: #ffffff;
+  color: #0b1f4b;
+  border-color: #ffffff;
+}
+html[data-theme="classic"] .auth-box :is(input, textarea)::placeholder {
+  color: #4a5a70;
+}
+
+/* The motion sign-in panel's moving strip (stopped by prefers-reduced-motion above). */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@keyframes marquee-rtl {
+  to {
+    transform: translateX(50%);
+  }
+}
+
+/* Theme-aware typography for shared components (they can still be overridden by utilities). */
+@layer components {
+  /* A small label above a page or section title, after a short rule. */
+  .ui-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-gold-800);
+  }
+  .ui-eyebrow::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: currentColor;
+  }
+  html[data-theme="motion"] .ui-eyebrow::before {
+    display: none;
+  }
+
+  .ui-page-title {
+    font-family: var(--font-display);
+    color: var(--color-navy-900);
+    font-weight: 400;
+    font-size: 2.25rem;
+    line-height: 1.3;
+  }
+  @media (min-width: 48rem) {
+    .ui-page-title {
+      font-size: 2.75rem;
+    }
+  }
+  html[data-theme="motion"] .ui-page-title {
+    font-weight: 500;
+    font-size: 2.5rem;
+    line-height: 1.3;
+  }
+  @media (min-width: 48rem) {
+    html[data-theme="motion"] .ui-page-title {
+      font-size: 4rem;
+    }
+  }
+  html[data-theme="motion"][lang="en"] .ui-page-title {
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+
+  .ui-card-title {
+    font-family: var(--font-display);
+    font-weight: 400;
+    font-size: 1.375rem;
+    line-height: 1.35;
+    color: var(--color-navy-900);
+  }
+  html[data-theme="motion"] .ui-card-title {
+    font-weight: 500;
+    font-size: 1.25rem;
+  }
+
+  .ui-num {
+    font-family: var(--font-num);
+    font-variant-numeric: tabular-nums lining-nums;
+    font-weight: 500;
+    line-height: 1.1;
+  }
+  html[data-theme="motion"] .ui-num {
+    font-weight: 400;
+    letter-spacing: -0.02em;
   }
 }

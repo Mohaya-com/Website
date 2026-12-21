@@ -121,7 +121,7 @@ export function CitationList({ citations, anchor }: { citations: CitationLike[];
                 )}
               </div>
               {c.quote ? (
-                <blockquote className="mt-1 border-s-2 border-teal-500 ps-3 text-muted-foreground">{c.quote}</blockquote>
+                <blockquote className="mt-1 border-s-2 border-gold-700 ps-3 text-muted-foreground">{c.quote}</blockquote>
               ) : null}
             </li>
           );

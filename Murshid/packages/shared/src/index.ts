@@ -1,5 +1,6 @@
 export * from "./ids";
 export * from "./locale";
+export * from "./theme";
 export * from "./permissions";
 export * from "./rbac";
 export * from "./tenant";

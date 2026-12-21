@@ -76,7 +76,7 @@ export function QuestionsForm({
                       <label key={choice} className="flex items-center gap-1.5 text-sm">
                         <input
                           type="radio"
-                          className="size-4 accent-teal-700"
+                          className="size-4 accent-gold-800"
                           name={`q-${q.key}`}
                           value={choice}
                           checked={value.answer === choice}

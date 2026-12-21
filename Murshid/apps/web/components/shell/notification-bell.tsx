@@ -72,7 +72,7 @@ export function NotificationBell() {
 
   return (
     <DropdownMenu onOpenChange={(o) => (o ? void load() : undefined)}>
-      <DropdownMenuTrigger className="relative rounded-md p-2 hover:bg-muted">
+      <DropdownMenuTrigger className="relative rounded-full p-2 hover:bg-muted">
         <Bell aria-hidden className="size-5" />
         <span className="sr-only">
           {t("notifications")}, {t("unreadCount", { count: unread })}
@@ -113,7 +113,7 @@ export function NotificationBell() {
           items.map((item) => (
             <DropdownMenuItem key={item.id} onSelect={() => open(item)} className="flex flex-col items-start gap-0.5">
               <span className={cn("text-sm", item.read ? "text-muted-foreground" : "font-medium")} dir="auto">
-                {!item.read ? <span className="me-1.5 inline-block size-2 rounded-full bg-teal-600" aria-hidden /> : null}
+                {!item.read ? <span className="me-1.5 inline-block size-2 rounded-full bg-gold-800" aria-hidden /> : null}
                 {item.title}
               </span>
               <span className="line-clamp-2 text-xs text-muted-foreground" dir="auto">

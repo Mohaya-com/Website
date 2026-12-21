@@ -198,7 +198,7 @@ export default async function ReportsPage() {
                   {t("plan.planned")}
                 </span>
                 <span>
-                  <span aria-hidden className="me-1 inline-block w-6 border-t-2 border-teal-700 align-middle" />
+                  <span aria-hidden className="me-1 inline-block w-6 border-t-2 border-gold-800 align-middle" />
                   {t("plan.actual")}
                 </span>
               </figcaption>

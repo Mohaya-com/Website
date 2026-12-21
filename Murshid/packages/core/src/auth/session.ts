@@ -7,7 +7,15 @@ import { sessionState } from "./session-policy";
 export interface AuthSession {
   sessionId: string;
   userId: string;
-  user: { id: string; email: string; name: string; locale: string | null; twoFactorEnabled: boolean };
+  user: {
+    id: string;
+    email: string;
+    name: string;
+    locale: string | null;
+    /** "classic" or "motion" (ADR 0030); null until the user chooses. */
+    theme: string | null;
+    twoFactorEnabled: boolean;
+  };
   createdAt: Date;
   /** Last activity before this request (Better Auth slides the expiry on activity). */
   lastActivityAt: Date;
@@ -41,6 +49,7 @@ export async function getAuthSession(headers: Headers): Promise<AuthSession | nu
       email: user.email,
       name: user.name,
       locale: ((user as Record<string, unknown>).locale as string | null | undefined) ?? null,
+      theme: ((user as Record<string, unknown>).theme as string | null | undefined) ?? null,
       twoFactorEnabled: Boolean((user as Record<string, unknown>).twoFactorEnabled),
     },
     createdAt: new Date(session.createdAt),

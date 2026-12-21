@@ -82,7 +82,12 @@
     "regulatory": "Regulatory watch",
     "integrations": "Integrations",
     "benchmark": "Peer benchmark",
-    "scim": "Provisioning (SCIM)"
+    "scim": "Provisioning (SCIM)",
+    "more": "More",
+    "itsmShort": "IT services",
+    "appearance": "Appearance",
+    "themeClassic": "Classic",
+    "themeMotion": "Motion"
   },
   "auth": {
     "signInTitle": "Sign in to Tiryaq",
@@ -122,11 +127,13 @@
     "invalidTenant": "You no longer have access to that organization. Choose another.",
     "noTenants": "Your account isn't a member of any organization yet. Contact your administrator.",
     "external": "External",
-    "demo": "Demo"
+    "demo": "Demo",
+    "panelTitle": "Compliance,",
+    "panelTitleEm": "with clarity and confidence.",
+    "panelBody": "Maturity, roadmaps, tasks, evidence and IT services, in one place for every team."
   },
   "dashboard": {
     "title": "Dashboard",
-    "welcome": "Welcome, {name}",
     "subtitle": "Your compliance at a glance: maturity, approvals and security.",
     "yourRoles": "Your roles",
     "scopedTo": "scoped to {scope}",
@@ -153,7 +160,26 @@
     "openHeatmap": "Open the heat map",
     "approvalsCard": "Approvals",
     "approvalsWaiting": "{count, plural, =0 {Nothing waits for your decision.} one {# request waits for your decision.} other {# requests wait for your decision.}}",
-    "openApprovals": "Open approvals"
+    "openApprovals": "Open approvals",
+    "greetingMorning": "Good morning,",
+    "greetingEvening": "Good evening,",
+    "heroMaturity": "{framework} is at level {level} of {target}.",
+    "heroTasks": "Open tasks: {open}. Overdue: {overdue}.",
+    "tasksGroup": "Tasks",
+    "evidenceGroup": "Evidence and approvals",
+    "open": "Open",
+    "dueSoon": "Due within 7 days",
+    "toReview": "To review",
+    "shortcuts": "Shortcuts",
+    "sectionLive": "Live position",
+    "sectionNumbers": "The week in numbers",
+    "sectionDomains": "Maturity by domain",
+    "sectionDomainsNote": "{framework}: every domain is one dot on a scale of 0 to 5; the upright line is the target.",
+    "domainLevel": "Level {level}, target {target}",
+    "legendLevel": "Current level",
+    "sectionDue": "Coming due",
+    "nothingDue": "Nothing is overdue or due within 7 days.",
+    "sectionNext": "Where to next?"
   },
   "frameworks": {
     "title": "Frameworks",
@@ -856,6 +882,7 @@
     "empty": "Nothing is waiting for your approval.",
     "subject": {
       "roadmap": "Roadmap",
+      "service_request": "Service request",
       "document": "Document",
       "inspection": "Inspection tasks",
       "regulatory_update": "Regulatory update"

@@ -67,6 +67,11 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 - If `SEED_TOTP_SECRET` is set, the Tenant Admins and the platform admin have two-step
   verification switched on. The seed prints an `otpauth://` link for an authenticator app, or run
   `pnpm demo:totp` to print the current code.
+- **Two looks.** Every user starts in the classic look «كلاسيكي» (grey sidebar, photo hero, navy
+  figure boxes). Open the user menu (the initials, top corner) and choose **حركة** (Motion) under
+  «المظهر» for the other look: a floating tab bar with «المزيد» for the rest of the sections, a
+  large greeting and five numbered dashboard sections. The choice is saved on the account, so it
+  follows the user to another browser; choose «كلاسيكي» to go back ([ADR 0030](adr/0030-two-themes.md)).
 
 ## 2. Accounts
 

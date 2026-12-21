@@ -160,7 +160,7 @@ function Column({ status, label, tasks }: { status: TaskStatus; label: string; t
       aria-labelledby={headingId}
       className={cn(
         "flex w-72 shrink-0 flex-col gap-2 rounded-lg border border-border bg-muted/60 p-2",
-        isOver && "border-teal-600 bg-teal-50",
+        isOver && "border-gold-800 bg-gold-50",
       )}
     >
       <h2 id={headingId} className="flex items-center justify-between px-1 text-sm font-semibold text-navy-900">
@@ -187,7 +187,7 @@ function Card({ task }: { task: BoardTask }) {
       style={style}
       className={cn(
         "rounded-md border border-border bg-surface p-2.5 text-sm shadow-sm",
-        isDragging && "relative z-10 shadow-lg ring-2 ring-teal-500",
+        isDragging && "relative z-10 shadow-lg ring-2 ring-gold-700",
       )}
     >
       <div className="flex items-start gap-1.5">

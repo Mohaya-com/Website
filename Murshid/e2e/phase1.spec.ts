@@ -25,7 +25,7 @@ test("Tenant Admin signs in with TOTP and gets the Arabic, right-to-left interfa
   await expect(page).toHaveURL(/\/dashboard/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   await expect(page.locator("html")).toHaveAttribute("dir", "rtl");
-  await expect(page.getByRole("heading", { level: 1, name: "مرحباً، فهد القحطاني" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /^(صباح|مساء) الخير،\s*فهد$/ })).toBeVisible();
   await expect(page.getByText("البنك التجريبي").first()).toBeVisible();
   await expectAccessible(page);
 });

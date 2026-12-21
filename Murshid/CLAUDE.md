@@ -97,11 +97,12 @@ apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download
                              v1/itsm/packages/[id]/[kind], v1/itsm/sla-report; Phase 5: v1/reports/{sama,board},
                              v1/audit/export, v1/documents/[id]/file), health/{live,ready}; Phase 6: scim/v2 (Users)
 apps/web/lib                 context.ts (pageContext, requirePage, actionContext), action.ts, api.ts (apiRoute; apiRawRoute
-                             for files and streams), download.ts (attachment headers), i18n.ts, rich.tsx (`bdi` tag for t.rich)
+                             for files and streams), download.ts (attachment headers), i18n.ts, theme.ts (currentTheme),
+                             rich.tsx (`bdi` tag for t.rich)
 apps/web/messages            ar.json, en.json (keys must match and contain no dots; see lib/messages.test.ts)
-apps/web/components          shell/, auth/, admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/,
-                             tasks/ (board, gantt, calendar, assignment), evidence/, notifications/, itsm/ (ActionForm
-                             driven by field specs, *-fields.ts, kpi-card, dependency-map, month navigation),
+apps/web/components          shell/ (app-shell: sidebar or motion tabs), dashboard/ (classic, motion, model), auth/,
+                             admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/, tasks/ (board,
+                             gantt, calendar, assignment), evidence/, notifications/, itsm/ (ActionForm driven by field specs, *-fields.ts, kpi-card, dependency-map, month navigation),
                              reports/ (SVG charts, export links, status maps), studio/ (document body view),
                              admin/audit-table
 apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification, per-tenant sweeps
@@ -136,9 +137,9 @@ packages/core/src/<module>   auth, identity, audit, frameworks, platform, contex
                              imports and peer banks); Phase 6: secrets (envelope encryption, key ring, rotate CLI),
                              integrations (connections, import runs, calendar sync), benchmarking (opt-in, k ≥ 5),
                              scim (Users), setup (provision CLI)
-packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
+packages/ui/src              tokens and both looks (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase6.spec.ts
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase6.spec.ts, themes.spec.ts (motion look)
 load/                        k6 scripts (itsm-smoke.js, dashboards.js), by-page.mjs (per-page report); results and the
                              how-to in docs/load/
 deploy/                      helm/murshid (chart: web, worker, migrate/provision/bootstrap jobs, ingress, network
@@ -237,8 +238,21 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   documents, calendar and Teams text, prompts. Internal names (packages, databases, chart) stay
   `murshid`.
 - The logo is `components/shell/brand-lockup.tsx` (wordmark and mark) and `brand-mark.tsx` (mark
-  alone; the `simple` variant below 64 px). Never mirror either in RTL (`docs/brand/README.md`). The `gold-*` tokens are for the mark
-  only: gold fails text contrast, so text and buttons stay navy and teal.
+  alone; the `simple` variant below 64 px). Never mirror either in RTL (`docs/brand/README.md`).
+- Two looks, `classic` (the default) and `motion`, on `<html data-theme>` from the `TIRYAQ_THEME`
+  cookie and `auth.user.theme` (ADR 0030). Pages use the semantic tokens (`bg-surface`,
+  `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-accent`,
+  `bg-row-hover`, `rounded-card`, `shadow-card`), never theme-specific classes; only the shell,
+  the dashboard and the sign-in layout branch on `currentTheme()` (`lib/theme.ts`).
+- In classic, `.surface-box` (every `Table`, the dashboard's figures, the sign-in card) is dark navy
+  and redefines the semantic colours inside it; raw text colours such as `text-navy-900` and
+  `text-gold-800` are lifted to light ones there unless the same element sets a `bg-*`. So an
+  element inside a table that paints its own light background must carry the `bg-*` class
+  itself, next to its text colour.
+- Gold is the accent; there is no teal. Small text: `gold-800` on white, `gold-900` on
+  `gold-50`/`gold-100`, `gold-500` on navy. `gold-700` only for large text, rings and decoration.
+- Headings use `ui-page-title` / `ui-card-title` (via `PageHeader`, `CardTitle`), numbers `ui-num`
+  (via `Stat`): their fonts change with the look. Buttons, badges and fields are pills.
 - Lists never render a whole table: the task views show 200 rows, team health the 50 most loaded,
   evidence 200, the audit log 50 a page. Say so on the page when the list is cut.
 

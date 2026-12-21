@@ -73,3 +73,13 @@ export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/scim", labelKey: "scim", icon: "scim", permission: "user:manage" },
   { href: "/admin/audit", labelKey: "audit", icon: "audit", permission: "audit:read" },
 ];
+
+/** The motion look's tab bar, in this order when visible; every other item goes under «More». */
+export const MOTION_TABS = ["/dashboard", "/advisor", "/assessments", "/tasks", "/evidence", "/itsm", "/reports"];
+
+/** The items a member may see: no permission needed, the permission, or any one of `anyOf`. */
+export function visibleNav(items: NavItem[], perms: Set<string>): NavItem[] {
+  return items.filter(
+    (i) => (!i.permission || perms.has(i.permission)) && (!i.anyOf || i.anyOf.some((p) => perms.has(p))),
+  );
+}

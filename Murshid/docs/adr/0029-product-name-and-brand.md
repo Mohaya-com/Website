@@ -33,7 +33,7 @@ release values, secrets) and gain nothing for users.
   and gold on light, white and gold on navy. The page reads the product name from a visually
   hidden label, not from the artwork. Details in `docs/brand/README.md`.
 - **Gold is for the artwork only.** It fails the 4.5:1 contrast that text needs, so text,
-  buttons and links stay navy and teal.
+  buttons and links stay navy and teal. (Replaced by ADR 0030: darker golds now replace teal.)
 - **Prompts that name the product were re-versioned**, as for any prompt change (ADR 0008).
 
 ## Consequences

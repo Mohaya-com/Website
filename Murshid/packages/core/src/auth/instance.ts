@@ -61,7 +61,10 @@ export function createAuth(deps: AuthDeps = {}) {
     database: prismaAdapter(db("app"), { provider: "postgresql" }),
     disabledPaths: DISABLED_PATHS,
     user: {
-      additionalFields: { locale: { type: "string", required: false, input: false } },
+      additionalFields: {
+        locale: { type: "string", required: false, input: false },
+        theme: { type: "string", required: false, input: false },
+      },
     },
     emailAndPassword: {
       enabled: true,

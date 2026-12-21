@@ -3,7 +3,7 @@ import { Alert, Button, Input, Label } from "@murshid/ui";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useState, type FormEvent } from "react";
-import { applyUserLocaleAction } from "@/app/actions";
+import { applyUserPreferencesAction } from "@/app/actions";
 import { authClient } from "@/lib/auth-client";
 import { useHydrated } from "@/lib/use-hydrated";
 
@@ -28,7 +28,7 @@ export function MfaVerifyForm() {
       setError(result.error.status === 429 ? t("rateLimited") : t("invalidCode"));
       return;
     }
-    await applyUserLocaleAction();
+    await applyUserPreferencesAction();
     router.push("/dashboard");
     router.refresh();
   }

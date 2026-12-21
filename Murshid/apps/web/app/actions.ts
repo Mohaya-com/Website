@@ -2,7 +2,7 @@
 import { resolveContext } from "@murshid/core";
 import { recordAuthEvent } from "@murshid/core/auth";
 import { db } from "@murshid/db";
-import { isLocale, LOCALE_COOKIE } from "@murshid/shared";
+import { isLocale, isTheme, LOCALE_COOKIE, THEME_COOKIE } from "@murshid/shared";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { currentSession, requestMeta, TENANT_COOKIE } from "@/lib/context";
@@ -28,16 +28,26 @@ export async function setLocaleAction(formData: FormData): Promise<void> {
   redirect(typeof back === "string" && back.startsWith("/") && !back.startsWith("//") ? back : "/dashboard");
 }
 
-/** After sign-in: switch the UI to the language saved on the user's profile, if any. */
-export async function applyUserLocaleAction(): Promise<void> {
+/** After sign-in: switch the UI to the language and look saved on the user's profile, if any. */
+export async function applyUserPreferencesAction(): Promise<void> {
   const session = await currentSession();
+  const jar = await cookies();
   const locale = session?.user.locale;
-  if (isLocale(locale))
-    (await cookies()).set(LOCALE_COOKIE, locale, {
-      ...cookieOptions,
-      httpOnly: false,
-      maxAge: 365 * 24 * 3600,
-    });
+  if (isLocale(locale)) jar.set(LOCALE_COOKIE, locale, { ...cookieOptions, httpOnly: false, maxAge: 365 * 24 * 3600 });
+  const theme = session?.user.theme;
+  if (isTheme(theme)) jar.set(THEME_COOKIE, theme, { ...cookieOptions, maxAge: 365 * 24 * 3600 });
+}
+
+/**
+ * Switches between the classic and motion looks (ADR 0030): a cookie, so the server renders the
+ * chosen look before the first paint on this device, and the user's profile, so it follows them
+ * to the next device they sign in on.
+ */
+export async function setThemeAction(theme: string): Promise<void> {
+  if (!isTheme(theme)) return;
+  (await cookies()).set(THEME_COOKIE, theme, { ...cookieOptions, maxAge: 365 * 24 * 3600 });
+  const session = await currentSession();
+  if (session) await db("app").user.update({ where: { id: session.userId }, data: { theme } });
 }
 
 /** Switches the active tenant after re-checking membership (or an active break-glass grant). */

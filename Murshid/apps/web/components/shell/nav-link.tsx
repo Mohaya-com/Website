@@ -1,81 +1,28 @@
 "use client";
 import { cn } from "@murshid/ui";
-import {
-  BarChart3,
-  BookOpen,
-  Grid3x3,
-  Library,
-  MessageSquareText,
-  Route,
-  Sparkles,
-  Stamp,
-  Building2,
-  ClipboardCheck,
-  KeyRound,
-  LayoutDashboard,
-  ListTodo,
-  Package,
-  ScrollText,
-  Server,
-  ShieldCheck,
-  Users,
-  UsersRound,
-  Inbox,
-  FileCheck2,
-  HeartPulse,
-  FileText,
-  SearchCheck,
-  FlaskConical,
-  Landmark,
-  Plug,
-  Scale,
-  UserCog,
-} from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { NavItem } from "./nav";
+import { NAV_ICONS } from "./nav-icons";
 
-const ICONS = {
-  dashboard: LayoutDashboard,
-  frameworks: BookOpen,
-  assessments: ClipboardCheck,
-  advisor: MessageSquareText,
-  maturity: Grid3x3,
-  roadmaps: Route,
-  approvals: Stamp,
-  ai: Sparkles,
-  knowledge: Library,
-  tasks: ListTodo,
-  myWork: Inbox,
-  evidence: FileCheck2,
-  team: HeartPulse,
-  itsm: Server,
-  reports: BarChart3,
-  studio: FileText,
-  inspections: SearchCheck,
-  simulator: FlaskConical,
-  regulatory: Landmark,
-  benchmark: Scale,
-  integrations: Plug,
-  scim: UserCog,
-  users: Users,
-  groups: UsersRound,
-  roles: ShieldCheck,
-  sso: KeyRound,
-  packs: Package,
-  audit: ScrollText,
-  tenants: Building2,
-} as const;
+/** Whether `href` is the current page or one of its sub-pages. */
+export function isActive(pathname: string, href: string): boolean {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
 
+/**
+ * A link in the classic sidebar and in the mobile menu (both looks): a pill on a light panel, white
+ * with a gold icon when it is the current section.
+ */
 export function NavLink({ item, label, soonLabel }: { item: NavItem; label: string; soonLabel: string }) {
   const pathname = usePathname();
-  const Icon = ICONS[item.icon];
-  const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+  const Icon = NAV_ICONS[item.icon];
+  const active = isActive(pathname, item.href);
   if (item.soon) {
     return (
       <span
         aria-disabled
-        className="flex items-center gap-3 rounded-md px-3 py-2 text-sm text-navy-300"
+        className="flex items-center gap-3 rounded-full px-3.5 py-2 text-sm text-muted-foreground"
         title={soonLabel}
       >
         <Icon aria-hidden className="size-4" />
@@ -89,12 +36,11 @@ export function NavLink({ item, label, soonLabel }: { item: NavItem; label: stri
       href={item.href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "flex items-center gap-3 rounded-md px-3 py-2 text-sm text-navy-100 hover:bg-navy-800 hover:text-white",
-        active &&
-          "bg-navy-800 font-medium text-white shadow-[inset_3px_0_0_var(--color-teal-500)] rtl:shadow-[inset_-3px_0_0_var(--color-teal-500)]",
+        "flex items-center gap-3 rounded-full px-3.5 py-2 text-sm font-medium text-navy-900 transition-colors hover:bg-white/70",
+        active && "bg-white font-semibold shadow-[0_6px_16px_-8px_rgb(11_31_75/0.35)]",
       )}
     >
-      <Icon aria-hidden className="size-4" />
+      <Icon aria-hidden className={cn("size-4 shrink-0", active ? "text-gold-700" : "text-navy-600")} />
       {label}
     </Link>
   );

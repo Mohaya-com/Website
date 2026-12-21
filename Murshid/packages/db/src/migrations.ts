@@ -4,4 +4,4 @@
  * version, so migrations must not break the version before them). `migrations.test.ts` keeps it
  * in step with prisma/migrations.
  */
-export const EXPECTED_MIGRATION = "20261221000004_deploy";
+export const EXPECTED_MIGRATION = "20261222000001_user_theme";

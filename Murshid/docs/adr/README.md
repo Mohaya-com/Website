@@ -35,3 +35,4 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0027](0027-performance-under-row-level-security.md) | Performance under row-level security: leakproof enum equality, aggregates in SQL, and an audit checkpoint | Accepted (Phase 6) |
 | [0028](0028-deployment-and-readiness.md) | One image and a Helm chart; migrations run as a job; readiness accepts a database ahead and fails closed on a failed migration | Accepted (Phase 6) |
 | [0029](0029-product-name-and-brand.md) | The product is called Tiryaq (ترياق); Murshid stays the code name | Accepted (after Phase 6) |
+| [0030](0030-two-themes.md) | Two looks, classic (the default) and motion, chosen per user; gold replaces teal as the accent | Accepted (after Phase 6) |

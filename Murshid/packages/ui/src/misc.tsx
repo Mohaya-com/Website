@@ -24,7 +24,7 @@ export function Alert({
   return (
     <div
       role={tone === "error" ? "alert" : "status"}
-      className={cn("rounded-md border px-4 py-3 text-sm", tones[tone], className)}
+      className={cn("rounded-2xl border px-4 py-3 text-sm", tones[tone], className)}
       {...props}
     />
   );
@@ -46,7 +46,7 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center gap-2 rounded-lg border border-dashed border-border bg-surface px-6 py-10 text-center",
+        "flex flex-col items-center justify-center gap-2 rounded-card border border-dashed border-border bg-surface px-6 py-10 text-center",
         className,
       )}
     >
@@ -60,20 +60,24 @@ export function EmptyState({
 
 export function PageHeader({
   title,
+  eyebrow,
   description,
   actions,
   className,
 }: {
   title: ReactNode;
+  /** A short label above the title (the section the page belongs to). */
+  eyebrow?: ReactNode;
   description?: ReactNode;
   actions?: ReactNode;
   className?: string;
 }) {
   return (
-    <div className={cn("mb-6 flex flex-wrap items-start justify-between gap-4", className)}>
-      <div className="flex flex-col gap-1">
-        <h1 className="text-2xl font-semibold leading-tight text-navy-900">{title}</h1>
-        {description ? <p className="text-sm text-muted-foreground">{description}</p> : null}
+    <div className={cn("mb-8 flex flex-wrap items-end justify-between gap-4", className)}>
+      <div className="flex min-w-0 flex-col gap-2">
+        {eyebrow ? <p className="ui-eyebrow">{eyebrow}</p> : null}
+        <h1 className="ui-page-title">{title}</h1>
+        {description ? <p className="max-w-3xl text-sm text-muted-foreground">{description}</p> : null}
       </div>
       {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
     </div>
@@ -84,7 +88,7 @@ export function Stat({ label, value, hint }: { label: ReactNode; value: ReactNod
   return (
     <div className="flex flex-col gap-1">
       <span className="text-xs text-muted-foreground">{label}</span>
-      <span className="text-2xl font-semibold tabular-nums text-navy-900">{value}</span>
+      <span className="ui-num text-3xl text-foreground">{value}</span>
       {hint ? <span className="text-xs text-muted-foreground">{hint}</span> : null}
     </div>
   );

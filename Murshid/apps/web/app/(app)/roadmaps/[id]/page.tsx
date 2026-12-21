@@ -151,7 +151,7 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
               </span>
               <div className="relative h-3 rounded-full bg-muted" aria-hidden>
                 <div
-                  className="absolute inset-y-0 rounded-full bg-teal-500"
+                  className="absolute inset-y-0 rounded-full bg-gold-700"
                   style={{ insetInlineStart: `${pos(p.startDate)}%`, width: `${Math.max(2, pos(p.endDate) - pos(p.startDate) + (DAY / span) * 100)}%` }}
                 />
                 {p.milestones.map((m) => (
@@ -271,7 +271,7 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
                 <div
                   key={q}
                   role="listitem"
-                  className={`flex min-h-28 flex-col gap-2 rounded-lg border p-3 ${q === "quick_win" ? "border-teal-500 bg-teal-50" : "border-border bg-surface"}`}
+                  className={`flex min-h-28 flex-col gap-2 rounded-lg border p-3 ${q === "quick_win" ? "border-gold-700 bg-gold-50" : "border-border bg-surface"}`}
                 >
                   <h3 className="text-sm font-semibold">{t(`quadrant.${q}`)}</h3>
                   <p className="text-xs text-muted-foreground">{t(`quadrantHint.${q}`)}</p>

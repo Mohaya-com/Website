@@ -36,7 +36,7 @@ export default async function FrameworksPage() {
         href={`/frameworks/${f.id}`}
         className="block h-full rounded-lg focus-visible:outline-2 focus-visible:outline-ring"
       >
-        <Card className="h-full transition-colors hover:border-teal-600">
+        <Card className="h-full transition-colors hover:border-gold-800">
           <CardHeader>
             <div className="flex flex-wrap items-center gap-2">
               <code className="text-xs text-muted-foreground">{f.code}</code>
