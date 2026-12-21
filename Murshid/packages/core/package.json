@@ -14,7 +14,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "demo:totp": "tsx --env-file-if-exists=../../.env src/seed/totp-cli.ts",
     "secrets:rotate": "tsx --env-file-if-exists=../../.env src/secrets/rotate-cli.ts",
-    "load:amplify": "tsx --env-file-if-exists=../../.env src/seed/load-cli.ts"
+    "load:amplify": "tsx --env-file-if-exists=../../.env src/seed/load-cli.ts",
+    "provision": "tsx --env-file-if-exists=../../.env src/setup/cli.ts"
   },
   "dependencies": {
     "@better-auth/sso": "1.7.31",
@@ -34,13 +35,13 @@
     "mammoth": "^1.13.1",
     "node-html-parser": "^9.0.22",
     "pino": "^10.4.0",
+    "tsx": "^4.23.16",
     "unpdf": "^3.1.0",
     "yaml": "^2.9.1",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "oauth2-mock-server": "^9.5.0",
-    "samlify": "^2.15.1",
-    "tsx": "^4.23.16"
+    "samlify": "^2.15.1"
   }
 }

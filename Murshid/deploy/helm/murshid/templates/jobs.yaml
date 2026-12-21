@@ -1,0 +1,130 @@
+{{- /*
+Hook jobs run before the release's own resources exist, so they use an existing service account:
+serviceAccount.name when serviceAccount.create is false, otherwise the namespace's default one.
+*/ -}}
+{{- $sa := ternary "default" (include "murshid.serviceAccountName" .) .Values.serviceAccount.create -}}
+{{- range $job := list "bootstrap" "migrate" }}
+{{- $enabled := ternary $.Values.bootstrap.enabled $.Values.migrations.enabled (eq $job "bootstrap") }}
+{{- if $enabled }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-%s" (include "murshid.fullname" $) $job | trunc 63 | trimSuffix "-" }}
+  labels:
+    {{- include "murshid.componentLabels" (list $ $job) | nindent 4 }}
+  annotations:
+    helm.sh/hook: pre-install,pre-upgrade
+    # The bootstrap (roles, database, extensions) before the migrations.
+    helm.sh/hook-weight: {{ ternary "-10" "0" (eq $job "bootstrap") | quote }}
+    # A failed job stays for its logs until the next install or upgrade.
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  # Never retry: a migration that failed half-way needs a person (docs/ops/UPGRADE.md).
+  backoffLimit: 0
+  activeDeadlineSeconds: {{ $.Values.migrations.activeDeadlineSeconds }}
+  template:
+    metadata:
+      labels:
+        {{- include "murshid.componentLabels" (list $ $job) | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ $sa }}
+      automountServiceAccountToken: false
+      {{- with $.Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml $.Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: {{ $job }}
+          image: {{ include "murshid.image" $ }}
+          imagePullPolicy: {{ $.Values.image.pullPolicy }}
+          workingDir: /app/packages/db
+          command: ["/usr/bin/tini", "--"]
+          args: ["node", "--import", "tsx", {{ ternary "src/bootstrap.ts" "src/migrate.ts" (eq $job "bootstrap") | quote }}]
+          env:
+            {{- include "murshid.env" (list $ $job) | nindent 12 }}
+          securityContext:
+            {{- toYaml $.Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml $.Values.migrations.resources | nindent 12 }}
+          volumeMounts:
+            {{- include "murshid.commonMounts" $ | nindent 12 }}
+      volumes:
+        {{- include "murshid.commonVolumes" $ | nindent 8 }}
+{{- end }}
+{{- end }}
+{{- if .Values.provision.enabled }}
+{{- $p := .Values.provision }}
+---
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ printf "%s-provision" (include "murshid.fullname" .) | trunc 63 | trimSuffix "-" }}
+  labels:
+    {{- include "murshid.componentLabels" (list . "provision") | nindent 4 }}
+  annotations:
+    # After the migrations and the release's resources.
+    helm.sh/hook: post-install,post-upgrade
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  backoffLimit: 1
+  activeDeadlineSeconds: 900
+  template:
+    metadata:
+      labels:
+        {{- include "murshid.componentLabels" (list . "provision") | nindent 8 }}
+    spec:
+      restartPolicy: Never
+      serviceAccountName: {{ $sa }}
+      automountServiceAccountToken: false
+      {{- with .Values.imagePullSecrets }}
+      imagePullSecrets:
+        {{- toYaml . | nindent 8 }}
+      {{- end }}
+      securityContext:
+        {{- toYaml .Values.podSecurityContext | nindent 8 }}
+      containers:
+        - name: provision
+          image: {{ include "murshid.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          workingDir: /app/packages/core
+          command: ["/usr/bin/tini", "--"]
+          args:
+            - node
+            - --import
+            - tsx
+            - src/setup/cli.ts
+            {{- with $p.tenant }}
+            {{- if .slug }}
+            - --tenant
+            - {{ .slug | quote }}
+            - --name-ar
+            - {{ .nameAr | quote }}
+            - --name-en
+            - {{ .nameEn | quote }}
+            - --admin-email
+            - {{ .adminEmail | quote }}
+            - --admin-name
+            - {{ .adminName | quote }}
+            {{- end }}
+            {{- end }}
+            {{- if $p.platformAdmin.email }}
+            - --platform-admin-email
+            - {{ $p.platformAdmin.email | quote }}
+            - --platform-admin-name
+            - {{ required "provision.platformAdmin.name is required with its email" $p.platformAdmin.name | quote }}
+            {{- end }}
+          env:
+            {{- include "murshid.env" (list . "provision") | nindent 12 }}
+          securityContext:
+            {{- toYaml .Values.securityContext | nindent 12 }}
+          resources:
+            {{- toYaml .Values.migrations.resources | nindent 12 }}
+          volumeMounts:
+            {{- include "murshid.commonMounts" . | nindent 12 }}
+      volumes:
+        {{- include "murshid.commonVolumes" . | nindent 8 }}
+{{- end }}

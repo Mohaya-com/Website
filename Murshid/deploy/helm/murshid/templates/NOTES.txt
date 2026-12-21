@@ -1,0 +1,20 @@
+Murshid {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}" in {{ .Release.Namespace }}.
+Address: {{ .Values.config.APP_URL }}
+
+Check it:
+  kubectl -n {{ .Release.Namespace }} rollout status deploy/{{ include "murshid.fullname" . }}-web
+  helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
+{{- if and .Values.provision.enabled .Values.provision.tenant.slug }}
+
+The provision job created (or kept) the tenant "{{ .Values.provision.tenant.slug }}" with
+{{ .Values.provision.tenant.adminEmail }} as its administrator, who sets up an authenticator app at
+first sign-in.
+{{- if .Values.provision.passwordSecret }}
+Delete the first passwords now that the job has used them:
+  kubectl -n {{ .Release.Namespace }} delete secret {{ .Values.provision.passwordSecret }}
+{{- end }}
+{{- else }}
+
+No tenant yet: set provision.tenant.* and run `helm upgrade`, or run the provision command
+by hand (docs/ops/INSTALL.md, "Create the first tenant").
+{{- end }}

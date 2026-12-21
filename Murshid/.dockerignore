@@ -1,8 +1,23 @@
+# Keep secrets, local data and build output out of the image (docker/Dockerfile).
 **/node_modules
 **/.next
 **/dist
+**/coverage
 **/test-results
 **/playwright-report
+**/*.tsbuildinfo
+**/*.log
 .env
+.env.*
+!.env.example
 **/.env
+.data
+.pnpm-store
+backups
+artifacts
+dump.rdb
+packages/db/src/generated
 docs
+e2e
+load
+deploy

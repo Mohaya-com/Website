@@ -1,5 +1,7 @@
 /**
- * The newest migration this build expects. The readiness probe fails until the database has
- * applied it; `migrations.test.ts` keeps it in step with prisma/migrations.
+ * The newest migration this build expects. The readiness probe fails while the database is behind
+ * it, and accepts a database that is ahead (a rolling upgrade has migrated it for the next
+ * version, so migrations must not break the version before them). `migrations.test.ts` keeps it
+ * in step with prisma/migrations.
  */
-export const EXPECTED_MIGRATION = "20261221000003_load_indexes";
+export const EXPECTED_MIGRATION = "20261221000004_deploy";

@@ -1,0 +1,243 @@
+# Murshid Helm chart. The install guide is docs/ops/INSTALL.md and the sizing guide
+# docs/ops/SIZING.md. Secrets never go in this file: create a Kubernetes Secret and name it in
+# `existingSecret`.
+
+image:
+  # The image built from docker/Dockerfile and pushed to your registry.
+  repository: registry.bank.example/murshid
+  # Defaults to the chart's appVersion. Pin a digest in production: tag@sha256:…
+  tag: ""
+  pullPolicy: IfNotPresent
+imagePullSecrets: []
+
+# Name of the Secret holding Murshid's credentials, one key per environment variable (required).
+#   Required keys: DATABASE_URL, DATABASE_PLATFORM_URL, DATABASE_OWNER_URL, REDIS_URL,
+#                  BETTER_AUTH_SECRET
+#   Optional keys: SECRETS_KEYRING, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY, SMTP_USER,
+#                  SMTP_PASSWORD, ANTHROPIC_API_KEY, OPENAI_COMPAT_API_KEY, EMBEDDINGS_API_KEY
+# The web and worker pods get every key but DATABASE_OWNER_URL; only the migration job gets that.
+existingSecret: ""
+
+# Settings that aren't secret, passed to every Murshid container as environment variables
+# (.env.example explains each). Empty values are left out, so the application default applies.
+config:
+  # The address people use, with https:// (required). Sign-in and SSO callbacks are checked
+  # against it.
+  APP_URL: ""
+  LOG_LEVEL: info
+  # Sessions and sign-in.
+  SESSION_IDLE_MINUTES: "30"
+  SESSION_ABSOLUTE_MINUTES: "720"
+  MFA_REQUIRED_FOR_PRIVILEGED: "true"
+  LOCKOUT_MAX_ATTEMPTS: "5"
+  LOCKOUT_WINDOW_MINUTES: "15"
+  # Identity provider origins (OIDC discovery, token and JWKS endpoints), comma-separated.
+  AUTH_TRUSTED_ORIGINS: ""
+  AUTH_RATE_LIMIT: "true"
+  RATE_LIMIT_PER_MINUTE: "600"
+  # Evidence and report files: "s3" (any S3-compatible store) for more than one pod. "fs" needs
+  # `persistence` below with a ReadWriteMany volume.
+  STORAGE_DRIVER: s3
+  S3_ENDPOINT: ""
+  S3_REGION: ""
+  S3_BUCKET: murshid
+  S3_FORCE_PATH_STYLE: "true"
+  S3_SSE: ""
+  # Email. Empty SMTP_HOST records notifications as skipped instead of sending them.
+  SMTP_HOST: ""
+  SMTP_PORT: "587"
+  SMTP_SECURE: "false"
+  MAIL_FROM: ""
+  TEAMS_MODE: webhook
+  # Integrations (ServiceNow, Jira Service Management, Microsoft 365).
+  SECRETS_ACTIVE_KEY: ""
+  INTEGRATIONS_ALLOWED_HOSTS: ""
+  INTEGRATIONS_ALLOW_HTTP: "false"
+  # AI. Each tenant chooses its provider in Admin > AI; keys go in the Secret.
+  ANTHROPIC_MODEL: ""
+  ANTHROPIC_BASE_URL: ""
+  OPENAI_COMPAT_BASE_URL: ""
+  OPENAI_COMPAT_MODEL: ""
+  EMBEDDINGS_PROVIDER: hash
+  EMBEDDINGS_BASE_URL: ""
+  EMBEDDINGS_MODEL: ""
+  # Tracing (optional): an OTLP/HTTP endpoint.
+  OTEL_EXPORTER_OTLP_ENDPOINT: ""
+  # Connections per database role per process (each pod opens up to two pools: app and platform).
+  DATABASE_POOL_MAX: "10"
+
+# PDF reports and evidence-package PDFs, rendered by the Chromium in the image. Turn it off for an
+# image built with WITH_PDF=false.
+pdf:
+  enabled: true
+  # Chromium needs more shared memory than a container's default 64 MB.
+  shmSizeLimit: 256Mi
+
+# Your organization's certificate authorities (internal SMTP, S3, ServiceNow, identity provider),
+# from a ConfigMap. Node.js trusts them in addition to its own list.
+trustedCa:
+  configMap: ""
+  key: ca.crt
+
+# Extra environment variables for every Murshid container, e.g. an outbound proxy:
+#   - name: HTTPS_PROXY
+#     value: http://proxy.bank.example:8080
+#   - name: NO_PROXY
+#     value: .svc,.cluster.local,10.0.0.0/8
+#   - name: NODE_USE_ENV_PROXY
+#     value: "1"
+extraEnv: []
+
+# File storage for STORAGE_DRIVER=fs: a ReadWriteMany volume shared by every pod, mounted at
+# /app/.data (STORAGE_FS_ROOT=.data/files).
+persistence:
+  enabled: false
+  existingClaim: ""
+  storageClass: ""
+  accessModes: [ReadWriteMany]
+  size: 50Gi
+
+serviceAccount:
+  create: true
+  name: ""
+  annotations: {}
+
+podSecurityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  runAsGroup: 1000
+  fsGroup: 1000
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+web:
+  # Ignored while the autoscaler is on.
+  replicaCount: 2
+  # One Node.js process serves about 30 requests a second at the Phase 6 load test's mix and uses
+  # about 860 MB under load, 1 GB at peak (docs/ops/SIZING.md): ask for a full core and 1 GiB.
+  resources:
+    requests:
+      cpu: "1"
+      memory: 1Gi
+    limits:
+      memory: 2Gi
+  autoscaling:
+    enabled: true
+    minReplicas: 2
+    maxReplicas: 6
+    targetCPUUtilizationPercentage: 70
+  podDisruptionBudget:
+    enabled: true
+    minAvailable: 1
+  # Kubernetes takes a stopping pod out of the Service while it waits, so requests in flight finish.
+  preStopSleepSeconds: 10
+  terminationGracePeriodSeconds: 30
+  service:
+    type: ClusterIP
+    port: 80
+    annotations: {}
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  # Defaults to spreading web pods over nodes and zones when empty.
+  topologySpreadConstraints: []
+  priorityClassName: ""
+
+worker:
+  # Every scheduled job claims its rows with SKIP LOCKED and BullMQ hands each job to one worker,
+  # so two workers are safe; one is enough for a bank's volumes (docs/ops/SIZING.md).
+  replicaCount: 1
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+  terminationGracePeriodSeconds: 60
+  podAnnotations: {}
+  podLabels: {}
+  nodeSelector: {}
+  tolerations: []
+  affinity: {}
+  priorityClassName: ""
+
+# Applies database migrations before every install and upgrade (a Helm hook), as the owner role.
+# Back up the database first (docs/ops/UPGRADE.md): a failed migration stops the release.
+migrations:
+  enabled: true
+  activeDeadlineSeconds: 3600
+  resources:
+    requests:
+      cpu: 250m
+      memory: 512Mi
+    limits:
+      memory: 1Gi
+
+# Runs `pnpm provision` after every install and upgrade: system roles, framework packs and the
+# template library (so a release's new packs arrive), and, once tenant.slug is set, the tenant and
+# its first Tenant Admin, and optionally a platform administrator. Idempotent: people who exist are
+# left as they are.
+provision:
+  enabled: true
+  tenant:
+    # e.g. acme-bank. Empty: only the catalogue, packs and templates.
+    slug: ""
+    nameAr: ""
+    nameEn: ""
+    adminEmail: ""
+    adminName: ""
+  platformAdmin:
+    email: ""
+    name: ""
+  # Secret with PROVISION_ADMIN_PASSWORD and PROVISION_PLATFORM_ADMIN_PASSWORD (12+ characters),
+  # needed for the run that creates the people. Delete it afterwards; nothing else reads it.
+  passwordSecret: ""
+
+# Creates the database roles, database, extensions and schemas with a superuser connection, before
+# the migrations. Off by default: most banks have a DBA run deploy/sql/bootstrap.sql instead.
+bootstrap:
+  enabled: false
+  # Secret with a DATABASE_ADMIN_URL key (a superuser connection to the `postgres` database).
+  adminSecret: ""
+
+ingress:
+  enabled: true
+  className: ""
+  # Empty: the host of config.APP_URL.
+  host: ""
+  annotations:
+    # ingress-nginx: uploads up to 20 MB, and the notification stream stays open for an hour.
+    nginx.ingress.kubernetes.io/proxy-body-size: 21m
+    nginx.ingress.kubernetes.io/proxy-read-timeout: "3600"
+    nginx.ingress.kubernetes.io/proxy-send-timeout: "3600"
+  tls:
+    enabled: true
+    # A Secret of type kubernetes.io/tls for the host (or let cert-manager create it).
+    secretName: murshid-tls
+
+networkPolicy:
+  enabled: true
+  # Who may reach the web pods on port 3100: by default the ingress-nginx namespace.
+  ingressFrom:
+    - namespaceSelector:
+        matchLabels:
+          kubernetes.io/metadata.name: ingress-nginx
+  # Restrict outbound traffic too. Off by default because the destinations are yours: when on,
+  # list PostgreSQL, Redis, the object store, SMTP, the identity provider and any integrations
+  # in `to` (DNS is always allowed).
+  egress:
+    enabled: false
+    to: []
+    #  - to:
+    #      - ipBlock: { cidr: 10.20.0.0/24 }
+    #    ports:
+    #      - { protocol: TCP, port: 5432 }
+    #      - { protocol: TCP, port: 6379 }

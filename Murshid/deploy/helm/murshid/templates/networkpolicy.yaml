@@ -1,0 +1,67 @@
+{{- if .Values.networkPolicy.enabled -}}
+# Nothing reaches a Murshid pod except the web pods' port, and only from `ingressFrom`.
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "murshid.fullname" . }}-ingress
+  labels:
+    {{- include "murshid.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Ingress]
+  ingress: []
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "murshid.fullname" . }}-web
+  labels:
+    {{- include "murshid.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "murshid.selector" (list . "web") | nindent 6 }}
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        {{- toYaml .Values.networkPolicy.ingressFrom | nindent 8 }}
+        # `helm test` checks readiness from inside the release.
+        - podSelector:
+            matchLabels:
+              {{- include "murshid.selector" (list . "test") | nindent 14 }}
+      ports:
+        - protocol: TCP
+          port: 3100
+{{- if .Values.networkPolicy.egress.enabled }}
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "murshid.fullname" . }}-egress
+  labels:
+    {{- include "murshid.labels" . | nindent 4 }}
+spec:
+  podSelector:
+    matchLabels:
+      app.kubernetes.io/name: {{ .Chart.Name }}
+      app.kubernetes.io/instance: {{ .Release.Name }}
+  policyTypes: [Egress]
+  egress:
+    - ports:
+        - { protocol: UDP, port: 53 }
+        - { protocol: TCP, port: 53 }
+    # The test pod reaches the web Service.
+    - to:
+        - podSelector:
+            matchLabels:
+              {{- include "murshid.selector" (list . "web") | nindent 14 }}
+      ports:
+        - { protocol: TCP, port: 3100 }
+    {{- with .Values.networkPolicy.egress.to }}
+    {{- toYaml . | nindent 4 }}
+    {{- end }}
+{{- end }}
+{{- end }}

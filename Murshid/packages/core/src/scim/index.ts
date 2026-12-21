@@ -229,8 +229,8 @@ async function claimExternalId(tx: Tx, caller: ScimCaller, externalId: string, m
 
 /** Renames the person only when this tenant is the only one they belong to. */
 async function maybeRename(tx: Tx, userId: string, name: string) {
-  const elsewhere = await db("owner").tenantMembership.count({ where: { userId, status: { not: "left" } } });
-  if (elsewhere <= 1) await tx.user.update({ where: { id: userId }, data: { name } });
+  const [{ elsewhere }] = await tx.$queryRaw<[{ elsewhere: boolean }]>`SELECT app.user_in_other_tenant(${userId}::uuid) AS elsewhere`;
+  if (!elsewhere) await tx.user.update({ where: { id: userId }, data: { name } });
 }
 
 export async function scimCreateUser(caller: ScimCaller, body: unknown, baseUrl: string) {

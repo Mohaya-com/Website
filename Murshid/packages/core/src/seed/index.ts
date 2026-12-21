@@ -7,6 +7,7 @@ import {
   SYSTEM_ROLES,
   TenantSettingsSchema,
   type LocalizedText,
+  type TenantSettings,
   type SystemRoleKey,
 } from "@murshid/shared";
 import { base32Encode, createCredentialUser, enrollTotpForDemo } from "../auth";
@@ -125,7 +126,17 @@ async function ensureUser(
   return createCredentialUser({ email, name, password, locale });
 }
 
-async function createTenant(slug: string, name: LocalizedText): Promise<{ id: string; created: boolean }> {
+/**
+ * Creates a tenant through `app.platform_create_tenant` unless one with the slug exists. Demo
+ * tenants (the default) use the deterministic mock AI provider; `pnpm provision` passes real
+ * settings.
+ */
+export async function createTenant(
+  slug: string,
+  name: LocalizedText,
+  settings: TenantSettings = TenantSettingsSchema.parse({ isDemo: true, ai: { provider: "mock" } }),
+  reason: string = SEED_REASON,
+): Promise<{ id: string; created: boolean }> {
   const existing = await withTenant(
     { tenantId: null, actorType: "system" },
     (tx) =>
@@ -137,13 +148,11 @@ async function createTenant(slug: string, name: LocalizedText): Promise<{ id: st
   const found = existing.find((t) => t.slug === slug);
   if (found) return { id: found.id, created: false };
   const id = newId();
-  // Demo tenants use the deterministic mock AI provider; a Tenant Admin can switch it.
-  const settings = TenantSettingsSchema.parse({ isDemo: true, ai: { provider: "mock" } });
   await withTenant(
     { tenantId: null, actorType: "system" },
     (tx) =>
       tx.$queryRaw`SELECT app.platform_create_tenant(${id}::uuid, ${slug}, ${JSON.stringify(name)}::jsonb, ${JSON.stringify(settings)}::jsonb)`,
-    { role: "platform", reason: SEED_REASON },
+    { role: "platform", reason },
   );
   return { id, created: true };
 }

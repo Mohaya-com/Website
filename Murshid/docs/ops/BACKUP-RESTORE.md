@@ -78,5 +78,5 @@ works, but those connections need their credentials entered again.
 
 Run `pnpm backup:drill --record` monthly on staging, and after every major upgrade. It writes
 one row to BACKUP-DRILL.md with the timings and the checks that passed. The timings give the
-recovery time objective a measured basis; extrapolate from them by data size (SIZING.md, from
-6.6).
+recovery time objective a measured basis; extrapolate from them by data size
+([SIZING.md](SIZING.md), "Storage growth").

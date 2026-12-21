@@ -14,9 +14,7 @@
     "@murshid/shared": "workspace:*",
     "bullmq": "^6.7.16",
     "ioredis": "^6.2.0",
-    "pino": "^10.4.0"
-  },
-  "devDependencies": {
+    "pino": "^10.4.0",
     "tsx": "^4.23.16"
   }
 }

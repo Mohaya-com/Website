@@ -149,7 +149,6 @@ importers:
       pino:
         specifier: ^10.4.0
         version: 10.4.0
-    devDependencies:
       tsx:
         specifier: ^4.23.16
         version: 4.23.16
@@ -219,6 +218,9 @@ importers:
       pino:
         specifier: ^10.4.0
         version: 10.4.0
+      tsx:
+        specifier: ^4.23.16
+        version: 4.23.16
       unpdf:
         specifier: ^3.1.0
         version: 3.1.0
@@ -235,9 +237,6 @@ importers:
       samlify:
         specifier: ^2.15.1
         version: 2.15.1
-      tsx:
-        specifier: ^4.23.16
-        version: 4.23.16
 
   packages/db:
     dependencies:
@@ -253,16 +252,16 @@ importers:
       pg:
         specifier: ^8.23.1
         version: 8.23.1
-    devDependencies:
-      '@types/pg':
-        specifier: ^8.23.1
-        version: 8.23.1
       prisma:
         specifier: 7.10.1
         version: 7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@6.0.3)
       tsx:
         specifier: ^4.23.16
         version: 4.23.16
+    devDependencies:
+      '@types/pg':
+        specifier: ^8.23.1
+        version: 8.23.1
 
   packages/integrations:
     dependencies:

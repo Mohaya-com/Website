@@ -20,6 +20,7 @@
     "db:generate": "pnpm --filter @murshid/db generate",
     "db:seed": "pnpm --filter @murshid/core seed",
     "db:reset": "pnpm --filter @murshid/core reset",
+    "provision": "pnpm --filter @murshid/core provision",
     "demo:totp": "pnpm --filter @murshid/core demo:totp",
     "mock:integrations": "pnpm --filter @murshid/integrations mock",
     "framework:import": "pnpm --filter @murshid/core framework:import",

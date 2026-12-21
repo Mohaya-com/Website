@@ -1,0 +1,34 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "murshid.fullname" . }}-test-ready
+  labels:
+    {{- include "murshid.componentLabels" (list . "test") | nindent 4 }}
+  annotations:
+    helm.sh/hook: test
+    helm.sh/hook-delete-policy: before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  {{- with .Values.imagePullSecrets }}
+  imagePullSecrets:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: ready
+      image: {{ include "murshid.image" . }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      command: ["node", "-e"]
+      # The web Service answers, and its database, Redis and migrations are ready.
+      args:
+        - >-
+          fetch("http://{{ include "murshid.fullname" . }}-web:{{ .Values.web.service.port }}/api/health/ready")
+          .then(async (r) => { const b = await r.json(); console.log(JSON.stringify(b)); process.exit(r.ok && b.status === "ok" ? 0 : 1); })
+          .catch((e) => { console.error(e.message); process.exit(1); });
+      securityContext:
+        {{- toYaml .Values.securityContext | nindent 8 }}
+      resources:
+        requests: { cpu: 50m, memory: 64Mi }
+        limits: { memory: 128Mi }

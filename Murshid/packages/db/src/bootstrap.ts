@@ -2,7 +2,7 @@
  * Creates the database roles, databases and schemas Murshid needs. Run once per environment
  * with a superuser connection (DATABASE_ADMIN_URL). Safe to re-run.
  *
- *   pnpm db:bootstrap            main + shadow databases
+ *   pnpm db:bootstrap            main + shadow databases (main only with NODE_ENV=production)
  *   pnpm db:bootstrap --test     also (re)creates the test database
  *   pnpm db:bootstrap --reset    drops and recreates the main database (development only)
  *
@@ -73,7 +73,15 @@ async function prepareDatabase(
     await client.query(`GRANT CREATE ON DATABASE ${ident(name)} TO ${ident(roles.owner)}`);
     // pgvector is not a trusted extension: only a superuser can create it (knowledge embeddings).
     await client.query("CREATE EXTENSION IF NOT EXISTS vector SCHEMA public");
-    await client.query(LEAKPROOF_ENUMS);
+    try {
+      await client.query(LEAKPROOF_ENUMS);
+    } catch (error) {
+      // A managed PostgreSQL may have no superuser. Murshid stays correct, only slower on large tables.
+      console.warn(
+        `Could not mark enum equality leakproof in ${name} (${error instanceof Error ? error.message : error}). ` +
+          "Ask a superuser to run deploy/sql/bootstrap.sql's LEAKPROOF step (docs/load/README.md).",
+      );
+    }
     await client.query("REVOKE CREATE ON SCHEMA public FROM PUBLIC");
     await client.query(`GRANT ALL ON SCHEMA public TO ${ident(roles.owner)}`);
     for (const schema of ["app", "auth"]) {
@@ -101,8 +109,9 @@ export async function bootstrap(options: {
     };
     const targets: Array<{ name: string; recreate: boolean }> = [
       { name: databaseName(main.owner), recreate: options.resetMain ?? false },
-      { name: databaseName(main.shadowOwner), recreate: true },
     ];
+    // The shadow database serves `pnpm db:migrate:dev` only; production has no use for it.
+    if (process.env.NODE_ENV !== "production") targets.push({ name: databaseName(main.shadowOwner), recreate: true });
     if (options.test) {
       targets.push({
         name: databaseName(databaseUrls("test").owner),

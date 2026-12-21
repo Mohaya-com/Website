@@ -37,11 +37,12 @@ afterAll(() => disconnectAll());
 
 describe("template library", () => {
   it("syncs the code library once, as global templates", async () => {
-    const first = await syncTemplateLibrary();
+    // Another test file (provision) may have synced first: count the result, not this run's work.
+    await syncTemplateLibrary();
     const second = await syncTemplateLibrary();
-    expect(first.created + second.created).toBeGreaterThanOrEqual(6);
     expect(second).toEqual({ created: 0, updated: 0 });
     const templates = await listTemplates(executor.ctx);
+    expect(templates.filter((t) => t.global).length).toBeGreaterThanOrEqual(6);
     const incident = templates.find((t) => t.key === "incident-management-procedure")!;
     expect(incident).toMatchObject({ kind: "procedure", global: true, controlRefs: ["SAMA-ITGF:3.3.8"] });
     expect(incident.placeholderCount).toBeGreaterThan(5);

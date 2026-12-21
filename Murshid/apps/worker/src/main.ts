@@ -26,6 +26,7 @@ import { startTelemetry } from "@murshid/core/telemetry";
 import { disconnectAll } from "@murshid/db";
 import { Queue, Worker, type ConnectionOptions } from "bullmq";
 import { Redis } from "ioredis";
+import { writeFile } from "node:fs/promises";
 
 const log = createLogger("murshid-worker");
 process.env.MURSHID_SERVICE ??= "murshid-worker";
@@ -34,6 +35,8 @@ const EVENTS_QUEUE = "murshid-events";
 const MAINTENANCE_QUEUE = "murshid-maintenance";
 const RELAY_INTERVAL_MS = Number(process.env.OUTBOX_RELAY_INTERVAL_MS ?? 2000);
 const HEARTBEAT_INTERVAL_MS = 10_000;
+/** Optional file touched with every heartbeat (the Helm chart's liveness probe reads its age). */
+const HEARTBEAT_FILE = process.env.WORKER_HEARTBEAT_FILE;
 
 /** Event handlers by type; other events are acknowledged and logged. */
 const handlers: Record<string, (message: OutboxMessage) => Promise<void>> = {
@@ -127,16 +130,21 @@ async function main() {
     MAINTENANCE_QUEUE,
     async (job) => {
       if (job.name === "audit-chain-verify") {
+        const started = performance.now();
         const results = await verifyAllAuditChains();
         const broken = results.filter((r) => r.firstBrokenId);
-        log.info({ tenants: results.length, broken: broken.length }, "audit chains verified");
+        const ms = Math.round(performance.now() - started);
+        log.info({ tenants: results.length, broken: broken.length, ms }, "audit chains verified");
         return { tenants: results.length, broken: broken.length };
       }
       const sweep = SWEEPS.find((s) => s.name === job.name);
       if (sweep) {
+        const started = performance.now();
         const result = await forEachTenant(sweep.name, sweep.run);
-        if (result.total || result.failed) log.info({ job: sweep.name, ...result }, "sweep done");
-        return result;
+        const ms = Math.round(performance.now() - started);
+        // Quiet runs are logged only when slow, so sizing can watch the sweeps (docs/ops/SIZING.md).
+        if (result.total || result.failed || ms >= 1000) log.info({ job: sweep.name, ...result, ms }, "sweep done");
+        return { ...result, ms };
       }
       return null;
     },
@@ -146,10 +154,15 @@ async function main() {
     w.on("failed", (job, err) => log.error({ queue: w.name, job: job?.id, err: err.message }, "job failed"));
 
   let stopping = false;
-  const beat = () =>
-    heartbeat
+  const beat = async () => {
+    // For the container's liveness probe (deploy/helm): the file goes stale only when this process
+    // stops running its timers, whatever the state of Redis.
+    if (HEARTBEAT_FILE)
+      await writeFile(HEARTBEAT_FILE, String(Date.now())).catch((err: Error) => log.warn({ err: err.message }, "heartbeat file failed"));
+    await heartbeat
       .set(WORKER_HEARTBEAT_KEY, String(Date.now()), "EX", 60)
       .catch((err: Error) => log.warn({ err: err.message }, "heartbeat failed"));
+  };
   await beat();
   const heartbeatTimer = setInterval(beat, HEARTBEAT_INTERVAL_MS);
 

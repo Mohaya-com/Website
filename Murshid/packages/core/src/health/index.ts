@@ -37,6 +37,23 @@ async function timed(fn: () => Promise<unknown>, timeoutMs = 2000): Promise<Chec
 }
 
 /**
+ * Why the database's migrations don't suit this build, or null when they do. Migration names
+ * start with a timestamp, so they sort in order. A database ahead of the build is fine: during a
+ * rolling upgrade the migration job runs first and the previous version keeps serving, so every
+ * migration must leave the previous version working (add, then remove in a later release).
+ */
+export function migrationProblem(
+  status: { latest: string | null; failed: number } | undefined,
+  expected: string,
+): string | null {
+  if (status?.failed) return `${status.failed} migration(s) failed; see docs/ops/UPGRADE.md`;
+  const latest = status?.latest ?? null;
+  if (latest === null || latest < expected)
+    return `database is behind: expected ${expected}, database has ${latest ?? "none"}`;
+  return null;
+}
+
+/**
  * Readiness of this process's dependencies. The worker heartbeat is reported but does not fail
  * readiness: the web tier can serve while the worker restarts.
  */
@@ -48,9 +65,8 @@ export async function readiness(): Promise<ReadinessReport> {
       const [row] = await db("app").$queryRaw<
         Array<{ latest: string | null; failed: number }>
       >`SELECT * FROM app.migration_status()`;
-      if (row?.failed) throw new Error(`${row.failed} migration(s) failed`);
-      if (row?.latest !== EXPECTED_MIGRATION)
-        throw new Error(`expected ${EXPECTED_MIGRATION}, database has ${row?.latest ?? "none"}`);
+      const problem = migrationProblem(row, EXPECTED_MIGRATION);
+      if (problem) throw new Error(problem);
     }),
     timed(() => redis.ping()),
   ]);

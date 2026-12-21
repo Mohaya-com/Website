@@ -1,0 +1,11 @@
+apiVersion: v2
+name: murshid
+description: >-
+  Murshid (مُرشِد): AI compliance advisor, GRC and ITSM for Saudi banks. Web (Next.js), worker
+  (BullMQ) and a migration job, on an existing PostgreSQL 16 + pgvector, Redis 7 and S3-compatible
+  object store.
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+kubeVersion: ">=1.27.0-0"
+keywords: [grc, itsm, compliance, sama]

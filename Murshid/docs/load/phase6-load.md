@@ -208,7 +208,7 @@ is far below 200.
   requests a second, one process serves several hundred people working at the same moment.
 - **Scale out, not up.** Server rendering keeps one core busy per process. Run at least two web
   replicas (also for availability), let the autoscaler add more on CPU, and give PostgreSQL its
-  own machine. The sizing guide (`deploy/SIZING.md`) turns these numbers into deployments.
+  own machine. The sizing guide ([docs/ops/SIZING.md](../ops/SIZING.md)) turns these numbers into deployments.
 - **PostgreSQL needs one superuser step** per database: the leakproof enum setting. Without it,
   Murshid is still correct but slower on large tables.
 - **Not covered:** writes under load. This test, like the Phase 4 smoke test, only reads pages. The

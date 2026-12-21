@@ -47,6 +47,9 @@ pnpm demo:totp               # current TOTP code for seeded admins
 k6 run --no-usage-report load/itsm-smoke.js   # smoke run against a running, seeded app (SEED_PASSWORD set)
 DATABASE_OWNER_URL=…/murshid_load pnpm load:amplify   # grow Demo Bank to 50k tasks + 100k ITSM (load DBs only)
 k6 run --no-usage-report --out json=r.json load/dashboards.js && node load/by-page.mjs r.json   # docs/load/README.md
+pnpm provision --tenant <slug> --name-ar … --name-en … --admin-email … --admin-name …   # real tenant, no demo data
+                             # passwords from PROVISION_ADMIN_PASSWORD / PROVISION_PLATFORM_ADMIN_PASSWORD
+helm lint deploy/helm/murshid …; helm template … --kube-version 1.30.0 | kubeconform -strict   # deploy/README.md
 ```
 
 Local services in this container (Docker Hub may be rate-limited): `pg_ctlcluster 16 main start`
@@ -125,6 +128,9 @@ frameworks/                  sama-itgf.yaml + stub packs
 e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase5.spec.ts
 load/                        k6 scripts (itsm-smoke.js, dashboards.js), by-page.mjs (per-page report); results and the
                              how-to in docs/load/
+deploy/                      helm/murshid (chart: web, worker, migrate/provision/bootstrap jobs, ingress, network
+                             policies, HPA, PDB), sql/bootstrap.sql (the DBA's script); docker/Dockerfile is the image
+docs/ops/                    INSTALL.md, UPGRADE.md, SIZING.md, BACKUP-RESTORE.md, KEY-ROTATION.md, BACKUP-DRILL.md
 docs/demo/                   sample evidence files for the Phase 3 demo
 ```
 
@@ -136,7 +142,9 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   which sets the transaction-local settings that RLS and the audit trigger read. Never query
   tenant tables with `db("app")` outside a context: RLS returns nothing.
 - Database roles: `db("app")` at runtime; `db("platform")` for global content and tenant
-  lifecycle; `db("owner")` only in migrations, the seed and tests.
+  lifecycle; `db("owner")` only in migrations, the seed, tests and one-off CLIs (provision,
+  secrets:rotate, framework import). The web and worker pods never get the owner URL (the Helm
+  chart gives it to the jobs only), so runtime code must not call `db("owner")`.
 - Cross-tenant needs go through a small `SECURITY DEFINER` function in a migration, granted
   to the role that needs it.
 - New tenant table checklist: `tenant_id` column, `ENABLE ROW LEVEL SECURITY`, a
@@ -227,6 +235,26 @@ docs/demo/                   sample evidence files for the Phase 3 demo
 - A form that unmounts after its action (a review decision, an assignment) can't show its own
   success message: assert the outcome (the new status, the history entry) instead.
 - `SEED_DEBUG=1 pnpm db:reset` logs every seeded step the services refused.
+
+**Deployment**
+
+- Migrations are backward compatible (expand, then contract; `docs/ops/UPGRADE.md`): during a
+  rolling upgrade and after a rollback, the previous release runs on the new schema. Add columns
+  nullable or with a default; rename or drop only in a later release; index big tables
+  `CONCURRENTLY`; backfill from the worker, not the migration.
+- Readiness (`core/health`, `migrationProblem`): a database behind `EXPECTED_MIGRATION` or with a
+  failed migration fails it; one ahead of the code passes. Prisma doesn't wrap a migration in a
+  transaction, so a failed one may be half-applied, and every pod goes unready on purpose.
+- The image installs production dependencies only (`pnpm install --prod`): anything a process
+  needs at runtime, including `tsx` and `prisma`, is a `dependency`, not a `devDependency`.
+- A new environment variable goes in `.env.example` and in the chart: `config` in `values.yaml`
+  if it isn't secret, otherwise the key lists in `templates/_helpers.tpl` (`murshid.env`) and
+  `docs/ops/INSTALL.md`.
+- The worker writes its heartbeat to `WORKER_HEARTBEAT_FILE` (the chart's liveness probe) as well
+  as Redis (`/api/health/ready`'s `workerHeartbeatAgeSeconds`).
+- `provision()` (core/setup) is idempotent and checks its inputs before writing; a tenant nobody
+  has joined yet gets its SLA defaults and bridge rules in the transaction that adds its first
+  member.
 
 ## Gotchas
 
