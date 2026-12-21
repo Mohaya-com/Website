@@ -36,7 +36,8 @@
     "sbom": "node scripts/sbom.mjs",
     "backup": "bash scripts/backup.sh",
     "restore": "bash scripts/restore.sh",
-    "backup:drill": "bash scripts/backup-drill.sh"
+    "backup:drill": "bash scripts/backup-drill.sh",
+    "load:amplify": "pnpm --filter @murshid/core load:amplify"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
