@@ -101,7 +101,7 @@ describe("weekly digest", () => {
     expect(recipients.some((r) => r.membershipId === idle.membershipId)).toBe(false);
 
     const english = recipients.find((r) => r.membershipId === reviewer.membershipId)!;
-    expect(english.subject).toBe("Your weekly Murshid digest (2027-01-10)");
+    expect(english.subject).toBe("Your weekly Tiryaq digest (2027-01-10)");
     const arabicMail = mail.sent.find((m) => m.subject.startsWith("ملخصك الأسبوعي"))!;
     expect(arabicMail.html).toContain('dir="rtl"');
     expect(mail.sent.some((m) => m.text.includes("Executive summary") || m.text.includes("ملخص تنفيذي"))).toBe(true);

@@ -12,7 +12,7 @@ type Dot = readonly [cx: number, cy: number, r: number];
 const SHIELD_TOP_AND_SIDES = "M219 248.1A421.2 421.2 0 0 0 430 198.4";
 const SHIELD_BOTTOM = "V748.3A336.7 336.7 0 0 1 219 435.6Z";
 
-const VARIANTS = {
+export const BRAND_MARK = {
   full: {
     viewBox: "217 196 619 645",
     shield: `${SHIELD_TOP_AND_SIDES}V328.4A125.7 125.7 0 0 0 430 576.4${SHIELD_BOTTOM}`,
@@ -46,20 +46,28 @@ const VARIANTS = {
   },
 } as const;
 
+/** Tailwind fill classes for the two colourways: navy and gold on light, white and gold on navy. */
+export function brandFills(onDark: boolean) {
+  return onDark
+    ? { ink: "fill-white", gold: "fill-gold-500" }
+    : { ink: "fill-navy-900", gold: "fill-gold-700" };
+}
+
 export function BrandMark({
   variant = "simple",
   onDark = false,
   className,
 }: {
-  variant?: keyof typeof VARIANTS;
+  variant?: keyof typeof BRAND_MARK;
   onDark?: boolean;
   className?: string;
 }) {
-  const v = VARIANTS[variant];
+  const v = BRAND_MARK[variant];
+  const fills = brandFills(onDark);
   return (
     <svg aria-hidden="true" focusable="false" viewBox={v.viewBox} className={className}>
-      <path d={v.shield} className={onDark ? "fill-white" : "fill-navy-900"} />
-      <g className={onDark ? "fill-gold-500" : "fill-gold-700"}>
+      <path d={v.shield} className={fills.ink} />
+      <g className={fills.gold}>
         {v.dots.map(([cx, cy, r]) => (
           <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={r} />
         ))}

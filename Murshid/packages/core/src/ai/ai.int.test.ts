@@ -110,7 +110,7 @@ describe("AI gateway", () => {
     expect(row).toMatchObject({
       feature: "advisor.answer",
       promptId: "advisor.answer",
-      promptVersion: 1,
+      promptVersion: advisorAnswer.version,
       outcome: "ok",
       grounding: "knowledge_base",
       redactions: 4,

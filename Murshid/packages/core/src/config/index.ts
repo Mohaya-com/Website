@@ -69,7 +69,7 @@ const ConfigSchema = z.object({
     .transform((v) => v === "true"),
   SMTP_USER: optional(z.string().min(1)),
   SMTP_PASSWORD: optional(z.string().min(1)),
-  MAIL_FROM: z.string().default("Murshid <no-reply@murshid.example>"),
+  MAIL_FROM: z.string().default("Tiryaq <no-reply@tiryaq.example>"),
   /**
    * Microsoft Teams: "webhook" posts to the channel a tenant connects in Admin › Integrations
    * (falling back to the stub for tenants without one); "stub" only logs; "off" disables it.

@@ -76,7 +76,7 @@ export interface RoadmapInput {
 export const roadmapGeneration: StructuredPrompt<RoadmapInput, RoadmapDraft> = {
   kind: "structured",
   id: "roadmap.generate",
-  version: 1,
+  version: 2,
   feature: "roadmap.generate",
   effort: "high",
   maxTokens: 64000,

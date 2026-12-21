@@ -34,3 +34,4 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0026](0026-peer-benchmarking.md) | Peer benchmarking is opt-in, give-to-get, and computed in the database as aggregates of at least five banks | Accepted (Phase 6) |
 | [0027](0027-performance-under-row-level-security.md) | Performance under row-level security: leakproof enum equality, aggregates in SQL, and an audit checkpoint | Accepted (Phase 6) |
 | [0028](0028-deployment-and-readiness.md) | One image and a Helm chart; migrations run as a job; readiness accepts a database ahead and fails closed on a failed migration | Accepted (Phase 6) |
+| [0029](0029-product-name-and-brand.md) | The product is called Tiryaq (ترياق); Murshid stays the code name | Accepted (after Phase 6) |

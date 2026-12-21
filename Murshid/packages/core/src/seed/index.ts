@@ -412,7 +412,7 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
   if (options.totpSecret) {
     for (const userId of totpUsers)
       await enrollTotpForDemo(userId, options.totpSecret, config().BETTER_AUTH_SECRET);
-    summary.totpUri = `otpauth://totp/Murshid%20demo?secret=${base32Encode(options.totpSecret)}&issuer=Murshid`;
+    summary.totpUri = `otpauth://totp/Tiryaq%20demo?secret=${base32Encode(options.totpSecret)}&issuer=Tiryaq`;
   }
   return summary;
 }

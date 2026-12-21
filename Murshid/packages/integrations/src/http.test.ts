@@ -82,7 +82,7 @@ describe("integration HTTP policy", () => {
 });
 
 describe("Teams Adaptive Card", () => {
-  it("mentions the recipient, links to Murshid and lays Arabic out right to left", () => {
+  it("mentions the recipient, links to Tiryaq and lays Arabic out right to left", () => {
     const card = adaptiveCardPayload("lama@demobank.example", { title: "مهمة جديدة", text: "أسندت إليك", link: "https://m.example/tasks/1", rtl: true, recipientName: "لمى" }) as {
       attachments: Array<{ content: { rtl: boolean; actions: Array<{ url: string }>; msteams: { entities: Array<{ mentioned: { id: string } }> }; body: Array<{ text: string }> } }>;
     };

@@ -1,6 +1,7 @@
 # CLAUDE.md: Murshid
 
-Murshid is a self-contained pnpm workspace inside this repository. Run every command from
+Murshid is the code name of Tiryaq (ترياق), the product's name for users (ADR 0029). It is a
+self-contained pnpm workspace inside this repository. Run every command from
 `Murshid/`. The design is in `docs/ARCHITECTURE.md`, the phases in `docs/PLAN.md`, and the
 decisions made while building in `docs/adr/`.
 
@@ -232,8 +233,11 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   (`CLIENT_MESSAGE_NAMESPACES`), not the whole catalogue. A client component that reads a new
   namespace adds it there; `lib/client-messages.test.ts` walks the client module graph and fails
   otherwise. Name the namespace literally in `useTranslations("…")`.
-- The brand mark is `components/shell/brand-mark.tsx` (Tiryaq, `docs/brand/README.md`). Use the
-  `simple` variant below 64 px, and never mirror it in RTL. The `gold-*` tokens are for the mark
+- Text users see names the product «ترياق» / "Tiryaq", never Murshid: messages, emails, reports,
+  documents, calendar and Teams text, prompts. Internal names (packages, databases, chart) stay
+  `murshid`.
+- The logo is `components/shell/brand-lockup.tsx` (wordmark and mark) and `brand-mark.tsx` (mark
+  alone; the `simple` variant below 64 px). Never mirror either in RTL (`docs/brand/README.md`). The `gold-*` tokens are for the mark
   only: gold fails text contrast, so text and buttons stay navy and teal.
 - Lists never render a whole table: the task views show 200 rows, team health the 50 most loaded,
   evidence 200, the audit log 50 a page. Say so on the page when the list is cut.

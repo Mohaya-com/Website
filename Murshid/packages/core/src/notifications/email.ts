@@ -29,16 +29,16 @@ export interface EmailContent {
 
 const CHROME = {
   ar: {
-    open: "فتح في مرشد",
+    open: "فتح في ترياق",
     preferences: "إدارة الإشعارات",
-    footer: "رسالة آلية من مُرشِد. لا ترد على هذا البريد.",
-    other: "This message is also available in English in Murshid.",
+    footer: "رسالة آلية من ترياق. لا ترد على هذا البريد.",
+    other: "This message is also available in English in Tiryaq.",
   },
   en: {
-    open: "Open in Murshid",
+    open: "Open in Tiryaq",
     preferences: "Notification settings",
-    footer: "An automatic message from Murshid. Please don't reply.",
-    other: "هذه الرسالة متاحة بالعربية في مُرشِد.",
+    footer: "An automatic message from Tiryaq. Please don't reply.",
+    other: "هذه الرسالة متاحة بالعربية في ترياق.",
   },
 } as const;
 
@@ -67,14 +67,14 @@ export function renderLayout(input: LayoutInput): { html: string; text: string }
     ? `<ul style="margin:0 0 16px;padding-${align === "right" ? "right" : "left"}:20px;line-height:1.8">${input.items
         .map((i) => {
           const label = i.href
-            ? `<a href="${escapeHtml(i.href)}" style="color:#0b4f6c">${escapeHtml(i.text)}</a>`
+            ? `<a href="${escapeHtml(i.href)}" style="color:#0b1f4b">${escapeHtml(i.text)}</a>`
             : escapeHtml(i.text);
           return `<li><bdi>${label}</bdi>${i.meta ? ` <span style="color:#5b6770">· ${escapeHtml(i.meta)}</span>` : ""}</li>`;
         })
         .join("")}</ul>`
     : "";
   const action = input.action
-    ? `<p style="margin:20px 0"><a href="${escapeHtml(input.action.href)}" style="background:#0b4f6c;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block">${escapeHtml(input.action.label)}</a></p>`
+    ? `<p style="margin:20px 0"><a href="${escapeHtml(input.action.href)}" style="background:#0b1f4b;color:#ffffff;padding:10px 18px;border-radius:6px;text-decoration:none;display:inline-block">${escapeHtml(input.action.label)}</a></p>`
     : "";
   const html = `<!doctype html>
 <html lang="${input.locale}" dir="${dir}">
@@ -83,13 +83,13 @@ export function renderLayout(input: LayoutInput): { html: string; text: string }
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f8;padding:24px 0">
 <tr><td align="center">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;text-align:${align}" dir="${dir}">
-<tr><td style="padding:20px 28px;border-bottom:1px solid #e3e8ec;font-weight:bold;color:#0b4f6c">مُرشِد · Murshid</td></tr>
+<tr><td style="padding:20px 28px;border-bottom:1px solid #e3e8ec;font-weight:bold;color:#0b1f4b">ترياق · Tiryaq</td></tr>
 <tr><td style="padding:24px 28px">
 <h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(input.heading)}</h1>
 ${paras}${items}${action}
 </td></tr>
 <tr><td style="padding:16px 28px;border-top:1px solid #e3e8ec;font-size:12px;color:#5b6770">
-<p style="margin:0 0 6px">${escapeHtml(chrome.footer)} <a href="${escapeHtml(`${input.appUrl}/settings/notifications`)}" style="color:#0b4f6c">${escapeHtml(chrome.preferences)}</a></p>
+<p style="margin:0 0 6px">${escapeHtml(chrome.footer)} <a href="${escapeHtml(`${input.appUrl}/settings/notifications`)}" style="color:#0b1f4b">${escapeHtml(chrome.preferences)}</a></p>
 <p style="margin:0" dir="${dir === "rtl" ? "ltr" : "rtl"}" lang="${input.locale === "ar" ? "en" : "ar"}">${escapeHtml(chrome.other)}</p>
 </td></tr>
 </table>

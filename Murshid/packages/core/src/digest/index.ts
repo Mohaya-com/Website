@@ -247,7 +247,7 @@ export async function myDigest(ctx: RequestContext, now: Date = new Date()): Pro
 
 const TEXT = {
   ar: {
-    subject: (d: string) => `ملخصك الأسبوعي في مُرشِد (${d})`,
+    subject: (d: string) => `ملخصك الأسبوعي في ترياق (${d})`,
     heading: "ملخصك الأسبوعي",
     intro: (done: number) => (done ? `أنجزت ${done} من المهام خلال الأسبوع الماضي.` : "إليك ما يحتاج إلى انتباهك هذا الأسبوع."),
     overdue: "مهام متأخرة",
@@ -273,7 +273,7 @@ const TEXT = {
     topOverdue: "أكثر المهام تأخرًا",
   },
   en: {
-    subject: (d: string) => `Your weekly Murshid digest (${d})`,
+    subject: (d: string) => `Your weekly Tiryaq digest (${d})`,
     heading: "Your week",
     intro: (done: number) => (done ? `You completed ${done} task${done === 1 ? "" : "s"} last week.` : "Here is what needs your attention this week."),
     overdue: "Overdue tasks",

@@ -1,4 +1,4 @@
-# Murshid demo
+# Tiryaq demo
 
 **Phase 6, scale:** ServiceNow and Jira Service Management imports with sync history, Teams and
 Outlook through Microsoft Graph, an anonymous peer benchmark that shows nothing until five other
@@ -38,7 +38,7 @@ The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase6.spec.ts`
 The Phase 3 to Phase 6 tests make their own tasks, incidents, changes, documents, inspections,
 circulars and SCIM users, so the seeded demo records below stay as they are for you.
 
-**AI in this demo.** Demo tenants use Murshid's built-in **mock** AI provider: deterministic
+**AI in this demo.** Demo tenants use Tiryaq's built-in **mock** AI provider: deterministic
 answers built from the knowledge base, with no API key and no data leaving the machine. Every AI
 screen says so. To use Claude instead, set `ANTHROPIC_API_KEY` in `.env` (a paid service, billed
 to that key's account) and choose Anthropic under Administration → AI settings.
@@ -277,7 +277,7 @@ circular, none of which exist yet.
    - the IT Steering Committee charter;
    - an ITSM KPI sheet.
 
-   Each says it is Murshid's text, not SAMA's.
+   Each says it is Tiryaq's text, not SAMA's.
 2. Open **إجراء إدارة حوادث تقنية المعلومات** (IT incident management procedure). Highlighted
    words are placeholders. Choose **أنشئ الوثيقة** (Create document).
 3. The new draft lists the placeholders that are still empty, and **أرسل للاعتماد** (Send for
@@ -329,7 +329,7 @@ circular, none of which exist yet.
 
 ### Step 5: Register a fictional circular and approve its impact (CCO, then CRO)
 
-1. As the **CCO**, open **الرصد التنظيمي** (Regulatory watch). The banner says Murshid doesn't
+1. As the **CCO**, open **الرصد التنظيمي** (Regulatory watch). The banner says Tiryaq doesn't
    fetch circulars: the bank writes each update, and its text stays working text until it quotes
    the published wording. The seeded REG-0001 is in the list.
 2. Open **تحديث جديد** (New update) and register a clearly fictional circular. Set the issuer to
@@ -639,8 +639,8 @@ Two ready-made files for the evidence steps are in [docs/demo/](demo/):
 
 What the seed adds to Demo Bank:
 
-- **Knowledge base.** One source, "Murshid practice notes (demo)": two short documents (English
-  and Arabic) of Murshid's own practice notes. They say at the top that they are not SAMA text.
+- **Knowledge base.** One source, "Tiryaq practice notes (demo)": two short documents (English
+  and Arabic) of Tiryaq's own practice notes. They say at the top that they are not SAMA text.
   No regulatory text is loaded, because none has been supplied yet.
 - **Baseline assessment** of all 35 ITGF controls by the consultant: 32 confirmed at levels 0–3,
   two with an AI suggestion waiting for confirmation (3.4.10, 3.4.11), one not started (3.2.4).
@@ -749,7 +749,7 @@ What the seed adds to Demo Bank:
 
 ### Step 3: Consultant switches tenant
 
-1. Sign in as the **consultant**. She belongs to two organizations, so Murshid asks which one.
+1. Sign in as the **consultant**. She belongs to two organizations, so Tiryaq asks which one.
 2. Choose **البنك التجريبي** (Demo Bank). The top bar shows the current organization.
 3. Open the organization menu in the top bar and choose **شركة التمويل النموذجية** (Sample Finance).
    The dashboard reloads for the other tenant, and none of Demo Bank's people or data are visible.

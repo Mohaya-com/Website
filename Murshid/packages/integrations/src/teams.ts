@@ -55,7 +55,7 @@ export function adaptiveCardPayload(recipientEmail: string, message: TeamsMessag
             { type: "TextBlock", text: message.title, weight: "Bolder", size: "Medium", wrap: true },
             { type: "TextBlock", text: message.text, wrap: true },
           ],
-          actions: [{ type: "Action.OpenUrl", title: message.actionLabel ?? "Open in Murshid", url: message.link }],
+          actions: [{ type: "Action.OpenUrl", title: message.actionLabel ?? "Open in Tiryaq", url: message.link }],
           msteams: {
             width: "Full",
             entities: [{ type: "mention", text: mention, mentioned: { id: recipientEmail, name } }],

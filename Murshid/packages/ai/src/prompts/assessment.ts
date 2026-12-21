@@ -70,7 +70,7 @@ export interface QuestionsInput {
 export const assessmentQuestions: StructuredPrompt<QuestionsInput, AssessmentQuestions> = {
   kind: "structured",
   id: "assessment.questions",
-  version: 2,
+  version: 3,
   feature: "assessment.questions",
   effort: "medium",
   maxTokens: 16000,
@@ -203,7 +203,7 @@ export interface LevelSuggestionInput {
 export const levelSuggestion: StructuredPrompt<LevelSuggestionInput, LevelSuggestion> = {
   kind: "structured",
   id: "assessment.suggest_level",
-  version: 2,
+  version: 3,
   feature: "assessment.suggest_level",
   effort: "high",
   maxTokens: 32000,

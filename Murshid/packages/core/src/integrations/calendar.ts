@@ -50,7 +50,7 @@ function escapeHtml(s: string): string {
 
 function body(lines: string[], link: string, locale: Locale): GraphEventBody["body"] {
   const dir = locale === "ar" ? "rtl" : "ltr";
-  const open = locale === "ar" ? "فتح في مُرشِد" : "Open in Murshid";
+  const open = locale === "ar" ? "فتح في ترياق" : "Open in Tiryaq";
   return {
     contentType: "HTML",
     content: `<div dir="${dir}">${lines.map((l) => `<p>${escapeHtml(l)}</p>`).join("")}<p><a href="${escapeHtml(link)}">${open}</a></p></div>`,
@@ -111,7 +111,7 @@ export async function syncCalendars(tenantId: string, now: Date = new Date()): P
           isReminderOn: true,
           // All-day events start at midnight: 15 hours before is 09:00 the day before.
           reminderMinutesBeforeStart: 900,
-          categories: ["Murshid"],
+          categories: ["Tiryaq"],
         };
         desired.push({ sourceType: "task", sourceId: t.id, mailbox: p.email, event, hash: hashEvent(event) });
       }
@@ -143,7 +143,7 @@ export async function syncCalendars(tenantId: string, now: Date = new Date()): P
             showAs: "busy",
             isReminderOn: true,
             reminderMinutesBeforeStart: 30,
-            categories: ["Murshid"],
+            categories: ["Tiryaq"],
             ...(m.location ? { location: { displayName: m.location } } : {}),
           };
           desired.push({ sourceType: "cab_meeting", sourceId: m.id, mailbox: p.email, event, hash: hashEvent(event) });

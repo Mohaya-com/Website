@@ -1,6 +1,8 @@
 # Brand: Tiryaq (ترياق)
 
-Murshid is a Tiryaq product. The two files here are the originals Tiryaq supplied:
+The product is called Tiryaq (ترياق) after the company; Murshid is its code name
+([ADR 0029](../adr/0029-product-name-and-brand.md)). The two files here are the originals Tiryaq
+supplied:
 
 - `tiryaq-brand-board.png`: the lockups (Arabic wordmark with the tagline "Quantum-safe security &
   GRC") on light, navy and charcoal backgrounds, and the app icon at decreasing sizes, including a
@@ -33,15 +35,22 @@ so buttons and links keep the existing navy and teal.
     the full mark's smallest dots shrink under a pixel and fade.
 
   `onDark` switches between the light and dark colourways.
-- `apps/web/components/shell/logo.tsx`: the simple mark (36 px high) next to the product name, in
-  the sidebar (`onDark`), the sign-in pages and the platform pages.
+- `apps/web/components/shell/brand-lockup.tsx`: the lockup, as on the board's top row: the
+  wordmark «ترياق» and the full mark to its right. The letters are traced from the board (99%
+  overlap with the original at its size); the six dots are exact circles, all one size. The mark
+  is the same rebuilt mark, placed with the board's scale and offset (under 0.1 px off). The
+  tagline is left out: at app sizes it would be a few pixels high.
+- `apps/web/components/shell/logo.tsx`: the lockup, 44 px high, in the sidebar (`onDark`), the
+  sign-in pages and the platform pages; the mark alone when `compact`. The product name is a
+  visually hidden label beside the artwork.
 - `apps/web/app/icon.svg` and `apps/web/app/favicon.ico`: the browser tab icon, from the
   simplified mark on the brand board (six dots), which stays legible at 16 px.
 - `apps/web/app/apple-icon.png`: 180 px, downscaled from the 1024 px icon.
 
-The Arabic wordmark «ترياق» is custom lettering and is not rebuilt here. Ask Tiryaq for the vector
-files (SVG or PDF) before using the full lockup anywhere, and replace the rebuilt mark with the
-official vector when it arrives.
+The wordmark «ترياق» is custom lettering, and the traced version is close but not the master
+artwork: corners are very slightly rounded. Ask Tiryaq for the vector files (SVG or PDF) before
+printing the lockup large, and replace the traced letters and the rebuilt mark with the official
+vectors when they arrive.
 
-Don't mirror the mark in right-to-left layouts, recolour it outside the colourways above, or
-stretch it.
+Don't mirror the mark or the lockup in either direction, reorder the lockup's parts, recolour
+them outside the colourways above, or stretch them.

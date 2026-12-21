@@ -61,8 +61,8 @@ export const BACKLOG_IDEAS: Array<{ title: LocalizedText; description: Localized
   {
     title: { ar: "ورشة تعريفية لمالكي الضوابط الجدد", en: "Induction workshop for new control owners" },
     description: {
-      ar: "جلسة لشرح دورة المهام والأدلة والمراجعة في مرشد.",
-      en: "A session on the task, evidence and review cycle in Murshid.",
+      ar: "جلسة لشرح دورة المهام والأدلة والمراجعة في ترياق.",
+      en: "A session on the task, evidence and review cycle in Tiryaq.",
     },
   },
 ];
