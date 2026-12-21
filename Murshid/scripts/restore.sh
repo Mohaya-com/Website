@@ -61,6 +61,11 @@ if [ "$exists" = "1" ]; then
 fi
 pg_with "$admin_url" psql -X -q -v ON_ERROR_STOP=1 -c "CREATE DATABASE \"$target\" OWNER \"$owner\""
 target_admin=$(url_with_db "$admin_url" "$target")
+# As pnpm db:bootstrap does: lets status filters use indexes under row-level security
+# (packages/db/src/bootstrap.ts, LEAKPROOF_ENUMS). A dump doesn't carry it.
+pg_with "$target_admin" psql -X -q -v ON_ERROR_STOP=1 \
+  -c "ALTER FUNCTION pg_catalog.enum_eq(anyenum, anyenum) LEAKPROOF" \
+  -c "ALTER FUNCTION pg_catalog.enum_ne(anyenum, anyenum) LEAKPROOF"
 
 echo "3/6 Restoring…"
 pg_with "$target_admin" pg_restore --no-password --exit-on-error --single-transaction "$backup/database.dump"

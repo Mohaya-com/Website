@@ -4,12 +4,13 @@ import { Alert, Button, EmptyState, Input, Label, PageHeader, Select } from "@mu
 import { ScrollText } from "lucide-react";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { getTranslations } from "next-intl/server";
+import { getFormatter, getTranslations } from "next-intl/server";
 import { AuditTable } from "@/components/admin/audit-table";
 import { qs, Section } from "@/components/itsm/parts";
 import { ExportLinks } from "@/components/reports/export-links";
 import { requirePage } from "@/lib/context";
 import { textPicker } from "@/lib/i18n";
+import { fullAuditCheckAction } from "../actions";
 
 export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("admin.audit"))("title") };
@@ -25,6 +26,7 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
   const t = await getTranslations("admin.audit");
   const tc = await getTranslations("common");
   const text = await textPicker();
+  const format = await getFormatter();
   const before = sp.before && /^\d+$/.test(sp.before) ? sp.before : undefined;
   const filter = {
     action: sp.action?.trim() || undefined,
@@ -54,7 +56,24 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader title={t("title")} description={t("subtitle")} />
       <Alert tone={chain.firstBrokenId ? "error" : "success"} className="mb-4" role="status">
-        {chain.firstBrokenId ? t("chainBroken", { id: chain.firstBrokenId }) : t("chainOk", { count: chain.checked })}
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <span className="min-w-0">
+            {chain.firstBrokenId
+              ? t("chainBroken", { id: chain.firstBrokenId })
+              : chain.fullCheckAt
+                ? t("chainOkSince", {
+                    count: chain.checked,
+                    at: format.dateTime(chain.fullCheckAt, { dateStyle: "medium", timeStyle: "short", timeZone: ctx.settings.timeZone }),
+                    recent: chain.recentChecked,
+                  })
+                : t("chainOk", { count: chain.checked })}
+          </span>
+          <form action={fullAuditCheckAction} className="shrink-0">
+            <Button type="submit" variant="outline" size="sm">
+              {t("fullCheck")}
+            </Button>
+          </form>
+        </div>
       </Alert>
       <form className="mb-4 grid grid-cols-1 items-end gap-3 sm:grid-cols-2 lg:grid-cols-4" role="search" aria-label={t("filters")}>
         <div className="flex flex-col gap-1.5">

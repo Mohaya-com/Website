@@ -45,6 +45,17 @@ async function ensureDatabase(
   }
 }
 
+/**
+ * Row-level security keeps a query's own conditions out of index scans unless their operators are
+ * leakproof, and PostgreSQL ships enum equality unmarked, though it is an OID comparison that can't
+ * fail or reveal anything. Without this, every `status = …` or `status IN (…)` filter reads the
+ * tenant's whole table: 51 ms instead of 0.1 ms for the open incidents among 86,000 (load test,
+ * docs/load/phase6-load.md). Per database, and only a superuser can run it; a server where nobody
+ * can still runs Murshid correctly, just slower. scripts/restore.sh repeats it for a new database.
+ */
+export const LEAKPROOF_ENUMS =
+  "ALTER FUNCTION pg_catalog.enum_eq(anyenum, anyenum) LEAKPROOF; ALTER FUNCTION pg_catalog.enum_ne(anyenum, anyenum) LEAKPROOF";
+
 async function prepareDatabase(
   adminUrl: string,
   name: string,
@@ -62,6 +73,7 @@ async function prepareDatabase(
     await client.query(`GRANT CREATE ON DATABASE ${ident(name)} TO ${ident(roles.owner)}`);
     // pgvector is not a trusted extension: only a superuser can create it (knowledge embeddings).
     await client.query("CREATE EXTENSION IF NOT EXISTS vector SCHEMA public");
+    await client.query(LEAKPROOF_ENUMS);
     await client.query("REVOKE CREATE ON SCHEMA public FROM PUBLIC");
     await client.query(`GRANT ALL ON SCHEMA public TO ${ident(roles.owner)}`);
     for (const schema of ["app", "auth"]) {

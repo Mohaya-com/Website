@@ -152,6 +152,7 @@ model Tenant {
 
   memberships TenantMembership[]
   benchmark   BenchmarkParticipation?
+  auditCheckpoint AuditCheckpoint?
 
   @@map("tenant")
   @@schema("app")
@@ -1511,12 +1512,14 @@ model Task {
   evidence    EvidenceTask[]
 
   @@unique([tenantId, number])
-  @@index([tenantId, status])
+  /// completedAt: "done in the last 30 days" on the dashboards.
+  @@index([tenantId, status, completedAt])
   @@index([tenantId, ownerId, status])
   @@index([tenantId, reviewerId, status])
   @@index([tenantId, dueDate])
   @@index([tenantId, controlId])
   @@index([tenantId, roadmapItemId])
+  @@index([tenantId, createdAt])
   @@map("task")
   @@schema("app")
 }
@@ -2002,6 +2005,9 @@ model SlaTimer {
 
   @@unique([recordType, recordId, kind])
   @@index([tenantId, stoppedAt, breachAt])
+  /// Lookups by record: the unique index leads with record_type, an enum the planner can't use
+  /// under row-level security (enum equality isn't leakproof).
+  @@index([recordId])
   @@map("sla_timer")
   @@schema("app")
 }
@@ -3372,6 +3378,25 @@ model BenchmarkParticipation {
   optedInById String?  @map("opted_in_by_id") @db.Uuid
 
   @@map("benchmark_participation")
+  @@schema("app")
+}
+
+/// The last full verification of a tenant's audit hash chain (the nightly job, or an auditor who
+/// asked for one). The audit viewer re-hashes only the entries written after it, so the page costs
+/// the same however long the log grows. Written only by app.audit_checkpoint_refresh(), which
+/// computes every value itself; the app role can read it, not write it.
+model AuditCheckpoint {
+  tenantId      String   @id @map("tenant_id") @db.Uuid
+  tenant        Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  /// The last entry the check reached: the newest one, or the one before the first broken entry.
+  throughId     BigInt   @map("through_id")
+  /// That entry's hash: where the next check picks up the chain.
+  headHash      Bytes?   @map("head_hash")
+  checked       BigInt
+  firstBrokenId BigInt?  @map("first_broken_id")
+  verifiedAt    DateTime @map("verified_at") @db.Timestamptz(6)
+
+  @@map("audit_checkpoint")
   @@schema("app")
 }
 

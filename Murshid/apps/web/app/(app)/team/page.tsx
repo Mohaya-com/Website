@@ -16,14 +16,19 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const FLAG_VARIANT = { overloaded: "destructive", burnout_risk: "warning", overdue: "warning", idle: "muted" } as const;
 
-export default async function TeamPage() {
+/** Rows the table shows before "show everyone": the most loaded first (load test, 6.5). */
+const SHOWN = 50;
+
+export default async function TeamPage({ searchParams }: { searchParams: Promise<{ all?: string }> }) {
   const { ctx } = await requirePage("task:assign");
+  const showAll = (await searchParams).all === "1";
   const t = await getTranslations("team");
   const format = await getFormatter();
   const text = await textPicker();
   const [health, overrides] = await Promise.all([teamHealth(ctx), assignmentDecisions(ctx, { overridesOnly: true, limit: 10 })]);
   const percent = (n: number) => format.number(n, { style: "percent", maximumFractionDigits: 0 });
-  const members = [...health.members].sort((a, b) => b.load - a.load);
+  const sorted = [...health.members].sort((a, b) => b.load - a.load);
+  const members = showAll ? sorted : sorted.slice(0, SHOWN);
 
   return (
     <>
@@ -81,6 +86,22 @@ export default async function TeamPage() {
           </TBody>
         </Table>
       )}
+      {sorted.length > SHOWN ? (
+        <p className="mt-3 text-sm text-muted-foreground" role="status">
+          {showAll ? (
+            <Link href="/team" className="text-accent hover:underline">
+              {t("showTop", { count: SHOWN })}
+            </Link>
+          ) : (
+            <>
+              {t("showing", { shown: SHOWN, total: sorted.length })}{" "}
+              <Link href="/team?all=1" className="text-accent hover:underline">
+                {t("showAll")}
+              </Link>
+            </>
+          )}
+        </p>
+      ) : null}
 
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-2">
         <Card>

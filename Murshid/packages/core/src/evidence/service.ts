@@ -124,10 +124,16 @@ async function lockEvidence(tx: Tx, id: string): Promise<EvidenceRecord> {
 }
 
 async function linksOf(tx: Tx, evidenceId: string) {
+  return (await linksOfMany(tx, [evidenceId])).get(evidenceId)!;
+}
+
+/** The tasks and controls each record is linked to, in three queries however many records (lists). */
+async function linksOfMany(tx: Tx, evidenceIds: string[]) {
   const [tasks, controls] = await Promise.all([
     tx.evidenceTask.findMany({
-      where: { evidenceId },
+      where: { evidenceId: { in: evidenceIds } },
       select: {
+        evidenceId: true,
         requiredKey: true,
         task: {
           select: {
@@ -144,8 +150,9 @@ async function linksOf(tx: Tx, evidenceId: string) {
       },
     }),
     tx.evidenceControl.findMany({
-      where: { evidenceId },
+      where: { evidenceId: { in: evidenceIds } },
       select: {
+        evidenceId: true,
         controlId: true,
         criterionId: true,
         control: { select: { id: true, code: true, title: true, frameworkId: true, domainId: true } },
@@ -157,12 +164,20 @@ async function linksOf(tx: Tx, evidenceId: string) {
     ? await tx.controlStatus.findMany({ where: { controlId: { in: controlIds } }, select: { controlId: true, ownerId: true } })
     : [];
   const ownerOf = new Map(statuses.map((s) => [s.controlId, s.ownerId]));
-  const uniqueControls = [...new Map(controls.map((c) => [c.controlId, c.control])).values()];
-  return {
-    tasks,
-    controls: uniqueControls.map((c) => ({ ...c, ownerId: ownerOf.get(c.id) ?? null })),
-    criterionIds: [...new Set(controls.map((c) => c.criterionId).filter((id): id is string => !!id))],
-  };
+  return new Map(
+    evidenceIds.map((id) => {
+      const mine = controls.filter((c) => c.evidenceId === id);
+      const uniqueControls = [...new Map(mine.map((c) => [c.controlId, c.control])).values()];
+      return [
+        id,
+        {
+          tasks: tasks.filter((t) => t.evidenceId === id).map(({ requiredKey, task }) => ({ requiredKey, task })),
+          controls: uniqueControls.map((c) => ({ ...c, ownerId: ownerOf.get(c.id) ?? null })),
+          criterionIds: [...new Set(mine.map((c) => c.criterionId).filter((cid): cid is string => !!cid))],
+        },
+      ];
+    }),
+  );
 }
 type Links = Awaited<ReturnType<typeof linksOf>>;
 
@@ -848,11 +863,12 @@ export async function listEvidence(ctx: RequestContext, raw: EvidenceFilter = {}
     const latest = await tx.evidence.groupBy({ by: ["number"], where: { number: { in: rows.map((r) => r.number) } }, _max: { version: true } });
     const latestOf = new Map(latest.map((l) => [l.number, l._max.version ?? 1]));
     const names = await membershipNames(tx, rows.map((r) => r.submittedById));
+    const linksById = await linksOfMany(tx, rows.map((r) => r.id));
     const out: EvidenceRow[] = [];
     for (const e of rows) {
       const superseded = (latestOf.get(e.number) ?? e.version) > e.version;
       if (superseded && !f.includeSuperseded) continue;
-      const links = await linksOf(tx, e.id);
+      const links = linksById.get(e.id)!;
       if (!canReadEvidence(ctx, e, links)) continue;
       if (f.queue === "review") {
         const c = reviewConflicts(e, links, ctx.membershipId);

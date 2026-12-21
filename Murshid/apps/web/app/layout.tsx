@@ -12,6 +12,7 @@ import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
+import { pickClientMessages } from "@/lib/client-messages";
 
 export async function generateMetadata(): Promise<Metadata> {
   const t = await getTranslations("common");
@@ -25,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const locale = await getLocale();
   const dir = direction(isLocale(locale) ? locale : "ar");
-  const messages = await getMessages();
+  const messages = pickClientMessages(await getMessages());
   return (
     <html lang={locale} dir={dir}>
       <body className="min-h-dvh antialiased">

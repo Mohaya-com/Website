@@ -7,6 +7,7 @@ import {
   type ImportResult,
   type PackIssue,
 } from "@murshid/core/frameworks";
+import { runFullAuditCheck } from "@murshid/core/audit";
 import { assignRole, revokeRole } from "@murshid/core/identity";
 import { revalidatePath } from "next/cache";
 import { ZodError } from "zod";
@@ -125,4 +126,11 @@ export async function toggleSsoAction(formData: FormData): Promise<void> {
   const ctx = await actionContext();
   await setTenantSsoEnabled(ctx, String(formData.get("id")), formData.get("enabled") === "true");
   revalidatePath("/admin/sso");
+}
+
+/** Re-hashes the tenant's whole audit chain now and saves it as the checkpoint the viewer builds on. */
+export async function fullAuditCheckAction(): Promise<void> {
+  const ctx = await actionContext();
+  await runFullAuditCheck(ctx);
+  revalidatePath("/admin/audit");
 }

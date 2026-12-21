@@ -18,6 +18,9 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type Search = Promise<{ view?: string; scope?: string; q?: string; overdue?: string; roadmap?: string }>;
 
+/** Tasks one view renders; past this the page asks for a narrower search (load test, 6.5). */
+const VIEW_LIMIT = 200;
+
 function pick<T extends string>(value: string | undefined, options: readonly T[], fallback: T): T {
   return options.includes(value as T) ? (value as T) : fallback;
 }
@@ -31,13 +34,17 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
   const format = await getFormatter();
   const text = await textPicker();
   const locale = await currentLocale();
-  const tasks = await listTasks(ctx, {
+  const rows = await listTasks(ctx, {
+    limit: VIEW_LIMIT + 1,
     mine: scope === "mine" || undefined,
     reviewing: scope === "reviewing" || undefined,
     q: sp.q?.trim() || undefined,
     overdue: sp.overdue === "1" || undefined,
     roadmapId: sp.roadmap && /^[0-9a-f-]{36}$/.test(sp.roadmap) ? sp.roadmap : undefined,
   });
+  // A large bank has tens of thousands of tasks: the views show a page's worth and say so.
+  const truncated = rows.length > VIEW_LIMIT;
+  const tasks = truncated ? rows.slice(0, VIEW_LIMIT) : rows;
   const href = (changes: Record<string, string | undefined>) => {
     const params = new URLSearchParams();
     const merged = { view, scope, q: sp.q, overdue: sp.overdue, roadmap: sp.roadmap, ...changes };
@@ -113,6 +120,11 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
         </form>
       </div>
 
+      {truncated ? (
+        <p role="status" className="mb-3 text-sm text-muted-foreground">
+          {t("truncated", { count: VIEW_LIMIT })}
+        </p>
+      ) : null}
       {tasks.length === 0 ? (
         <EmptyState icon={<ListChecks />} title={t("empty")} description={t("emptyHint")} />
       ) : view === "board" ? (

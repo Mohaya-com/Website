@@ -12,6 +12,7 @@ import {
 import { base32Encode, createCredentialUser, enrollTotpForDemo } from "../auth";
 import { config } from "../config";
 import { importPackFile } from "../frameworks";
+import { verifyAllAuditChains } from "../jobs";
 import { syncTemplateLibrary } from "../templates";
 import { seedDemoBankPhase2, type Phase2Summary } from "./phase2";
 import { ensureBridge, ensureSlaDefaults } from "../itsm";
@@ -395,6 +396,9 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       summary.phase6 = await seedDemoBankPhase6({ tenantId: tenant.id, userIds, createPeer: createTenant, log });
     }
   }
+  // As the worker does nightly: a full audit-chain check per tenant, saved as the viewer's checkpoint.
+  log("Checking every audit chain (the nightly job)…");
+  await verifyAllAuditChains();
 
   if (options.totpSecret) {
     for (const userId of totpUsers)

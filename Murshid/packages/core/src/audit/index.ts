@@ -114,12 +114,23 @@ export interface AuditFilterOptions {
 export async function auditFilterOptions(ctx: RequestContext): Promise<AuditFilterOptions> {
   requirePermission(ctx, "audit:read");
   return withContext(ctx, async (tx) => {
+    // The distinct record types, one index probe per type (a "loose index scan" on
+    // (tenant_id, entity_type, entity_id)): a plain DISTINCT reads every entry in the log.
     const [types, members] = await Promise.all([
-      tx.auditLog.findMany({ where: { entityType: { not: null } }, distinct: ["entityType"], select: { entityType: true }, orderBy: { entityType: "asc" } }),
+      tx.$queryRaw<Array<{ entity_type: string }>>`
+        WITH RECURSIVE types AS (
+          (SELECT entity_type FROM app.audit_log
+            WHERE tenant_id = app.current_tenant_id() AND entity_type IS NOT NULL ORDER BY entity_type LIMIT 1)
+          UNION ALL
+          SELECT (SELECT a.entity_type FROM app.audit_log a
+                   WHERE a.tenant_id = app.current_tenant_id() AND a.entity_type > types.entity_type
+                   ORDER BY a.entity_type LIMIT 1)
+            FROM types WHERE types.entity_type IS NOT NULL)
+        SELECT entity_type FROM types WHERE entity_type IS NOT NULL`,
       tx.tenantMembership.findMany({ select: { userId: true, user: { select: { name: true } } }, orderBy: { user: { name: "asc" } } }),
     ]);
     return {
-      entityTypes: types.map((t) => t.entityType!).filter(Boolean),
+      entityTypes: types.map((t) => t.entity_type),
       actors: members.map((m) => ({ id: m.userId, name: m.user.name })),
     };
   });
@@ -208,25 +219,62 @@ export async function exportAuditEntries(ctx: RequestContext, query: AuditQuery,
 }
 
 export interface ChainStatus {
+  /** Entries known intact: the last full check's count plus the entries re-hashed now. */
   checked: number;
   firstBrokenId: string | null;
-  verifiedAt: Date;
+  /** When the last full check ran (nightly, or on request); null before the first one. */
+  fullCheckAt: Date | null;
+  /** Entries written after the last full check, re-hashed for this answer. */
+  recentChecked: number;
 }
 
-/** Recomputes the tenant's hash chain. */
+/**
+ * The tenant's hash chain as the audit viewer shows it: the last full check (its checkpoint must
+ * still match its entry) plus a re-hash of everything written since. Costs the same however long
+ * the log grows; with no checkpoint yet, it checks the whole chain.
+ */
 export async function verifyAuditChain(ctx: RequestContext): Promise<ChainStatus> {
   requirePermission(ctx, "audit:read");
   const [row] = await withContext(
     ctx,
     (tx) =>
       tx.$queryRaw<
-        Array<{ checked: bigint; first_broken_id: bigint | null }>
-      >`SELECT * FROM app.audit_verify()`,
+        Array<{ full_checked: bigint | null; full_verified_at: Date | null; recent_checked: bigint; first_broken_id: bigint | null }>
+      >`SELECT * FROM app.audit_verify_recent()`,
   );
+  const recent = Number(row?.recent_checked ?? 0);
+  return {
+    checked: Number(row?.full_checked ?? 0) + recent,
+    firstBrokenId: row?.first_broken_id?.toString() ?? null,
+    fullCheckAt: row?.full_verified_at ?? null,
+    recentChecked: recent,
+  };
+}
+
+export interface FullChainCheck {
+  checked: number;
+  firstBrokenId: string | null;
+  verifiedAt: Date;
+}
+
+/**
+ * Re-hashes the tenant's whole chain now and saves the result as its checkpoint (the nightly job
+ * does the same). Runs in the caller's tenant context; the database computes every saved value.
+ */
+export async function runFullAuditCheck(ctx: RequestContext): Promise<FullChainCheck> {
+  requirePermission(ctx, "audit:read");
+  return withContext(ctx, (tx) => fullAuditCheck(tx));
+}
+
+/** The full check inside an open tenant transaction (the nightly job opens its own). */
+export async function fullAuditCheck(tx: Tx): Promise<FullChainCheck> {
+  const [row] = await tx.$queryRaw<
+    Array<{ checked: bigint; first_broken_id: bigint | null; verified_at: Date }>
+  >`SELECT * FROM app.audit_checkpoint_refresh()`;
   return {
     checked: Number(row?.checked ?? 0),
     firstBrokenId: row?.first_broken_id?.toString() ?? null,
-    verifiedAt: new Date(),
+    verifiedAt: row?.verified_at ?? new Date(),
   };
 }
 

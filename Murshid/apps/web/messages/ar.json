@@ -297,6 +297,8 @@
       "entity": "السجل",
       "changes": "التغييرات",
       "chainOk": "تم التحقق من سلسلة التجزئة: {count} قيداً، ولم يُكتشف أي عبث.",
+      "chainOkSince": "سلسلة التجزئة سليمة: {count} قيداً. اكتمل آخر فحص كامل في {at}، وفُحصت الآن {recent} قيود أُضيفت بعده.",
+      "fullCheck": "فحص كامل الآن",
       "chainBroken": "انقطعت سلسلة التجزئة عند القيد {id}. أبلغ فريق الأمن.",
       "filterAction": "الإجراء يبدأ بـ",
       "filterEntity": "نوع السجل",
@@ -1189,7 +1191,8 @@
       "requiredEvidence": "الأدلة المطلوبة",
       "requiredEvidenceHint": "بند في كل سطر. يُستوفى البند عند اعتماد دليله.",
       "create": "إنشاء المهمة"
-    }
+    },
+    "truncated": "تُعرض أول {count} مهمة فقط. ضيّق النتائج بالبحث أو النطاق أو خيار المتأخرة."
   },
   "evidence": {
     "title": "الأدلة",
@@ -1367,7 +1370,10 @@
     "noDecisions": "لا تجاوزات.",
     "decision": "{task}: {chosen} بدلًا من {recommended}",
     "decisionBy": "{name}، {date}: <bdi>{reason}</bdi>",
-    "empty": "لا أحد لعرضه."
+    "empty": "لا أحد لعرضه.",
+    "showing": "يُعرض أعلى {shown} عضواً حملاً من أصل {total}.",
+    "showAll": "عرض الجميع",
+    "showTop": "عرض أعلى {count} عضواً حملاً فقط"
   },
   "notifications": {
     "title": "الإشعارات",

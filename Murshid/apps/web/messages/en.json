@@ -297,6 +297,8 @@
       "entity": "Record",
       "changes": "Changes",
       "chainOk": "Hash chain verified: {count} entries, no tampering detected.",
+      "chainOkSince": "Hash chain intact: {count} entries. Last full check {at}; the {recent} entries added since were checked now.",
+      "fullCheck": "Run a full check now",
       "chainBroken": "Hash chain broken at entry {id}. Report this to security.",
       "filterAction": "Action starts with",
       "filterEntity": "Record type",
@@ -1189,7 +1191,8 @@
       "requiredEvidence": "Required evidence",
       "requiredEvidenceHint": "One item per line. Each is checked off when its evidence is approved.",
       "create": "Create task"
-    }
+    },
+    "truncated": "Showing the first {count} tasks only. Narrow them down with search, scope or the overdue filter."
   },
   "evidence": {
     "title": "Evidence",
@@ -1367,7 +1370,10 @@
     "noDecisions": "No overrides.",
     "decision": "{task}: {chosen} instead of {recommended}",
     "decisionBy": "{name}, {date}: <bdi>{reason}</bdi>",
-    "empty": "No one to show."
+    "empty": "No one to show.",
+    "showing": "Showing the {shown} most loaded of {total} people.",
+    "showAll": "Show everyone",
+    "showTop": "Show only the {count} most loaded"
   },
   "notifications": {
     "title": "Notifications",

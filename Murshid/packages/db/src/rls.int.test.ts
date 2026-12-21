@@ -29,8 +29,9 @@ const NOT_AUDITED = new Set([
   "sync_run",
   // Phase 5: derived dashboard rollups.
   "daily_rollup",
-  // Phase 6: calendar sync bookkeeping.
+  // Phase 6: calendar sync bookkeeping; the audit chain's own checkpoint.
   "calendar_event_link",
+  "audit_checkpoint",
 ]);
 
 interface TableInfo {
@@ -66,6 +67,24 @@ describe("row-level security catalogue", () => {
     const tables = await catalogue();
     const missing = tables.filter((t) => !NOT_AUDITED.has(t.relname) && !t.audited).map((t) => t.relname);
     expect(missing).toEqual([]);
+  });
+
+  it("lets a status filter narrow an index scan under row-level security (bootstrap's LEAKPROOF_ENUMS)", async () => {
+    const leakproof = await db("owner").$queryRaw<Array<{ proname: string; proleakproof: boolean }>>`
+      SELECT proname, proleakproof FROM pg_proc WHERE proname IN ('enum_eq', 'enum_ne') ORDER BY proname`;
+    expect(leakproof).toEqual([
+      { proname: "enum_eq", proleakproof: true },
+      { proname: "enum_ne", proleakproof: true },
+    ]);
+    const tenant = await createTenant("leakproof");
+    const plan = await withTenant({ tenantId: tenant.id }, async (tx) => {
+      await tx.$executeRaw`SET LOCAL enable_seqscan = off`;
+      const rows = await tx.$queryRaw<Array<{ "QUERY PLAN": string }>>`
+        EXPLAIN SELECT id FROM app.incident WHERE status IN (CAST(${"new"} AS app."IncidentStatus"), CAST(${"on_hold"} AS app."IncidentStatus"))`;
+      return rows.map((r) => r["QUERY PLAN"]).join("\n");
+    });
+    // The status condition is part of the index condition, not a filter applied afterwards.
+    expect(plan).toMatch(/Index Cond: \(.*status = ANY/s);
   });
 
   it("runs the app and platform roles without BYPASSRLS and without table ownership", async () => {

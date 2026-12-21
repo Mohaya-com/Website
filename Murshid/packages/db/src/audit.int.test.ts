@@ -202,6 +202,109 @@ describe("audit log", () => {
   });
 });
 
+describe("audit chain checkpoints", () => {
+  type Recent = { full_checked: bigint | null; full_verified_at: Date | null; recent_checked: bigint; first_broken_id: bigint | null };
+  const recent = async (tenantId: string) =>
+    (await withTenant({ tenantId }, (tx) => tx.$queryRaw<Recent[]>`SELECT * FROM app.audit_verify_recent()`))[0]!;
+  const refresh = async (tenantId: string) =>
+    (
+      await withTenant({ tenantId }, (tx) =>
+        tx.$queryRaw<Array<{ checked: bigint; first_broken_id: bigint | null }>>`SELECT * FROM app.audit_checkpoint_refresh()`,
+      )
+    )[0]!;
+  const addDepartments = (tenantId: string, codes: string[]) =>
+    Promise.all(
+      codes.map((code) =>
+        withTenant({ tenantId }, (tx) => tx.department.create({ data: { id: uid(), tenantId, code, name: { ar: "", en: "" } } })),
+      ),
+    );
+
+  /** Runs `fn` as an owner who disabled the append-only guard, then rolls everything back. */
+  async function asAttacker(tenantId: string, fn: (owner: pg.Client) => Promise<void>) {
+    const owner = new pg.Client({ connectionString: databaseUrls("test").owner });
+    await owner.connect();
+    try {
+      await owner.query("BEGIN");
+      await owner.query("ALTER TABLE app.audit_log DISABLE TRIGGER audit_log_no_update_delete");
+      await owner.query("SELECT set_config('app.tenant_id', $1, true)", [tenantId]);
+      await fn(owner);
+    } finally {
+      await owner.query("ROLLBACK");
+      await owner.end();
+    }
+  }
+
+  it("re-hashes only the entries written after the last full check", async () => {
+    const t = await createTenant("checkpoint");
+    await addDepartments(t.id, ["A", "B", "C"]);
+    // No checkpoint yet: the whole chain is checked.
+    expect(await recent(t.id)).toMatchObject({ full_checked: null, recent_checked: 4n, first_broken_id: null });
+
+    expect(await refresh(t.id)).toMatchObject({ checked: 4n, first_broken_id: null });
+    await addDepartments(t.id, ["D", "E"]);
+    const r = await recent(t.id);
+    expect(r).toMatchObject({ full_checked: 4n, recent_checked: 2n, first_broken_id: null });
+    expect(r.full_verified_at).toBeInstanceOf(Date);
+    expect(await refresh(t.id)).toMatchObject({ checked: 6n, first_broken_id: null });
+    expect(await recent(t.id)).toMatchObject({ full_checked: 6n, recent_checked: 0n });
+
+    // Other tenants see only their own checkpoint, and nobody writes one by hand.
+    const other = await createTenant("checkpoint-other");
+    expect(await recent(other.id)).toMatchObject({ full_checked: null });
+    const app = new pg.Client({ connectionString: databaseUrls("test").app });
+    await app.connect();
+    try {
+      await app.query("BEGIN");
+      await app.query("SELECT set_config('app.tenant_id', $1, true)", [t.id]);
+      await expect(app.query("UPDATE app.audit_checkpoint SET checked = 0")).rejects.toThrow(/permission denied/);
+    } finally {
+      await app.query("ROLLBACK");
+      await app.end();
+    }
+  });
+
+  it("reports a chain re-hashed after an edit, or cut short, at the checkpoint's entry", async () => {
+    const t = await createTenant("checkpoint-tamper");
+    await addDepartments(t.id, ["A", "B", "C"]);
+    await refresh(t.id);
+    const [cp] = await db("owner").auditCheckpoint.findMany({ where: { tenantId: t.id } });
+    expect(cp!.throughId).toBeGreaterThan(0n);
+
+    // Edit the second entry and recompute every hash after it: the chain verifies on its own,
+    // but the checkpoint's entry no longer has the hash it had.
+    await asAttacker(t.id, async (owner) => {
+      const second = await owner.query("SELECT id FROM app.audit_log WHERE tenant_id = $1 ORDER BY id OFFSET 1 LIMIT 1", [t.id]);
+      await owner.query(`UPDATE app.audit_log SET after = jsonb_set(after, '{code}', '"Z"') WHERE id = $1`, [second.rows[0].id]);
+      await owner.query(
+        `DO $$ DECLARE r app.audit_log; prev bytea; h bytea; BEGIN
+           FOR r IN SELECT * FROM app.audit_log WHERE tenant_id = app.current_tenant_id() ORDER BY id LOOP
+             h := sha256(coalesce(prev, '\\x'::bytea) || convert_to(app.audit_canonical(r.tenant_id, r.occurred_at, r.actor_type,
+               r.actor_id, r.request_id, r.action, r.entity_type, r.entity_id, r.before, r.after, r.changed_fields, r.reason,
+               r.metadata, r.ip, r.user_agent), 'UTF8'));
+             UPDATE app.audit_log SET prev_hash = prev, hash = h WHERE id = r.id;
+             prev := h;
+           END LOOP; END $$`,
+      );
+      const full = await owner.query("SELECT checked, first_broken_id FROM app.audit_verify()");
+      expect(full.rows[0].first_broken_id).toBeNull();
+      const viewer = await owner.query("SELECT first_broken_id FROM app.audit_verify_recent()");
+      expect(viewer.rows[0].first_broken_id).toBe(cp!.throughId.toString());
+      const nightly = await owner.query("SELECT first_broken_id FROM app.audit_checkpoint_refresh()");
+      expect(nightly.rows[0].first_broken_id).toBe(cp!.throughId.toString());
+    });
+
+    // Delete the newest entries: what is left verifies, but the checkpoint's entry is gone.
+    await asAttacker(t.id, async (owner) => {
+      await owner.query("DELETE FROM app.audit_log WHERE tenant_id = $1 AND id >= $2", [t.id, cp!.throughId.toString()]);
+      expect((await owner.query("SELECT first_broken_id FROM app.audit_verify()")).rows[0].first_broken_id).toBeNull();
+      const viewer = await owner.query("SELECT first_broken_id FROM app.audit_verify_recent()");
+      expect(viewer.rows[0].first_broken_id).toBe(cp!.throughId.toString());
+    });
+
+    expect(await recent(t.id)).toMatchObject({ full_checked: 4n, first_broken_id: null });
+  });
+});
+
 describe("outbox relay functions", () => {
   it("claims each event once, completes it and schedules retries", async () => {
     const t = await createTenant("outbox");

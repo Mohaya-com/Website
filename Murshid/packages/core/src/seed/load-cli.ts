@@ -20,7 +20,7 @@ function arg(name: keyof LoadTargets): number {
 async function main() {
   const targets: LoadTargets = { tasks: arg("tasks"), incidents: arg("incidents"), requests: arg("requests"), changes: arg("changes"), members: arg("members") };
   console.log(`Growing Demo Bank to ${JSON.stringify(targets)}…`);
-  const report = await amplifyDemoBank(targets);
+  const report = await amplifyDemoBank(targets, { log: (line) => console.log(line) });
   console.log(`Done on ${report.database}: ${JSON.stringify(report.counts)}`);
 }
 

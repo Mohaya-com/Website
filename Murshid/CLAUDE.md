@@ -33,7 +33,8 @@ BullMQ · Better Auth 1.7 (+ `@better-auth/sso`, `twoFactor`) · Zod 4 · pino �
 pnpm dev                     # web :3100 + worker
 pnpm db:bootstrap            # roles/databases/pgvector (superuser URL); once per machine
 pnpm db:migrate              # apply migrations (owner role)
-pnpm db:migrate:dev <name>   # new migration from schema.prisma; then add RLS policy + audit trigger by hand
+pnpm db:migrate:dev <name>   # new migration from schema.prisma; then add RLS policy + audit trigger by hand,
+                             # and set EXPECTED_MIGRATION (packages/db/src/migrations.ts) to its name
 pnpm db:seed | db:reset      # demo data | drop + migrate + seed
 pnpm test                    # unit + integration (integration recreates murshid_test)
 pnpm test:unit | test:integration
@@ -44,6 +45,8 @@ pnpm e2e                     # Playwright, Arabic + English, axe
 pnpm framework:import frameworks/x.yaml [--dry-run] [--tenant <slug>]
 pnpm demo:totp               # current TOTP code for seeded admins
 k6 run --no-usage-report load/itsm-smoke.js   # smoke run against a running, seeded app (SEED_PASSWORD set)
+DATABASE_OWNER_URL=…/murshid_load pnpm load:amplify   # grow Demo Bank to 50k tasks + 100k ITSM (load DBs only)
+k6 run --no-usage-report --out json=r.json load/dashboards.js && node load/by-page.mjs r.json   # docs/load/README.md
 ```
 
 Local services in this container (Docker Hub may be rate-limited): `pg_ctlcluster 16 main start`
@@ -120,7 +123,8 @@ packages/core/src/<module>   auth, identity, audit, frameworks, platform, contex
 packages/ui/src              tokens (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
 e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase5.spec.ts
-load/                        k6 scripts (itsm-smoke.js); results go in docs/load/
+load/                        k6 scripts (itsm-smoke.js, dashboards.js), by-page.mjs (per-page report); results and the
+                             how-to in docs/load/
 docs/demo/                   sample evidence files for the Phase 3 demo
 ```
 
@@ -203,6 +207,12 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   wrong side. Put the spacing on a wrapping `<span>`. `pnpm lint` rejects it.
 - A container that scrolls sideways (`overflow-x-auto`) and holds `sr-only` text needs `relative`,
   or the absolutely positioned text escapes and the whole page scrolls sideways.
+- The browser gets only the message namespaces in `lib/client-messages.ts`
+  (`CLIENT_MESSAGE_NAMESPACES`), not the whole catalogue. A client component that reads a new
+  namespace adds it there; `lib/client-messages.test.ts` walks the client module graph and fails
+  otherwise. Name the namespace literally in `useTranslations("…")`.
+- Lists never render a whole table: the task views show 200 rows, team health the 50 most loaded,
+  evidence 200, the audit log 50 a page. Say so on the page when the list is cut.
 
 **Testing**
 
@@ -289,5 +299,17 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   its own `direction` attribute, because the date carries direction marks.
 - A hyphenated ISO date inside Arabic text reads back to front (2027-01-03 shows as 03-01-2027).
   In Arabic prose, write the date in words (`3 يناير 2027`) or isolate it in a `<bdi>`.
+- Under row-level security a query's own conditions narrow an index scan only if their operators
+  are leakproof, and PostgreSQL ships enum equality unmarked. `pnpm db:bootstrap` and
+  `pnpm restore` mark `enum_eq`/`enum_ne` LEAKPROOF per database (`LEAKPROOF_ENUMS`); a database
+  made any other way needs it too, or every `status` filter reads the tenant's whole table.
+  Partial indexes don't help Prisma queries: Prisma sends `CAST($1::text AS enum)`, which the
+  planner can't match to an index predicate.
+- Prisma's `distinct` fetches every row and de-duplicates in Node. On a big table, write SQL
+  (`auditFilterOptions` uses a loose index scan). Likewise, load related rows for a list in one
+  query per relation, never one per row (`linksOfMany` in `evidence/service.ts`).
+- The audit viewer checks the chain from the nightly checkpoint (`app.audit_verify_recent()`,
+  `app.audit_checkpoint`, written only by `app.audit_checkpoint_refresh()`). `app.audit_verify()`
+  is still the full check (restore, tests).
 - Fictional regulatory content stays fictional all the way down: in seeds, tests and demos the
   issuer, title and summary of a circular must all say it is invented.

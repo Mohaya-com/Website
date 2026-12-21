@@ -164,7 +164,11 @@ export async function executiveSummaryData(tx: Tx, settings: TenantSettings, now
       tx.task.count({ where: { status: { in: OPEN }, dueDate: { lt: day(today) } } }),
       tx.task.count({ where: { status: "done", completedAt: { gte: weekAgo } } }),
       tx.task.count({ where: { createdAt: { gte: weekAgo } } }),
-      tx.task.findMany({ where: { status: "done", completedAt: { gte: monthAgo }, dueDate: { not: null } }, select: { completedAt: true, dueDate: true } }),
+      // Counted in SQL: a month of a large bank's completed tasks is thousands of rows.
+      tx.$queryRaw<[{ done: number; on_time: number }]>`
+        SELECT count(*)::int AS done,
+               count(*) FILTER (WHERE (completed_at AT TIME ZONE 'UTC')::date <= due_date)::int AS on_time
+          FROM app.task WHERE status = 'done' AND completed_at >= ${monthAgo} AND due_date IS NOT NULL`,
       tx.evidenceReview.count({ where: { verdict: "approve", createdAt: { gte: weekAgo } } }),
       tx.evidenceReview.count({ where: { verdict: "reject", createdAt: { gte: weekAgo } } }),
       tx.evidence.count({ where: { status: "submitted" } }),
@@ -203,7 +207,7 @@ export async function executiveSummaryData(tx: Tx, settings: TenantSettings, now
       };
     }),
   );
-  const onTime = doneMonth.filter((t) => isoDate(t.completedAt!) <= isoDate(t.dueDate!)).length;
+  const [{ done: doneInMonth, on_time: onTime }] = doneMonth;
   const owners = await membershipNames(tx, top.map((t) => t.ownerId));
   const overloaded = latestWeek
     ? await tx.workloadSnapshot.count({ where: { weekStart: latestWeek.weekStart, loadIndex: { gt: settings.teamHealth.overloaded } } })
@@ -216,7 +220,7 @@ export async function executiveSummaryData(tx: Tx, settings: TenantSettings, now
       overdue,
       doneLastWeek,
       createdLastWeek,
-      onTimeRate: doneMonth.length ? Math.round((onTime / doneMonth.length) * 100) / 100 : null,
+      onTimeRate: doneInMonth ? Math.round((onTime / doneInMonth) * 100) / 100 : null,
     },
     evidence: { approvedLastWeek: approved, rejectedLastWeek: rejected, awaitingReview: awaiting, expiringSoon },
     escalations: { open: openEsc, raisedLastWeek: raised },

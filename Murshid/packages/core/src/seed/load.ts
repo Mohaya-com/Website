@@ -1,4 +1,5 @@
 import { db, withTenant, type Tx } from "@murshid/db";
+import { fullAuditCheck } from "../audit";
 import { rebuildRollup } from "../reporting";
 
 /**
@@ -31,11 +32,16 @@ export interface LoadReport {
 
 const REASON = "load test data";
 
-async function timed<T>(seconds: Record<string, number>, step: string, fn: () => Promise<T>): Promise<T> {
+async function timed<T>(
+  seconds: Record<string, number>,
+  log: (line: string) => void,
+  step: string,
+  fn: () => Promise<T>,
+): Promise<T> {
   const t0 = performance.now();
   const r = await fn();
   seconds[step] = Math.round((performance.now() - t0) / 100) / 10;
-  console.log(`  ${step}: ${seconds[step]}s`);
+  log(`  ${step}: ${seconds[step]}s`);
   return r;
 }
 
@@ -54,7 +60,8 @@ async function count(tx: Tx, table: "task" | "incident" | "service_request" | "c
   return Number(rows[0].n);
 }
 
-export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, options: { force?: boolean } = {}): Promise<LoadReport> {
+export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, options: { force?: boolean; log?: (line: string) => void } = {}): Promise<LoadReport> {
+  const log = options.log ?? (() => {});
   const owner = db("owner");
   const [{ name }] = await owner.$queryRaw<[{ name: string }]>`SELECT current_database() AS name`;
   if (!/load|perf/.test(name) && !options.force) {
@@ -67,7 +74,7 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
   const run = <T>(fn: (tx: Tx) => Promise<T>) =>
     withTenant({ tenantId, actorType: "system" }, fn, { reason: REASON, role: "owner", timeoutMs: 1_800_000 });
 
-  await timed(seconds, "members", () =>
+  await timed(seconds, log, "members", () =>
     run(async (tx) => {
       const have = await tx.$queryRaw<[{ n: bigint }]>`
         SELECT count(*) AS n FROM app.tenant_membership m JOIN auth."user" u ON u.id = m.user_id
@@ -96,7 +103,7 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
     }),
   );
 
-  await timed(seconds, "tasks", () =>
+  await timed(seconds, log, "tasks", () =>
     run(async (tx) => {
       const have = await count(tx, "task", tenantId);
       const copies = copiesFor(have, targets.tasks);
@@ -130,7 +137,7 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
     }),
   );
 
-  await timed(seconds, "incidents", () =>
+  await timed(seconds, log, "incidents", () =>
     run(async (tx) => {
       const have = await count(tx, "incident", tenantId);
       const copies = copiesFor(have, targets.incidents);
@@ -187,7 +194,7 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
     }),
   );
 
-  await timed(seconds, "requests", () =>
+  await timed(seconds, log, "requests", () =>
     run(async (tx) => {
       const have = await count(tx, "service_request", tenantId);
       const copies = copiesFor(have, targets.requests);
@@ -228,7 +235,7 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
     }),
   );
 
-  await timed(seconds, "changes", () =>
+  await timed(seconds, log, "changes", () =>
     run(async (tx) => {
       const have = await count(tx, "change_request", tenantId);
       // Only closed changes are copied: open ones carry CAB and approval state of their own.
@@ -260,7 +267,7 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
     }),
   );
 
-  await timed(seconds, "counters", () =>
+  await timed(seconds, log, "counters", () =>
     run(async (tx) => {
       await tx.$executeRaw`
         INSERT INTO app.tenant_counter (tenant_id, key, value)
@@ -274,11 +281,15 @@ export async function amplifyDemoBank(targets: LoadTargets = DEFAULT_TARGETS, op
     }),
   );
 
-  await timed(seconds, "analyze", async () => {
+  await timed(seconds, log, "analyze", async () => {
     await owner.$executeRaw`ANALYZE`;
   });
   // Today's dashboard figures, as the worker's 15-minute rollup would rebuild them.
-  await timed(seconds, "rollup", () => rebuildRollup(tenantId));
+  await timed(seconds, log, "rollup", () => rebuildRollup(tenantId));
+  // The nightly full audit-chain check, so the audit viewer starts from a checkpoint as it would in production.
+  await timed(seconds, log, "audit checkpoint", () =>
+    withTenant({ tenantId, actorType: "system" }, (tx) => fullAuditCheck(tx), { timeoutMs: 600_000 }),
+  );
 
   const counts: Record<string, number> = {};
   await run(async (tx) => {

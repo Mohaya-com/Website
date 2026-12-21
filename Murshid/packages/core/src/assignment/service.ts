@@ -117,26 +117,44 @@ async function loadWorkforce(tx: Tx, settings: TenantSettings, now: Date, option
     );
   const ids = pool.map(({ m }) => m.id);
   const yearAgo = new Date(now.getTime() - 365 * DAY);
-  const [open, done, worked, reviewing] = await Promise.all([
+  // Open work task by task; the track record and the controls worked on as per-person aggregates,
+  // so the cost follows the number of people, not the size of the task history (load test, 6.5).
+  const [open, record, worked, reviewing] = await Promise.all([
     tx.task.findMany({
       where: { ownerId: { in: ids }, status: { in: [...OPEN_TASK_STATUSES] } },
       select: { id: true, ownerId: true, estimateHours: true, dueDate: true, startDate: true, status: true, priority: true },
     }),
-    tx.task.findMany({
-      where: { ownerId: { in: ids }, status: "done", dueDate: { not: null }, completedAt: { gte: yearAgo } },
-      select: { ownerId: true, dueDate: true, completedAt: true },
-    }),
-    tx.task.findMany({
-      where: { ownerId: { in: ids }, status: { not: "cancelled" }, controlId: { not: null } },
-      select: { ownerId: true, controlId: true, status: true, control: { select: { domainId: true } } },
-    }),
+    ids.length === 0
+      ? []
+      : tx.$queryRaw<Array<{ owner_id: string; completed: number; on_time: number }>>`
+          SELECT owner_id, count(*)::int AS completed,
+                 count(*) FILTER (WHERE (completed_at AT TIME ZONE ${settings.timeZone})::date <= due_date)::int AS on_time
+            FROM app.task
+           WHERE owner_id = ANY(${ids}::uuid[]) AND status = 'done' AND due_date IS NOT NULL AND completed_at >= ${yearAgo}
+           GROUP BY owner_id`,
+    ids.length === 0
+      ? []
+      : tx.$queryRaw<Array<{ owner_id: string; control_id: string; domain_id: string | null; done: boolean }>>`
+          SELECT DISTINCT t.owner_id, t.control_id, c.domain_id, t.status = 'done' AS done
+            FROM app.task t LEFT JOIN app.control c ON c.id = t.control_id
+           WHERE t.owner_id = ANY(${ids}::uuid[]) AND t.status <> 'cancelled' AND t.control_id IS NOT NULL`,
     tx.task.groupBy({ by: ["reviewerId"], where: { reviewerId: { in: ids }, status: { in: [...OPEN_TASK_STATUSES] } }, _count: true }),
   ]);
   const reviewLoadOf = new Map(reviewing.map((r) => [r.reviewerId!, r._count]));
+  const byOwner = <T,>(rows: T[], owner: (row: T) => string | null) => {
+    const map = new Map<string, T[]>();
+    for (const row of rows) {
+      const key = owner(row);
+      if (key) map.set(key, [...(map.get(key) ?? []), row]);
+    }
+    return map;
+  };
+  const openOf = byOwner(open, (t) => t.ownerId);
+  const recordOf = new Map(record.map((r) => [r.owner_id, r]));
+  const workedOf = byOwner(worked, (w) => w.owner_id);
   return pool.map(({ m, subject }) => {
-    const mine = open.filter((t) => t.ownerId === m.id);
-    const record = done.filter((t) => t.ownerId === m.id);
-    const history = worked.filter((t) => t.ownerId === m.id);
+    const mine = openOf.get(m.id) ?? [];
+    const history = workedOf.get(m.id) ?? [];
     const domainRoles = m.roleAssignments.filter((a) => a.role.key === "domain_owner");
     return {
       membershipId: m.id,
@@ -157,15 +175,15 @@ async function loadWorkforce(tx: Tx, settings: TenantSettings, now: Date, option
         priority: t.priority as TaskPriority,
         dueDate: t.dueDate ? isoDate(t.dueDate) : null,
       })),
-      completed: record.length,
-      onTime: record.filter((t) => localDate(t.completedAt!, settings.timeZone) <= isoDate(t.dueDate!)).length,
+      completed: recordOf.get(m.id)?.completed ?? 0,
+      onTime: recordOf.get(m.id)?.on_time ?? 0,
       domainIds: [
         ...new Set([
-          ...history.filter((h) => h.status === "done" && h.control).map((h) => h.control!.domainId),
+          ...history.filter((h) => h.done && h.domain_id).map((h) => h.domain_id!),
           ...m.roleAssignments.filter((a) => a.scopeType === "domain" && a.scopeId).map((a) => a.scopeId!),
         ]),
       ],
-      controlIds: [...new Set(history.map((h) => h.controlId!))],
+      controlIds: [...new Set(history.map((h) => h.control_id))],
       domainOwnerOf: domainRoles.filter((a) => a.scopeType === "domain" && a.scopeId).map((a) => a.scopeId!),
       domainOwnerTenantWide: domainRoles.some((a) => a.scopeType === "tenant"),
       reviewLoad: reviewLoadOf.get(m.id) ?? 0,

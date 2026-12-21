@@ -1,5 +1,6 @@
 import { db, withTenant } from "@murshid/db";
 import { newId } from "@murshid/shared";
+import { fullAuditCheck } from "../audit";
 import { logger } from "../logger";
 
 export interface OutboxMessage {
@@ -113,14 +114,9 @@ export async function verifyAllAuditChains(): Promise<ChainCheck[]> {
   const results: ChainCheck[] = [];
   for (const id of await activeTenantIds()) {
     const result = await withTenant({ tenantId: id, actorType: "system" }, async (tx) => {
-      const [row] = await tx.$queryRaw<
-        Array<{ checked: bigint; first_broken_id: bigint | null }>
-      >`SELECT * FROM app.audit_verify()`;
-      const check: ChainCheck = {
-        tenantId: id,
-        checked: Number(row?.checked ?? 0),
-        firstBrokenId: row?.first_broken_id?.toString() ?? null,
-      };
+      // A full re-hash, saved as the checkpoint the audit viewer builds on.
+      const full = await fullAuditCheck(tx);
+      const check: ChainCheck = { tenantId: id, checked: full.checked, firstBrokenId: full.firstBrokenId };
       if (check.firstBrokenId) {
         await tx.outboxEvent.create({
           data: {
