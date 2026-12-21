@@ -1,6 +1,6 @@
 /*
- * Murshid design tokens (Tailwind CSS 4, CSS-first). Neutral navy and teal; contrast checked
- * for WCAG AA on the light background. Components use logical properties only (ms/me, ps/pe,
+ * Murshid design tokens (Tailwind CSS 4, CSS-first). Tiryaq navy and gold for the brand, teal for
+ * actions; contrast checked for WCAG AA on the light background. Components use logical properties only (ms/me, ps/pe,
  * start/end) so the same markup works in RTL and LTR.
  */
 @theme {
@@ -12,7 +12,7 @@
   --color-navy-600: #2a5a96;
   --color-navy-700: #1d4477;
   --color-navy-800: #13315c;
-  --color-navy-900: #0b2545;
+  --color-navy-900: #0b1f4b; /* Tiryaq navy */
   --color-navy-950: #071a33;
 
   --color-teal-50: #eefaf8;
@@ -23,6 +23,10 @@
   --color-teal-700: #0b6e64;
   --color-teal-800: #095a52;
 
+  /* Tiryaq gold, for the mark: 500 on navy, 700 on light backgrounds. */
+  --color-gold-500: #e9b44c;
+  --color-gold-700: #b8822a;
+
   --color-background: #f7f9fc;
   --color-surface: #ffffff;
   --color-foreground: #0f1c2e;
@@ -31,7 +35,7 @@
   --color-border: #d5dde8;
   --color-input: #c3cedc;
   --color-ring: #12a594;
-  --color-primary: #0b2545;
+  --color-primary: #0b1f4b;
   --color-primary-foreground: #ffffff;
   --color-accent: #0b6e64;
   --color-accent-foreground: #ffffff;

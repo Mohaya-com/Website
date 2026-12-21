@@ -232,6 +232,9 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   (`CLIENT_MESSAGE_NAMESPACES`), not the whole catalogue. A client component that reads a new
   namespace adds it there; `lib/client-messages.test.ts` walks the client module graph and fails
   otherwise. Name the namespace literally in `useTranslations("…")`.
+- The brand mark is `components/shell/brand-mark.tsx` (Tiryaq, `docs/brand/README.md`). Use the
+  `simple` variant below 64 px, and never mirror it in RTL. The `gold-*` tokens are for the mark
+  only: gold fails text contrast, so text and buttons stay navy and teal.
 - Lists never render a whole table: the task views show 200 rows, team health the 50 most loaded,
   evidence 200, the audit log 50 a page. Say so on the page when the list is cut.
 

@@ -14,7 +14,9 @@ import { TenantSwitcher } from "./tenant-switcher";
 import { UserMenu } from "./user-menu";
 
 function visible(items: NavItem[], perms: Set<string>) {
-  return items.filter((i) => (!i.permission || perms.has(i.permission)) && (!i.anyOf || i.anyOf.some((p) => perms.has(p))));
+  return items.filter(
+    (i) => (!i.permission || perms.has(i.permission)) && (!i.anyOf || i.anyOf.some((p) => perms.has(p))),
+  );
 }
 
 export async function AppShell({ page, children }: { page: PageContext; children: ReactNode }) {
@@ -77,8 +79,8 @@ export async function AppShell({ page, children }: { page: PageContext; children
       ) : null}
       <div className="flex flex-1">
         <aside className="hidden w-64 shrink-0 flex-col gap-6 bg-navy-900 px-3 py-4 md:flex">
-          <div className="px-3 text-white [&_span]:text-white">
-            <Logo />
+          <div className="px-3">
+            <Logo onDark />
           </div>
           {sidebar}
         </aside>
