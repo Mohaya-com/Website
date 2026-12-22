@@ -87,7 +87,8 @@ Sign in as `fahad.alqahtani@demobank.example` (Tenant Admin) with the `SEED_PASS
 `.env`. [docs/DEMO.md](docs/DEMO.md) lists the other accounts.
 
 First time on this kind of setup? [docs/GETTING-STARTED.ar.md](docs/GETTING-STARTED.ar.md) walks
-through every step in Arabic, from installing Docker Desktop and Node.js to signing in.
+through every step in Arabic, from installing Docker Desktop and Node.js to signing in, and
+[docs/GETTING-STARTED.mac.md](docs/GETTING-STARTED.mac.md) does the same in English for a Mac.
 
 Without Docker, point the `DATABASE_*` URLs and `REDIS_URL` in `.env` at your own PostgreSQL 16
 (with the `vector` extension available) and Redis.
