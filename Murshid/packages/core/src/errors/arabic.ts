@@ -7,6 +7,12 @@
 
 /** Messages written literally in the services, keyed without a trailing full stop. */
 const EXACT: Record<string, string> = {
+  // Setup wizard
+  "Choose at least one framework": "اختر إطارًا واحدًا على الأقل.",
+  "Unknown framework": "الإطار غير معروف.",
+  "Unknown framework version": "إصدار الإطار غير متاح.",
+  "This control does not ask for that document type": "هذا الضابط لا يطلب هذا النوع من المستندات.",
+  "Every chosen document already has a task or is no longer missing": "كل المستندات المختارة لها مهمة من قبل أو لم تعد ناقصة.",
   // Tasks, evidence, roadmaps, assessments and the rest of Phases 1–3
   "A closed task cannot be edited": "لا يمكن تعديل مهمة مغلقة.",
   "A closed task cannot be reassigned": "لا يمكن إعادة إسناد مهمة مغلقة.",

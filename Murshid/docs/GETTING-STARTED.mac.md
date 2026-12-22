@@ -251,6 +251,7 @@ opens in the same folder; check with `pwd`, which should end in `/Murshid`.
 | Service desk | `mona.alhajri@demobank.example` | Incidents and service requests |
 | External consultant | `layla.consultant@advisory.example` | Chooses one of two banks after signing in |
 | Platform admin | `platform.admin@murshid.example` | Tenant management, in English |
+| Admin of a new bank | `admin@sample-finance.example` | The setup wizard for Sample Finance (Step 12) |
 
 - **To switch accounts:** click the round badge with the person's initials (for Fahad, «فق») at
   the top of the page, then **تسجيل الخروج** (Sign out). The badge is in the top-left corner in
@@ -318,6 +319,36 @@ Leave it running. Then, as Fahad, open **Admin → Integrations** and click **Te
 then **Sync now**, on ServiceNow or Jira.
 
 The full demo script, role by role, is in [DEMO.md](DEMO.md).
+
+---
+
+## Step 12: Try the setup wizard (about 10 minutes)
+
+Sample Finance is a demo organization that starts like a new customer that hasn't set Tiryaq up
+yet.
+
+1. Sign out, and sign in as `admin@sample-finance.example` with the same password. Instead of the
+   dashboard, **إعداد ترياق** (Set up Tiryaq) opens, with six steps.
+2. **الأطر** (Frameworks): choose **إطار حوكمة تقنية المعلومات** (the IT Governance Framework).
+   Its card has a **الإصدار** (Version) list; the newest is selected. The other frameworks, such
+   as cybersecurity and business continuity, show **بانتظار النص الرسمي** (Waiting for the
+   official text): you can choose them, and they fill in once their official packs are imported.
+   Then **التالي** (Next).
+3. **الفرق** (Teams): a team and an owner for each domain. **فريق جديد** (New team) creates one.
+4. **المستندات** (Documents): in **دفعة واحدة** (All at once), choose several files; Tiryaq
+   suggests a control and a type for each, and you check them before saving. In **مجالًا مجالًا**
+   (Domain by domain) you see what each domain and control needs; click **ما المطلوب** (What is
+   needed) under a document to see the maturity criteria it counts towards and general guidance
+   on what it should contain.
+5. **النواقص** (Gaps), then **الإدخال اليدوي** (Manual entry: a link, a record in another system,
+   or «does not apply» with a reason), then **الإسناد** (Assign): one task per control with gaps,
+   for a team or a person, with a due date.
+6. Click **أنهِ الإعداد وانتقل إلى لوحة المعلومات** (Finish and go to the dashboard).
+
+Every step starts with a **توصيات ترياق** (Tiryaq recommends) panel, worked out from what you have
+recorded so far. These are suggestions, not regulatory text. **أكمل لاحقًا** (Continue later) opens
+the dashboard; Administration → **إعداد ترياق** brings you back. To run the wizard from the start
+again, reset the demo data with `pnpm db:reset`.
 
 ---
 

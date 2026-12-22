@@ -16,6 +16,7 @@ export const AI_FEATURES = [
   "inspection.plan",
   "inspection.findings",
   "regulatory.impact",
+  "setup.classify",
 ] as const;
 export type AiFeature = (typeof AI_FEATURES)[number];
 

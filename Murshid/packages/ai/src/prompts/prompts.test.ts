@@ -6,6 +6,8 @@ import {
   advisorAnswer,
   assessmentQuestions,
   bestPractice,
+  classifyByRules,
+  documentClassification,
   chunkTagging,
   evidenceCoach,
   inspectionFindings,
@@ -353,5 +355,56 @@ describe("studio prompts (Phase 5)", () => {
     );
     expect(backup.impacts.map((i) => i.controlRef)).toEqual(["SAMA-ITGF:3.3.1"]);
     expect(regulatoryImpact.system).toContain("Use only the control references you are given");
+  });
+});
+
+describe("setup document classification", () => {
+  const controls = [
+    { code: "3.3.1", title: "", titleAr: "", domain: "3.3" },
+    { code: "3.3.8", title: "IT Incident Management", titleAr: "", domain: "3.3" },
+    { code: "3.3.10", title: "", titleAr: "", domain: "3.3" },
+    { code: "3.4.9", title: "Patch Management", titleAr: "", domain: "3.4" },
+  ];
+  const documentTypes = [
+    { key: "policy", en: "Policy", ar: "سياسة" },
+    { key: "procedure", en: "Procedure", ar: "إجراء" },
+    { key: "approval-record", en: "Approval record", ar: "محضر اعتماد" },
+  ];
+
+  it("reads the control code and type from the file name", () => {
+    const out = classifyByRules({ fileName: "ITGF_3-3-10 Procedure v2.pdf", excerpt: "", controls, documentTypes });
+    expect(out).toMatchObject({ controlCode: "3.3.10", documentType: "procedure", confidence: "high" });
+  });
+
+  it("falls back to the text and the control titles", () => {
+    const out = classifyByRules({
+      fileName: "scan-0042.pdf",
+      excerpt: "This policy sets how incidents are logged. The policy is reviewed yearly.",
+      controls,
+      documentTypes,
+    });
+    expect(out).toMatchObject({ controlCode: "3.3.8", documentType: "policy", confidence: "medium" });
+  });
+
+  it("answers null when nothing points anywhere, and stays within the given types", () => {
+    const out = classifyByRules({ fileName: "notes.txt", excerpt: "KPI dashboard for the quarter.", controls, documentTypes });
+    expect(out.controlCode).toBeNull();
+    expect(out.documentType).toBeNull();
+    expect(out.confidence).toBe("low");
+    expect(out.reason.ar).toBeTruthy();
+  });
+
+  it("matches the mock provider", async () => {
+    const input = { fileName: "سياسة 3.4.9.docx", excerpt: "", controls, documentTypes };
+    const run = await new MockProvider().generateStructured({
+      system: documentClassification.system,
+      user: documentClassification.user(input),
+      documents: [],
+      schema: documentClassification.schema,
+      schemaName: documentClassification.schemaName,
+      effort: "low",
+      mock: () => documentClassification.mock(input),
+    });
+    expect(run.data).toMatchObject({ controlCode: "3.4.9", documentType: "policy" });
   });
 });

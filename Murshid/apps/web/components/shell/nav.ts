@@ -32,6 +32,7 @@ export interface NavItem {
     | "sso"
     | "packs"
     | "audit"
+    | "setup"
     | "tenants";
   permission?: Permission;
   /** Shown with any one of these permissions. */
@@ -62,6 +63,7 @@ export const MAIN_NAV: NavItem[] = [
 ];
 
 export const ADMIN_NAV: NavItem[] = [
+  { href: "/setup", labelKey: "setup", icon: "setup", permission: "setup:run" },
   { href: "/admin/users", labelKey: "users", icon: "users", permission: "user:read" },
   { href: "/admin/groups", labelKey: "groups", icon: "groups", permission: "user:read" },
   { href: "/admin/roles", labelKey: "roles", icon: "roles", permission: "user:read" },

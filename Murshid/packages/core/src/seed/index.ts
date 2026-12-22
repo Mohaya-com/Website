@@ -328,6 +328,8 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
     departments: DepartmentSeed[];
     groups: typeof GROUPS;
     people: PersonSeed[];
+    /** Where the setup wizard stands (ADR 0031): Demo Bank is set up, Sample Finance isn't. */
+    setup: "completed" | "pending";
   }> = [
     {
       slug: "demo-bank",
@@ -336,6 +338,7 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       departments: DEPARTMENTS,
       groups: GROUPS,
       people: DEMO_BANK_PEOPLE,
+      setup: "completed",
     },
     {
       slug: "sample-finance",
@@ -344,11 +347,16 @@ export async function seed(options: SeedOptions): Promise<SeedSummary> {
       departments: SECOND_TENANT_DEPARTMENTS,
       groups: [],
       people: SECOND_TENANT_PEOPLE,
+      setup: "pending",
     },
   ];
 
   for (const t of tenants) {
-    const tenant = await createTenant(t.slug, t.name);
+    const tenant = await createTenant(
+      t.slug,
+      t.name,
+      TenantSettingsSchema.parse({ isDemo: true, ai: { provider: "mock" }, setup: { status: t.setup } }),
+    );
     const people: TenantSeedInput["people"] = [];
     for (const p of t.people) {
       const email = `${p.handle}@${t.domain}`;

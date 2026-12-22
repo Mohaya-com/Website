@@ -321,7 +321,12 @@ export async function insertTask(
   tx: Tx,
   ctx: RequestContext,
   raw: TaskCreateInput,
-  options: { authorizedBy?: "approval" } = {},
+  options: {
+    /** "approval": an approval creates the task; "setup": the setup wizard (`setup:run`, ADR 0031). */
+    authorizedBy?: "approval" | "setup";
+    /** The required evidence exactly as the caller built it (setup: one item per missing document). */
+    requiredItems?: RequiredEvidence[];
+  } = {},
 ): Promise<string> {
   const input = TaskCreateSchema.parse(raw);
   const startDate = toDate(input.startDate);
@@ -332,7 +337,7 @@ export async function insertTask(
       ? await tx.control.findUnique({ where: { id: input.controlId }, select: { id: true, frameworkId: true, domainId: true } })
       : null;
     if (input.controlId && !control) throw new NotFoundError("Control");
-    if (options.authorizedBy !== "approval") {
+    if (!options.authorizedBy) {
       requirePermission(ctx, "task:create", {
         frameworkId: control?.frameworkId,
         domainId: control?.domainId,
@@ -343,9 +348,11 @@ export async function insertTask(
       throw new NotFoundError("Group");
     }
     const criteria = control ? ((await criteriaFor(tx, [control.id])).get(control.id) ?? []) : [];
-    const required: RequiredEvidence[] = input.requiredEvidence.length
-      ? requiredEvidenceFor(input.requiredEvidence, criteria, input.targetLevel ?? 0)
-      : [];
+    const required: RequiredEvidence[] = options.requiredItems
+      ? options.requiredItems
+      : input.requiredEvidence.length
+        ? requiredEvidenceFor(input.requiredEvidence, criteria, input.targetLevel ?? 0)
+        : [];
     const number = await nextNumbers(tx, ctx.tenantId, "task");
     const task = await tx.task.create({
       data: {

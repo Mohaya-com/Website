@@ -6,6 +6,7 @@ import {
   addDays,
   can,
   canInSomeScope,
+  DocumentTypeSchema,
   evidenceRef,
   isoDate,
   isOpenTask,
@@ -62,6 +63,8 @@ export const EvidenceCreateSchema = z
     kind: z.enum(["file", "link", "system_record"]).default("file"),
     externalUrl: z.url({ protocol: /^https?$/ }).max(2000).optional(),
     externalRef: z.string().trim().min(1).max(300).optional(),
+    /** What the record is (policy, procedure, …); a task's required item gives it otherwise. */
+    documentType: DocumentTypeSchema.optional(),
     periodStart: DateSchema.optional(),
     periodEnd: DateSchema.optional(),
     validUntil: DateSchema.optional(),
@@ -75,6 +78,16 @@ export type EvidenceCreateInput = z.input<typeof EvidenceCreateSchema>;
 export interface EvidenceUpload {
   bytes: Uint8Array;
   fileName: string;
+}
+
+export interface EvidenceCreateOptions {
+  /**
+   * "setup": the setup wizard has checked `setup:run`, so the Tenant Admin may add evidence for any
+   * control without `evidence:submit` (ADR 0031). Only core/setup passes it.
+   */
+  authorizedBy?: "setup";
+  /** Hand the record to review straight away, after the coach has run. */
+  submit?: boolean;
 }
 
 export interface CoachReport {
@@ -103,6 +116,10 @@ function storageKey(tenantId: string, sha256: string): string {
 }
 
 /** Text for the coach and the reviewer; null when the format can't be read as text. */
+export async function extractEvidenceText(bytes: Uint8Array, fileName: string, mimeType: string): Promise<string | null> {
+  return extractText(bytes, fileName, mimeType);
+}
+
 async function extractText(bytes: Uint8Array, fileName: string, mimeType: string): Promise<string | null> {
   const ext = fileName.toLowerCase().split(".").pop() ?? "";
   try {
@@ -325,8 +342,14 @@ export async function recomputeEvidenceLevels(
  * under its SHA-256; storing the same bytes twice is a no-op, so a failed transaction leaves at
  * most an unreferenced copy behind, never a changed one.
  */
-export async function createEvidence(ctx: RequestContext, raw: EvidenceCreateInput, file?: EvidenceUpload): Promise<string> {
+export async function createEvidence(
+  ctx: RequestContext,
+  raw: EvidenceCreateInput,
+  file?: EvidenceUpload,
+  options: EvidenceCreateOptions = {},
+): Promise<string> {
   const input = EvidenceCreateSchema.parse(raw);
+  const authorized = options.authorizedBy === "setup";
   if (!ctx.membershipId) throw new ForbiddenError("evidence:submit");
   if (input.kind === "file" && !file) throw new ValidationError("Attach a file", { field: "file" });
   if (input.kind === "link" && !input.externalUrl) throw new ValidationError("Give the link", { field: "externalUrl" });
@@ -350,7 +373,7 @@ export async function createEvidence(ctx: RequestContext, raw: EvidenceCreateInp
   }
 
   const id = await withContext(ctx, async (tx) => {
-    const target = await resolveTarget(tx, ctx, input);
+    const target = await resolveTarget(tx, ctx, input, authorized);
     if (stored) await fileStore().putIfAbsent(storageKey(ctx.tenantId, stored.sha256), stored.bytes, stored.mimeType);
     const id = newId();
     await tx.evidence.create({
@@ -371,6 +394,7 @@ export async function createEvidence(ctx: RequestContext, raw: EvidenceCreateInp
         textExcerpt: stored?.excerpt ?? null,
         externalUrl: input.kind === "link" ? input.externalUrl! : null,
         externalRef: input.externalRef ?? null,
+        documentType: input.documentType ?? target.documentType,
         periodStart: toDate(input.periodStart),
         periodEnd: toDate(input.periodEnd),
         validUntil: toDate(input.validUntil),
@@ -389,7 +413,8 @@ export async function createEvidence(ctx: RequestContext, raw: EvidenceCreateInp
     }
     return id;
   });
-  await runCoach(ctx, id).catch((error) => logger().warn({ err: error, evidenceId: id }, "evidence coach failed"));
+  await coach(ctx, id, new Date(), authorized).catch((error) => logger().warn({ err: error, evidenceId: id }, "evidence coach failed"));
+  if (options.submit) await submit(ctx, id, authorized);
   return id;
 }
 
@@ -397,11 +422,17 @@ interface Target {
   number: number;
   version: number;
   previousId: string | null;
+  documentType: string | null;
   tasks: Array<{ taskId: string; requiredKey: string | null }>;
   controls: Array<{ controlId: string; criterionId: string | null }>;
 }
 
-async function resolveTarget(tx: Tx, ctx: RequestContext, input: z.output<typeof EvidenceCreateSchema>): Promise<Target> {
+async function resolveTarget(
+  tx: Tx,
+  ctx: RequestContext,
+  input: z.output<typeof EvidenceCreateSchema>,
+  authorized: boolean,
+): Promise<Target> {
   if (input.previousId) {
     const previous = await lockEvidence(tx, input.previousId);
     const links = await linksOf(tx, previous.id);
@@ -412,7 +443,14 @@ async function resolveTarget(tx: Tx, ctx: RequestContext, input: z.output<typeof
     if (previous.status === "submitted") throw new ConflictError("The current version is under review", { code: "under_review" });
     const controls = await tx.evidenceControl.findMany({ where: { evidenceId: previous.id }, select: { controlId: true, criterionId: true } });
     const tasks = await tx.evidenceTask.findMany({ where: { evidenceId: previous.id }, select: { taskId: true, requiredKey: true } });
-    return { number: previous.number, version: previous.version + 1, previousId: previous.id, tasks, controls };
+    return {
+      number: previous.number,
+      version: previous.version + 1,
+      previousId: previous.id,
+      documentType: previous.documentType,
+      tasks,
+      controls,
+    };
   }
 
   const number = await nextNumbers(tx, ctx.tenantId, "evidence");
@@ -431,12 +469,19 @@ async function resolveTarget(tx: Tx, ctx: RequestContext, input: z.output<typeof
         ? criterionIds.map((criterionId) => ({ controlId: task.controlId!, criterionId }))
         : [{ controlId: task.controlId, criterionId: null }];
     }
-    return { number, version: 1, previousId: null, tasks: [{ taskId: task.id, requiredKey: item?.key ?? null }], controls };
+    return {
+      number,
+      version: 1,
+      previousId: null,
+      documentType: item?.documentType ?? null,
+      tasks: [{ taskId: task.id, requiredKey: item?.key ?? null }],
+      controls,
+    };
   }
   if (input.controlId) {
     const control = await tx.control.findUnique({ where: { id: input.controlId }, select: { id: true, frameworkId: true, domainId: true } });
     if (!control) throw new NotFoundError("Control");
-    if (!can(ctx.subject, "evidence:submit", { frameworkId: control.frameworkId, domainId: control.domainId })) {
+    if (!authorized && !can(ctx.subject, "evidence:submit", { frameworkId: control.frameworkId, domainId: control.domainId })) {
       throw new ForbiddenError("evidence:submit");
     }
     const known = new Set((await criteriaFor(tx, [control.id])).get(control.id)?.map((c) => c.id) ?? []);
@@ -445,7 +490,7 @@ async function resolveTarget(tx: Tx, ctx: RequestContext, input: z.output<typeof
     const controls = input.criterionIds.length
       ? input.criterionIds.map((criterionId) => ({ controlId: control.id, criterionId }))
       : [{ controlId: control.id, criterionId: null }];
-    return { number, version: 1, previousId: null, tasks: [], controls };
+    return { number, version: 1, previousId: null, documentType: null, tasks: [], controls };
   }
   throw new ValidationError("Link the evidence to a task or a control", { field: "taskId" });
 }
@@ -494,12 +539,18 @@ export async function updateEvidenceDraft(ctx: RequestContext, id: string, raw: 
  * report is kept on the record for the submitter and the reviewer.
  */
 export async function runCoach(ctx: RequestContext, id: string, now: Date = new Date()): Promise<CoachReport> {
+  return coach(ctx, id, now, false);
+}
+
+/** `authorized`: the setup wizard's creator of the record (see EvidenceCreateOptions). */
+async function coach(ctx: RequestContext, id: string, now: Date, authorized: boolean): Promise<CoachReport> {
   const prepared = await withContext(ctx, async (tx) => {
     const e = await tx.evidence.findUnique({ where: { id } });
     if (!e) throw new NotFoundError("Evidence");
     const links = await linksOf(tx, id);
     if (!canReadEvidence(ctx, e, links)) throw new NotFoundError("Evidence");
-    const mayRun = (await canEditEvidence(tx, ctx, e, links)) || canReviewEvidence(ctx, links);
+    const createdHere = authorized && e.createdById === ctx.membershipId;
+    const mayRun = createdHere || (await canEditEvidence(tx, ctx, e, links)) || canReviewEvidence(ctx, links);
     if (!mayRun) throw new ForbiddenError("evidence:submit");
     if (e.status !== "draft" && e.status !== "submitted") throw new ConflictError("The evidence is already decided", { code: "decided" });
 
@@ -611,11 +662,16 @@ export async function runCoach(ctx: RequestContext, id: string, now: Date = new 
 
 /** Hands a draft to review and tells the linked tasks' reviewers. */
 export async function submitEvidence(ctx: RequestContext, id: string): Promise<void> {
+  await submit(ctx, id, false);
+}
+
+async function submit(ctx: RequestContext, id: string, authorized: boolean): Promise<void> {
   await withContext(ctx, async (tx) => {
     const e = await lockEvidence(tx, id);
     const links = await linksOf(tx, id);
     if (!canReadEvidence(ctx, e, links)) throw new NotFoundError("Evidence");
-    if (!(await canEditEvidence(tx, ctx, e, links))) throw new ForbiddenError("evidence:submit");
+    const createdHere = authorized && e.createdById === ctx.membershipId;
+    if (!createdHere && !(await canEditEvidence(tx, ctx, e, links))) throw new ForbiddenError("evidence:submit");
     if (e.status !== "draft") throw new ConflictError("Only a draft can be submitted", { code: "not_draft" });
     if (!e.storageKey && !e.externalUrl && !e.externalRef) throw new ConflictError("The evidence has no content", { code: "no_content" });
     const now = new Date();

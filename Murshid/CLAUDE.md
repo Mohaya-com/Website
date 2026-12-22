@@ -91,7 +91,8 @@ apps/web/app/(app)           dashboard, frameworks, advisor, assessments, maturi
                              patches, catalog, requests, cmdb (+ reconcile), kb, sla, kpis; actions.ts); Phase 5:
                              reports (board dashboard, exports), studio (templates/[id], documents/[id]), inspections
                              ([id]), simulator (+ cross-impact), regulatory ([id]), admin/audit (filters, export,
-                             record history); Phase 6: benchmark, admin/integrations, admin/scim
+                             record history); Phase 6: benchmark, admin/integrations, admin/scim; setup/ (the
+                             setup wizard: frameworks, teams, documents, gaps, manual, assign; actions.ts)
 apps/web/app/platform        platform admin: tenants, break-glass, benchmark (aggregates only)
 apps/web/app/api             auth/[...all], v1/* (v1/evidence/[id]/file download, v1/notifications/stream SSE,
                              v1/itsm/packages/[id]/[kind], v1/itsm/sla-report; Phase 5: v1/reports/{sama,board},
@@ -104,7 +105,7 @@ apps/web/components          shell/ (app-shell: sidebar or motion tabs), dashboa
                              admin/, advisor/, ai/, assessments/, maturity/, roadmaps/, approvals/, tasks/ (board,
                              gantt, calendar, assignment), evidence/, notifications/, itsm/ (ActionForm driven by field specs, *-fields.ts, kpi-card, dependency-map, month navigation),
                              reports/ (SVG charts, export links, status maps), studio/ (document body view),
-                             admin/audit-table
+                             admin/audit-table, setup/ (stepper, step forms, advice panel, state badge)
 apps/worker/src/main.ts      heartbeat, outbox → BullMQ, nightly audit-chain verification, per-tenant sweeps
 packages/shared/src          permissions.ts (catalogue + SYSTEM_ROLES), rbac.ts (can), sod.ts, approvals.ts (flow logic),
                              itsm.ts (state machines, priority matrix, risk scoring, CAB rules, ITSM_PERMISSIONS),
@@ -136,10 +137,12 @@ packages/core/src/<module>   auth, identity, audit, frameworks, platform, contex
                              inspection, a fictional circular, the plan timeline and rollups, phase6 for connections,
                              imports and peer banks); Phase 6: secrets (envelope encryption, key ring, rotate CLI),
                              integrations (connections, import runs, calendar sync), benchmarking (opt-in, k ≥ 5),
-                             scim (Users), setup (provision CLI)
+                             scim (Users), setup (provision CLI); onboarding (the setup wizard: state, derived
+                             document checklist, classify and upload, exemptions, tasks; advice.ts = recommendations)
 packages/ui/src              tokens and both looks (styles.css) and components; client components via subpaths (@murshid/ui/dialog)
 frameworks/                  sama-itgf.yaml + stub packs
-e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase6.spec.ts, themes.spec.ts (motion look)
+e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts … phase6.spec.ts, themes.spec.ts (motion look),
+                             setup.spec.ts (the wizard, as Sample Finance's admin)
 load/                        k6 scripts (itsm-smoke.js, dashboards.js), by-page.mjs (per-page report); results and the
                              how-to in docs/load/
 deploy/                      helm/murshid (chart: web, worker, migrate/provision/bootstrap jobs, ingress, network
@@ -208,6 +211,20 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   { authorizedBy: "approval" })`). A new approval subject needs a default flow in
   `approvals/index.ts`, a case in `app/(app)/approvals/actions.ts` and a link in
   `approvals/page.tsx`.
+- The setup wizard (ADR 0031, `core/onboarding`) is gated by `setup:run` (Tenant Admin only) and
+  writes through `createEvidence(…, { authorizedBy: "setup", submit: true })` and
+  `insertTask(…, { authorizedBy: "setup", requiredItems })`, because the Tenant Admin holds neither
+  `evidence:submit` nor `task:create`. Its document checklist is derived on every read, never
+  stored: leaf controls × the `evidenceTypes` of the maturity criteria up to
+  `settings.maturity.defaultTarget`, against evidence with a `document_type`, `document_exemption`
+  rows and open tasks whose required items name a type. Choices are keyed by framework and domain
+  code; `settings.setup.versions` pins a version, otherwise the newest non-retired one is used.
+  Recommendations (`advice.ts`) are fixed rules that return message keys (`setup.advice.*`); add a
+  key to `ADVICE_KEYS`, both messages and a unit test. Document guidance quotes the pack's criteria
+  with their text status, and Tiryaq's general tips (`setup.tips.*`) say they are not official.
+- `settings.setup.status` parses as `completed` when absent (tenants from before the wizard);
+  `provision()` and the seed's Sample Finance start `pending`. The dashboard redirects a pending
+  admin to `/setup` unless the `TIRYAQ_SETUP_LATER` session cookie holds the tenant id.
 - Reports are built on request from a report model (`reporting/model.ts`) and never stored; every
   download writes an audit event (`report.exported`, `audit.exported`, `document.exported`).
 - Dashboards read `daily_rollup` for trends (ADR 0021). Past days are never recomputed outside the
@@ -274,6 +291,11 @@ docs/demo/                   sample evidence files for the Phase 3 demo
 - Phase 1's admin e2e test adds a role to a seeded user, so run `pnpm db:reset` before a full
   `pnpm e2e`. The Phase 2 and Phase 3 tests can be rerun on the same data (Phase 3 creates its
   own tasks and leaves the seeded demo task T-0031 alone). Phase 3 needs Mailpit running.
+- `e2e/setup.spec.ts` finishes Sample Finance's setup, so it needs a fresh `pnpm db:reset` to run
+  again (like Phase 1's admin test).
+- Chrome puts a space around `sr-only` text in an accessible name (it is positioned out of flow),
+  so «Upload» + sr-only «: the policy…» reads «Upload : the policy…». Match such names in e2e with
+  a pattern (`/رفع\s?: …/`).
 - A form that unmounts after its action (a review decision, an assignment) can't show its own
   success message: assert the outcome (the new status, the history entry) instead.
 - `SEED_DEBUG=1 pnpm db:reset` logs every seeded step the services refused.

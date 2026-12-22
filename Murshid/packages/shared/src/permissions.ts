@@ -15,6 +15,8 @@ export const PERMISSIONS = [
   "group:manage",
   "sso:manage",
   "settings:manage",
+  /** The setup wizard: also creates the evidence and tasks the admin decides on in it (ADR 0031). */
+  "setup:run",
   "ai:configure",
   "integration:manage",
   // Audit
@@ -137,6 +139,7 @@ export const SYSTEM_ROLES: Record<SystemRoleKey, SystemRoleDefinition> = {
       "group:manage",
       "sso:manage",
       "settings:manage",
+      "setup:run",
       "ai:configure",
       "integration:manage",
       "benchmark:manage",

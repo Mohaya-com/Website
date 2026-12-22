@@ -206,6 +206,7 @@ model TenantMembership {
   skills          ProfileSkill[]
   certifications  Certification[]
   notifications   Notification[]
+  domainsOwned    DomainResponsibility[]
 
   @@unique([tenantId, userId])
   @@index([userId])
@@ -317,6 +318,7 @@ model Group {
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
 
   members GroupMember[]
+  domains DomainResponsibility[]
 
   @@unique([tenantId, code])
   @@map("user_group")
@@ -1743,6 +1745,9 @@ model Evidence {
   sizeBytes       Int?           @map("size_bytes")
   /// Extracted text (truncated) for the coach.
   textExcerpt     String?        @map("text_excerpt")
+  /// What the record is, as a maturity criterion names it: policy, procedure, standard,
+  /// approval-record and so on (DOCUMENT_TYPES in @murshid/shared). NULL when nobody said.
+  documentType    String?        @map("document_type")
   externalUrl     String?        @map("external_url")
   externalRef     String?        @map("external_ref")
   periodStart     DateTime?      @map("period_start") @db.Date
@@ -3418,5 +3423,43 @@ model ScimToken {
 
   @@index([tenantId])
   @@map("scim_token")
+  @@schema("app")
+}
+
+// ---------------------------------------------------------------------------------------------
+// Setup wizard (ADR 0031)
+
+/// Who answers for a framework domain: the team that gets its tasks and the person who leads it.
+/// Keyed by codes, not ids, so a new version of the framework keeps the choice.
+model DomainResponsibility {
+  id            String            @id @db.Uuid
+  tenantId      String            @map("tenant_id") @db.Uuid
+  frameworkCode String            @map("framework_code")
+  domainCode    String            @map("domain_code")
+  groupId       String?           @map("group_id") @db.Uuid
+  group         Group?            @relation(fields: [groupId], references: [id], onDelete: SetNull)
+  ownerId       String?           @map("owner_id") @db.Uuid
+  owner         TenantMembership? @relation(fields: [ownerId], references: [id], onDelete: SetNull)
+  createdAt     DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime          @default(now()) @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, frameworkCode, domainCode])
+  @@map("domain_responsibility")
+  @@schema("app")
+}
+
+/// A document a control's criteria ask for that the bank says does not apply to it, with why.
+model DocumentExemption {
+  id            String   @id @db.Uuid
+  tenantId      String   @map("tenant_id") @db.Uuid
+  frameworkCode String   @map("framework_code")
+  controlCode   String   @map("control_code")
+  documentType  String   @map("document_type")
+  reason        String
+  decidedById   String   @map("decided_by_id") @db.Uuid
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+
+  @@unique([tenantId, frameworkCode, controlCode, documentType])
+  @@map("document_exemption")
   @@schema("app")
 }

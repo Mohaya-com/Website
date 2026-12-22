@@ -122,7 +122,8 @@ export async function provision(
   if (parsed.tenant) {
     const { slug, name, admin } = parsed.tenant;
     log(`Tenant ${slug}…`);
-    const tenant = await createTenant(slug, name as LocalizedText, TenantSettingsSchema.parse({}), REASON);
+    // A new tenant starts in the setup wizard (ADR 0031); an existing one keeps its settings.
+    const tenant = await createTenant(slug, name as LocalizedText, TenantSettingsSchema.parse({ setup: { status: "pending" } }), REASON);
     const person = await ensurePerson(admin, parsed.resetPasswords);
     const madeAdmin = await withTenant(
       { tenantId: tenant.id, actorType: "system" },

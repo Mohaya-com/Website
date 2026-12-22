@@ -7,12 +7,14 @@ import { scopeLabels } from "@murshid/core/identity";
 import { canInSomeScope, localParts, pickText, SYSTEM_ROLES } from "@murshid/shared";
 import type { Metadata } from "next";
 import { getFormatter, getTranslations } from "next-intl/server";
+import { redirect } from "next/navigation";
 import { ClassicDashboard } from "@/components/dashboard/classic";
 import type { DashboardModel } from "@/components/dashboard/model";
 import { MotionDashboard } from "@/components/dashboard/motion";
 import { MAIN_NAV, MOTION_TABS, visibleNav } from "@/components/shell/nav";
 import { pageContext } from "@/lib/context";
 import { currentLocale, textPicker } from "@/lib/i18n";
+import { shouldOpenSetup } from "@/lib/setup";
 import { currentTheme } from "@/lib/theme";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -21,6 +23,8 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function DashboardPage() {
   const { ctx, session } = await pageContext();
+  // A Tenant Admin whose tenant isn't set up starts in the setup wizard (ADR 0031).
+  if (await shouldOpenSetup(ctx)) redirect("/setup");
   const t = await getTranslations("dashboard");
   const tp = await getTranslations("dashboardP3");
   const tn = await getTranslations("nav");

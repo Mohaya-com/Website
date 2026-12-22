@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { LOCALES } from "./locale";
 import { DEFAULT_PATCH_TARGET_DAYS, DEFAULT_PRIORITY_MATRIX, PriorityMatrixSchema } from "./itsm";
+import { SETUP_STATUSES, SETUP_STEPS } from "./setup";
 import { RELAXABLE_SOD_RULES, type SodRuleId } from "./sod";
 
 export const AI_PROVIDERS = ["anthropic", "openai-compatible", "mock", "disabled"] as const;
@@ -120,6 +121,23 @@ export const TenantSettingsSchema = z.object({
           dayOfMonth: z.number().int().min(1).max(28).default(2),
         })
         .prefault({}),
+    })
+    .prefault({}),
+  /**
+   * The setup wizard (ADR 0031). Tenants created before the wizard existed count as set up;
+   * `provision()` starts a new tenant at `pending`, which sends its admin to /setup.
+   */
+  setup: z
+    .object({
+      status: z.enum(SETUP_STATUSES).default("completed"),
+      /** Codes of the frameworks the bank works to (a new version of a pack keeps its code). */
+      frameworks: z.array(z.string().min(1).max(40)).max(20).default([]),
+      /** The version chosen for a framework code; a code missing here follows the newest version. */
+      versions: z.record(z.string().min(1).max(40), z.string().min(1).max(40)).default({}),
+      /** The furthest step reached; steps up to it can be revisited. */
+      reached: z.enum(SETUP_STEPS).default("frameworks"),
+      completedAt: z.string().nullable().default(null),
+      completedById: z.string().nullable().default(null),
     })
     .prefault({}),
   /** Demo tenants show a banner on every screen. */

@@ -1,5 +1,12 @@
 # Tiryaq demo
 
+**Setup wizard, a new bank's first day:** a Tenant Admin whose organization isn't set up starts
+in a six-step wizard: choose the frameworks and their versions, name a team and an owner for each
+domain, upload the documents the bank already holds (all at once with a suggested control and
+type, or domain by domain), see the gaps, record what is kept elsewhere or does not apply, and
+hand the rest to people as tasks. Every step carries recommendations worked out from what has
+been recorded, and each required document says which maturity criteria it counts towards.
+
 **Phase 6, scale:** ServiceNow and Jira Service Management imports with sync history, Teams and
 Outlook through Microsoft Graph, an anonymous peer benchmark that shows nothing until five other
 banks have a level, SCIM provisioning from the bank's directory, a strict Content-Security-Policy,
@@ -34,7 +41,8 @@ break-glass.
 Everything here is fictional. **Demo Bank** and **Sample Finance Company** are not real
 institutions; the people are invented; email addresses use the reserved `.example` domain.
 
-The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase6.spec.ts` (`pnpm e2e`).
+The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase6.spec.ts` and
+`e2e/setup.spec.ts` (`pnpm e2e`).
 The Phase 3 to Phase 6 tests make their own tasks, incidents, changes, documents, inspections,
 circulars and SCIM users, so the seeded demo records below stay as they are for you.
 
@@ -87,6 +95,7 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 | Chief Risk Officer | `noura.alshammari@demobank.example` | CRO / CCO: approves regulatory impact | Arabic |
 | External consultant | `layla.consultant@advisory.example` | External Consultant in both tenants: lead assessor, first roadmap approver | Arabic |
 | Platform admin | `platform.admin@murshid.example` | Platform administrator (no tenant) | English |
+| Sample Finance admin | `admin@sample-finance.example` | Tenant Admin of Sample Finance, which is seeded **not set up**: signs in to the setup wizard | Arabic |
 | Others | 40 Demo Bank staff, for example `omar.alshehri` (Change Manager), `hind.alrashid` (Problem Manager), `mona.alhajri` (Service Desk), `noura.alshammari` (CRO), `reem.alzahrani` (PMO) | | |
 
 The IT service management roles, all `@demobank.example`:
@@ -108,7 +117,89 @@ external consultant can't.
 
 Administration → Users lists everyone, with their department, roles and two-step status.
 
-## 3. Phase 6 script: integrate, compare and deploy
+## 3. Setup wizard script: a new bank's first day
+
+Demo Bank is seeded as set up, so its Tenant Admin lands on the dashboard as before. **Sample
+Finance** is seeded as a new customer would arrive: its Tenant Admin, `admin@sample-finance.example`
+(same password; if the seed set up two-step codes, `pnpm demo:totp` gives the current one), lands
+in the wizard. Only a Tenant Admin runs it (the
+`setup:run` permission); others never see it. Progress is saved after every step.
+
+The wizard runs once from a fresh seed. To show it again, run `pnpm db:reset`.
+
+### Step 1: Frameworks and versions
+
+1. Sign in as the Sample Finance admin. The dashboard sends you to **إعداد ترياق** (Set up
+   Tiryaq). **أكمل لاحقًا** (Continue later) opens the dashboard for the rest of the session;
+   **إعداد ترياق** in the Administration menu brings you back.
+2. Each framework is a card. ITGF shows **جاهز** with its domains and controls; CSF, BCM and the
+   others show **بانتظار النص الرسمي** (Waiting for the official text): they can be chosen now and
+   fill in once their official pack is imported. Tiryaq does not invent their content.
+3. Each card has a **الإصدار** (Version) list with every version that isn't retired. The newest is
+   marked and selected. Picking another one pins it; leaving the newest means a new version is
+   followed when it is imported.
+4. The **توصيات ترياق** (Tiryaq recommends) panel, on every step, is worked out from what you
+   have recorded: here, start with the ready framework, what the stubs mean and how versions work.
+   It is advice from fixed rules, not regulatory text.
+5. Choose ITGF (and CSF, to see a stub's empty list later), then **التالي** (Next).
+
+### Step 2: Teams and owners
+
+1. One row per domain, with a team and an owner. Sample Finance has no teams yet, and the
+   recommendations say so.
+2. **فريق جديد** (New team) on domain 3.3 opens a dialog: a name in both languages, members and a
+   lead. The new team is selected for that row. Choose an owner for 3.3, for example
+   **هيفاء النمر**.
+3. The recommendations count the domains still without an owner, and warn when one person owns
+   most domains.
+
+### Step 3: Documents
+
+1. The bar shows how many of the required documents are held or don't apply: 245 for ITGF at the
+   target level 3 (35 controls, seven document types from the level 1 to 3 criteria).
+2. **دفعة واحدة** (All at once): choose several files. Each is read and gets a suggested control
+   and document type, with a confidence and the reason. With the demo's mock AI the suggestion
+   comes from the file name and text («من اسم الملف ونصه»). A name that starts with the code, such
+   as `3.3.8 incident policy.txt`, gives a clear match. Under the type, Tiryaq's general guidance
+   on what that document should contain. Correct any row, remove the ones you don't want and
+   **احفظ** (Save): the documents go to review like any other evidence.
+3. **مجالًا مجالًا** (Domain by domain): one section per domain with its own recommendations (how
+   many documents across how many controls, the most missing type, a missing owner). Controls are
+   grouped by subdomain where a pack nests them (ITGF's current pack doesn't). Under each control
+   is every document it needs, with its state and an **رفع** (Upload) button, and **ما المطلوب**
+   (What is needed), which lists:
+   - the maturity criteria the document counts towards, with their level and text status
+     (**نص عمل**, working text, for ITGF's level 3 criteria);
+   - Tiryaq's general guidance on a good document of that type, labelled as not official text.
+
+### Step 4: Gaps
+
+A card per framework with its readiness, and per domain a control × document matrix: held, under
+review, draft, does not apply, assigned or missing. **الضوابط ذات النواقص** (Controls with gaps)
+is the default; **كل الضوابط** shows all. The recommendations count what is missing, under review
+or still a draft, and name the least ready domain. CSF says it has no list until its official text
+is imported.
+
+### Step 5: Manual entry
+
+For each missing document: **إدخال** (Enter) a link (to a document management system, for
+example), a record in another system, or **لا ينطبق** (Does not apply) with a reason of ten
+characters or more, which inspectors will read. **تراجع** (Undo) reverses «does not apply». The
+recommendations warn when more than a fifth of the list is marked «does not apply».
+
+### Step 6: Assign, then finish
+
+1. One proposed task per control with missing documents, filled in with the domain's team and
+   owner. Change any row, or select several and set a team, a person and a due date for all of
+   them. The recommendations flag tasks with no person and suggest due dates in waves (policies
+   first, reports last).
+2. **أنشئ** (Create) makes the tasks, in the admin's name, and records it in the audit log. The
+   owner sees them in their work like any other task, and evidence uploaded against them fills
+   the checklist.
+3. **أنهِ الإعداد وانتقل إلى لوحة المعلومات** (Finish) opens the dashboard; from now on the admin
+   lands there. The wizard stays under Administration, where every step can be revisited.
+
+## 4. Phase 6 script: integrate, compare and deploy
 
 New in the sidebar: **المقارنة بالنظراء** (Peer benchmark) for the CCO, the CIO and the Tenant
 Admin. New under Administration: **التكاملات** (Integrations) and **التزويد التلقائي (SCIM)**
@@ -224,7 +315,7 @@ helm template murshid deploy/helm/murshid --kube-version 1.30.0 --set existingSe
 A real installation creates its first tenant with `pnpm provision` or the chart's provision job.
 It holds no demo data, and AI stays off until the bank approves a provider.
 
-## 4. Phase 5 script: report and differentiate
+## 5. Phase 5 script: report and differentiate
 
 New in the sidebar: **التقارير** (Reports), **استوديو القوالب** (Template studio), **التفتيش
 التجريبي** (Mock inspection), **محاكي السيناريوهات** (What-if simulator) and **الرصد التنظيمي**
@@ -363,7 +454,7 @@ The worker keeps the dashboards current: it rebuilds today's rollups every 15 mi
 more at 23:58, and records each framework's closing maturity at 23:55. It also syncs the template
 library at startup.
 
-## 5. Phase 4 script: IT service management
+## 6. Phase 4 script: IT service management
 
 Open **إدارة خدمات تقنية المعلومات** (IT service management) in the sidebar. The tabs across the
 top are the module's sections; each person sees the ones their roles allow.
@@ -493,7 +584,7 @@ The worker keeps this running:
 - Each night it refreshes the month's KPIs. On the tenant's package day (the 1st by default) it
   closes the previous month and generates that month's evidence packages.
 
-## 6. Phase 3 script: execute and prove
+## 7. Phase 3 script: execute and prove
 
 What the seed adds to Demo Bank:
 
@@ -640,7 +731,7 @@ Two ready-made files for the evidence steps are in [docs/demo/](demo/):
    the bank: open, overdue and escalated work, evidence awaiting review, and maturity movement.
    **Tasks → Timeline** is the same Gantt, left to right.
 
-## 7. Phase 2 script: assess and plan
+## 8. Phase 2 script: assess and plan
 
 What the seed adds to Demo Bank:
 
@@ -726,7 +817,7 @@ What the seed adds to Demo Bank:
    Choosing Anthropic needs an acknowledgement that data leaves the deployment; names are
    replaced by placeholders before sending unless that is switched off.
 
-## 8. Phase 1 script: foundation
+## 9. Phase 1 script: foundation
 
 ### Step 1: Tenant Admin in Arabic, CIO in English
 
@@ -782,7 +873,7 @@ What the seed adds to Demo Bank:
    "You don't have access to this page". The server enforces the same rules: the buttons are
    hidden because the actions would be refused.
 
-## 9. More to show
+## 10. More to show
 
 - **Break-glass.** Sign in as the **platform admin**, who sees tenants but no tenant data. Open
   break-glass access on Demo Bank with a reason (10+ characters) and a duration. You can then
@@ -802,7 +893,7 @@ What the seed adds to Demo Bank:
 - **Health.** http://localhost:3100/api/health/ready reports the database, migrations, Redis and
   the worker heartbeat.
 
-## 10. Reset
+## 11. Reset
 
 `pnpm db:reset` drops the database, migrates and seeds again. It refuses to run when
 `NODE_ENV=production`.

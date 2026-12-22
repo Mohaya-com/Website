@@ -10,3 +10,4 @@ export * from "./roadmap";
 export * from "./knowledge";
 export * from "./evidence";
 export * from "./studio";
+export * from "./setup";

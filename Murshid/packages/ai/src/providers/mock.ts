@@ -7,6 +7,9 @@ import type {
 } from "../types";
 import { AiInvalidOutputError } from "../types";
 
+/** The model name the mock provider reports, so callers can tell a mock answer from a real one. */
+export const MOCK_MODEL = "murshid-mock-1";
+
 /**
  * Deterministic provider for tests, CI and offline demos. Each prompt carries its own fixture
  * (`mock`), so the whole product runs without an API key. Outputs still go through the same
@@ -15,7 +18,7 @@ import { AiInvalidOutputError } from "../types";
 export class MockProvider implements LLMProvider {
   readonly id = "mock" as const;
   readonly external = false;
-  readonly model = "murshid-mock-1";
+  readonly model = MOCK_MODEL;
 
   async generate(req: GenerateRequest): Promise<AnswerResult> {
     const { text, citations } = req.mock();

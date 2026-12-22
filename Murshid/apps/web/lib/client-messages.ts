@@ -25,6 +25,7 @@ export const CLIENT_MESSAGE_NAMESPACES = [
   "platform",
   "roadmaps",
   "roadmapTasks",
+  "setup",
   "tasks",
 ] as const;
 

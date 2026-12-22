@@ -5,7 +5,7 @@ export {
   renumberCitations,
   type OpenAiCompatibleOptions,
 } from "./providers/openai-compatible";
-export { MockProvider } from "./providers/mock";
+export { MOCK_MODEL, MockProvider } from "./providers/mock";
 export {
   HashEmbedder,
   OpenAiCompatibleEmbedder,

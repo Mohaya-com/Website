@@ -213,6 +213,7 @@ Main application routes (the language is not part of the URL: it comes from the 
 | `regwatch` | Regulatory updates and their proposed impacts | 5 |
 | `benchmarking` | Opt-in anonymized cohort aggregates ([ADR 0026](adr/0026-peer-benchmarking.md)) | 6 |
 | `sync` | Connections to external ITSM tools, external record references, sync runs | 6 |
+| `onboarding` | The setup wizard: chosen frameworks and versions, domain responsibilities, the derived document checklist, exemptions, upload classification, tasks for gaps, rule-based recommendations ([ADR 0031](adr/0031-setup-wizard.md)) | after 6 |
 
 Boundary rules, enforced by dependency-cruiser in CI:
 
@@ -449,7 +450,9 @@ Cross-cutting: Approval* · AiInteraction · Notification · OutboxEvent · Audi
 
 | Entity | Key fields | Notes |
 |---|---|---|
-| `Evidence` | title, kind (file, system record, link, ITSM package), file key, SHA-256, MIME type, size, external reference, period covered, valid until (review cycle), status (draft, submitted, approved, rejected, expired), submitted by, coach report, AI interaction | Files are immutable; a new version is a new object. |
+| `Evidence` | title, kind (file, system record, link, ITSM package), file key, SHA-256, MIME type, size, external reference, period covered, valid until (review cycle), status (draft, submitted, approved, rejected, expired), submitted by, coach report, AI interaction, document type (policy, procedure… for the setup checklist) | Files are immutable; a new version is a new object. |
+| `DomainResponsibility` | framework code, domain code, team, owner | Set in the setup wizard; keyed by code so it survives a new pack version. |
+| `DocumentExemption` | framework code, control code, document type, reason, decided by | «Does not apply», with the reason inspectors read; keyed by code like the responsibilities. |
 | `EvidenceControl` | evidence, control, criterion | One piece of evidence can support several controls in several frameworks. |
 | `EvidenceTask` | evidence, task, required-evidence item | |
 | `EvidenceReview` | evidence, reviewer, decision, reason, decided at | |

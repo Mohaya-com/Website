@@ -88,6 +88,8 @@ export const RequiredEvidenceSchema = z.object({
   key: z.string().min(1).max(40),
   title: LocalizedTextSchema,
   criterionIds: z.array(z.uuid()).default([]),
+  /** The document type the item asks for (setup wizard tasks); evidence for it takes this type. */
+  documentType: z.string().max(40).optional(),
 });
 export type RequiredEvidence = z.infer<typeof RequiredEvidenceSchema>;
 

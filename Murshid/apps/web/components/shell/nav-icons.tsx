@@ -28,6 +28,7 @@ import {
   Plug,
   Scale,
   UserCog,
+  Wand2,
   type LucideIcon,
 } from "lucide-react";
 import type { NavItem } from "./nav";
@@ -48,6 +49,7 @@ export const NAV_ICONS: Record<NavItem["icon"], LucideIcon> = {
   evidence: FileCheck2,
   team: HeartPulse,
   itsm: Server,
+  setup: Wand2,
   reports: BarChart3,
   studio: FileText,
   inspections: SearchCheck,

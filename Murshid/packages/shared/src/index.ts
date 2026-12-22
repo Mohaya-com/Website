@@ -8,6 +8,7 @@ export * from "./sod";
 export * from "./text";
 export * from "./approvals";
 export * from "./tasks";
+export * from "./setup";
 export * from "./notifications";
 export * from "./time";
 export * from "./business-time";

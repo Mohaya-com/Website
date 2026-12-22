@@ -36,3 +36,4 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0028](0028-deployment-and-readiness.md) | One image and a Helm chart; migrations run as a job; readiness accepts a database ahead and fails closed on a failed migration | Accepted (Phase 6) |
 | [0029](0029-product-name-and-brand.md) | The product is called Tiryaq (ترياق); Murshid stays the code name | Accepted (after Phase 6) |
 | [0030](0030-two-themes.md) | Two looks, classic (the default) and motion, chosen per user; gold replaces teal as the accent | Accepted (after Phase 6) |
+| [0031](0031-setup-wizard.md) | A setup wizard for a bank's first day: a derived document checklist, rule-based recommendations, any framework version | Accepted (after Phase 6) |
