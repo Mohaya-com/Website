@@ -310,6 +310,7 @@ pnpm dev
 | `pnpm` أو `node` غير معروف (`not recognized` أو `command not found`) | أغلق نافذة الأوامر وافتحها من جديد. إن استمر، فأعد تثبيت البرنامج. |
 | `EACCES` أو `permission denied` عند تثبيت pnpm في Mac | استخدم الأمر الذي يبدأ بـ `sudo` في الخطوة 3. |
 | `port is already allocated` أو `address already in use` أو `Port 3100 is in use` | برنامج آخر يستخدم أحد المنافذ (5433، 6380، 1025، 8025، 3100). أغلقه أو أعد تشغيل الجهاز. |
+| `Command "dev" not found` أو `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` | أنت في المجلد الخارجي (`website-claude-tender-gates-h4nu11`) وفيه مشروع آخر. شغّل فيه `docker compose down` تحسباً لخدمات شغّلتها بالخطأ، ثم `cd Murshid` وأعد الخطوات من 4. يجب أن ينتهي السطر بـ `Murshid`. |
 | `ECONNREFUSED 127.0.0.1:5433` | قاعدة البيانات لا تعمل. شغّل `docker compose up -d`. |
 | تسجيل الدخول يرفض كلمة المرور | انسخها كما هي: `Murshid-demo-2026!`. بعد 5 محاولات خاطئة يُقفل الحساب 15 دقيقة، فانتظر أو جرّب حساباً آخر. |
 | الصفحة بطيئة عند أول فتح | طبيعي في هذا الوضع: البرنامج يجهّز الصفحة أول مرة فقط. |

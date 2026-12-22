@@ -367,7 +367,7 @@ pnpm dev
 1. Stop Tiryaq (Control-C, then `docker compose stop`).
 2. Rename the old folder, for example to `website-old`, so the new download doesn't mix with it.
 3. Download and move the new ZIP as in Step 2, then open Terminal in its `Murshid` folder as in
-   Step 3.
+   Step 3. Check that the prompt ends in `Murshid %`: the folder around it holds a different project.
 4. Run Steps 4 to 8 again: `cp .env.example .env`, `docker compose up -d`, `pnpm install`,
    `pnpm db:bootstrap`, `pnpm db:reset` and `pnpm dev`. Downloads are much faster the second
    time.
@@ -392,6 +392,7 @@ version works, you can delete the old folder.
 | `zsh: command not found: docker`, or `Cannot connect to the Docker daemon` | Docker Desktop isn't open. Open it, wait for **Engine running**, and run the command again. |
 | `zsh: command not found: node` or `pnpm` | Quit Terminal (⌘Q) and open it again. If it persists, reinstall that program (Step 1 or Step 3). |
 | `EACCES` or `permission denied` while installing pnpm | Use the command with `sudo` from Step 3. |
+| `Command "dev" not found`, `Command "db:bootstrap" not found`, or `ERR_PNPM_RECURSIVE_EXEC_FIRST_FAIL` | You are in the outer folder (`website-claude-tender-gates-h4nu11`), which holds a different project. Run `docker compose down` there in case you started its services by mistake, then `cd Murshid`, and repeat from Step 4. The prompt should end in `Murshid %`. |
 | `no such file or directory` after `cd`, or `ls` doesn't show `package.json` | You are in the wrong folder. Drag the `Murshid` folder itself into Terminal, not the folder around it. |
 | `Operation not permitted`, or macOS asks whether Terminal may access Downloads | Click **Allow**, or move the folder to your home folder as in Step 2. |
 | `ports are not available`, `port is already allocated`, `address already in use`, or `Port 3100 is in use` | Another program uses one of the ports (5433, 6380, 1025, 8025, 3100, 4010). Often it is an earlier `pnpm dev` still open in another Terminal window: press Control-C there. To find the program, run `lsof -nP -iTCP:3100 -sTCP:LISTEN` (with the port from the message). |
