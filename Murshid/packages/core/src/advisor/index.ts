@@ -1,10 +1,10 @@
 import { advisorAnswer, bestPractice } from "@murshid/ai/prompts";
 import type { Prisma, Tx } from "@murshid/db";
-import { newId, pickText, type Locale, type LocalizedText } from "@murshid/shared";
+import { canInSomeScope, newId, pickText, type Locale, type LocalizedText } from "@murshid/shared";
 import { z } from "zod";
 import { runAnswer, type ResolvedCitation } from "../ai";
-import { requirePermission, withContext, type RequestContext } from "../context";
-import { NotFoundError } from "../errors";
+import { withContext, type RequestContext } from "../context";
+import { ForbiddenError, NotFoundError } from "../errors";
 import { retrieve, toSourceDocuments, type RetrievedChunk } from "../knowledge";
 
 /**
@@ -86,12 +86,20 @@ async function citationViews(tx: Tx, citations: Citation[]): Promise<CitationVie
   });
 }
 
+/**
+ * The advisor answers from the tenant's knowledge base and the framework text, not from scoped records,
+ * so a grant in any scope is enough: a domain owner (scoped to their domains) may use it too.
+ */
+function requireAdvisor(ctx: RequestContext): void {
+  if (!canInSomeScope(ctx.subject, "advisor:use")) throw new ForbiddenError("advisor:use");
+}
+
 function parseCitations(value: unknown): Citation[] {
   return Array.isArray(value) ? (value as Citation[]) : [];
 }
 
 export async function listConversations(ctx: RequestContext): Promise<ConversationSummary[]> {
-  requirePermission(ctx, "advisor:use");
+  requireAdvisor(ctx);
   return withContext(ctx, (tx) =>
     tx.advisorConversation.findMany({
       where: { membershipId: ctx.membershipId ?? undefined },
@@ -106,7 +114,7 @@ export async function getConversation(
   ctx: RequestContext,
   conversationId: string,
 ): Promise<{ id: string; title: string; controlId: string | null; messages: MessageView[] }> {
-  requirePermission(ctx, "advisor:use");
+  requireAdvisor(ctx);
   return withContext(ctx, async (tx) => {
     const conv = await tx.advisorConversation.findUnique({
       where: { id: conversationId },
@@ -164,7 +172,7 @@ async function controlFocus(tx: Tx, controlId: string | null, locale: Locale): P
 
 /** The label of the control a conversation is about, or null when it no longer exists. */
 export async function controlFocusLabel(ctx: RequestContext, controlId: string, locale: Locale): Promise<string | null> {
-  requirePermission(ctx, "advisor:use");
+  requireAdvisor(ctx);
   return withContext(ctx, async (tx) => {
     try {
       return (await controlFocus(tx, controlId, locale))?.label ?? null;
@@ -177,7 +185,7 @@ export async function controlFocusLabel(ctx: RequestContext, controlId: string, 
 
 /** Asks the advisor. Creates the conversation on the first question; nothing is stored if the AI call fails. */
 export async function ask(ctx: RequestContext, raw: AskInput): Promise<{ conversationId: string; message: MessageView }> {
-  requirePermission(ctx, "advisor:use");
+  requireAdvisor(ctx);
   const input = AskSchema.parse(raw);
   if (!ctx.membershipId) throw new NotFoundError("Membership");
 
@@ -261,7 +269,7 @@ export async function ask(ctx: RequestContext, raw: AskInput): Promise<{ convers
 }
 
 export async function deleteConversation(ctx: RequestContext, conversationId: string): Promise<void> {
-  requirePermission(ctx, "advisor:use");
+  requireAdvisor(ctx);
   await withContext(ctx, async (tx) => {
     const res = await tx.advisorConversation.deleteMany({ where: { id: conversationId } });
     if (res.count === 0) throw new NotFoundError("Conversation");
@@ -281,7 +289,7 @@ export async function controlBestPractice(
   controlId: string,
   locale: Locale,
 ): Promise<BestPracticeView> {
-  requirePermission(ctx, "advisor:use");
+  requireAdvisor(ctx);
   const { focus, chunks } = await withContext(ctx, async (tx) => {
     const focus = (await controlFocus(tx, controlId, locale))!;
     const query = `${focus.label} mature implementation evidence ${locale === "ar" ? "التطبيق الناضج الأدلة" : ""}`;

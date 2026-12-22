@@ -64,6 +64,16 @@ describe("advisor", () => {
     ).rejects.toThrow(/not found/);
   });
 
+  it("serves a user whose advisor:use comes from a domain-scoped role", async () => {
+    const domainOwner = await testActor({
+      tenantId: admin.ctx.tenantId,
+      roles: ["tenant_admin", { role: "domain_owner", scopeType: "domain", scopeId: fixture.domains["3.3"]! }],
+    });
+    const { conversationId } = await ask(domainOwner.ctx, { question: "How are patches deployed?", locale: "en" });
+    expect((await listConversations(domainOwner.ctx)).map((c) => c.id)).toContain(conversationId);
+    expect((await getConversation(domainOwner.ctx, conversationId)).messages).toHaveLength(2);
+  });
+
   it("refuses users without advisor:use", async () => {
     const auditorOnly = await testActor({ tenantId: admin.ctx.tenantId, roles: ["reviewer"] });
     await expect(ask(auditorOnly.ctx, { question: "anything", locale: "en" })).rejects.toThrow(/advisor:use/);

@@ -1037,6 +1037,8 @@
     "waitingOn": "{count, plural, one {Waits for # task} other {Waits for # tasks}}",
     "tableLabel": "Tasks",
     "board": {
+      "back": "Previous columns",
+      "forward": "Next columns",
       "label": "Task board",
       "hint": "Drag a card to another column to move it. With a keyboard, focus a card's handle, press Space, use the arrow keys, then press Space again. You can also move a task from its page.",
       "handle": "Move {task}",
@@ -1511,6 +1513,12 @@
   "itsm": {
     "tabs": {
       "label": "Service management sections",
+      "groups": {
+        "operations": "Operations",
+        "change": "Change and release",
+        "service": "Requests, assets and knowledge",
+        "measure": "Measurement"
+      },
       "overview": "Overview",
       "portal": "Self-service portal",
       "incidents": "Incidents",

@@ -178,6 +178,9 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   services check the permission tenant-wide, as every ITSM and KPI service does, use
   `requirePage(p, { tenantWide: true })`. Otherwise someone whose only grant is domain-scoped
   passes the page check and gets a 500 from the service.
+- A service that reads nothing scoped (the advisor, in-task help) checks its permission with
+  `canInSomeScope`, not `requirePermission`: a domain owner holds `advisor:use` only for their
+  domains, and a tenant-wide check gave them a 500 on `/advisor`.
 - Every internal role carries `itsm.request:submit` (the self-service portal); the external
   consultant doesn't. `rbac.test.ts` checks this. A new tenant gets its SLA defaults and bridge
   rules (`ensureSlaDefaults`, `ensureBridge`) in the transaction that creates it.
@@ -253,6 +256,11 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   `gold-50`/`gold-100`, `gold-500` on navy. `gold-700` only for large text, rings and decoration.
 - Headings use `ui-page-title` / `ui-card-title` (via `PageHeader`, `CardTitle`), numbers `ui-num`
   (via `Stat`): their fonts change with the look. Buttons, badges and fields are pills.
+- No row of links or columns that hides part of itself in a sideways scroll. The ITSM sub-navigation
+  shows its pages in groups that wrap (a menu button on phones); the task board is never taller than
+  the window, its columns share the width and scroll on their own, and edge buttons reveal columns
+  that don't fit. A dragged card is drawn in dnd-kit's `DragOverlay`, so a scrolling column doesn't
+  clip it.
 - Lists never render a whole table: the task views show 200 rows, team health the 50 most loaded,
   evidence 200, the audit log 50 a page. Say so on the page when the list is cut.
 
@@ -306,6 +314,9 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   and retries, so a full run takes a few minutes.
 - Stop the production server with `pkill -f next-server` (`pkill -f "next start"` misses it). A
   server left running across `pnpm build` serves 500s.
+- `<html>` and `<body>` carry `suppressHydrationWarning`: browser extensions (Grammarly, password
+  managers) add attributes to them before React loads, which the dev overlay reports as a hydration
+  error. It covers those two elements' attributes only.
 - Next.js page files may export only what Next.js expects; shared maps go in `components/*.ts`.
 - Props from server to client components must be serializable: pass bound server actions
   (`action.bind(null, id)`) and strings, never functions. Typecheck and build don't catch it;

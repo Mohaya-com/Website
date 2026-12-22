@@ -38,8 +38,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
   const messages = pickClientMessages(await getMessages());
   const theme = await currentTheme();
   return (
-    <html lang={locale} dir={dir} data-theme={theme}>
-      <body className="min-h-dvh antialiased">
+    <html lang={locale} dir={dir} data-theme={theme} suppressHydrationWarning>
+      <body className="min-h-dvh antialiased" suppressHydrationWarning>
         <NextIntlClientProvider messages={messages}>
           <DirectionProvider dir={dir}>{children}</DirectionProvider>
         </NextIntlClientProvider>

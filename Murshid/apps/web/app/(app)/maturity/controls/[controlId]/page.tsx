@@ -1,4 +1,5 @@
 import { hasPermission, NotFoundError } from "@murshid/core";
+import { canInSomeScope } from "@murshid/shared";
 import { aiStatus } from "@murshid/core/ai";
 import { assignableMembers, controlMaturity } from "@murshid/core/assessment";
 import { controlKpis, listPackages } from "@murshid/core/itsm";
@@ -196,7 +197,7 @@ export default async function ControlMaturityPage({ params }: { params: Promise<
               <CardDescription>{ta("bestPracticeHint")}</CardDescription>
             </CardHeader>
             <CardContent>
-              {hasPermission(ctx, "advisor:use") ? (
+              {canInSomeScope(ctx.subject, "advisor:use") ? (
                 <BestPracticePanel controlId={m.control.id} available={aiStatus(ctx).available} />
               ) : null}
             </CardContent>
