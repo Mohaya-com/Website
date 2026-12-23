@@ -1,7 +1,8 @@
-# Tiryaq (ترياق)
+# QUPETra (كيوبترا)
 
-Code name and folder: **Murshid**. Users see the product as Tiryaq, in Tiryaq's brand
-([ADR 0029](docs/adr/0029-product-name-and-brand.md), [brand](docs/brand/README.md)).
+Code name and folder: **Murshid**. Users see the product as QUPETra, written «كيوبترا» in the
+Arabic interface, with its logo ([ADR 0032](docs/adr/0032-qupetra-name-logo-and-navy-sidebar.md),
+[brand](docs/brand/README.md)).
 
 An Arabic-first compliance advisor and IT service management platform for Saudi banks. It
 assesses maturity against SAMA frameworks, plans the work, tracks execution, and runs ITSM

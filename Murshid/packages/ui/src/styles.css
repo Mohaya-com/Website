@@ -1,7 +1,7 @@
 /*
- * Tiryaq design tokens (Tailwind CSS 4, CSS-first) and its two looks (ADR 0030):
+ * QUPETra design tokens (Tailwind CSS 4, CSS-first) and its two looks (ADR 0030, ADR 0032):
  *
- * - classic (the default): paper background, a grey sidebar, serif headings (Amiri, Cormorant
+ * - classic (the default): paper background, a navy sidebar, serif headings (Amiri, Cormorant
  *   numbers), and dark navy "surface boxes" for figures and tables.
  * - motion: white, navy ink and gold, a floating tab bar, large grotesque headings (Readex Pro,
  *   Bricolage for English) and monospaced numbers (Martian Mono).
@@ -21,10 +21,17 @@
   --color-navy-600: #2a5a96;
   --color-navy-700: #1d4477;
   --color-navy-800: #13315c;
-  --color-navy-900: #0b1f4b; /* Tiryaq navy */
+  --color-navy-900: #0b1f4b; /* the interface's navy: text and buttons */
   --color-navy-950: #071a33;
 
-  /* Tiryaq gold. 500 on navy (8.5:1), 700 for the mark, large text and decoration on light
+  /* The logo's own colours, measured from docs/brand/qupetra-logo.png (ADR 0032): the navy of its
+     background (the classic sidebar), its gold and its cream. Gold and cream are for the logo and
+     for text on brand navy (gold 10:1, cream 16.6:1); never on white. */
+  --color-brand-navy: #01153d;
+  --color-brand-gold: #f4b856;
+  --color-brand-cream: #fef5ee;
+
+  /* The interface's gold. 500 on navy (8.5:1), 700 for the mark, large text and decoration on light
      backgrounds (3.4:1), 800 for small text and under white text (5.5:1), 900 on gold-50/100. */
   --color-gold-50: #fbf6ea;
   --color-gold-100: #f7edd8;
@@ -130,6 +137,13 @@
       transition-duration: 0.01ms !important;
     }
   }
+}
+
+/* The classic sidebar and phone menu, on the logo's navy: focus rings and muted text turn light. */
+.nav-dark {
+  --color-ring: var(--color-brand-gold);
+  --color-muted-foreground: var(--color-navy-300);
+  color: var(--color-brand-cream);
 }
 
 /*

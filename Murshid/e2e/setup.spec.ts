@@ -35,14 +35,14 @@ async function next(page: Page, step: string) {
 test("the Sample Finance admin goes through the setup wizard and lands on the dashboard", async ({ page }) => {
   await signIn(page, ADMIN);
   await expect(page).toHaveURL(/\/setup\/frameworks/);
-  await expect(page.getByRole("heading", { level: 1, name: "إعداد ترياق" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "إعداد كيوبترا" })).toBeVisible();
 
   // «Continue later» opens the dashboard for the rest of the session.
   await page.getByRole("button", { name: "أكمل لاحقًا" }).click();
   await expect(page).toHaveURL(/\/dashboard/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/dashboard/);
-  await page.getByRole("link", { name: "إعداد ترياق" }).click();
+  await page.getByRole("link", { name: "إعداد كيوبترا" }).click();
   await expect(page).toHaveURL(/\/setup\/frameworks/);
 
   // Step 1: ITGF is ready; CSF is a stub, waiting for its official text.
@@ -54,7 +54,7 @@ test("the Sample Finance admin goes through the setup wizard and lands on the da
   // Any version that isn't retired can be chosen; the newest is selected.
   const version = page.getByRole("combobox", { name: /إصدار إطار حوكمة تقنية المعلومات$/ });
   await expect(version.locator("option:checked")).toContainText("(الأحدث)");
-  const advice = page.getByRole("complementary", { name: "توصيات ترياق" });
+  const advice = page.getByRole("complementary", { name: "توصيات كيوبترا" });
   await expect(advice).toContainText("ابدأ بـإطار حوكمة تقنية المعلومات");
   await expect(advice).toContainText("اختر الإصدار الذي يُقيَّم البنك عليه");
   await expectAccessible(page);
@@ -65,7 +65,7 @@ test("the Sample Finance admin goes through the setup wizard and lands on the da
 
   // Step 2: a new team for domain 3.3, chosen for it, with an owner.
   await expect(page.getByText("لا يحتوي هذا الإطار على مجالات حتى تُستورد حزمته الرسمية.")).toBeVisible();
-  await expect(page.getByRole("complementary", { name: "توصيات ترياق" })).toContainText("لا توجد فرق بعد");
+  await expect(page.getByRole("complementary", { name: "توصيات كيوبترا" })).toContainText("لا توجد فرق بعد");
   await expectAccessible(page);
   await page.getByRole("button", { name: /فريق جديد\s?: 3\.3 / }).click();
   const dialog = page.getByRole("dialog");
@@ -113,14 +113,14 @@ test("the Sample Finance admin goes through the setup wizard and lands on the da
   await page.getByRole("link", { name: "مجالًا مجالًا" }).click();
   await expect(page).toHaveURL(/mode=domain/);
   // Per domain: what it needs; per control and document: the criteria it counts towards and guidance.
-  await expect(page.getByRole("group", { name: "توصيات ترياق" }).first()).toContainText("لا مالك لهذا المجال بعد.");
+  await expect(page.getByRole("group", { name: "توصيات كيوبترا" }).first()).toContainText("لا مالك لهذا المجال بعد.");
   await page.getByText("ما المطلوب: إجراء للضابط 3.1.1").click();
   // The summary's parent is this document's own <details>, not the domain's around it.
   const procedureGuide = page.locator("summary", { hasText: "ما المطلوب: إجراء للضابط 3.1.1" }).locator("..");
   await expect(procedureGuide.getByText("المستوى 3").first()).toBeVisible();
   await expect(procedureGuide.getByText("ضوابط رسمية محددة ومطبّقة.")).toBeVisible();
   await expect(procedureGuide.getByText("الخطوات كما يُنجز العمل اليوم", { exact: false })).toBeVisible();
-  await expect(procedureGuide.getByText("إرشاد ترياق العام، وليس نصًا رسميًا")).toBeVisible();
+  await expect(procedureGuide.getByText("إرشاد كيوبترا العام، وليس نصًا رسميًا")).toBeVisible();
   await expectAccessible(page);
   await page.getByLabel(/رفع\s?: إجراء للضابط 3\.1\.1$/).setInputFiles({
     name: "change procedure.txt",
@@ -197,7 +197,7 @@ test("the wizard in English, in the motion look, on a phone", async ({ page }) =
   for (const step of STEPS) {
     await page.goto(`/setup/${step}`);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "motion");
-    await expect(page.getByRole("heading", { level: 1, name: "Set up Tiryaq" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Set up QUPETra" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Setup steps" })).toContainText(/Step \d of 6/);
     await expectNoSideScroll(page);
     await expectAccessible(page);
@@ -227,5 +227,5 @@ test("only a Tenant Admin runs the wizard, and Demo Bank is already set up", asy
   await expect(page).toHaveURL(/\/forbidden/);
   await page.goto("/dashboard");
   await expect(page).toHaveURL(/\/dashboard/);
-  await expect(page.getByRole("link", { name: "إعداد ترياق" })).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "إعداد كيوبترا" })).toHaveCount(0);
 });

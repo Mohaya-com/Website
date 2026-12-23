@@ -288,7 +288,7 @@ These change what I build. If you don't answer one, I'll use the default.
 | 5 | **Embeddings.** Self-hosted multilingual model (free; needs a model download host such as `huggingface.co` allowed, or a server you run), Voyage AI (paid, so I won't add it without your approval), or keyword-only for now? | Keyword search plus mock embeddings; the vector path is tested but not used for ranking until you choose. |
 | 6 | **SAMA report format.** Do you have a template that SAMA or your clients use for self-assessment submissions? | Structure follows the framework hierarchy (section 16 of the architecture). |
 | 7 | **Reference sources.** Which sources do your clients hold licences for (COBIT, ISO 27001/22301/42001, DAMA-DMBOK, TOGAF, ITIL 4)? | All treated as `summary_only` until you mark them otherwise. NCA ECC, NIST CSF and NIST AI RMF are marked `public`, pending your confirmation of their terms. |
-| 8 | **Branding.** Any logo or colour requirements for Murshid? | Neutral navy and teal palette; text logo. **Answered:** Tiryaq's logo and colours (navy `#0B1F4B`, gold for the mark); see [brand/README.md](brand/README.md). The product is called Tiryaq; Murshid stays the code name ([ADR 0029](adr/0029-product-name-and-brand.md)). |
+| 8 | **Branding.** Any logo or colour requirements for Murshid? | Neutral navy and teal palette; text logo. **Answered:** first Tiryaq's logo and colours (navy `#0B1F4B`, gold for the mark); see [brand/README.md](brand/README.md). The product was called Tiryaq ([ADR 0029](adr/0029-product-name-and-brand.md)); it is now QUPETra (كيوبترا), with its supplied logo and a sidebar in the logo's navy ([ADR 0032](adr/0032-qupetra-name-logo-and-navy-sidebar.md)). Murshid stays the code name. |
 
 ---
 

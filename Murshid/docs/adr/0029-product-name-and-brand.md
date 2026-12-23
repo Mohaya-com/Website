@@ -1,6 +1,7 @@
 # 0029. The product is called Tiryaq (ترياق); Murshid stays the code name
 
-**Status:** accepted, after Phase 6.
+**Status:** superseded by [ADR 0032](0032-qupetra-name-logo-and-navy-sidebar.md): the product is now
+QUPETra (كيوبترا), with a new logo. Kept as the record of the first rebrand.
 
 ## Context
 

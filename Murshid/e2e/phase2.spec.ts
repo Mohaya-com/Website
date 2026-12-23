@@ -29,7 +29,7 @@ test("a domain owner reads the heat map, drills into 3.3.8 and asks the advisor 
   await page.getByLabel("سؤالك").fill("كيف ندير الحوادث الكبرى في الضابط 3.3.8؟");
   await page.getByRole("button", { name: "إرسال" }).click();
   await expect(page.getByText("مستند إلى قاعدة معرفتك")).toBeVisible({ timeout: 20_000 });
-  await expect(page.getByText("ملاحظات ترياق العملية (تجريبية)").first()).toBeVisible();
+  await expect(page.getByText("ملاحظات كيوبترا العملية (تجريبية)").first()).toBeVisible();
   await expect(page.getByRole("link", { name: "[1]", exact: true }).first()).toBeVisible();
   await expectAccessible(page);
 });
@@ -115,11 +115,11 @@ test("the CIO approves the roadmap in English; it supersedes the previous versio
 test("the Tenant Admin reviews the knowledge base and AI settings (Arabic)", async ({ page }) => {
   await signIn(page, `fahad.alqahtani@${DEMO}`);
   await page.goto("/admin/knowledge");
-  await page.getByRole("link", { name: "ملاحظات ترياق العملية (تجريبية)" }).click();
+  await page.getByRole("link", { name: "ملاحظات كيوبترا العملية (تجريبية)" }).click();
   await expect(page.getByText("داخلي").first()).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("link", { name: /\(English\)/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /Tiryaq practice notes: ITGF/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /QUPETra practice notes: ITGF/ })).toBeVisible();
   await expect(page.getByLabel("وسوم الضوابط للمقطع 5")).toHaveValue("SAMA-ITGF:3.3.8");
   await expectAccessible(page);
 

@@ -1,7 +1,7 @@
 # CLAUDE.md: Murshid
 
-Murshid is the code name of Tiryaq (ترياق), the product's name for users (ADR 0029). It is a
-self-contained pnpm workspace inside this repository. Run every command from
+Murshid is the code name of QUPETra (كيوبترا in Arabic), the product's name for users (ADR 0032).
+It is a self-contained pnpm workspace inside this repository. Run every command from
 `Murshid/`. The design is in `docs/ARCHITECTURE.md`, the phases in `docs/PLAN.md`, and the
 decisions made while building in `docs/adr/`.
 
@@ -221,7 +221,7 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   code; `settings.setup.versions` pins a version, otherwise the newest non-retired one is used.
   Recommendations (`advice.ts`) are fixed rules that return message keys (`setup.advice.*`); add a
   key to `ADVICE_KEYS`, both messages and a unit test. Document guidance quotes the pack's criteria
-  with their text status, and Tiryaq's general tips (`setup.tips.*`) say they are not official.
+  with their text status, and QUPETra's general tips (`setup.tips.*`) say they are not official.
 - `settings.setup.status` parses as `completed` when absent (tenants from before the wizard);
   `provision()` and the seed's Sample Finance start `pending`. The dashboard redirects a pending
   admin to `/setup` unless the `TIRYAQ_SETUP_LATER` session cookie holds the tenant id.
@@ -254,11 +254,20 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   (`CLIENT_MESSAGE_NAMESPACES`), not the whole catalogue. A client component that reads a new
   namespace adds it there; `lib/client-messages.test.ts` walks the client module graph and fails
   otherwise. Name the namespace literally in `useTranslations("…")`.
-- Text users see names the product «ترياق» / "Tiryaq", never Murshid: messages, emails, reports,
-  documents, calendar and Teams text, prompts. Internal names (packages, databases, chart) stay
-  `murshid`.
-- The logo is `components/shell/brand-lockup.tsx` (wordmark and mark) and `brand-mark.tsx` (mark
-  alone; the `simple` variant below 64 px). Never mirror either in RTL (`docs/brand/README.md`).
+- Text users see names the product «كيوبترا» / "QUPETra", never Murshid or the old name Tiryaq:
+  messages, emails, reports, documents, calendar and Teams text, prompts. The logo stays in Latin
+  letters in both languages. Internal names (packages, databases, chart) stay `murshid`, and the
+  cookies keep their old names (`TIRYAQ_THEME`, `TIRYAQ_SETUP_LATER`): renaming them would reset
+  users' choices.
+- The logo is traced paths in `components/shell/brand-art.ts`, drawn by `brand-mark.tsx` (mark
+  alone, and the colourways), `brand-lockup.tsx` (side by side for bars; stacked as supplied for
+  the sign-in panel) and `logo.tsx`. Never mirror it in RTL (`docs/brand/README.md`).
+- The classic sidebar and phone menu are the logo's navy (`bg-brand-navy`, ADR 0032) inside
+  `.nav-dark`, with `NavLink onDark`: cream text, gold icons. `brand-gold` and `brand-cream` are
+  for the logo and for use on logo navy only.
+- No `backdrop-filter`, `filter` or `transform` on the headers below md: any of them makes the
+  header the containing block of the fixed phone menu panel, which then shrinks to a strip. The
+  headers blur from md up only.
 - Two looks, `classic` (the default) and `motion`, on `<html data-theme>` from the `TIRYAQ_THEME`
   cookie and `auth.user.theme` (ADR 0030). Pages use the semantic tokens (`bg-surface`,
   `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-accent`,

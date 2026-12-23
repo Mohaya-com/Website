@@ -83,7 +83,7 @@ export async function seedDemoBankPhase2(input: {
   const pmo = await actAs(tenantId, userIds.get("reem.alzahrani"), "reem.alzahrani");
   const cio = await actAs(tenantId, userIds.get("abdullah.alharbi"), "abdullah.alharbi");
 
-  log("  knowledge base: Tiryaq practice notes…");
+  log("  knowledge base: QUPETra practice notes…");
   const sourceId = await createSource(admin, {
     code: NOTES_SOURCE.code,
     title: NOTES_SOURCE.title,
@@ -99,12 +99,12 @@ export async function seedDemoBankPhase2(input: {
   });
   const en = await ingestDocument(admin, {
     sourceId,
-    title: "Tiryaq practice notes: ITGF (English)",
+    title: "QUPETra practice notes: ITGF (English)",
     ...file(NOTES_EN, "practice-notes-en.md"),
   });
   const ar = await ingestDocument(admin, {
     sourceId,
-    title: "ملاحظات ترياق العملية: إطار الحوكمة (عربي)",
+    title: "ملاحظات كيوبترا العملية: إطار الحوكمة (عربي)",
     ...file(NOTES_AR, "practice-notes-ar.md"),
   });
   if (en.status !== "ready" || ar.status !== "ready")

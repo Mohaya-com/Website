@@ -1,31 +1,27 @@
-# Brand: Tiryaq (ترياق)
+# Brand: QUPETra (كيوبترا)
 
-The product is called Tiryaq (ترياق) after the company; Murshid is its code name
-([ADR 0029](../adr/0029-product-name-and-brand.md)). The two files here are the originals Tiryaq
-supplied:
+The product is called QUPETra, written «كيوبترا» in the Arabic interface; Murshid is its code name
+([ADR 0032](../adr/0032-qupetra-name-logo-and-navy-sidebar.md), which supersedes the Tiryaq brand of
+[ADR 0029](../adr/0029-product-name-and-brand.md)). The files here:
 
-- `tiryaq-brand-board.png`: the lockups (Arabic wordmark with the tagline "Quantum-safe security &
-  GRC") on light, navy and charcoal backgrounds, and the app icon at decreasing sizes, including a
-  simplified mark with fewer, larger dots for small sizes.
-- `tiryaq-app-icon-1024.png`: the app icon, 1024 × 1024.
+- `qupetra-logo.png`: the logo as supplied, 1536 × 1024: the mark above the wordmark, on navy.
+- `qupetra-app-icon-1024.png`: the app icon made from it (the mark on the logo's navy), 1024 × 1024.
 
 ## Colours
 
-Measured from the files above.
+Measured from `qupetra-logo.png`.
 
-| Name | Hex | Use |
-|---|---|---|
-| Navy | `#0B1F4B` | Shield on light backgrounds; icon background; `navy-900` and `primary` in `packages/ui/src/styles.css` |
-| Gold on navy | `#E9B44C` | Dots on navy (`gold-500`) |
-| Gold on light | `#B8822A` | Dots on light backgrounds (`gold-700`) |
-| Light background | `#F6F7F9` | Background of the light lockup |
-| Charcoal | `#3A3F4B` | Background of the one-colour (white) lockup |
+| Name | Hex | Token | Use |
+|---|---|---|---|
+| Logo navy | `#01153D` | `brand-navy` | The logo's background; the classic sidebar and phone menu; icon backgrounds; the sign-in panels |
+| Logo gold | `#F4B856` | `brand-gold` | The gold half of the ring, the dots, "QUPET"; icons and focus rings on logo navy (10:1) |
+| Logo cream | `#FEF5EE` | `brand-cream` | The white half of the ring, "ra"; text on logo navy (16.6:1) |
 
-The logo's gold (`#B8822A`) doesn't meet the 4.5:1 contrast ratio that small text needs on white.
-The interface uses it for the mark, large text, focus rings and decoration, and uses darker golds
-for small text: `gold-800` `#8A6114` (5.5:1 on white, also under white text) and `gold-900`
-`#6B4A0F` on the pale `gold-50`/`gold-100` tints. On navy, `gold-500` `#E9B44C` (8.5:1) works for
-text too. Gold replaced teal as the accent in both looks ([ADR 0030](../adr/0030-two-themes.md)).
+Logo gold and cream are for the logo and for use on logo navy only; they fail contrast on white.
+On light backgrounds the logo uses the light colourway (below). The rest of the interface keeps
+its palette: `navy-900` `#0B1F4B` for text and buttons, and the darker golds for small text
+(`gold-800` `#8A6114`, 5.5:1 on white; `gold-900` on the pale tints; `gold-500` on navy)
+([ADR 0030](../adr/0030-two-themes.md)).
 
 ## The two looks
 
@@ -34,43 +30,38 @@ The interface has two looks, chosen per user from the user menu ([ADR 0030](../a
 | | Classic «كلاسيكي» (the default) | Motion «حركة» |
 |---|---|---|
 | Page | Paper `#F6F7F9`, white cards | White, `#F5F4EF` bands |
-| Navigation | Grey sidebar (`#E9ECF2` → `#CDD4E0`), white pill for the current page, gold icon | Floating pill tab bar, navy for the current tab, «More» for the rest |
+| Navigation | Sidebar in logo navy `#01153D`: cream links, gold icons, a white pill for the current page; the phone menu matches | Floating pill tab bar, navy for the current tab, «More» for the rest; a light phone menu |
 | Figures and tables | Navy surface boxes; figures in gold `#E9B44C`, sky `#A9C1EE`, coral `#F2A08A`, white `#F4F1E8` | Light cards with navy figures |
 | Headings | Amiri (Arabic), Cormorant Garamond (English) | Readex Pro (Arabic), Bricolage Grotesque (English), large |
 | Numbers | Cormorant Garamond | Martian Mono |
 | Body text | IBM Plex Sans Arabic / IBM Plex Sans | Readex Pro / Bricolage Grotesque |
-| Sign-in | Photo of Riyadh beside a navy card with white fields | Navy panel with a large headline and a moving strip, beside a white card |
+| Sign-in | The stacked logo over a photo of Riyadh in logo navy, beside a navy card with white fields | The stacked logo on a logo-navy panel with a large headline and a moving strip, beside a white card |
 
 Buttons, badges and fields are pills in both. The hero photo is from Pexels (free licence, no
 attribution required); see `apps/web/public/images/CREDITS.md`.
 
 ## In the app
 
-- `apps/web/components/shell/brand-mark.tsx`: the mark as vector paths, in two variants.
-  - `full`, rebuilt from the 1024 px icon: the shield is three circular arcs and two straight
-    edges, and the notch is concentric with the large dot. Rendered at 1024 px, it overlaps the
-    original by 99% (shield) and 98% (dots); the remaining pixels are anti-aliased edges. Use it
-    at 64 px and above.
-  - `simple` (the default), the brand board's small-size mark with six larger dots. Below 64 px
-    the full mark's smallest dots shrink under a pixel and fade.
+- `apps/web/components/shell/brand-art.ts`: the logo as vector paths, traced from
+  `qupetra-logo.png`. Each colour was separated, traced with potrace at four times the size and
+  brought back to the PNG's coordinates. Over the original the shapes overlap it by 99.5% (gold) and
+  99.8% (white); the rest is anti-aliased edges.
+- `apps/web/components/shell/brand-mark.tsx`: the mark alone, and the two colourways (`brandFills`):
+  - `onDark`: cream and logo gold, exactly as supplied;
+  - light: logo navy for the cream parts and `gold-700` `#B8822A` for the gold ones.
+- `apps/web/components/shell/brand-lockup.tsx`:
+  - `BrandLockup`: the mark beside the wordmark, at half the mark's height and centred on it, for
+    bars and the sidebar, where the stacked artwork would be too small to read;
+  - `BrandLockupStacked`: the artwork as supplied, mark above wordmark.
+- `apps/web/components/shell/logo.tsx`: picks one of the three, with the product name in a visually
+  hidden label beside the artwork:
+  - the side-by-side lockup, 44 px high: the classic sidebar (`onDark`), the motion bar, the
+    platform pages, and the sign-in pages below the lg breakpoint;
+  - the mark alone (`compact`): headers on phones;
+  - the stacked lockup (`stacked`): the sign-in panel.
+- `apps/web/app/icon.svg`, `favicon.ico` (16, 32 and 48 px) and `apple-icon.png` (180 px): the mark
+  on logo navy.
 
-  `onDark` switches between the light and dark colourways.
-- `apps/web/components/shell/brand-lockup.tsx`: the lockup, as on the board's top row: the
-  wordmark «ترياق» and the full mark to its right. The letters are traced from the board (99%
-  overlap with the original at its size); the six dots are exact circles, all one size. The mark
-  is the same rebuilt mark, placed with the board's scale and offset (under 0.1 px off). The
-  tagline is left out: at app sizes it would be a few pixels high.
-- `apps/web/components/shell/logo.tsx`: the lockup, 44 px high, in the sidebar (`onDark`), the
-  sign-in pages and the platform pages; the mark alone when `compact`. The product name is a
-  visually hidden label beside the artwork.
-- `apps/web/app/icon.svg` and `apps/web/app/favicon.ico`: the browser tab icon, from the
-  simplified mark on the brand board (six dots), which stays legible at 16 px.
-- `apps/web/app/apple-icon.png`: 180 px, downscaled from the 1024 px icon.
-
-The wordmark «ترياق» is custom lettering, and the traced version is close but not the master
-artwork: corners are very slightly rounded. Ask Tiryaq for the vector files (SVG or PDF) before
-printing the lockup large, and replace the traced letters and the rebuilt mark with the official
-vectors when they arrive.
-
-Don't mirror the mark or the lockup in either direction, reorder the lockup's parts, recolour
-them outside the colourways above, or stretch them.
+Ask for the master vector files (SVG or PDF) before printing the logo large, and replace
+`brand-art.ts` with them when they arrive. Don't mirror the logo in RTL, reorder the stacked
+artwork, recolour it outside the two colourways, or stretch it.

@@ -1,6 +1,8 @@
 # 0030. Two looks, classic and motion, chosen per user; gold replaces teal
 
 **Status:** accepted, after Phase 6. Replaces the "gold is for the artwork only" point of ADR 0029.
+Amended by [ADR 0032](0032-qupetra-name-logo-and-navy-sidebar.md): the classic sidebar is now the
+logo's navy instead of grey, and the product is now QUPETra.
 
 ## Context
 

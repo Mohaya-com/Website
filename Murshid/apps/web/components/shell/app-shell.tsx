@@ -1,5 +1,5 @@
 import { pickText } from "@murshid/shared";
-import { Alert } from "@murshid/ui";
+import { Alert, cn } from "@murshid/ui";
 import { getTranslations } from "next-intl/server";
 import type { ReactNode } from "react";
 import type { PageContext } from "@/lib/context";
@@ -29,35 +29,40 @@ export async function AppShell({ page, children }: { page: PageContext; children
 
   const platformItem: NavItem = { href: "/platform/tenants", labelKey: "tenants", icon: "tenants" };
 
-  const sidebar = (
-    <nav aria-label={t("main")} className="flex flex-col gap-6">
-      <ul className="flex flex-col gap-0.5">
-        {main.map((item) => (
-          <li key={item.href}>
-            <NavLink item={item} label={t(item.labelKey)} soonLabel={soon} />
-          </li>
-        ))}
-      </ul>
-      {admin.length > 0 ? (
-        <div className="flex flex-col gap-1">
-          <p className="px-3.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("admin")}</p>
-          <ul className="flex flex-col gap-0.5">
-            {admin.map((item) => (
-              <li key={item.href}>
-                <NavLink item={item} label={t(item.labelKey)} soonLabel={soon} />
-              </li>
-            ))}
-          </ul>
-        </div>
-      ) : null}
-      {platformAdmin ? (
-        <div className="flex flex-col gap-1">
-          <p className="px-3.5 text-xs font-semibold uppercase tracking-wide text-muted-foreground">{t("platform")}</p>
-          <NavLink item={platformItem} label={t("tenants")} soonLabel={soon} />
-        </div>
-      ) : null}
-    </nav>
-  );
+  // The navigation: on the logo's navy in the classic look (sidebar and phone menu), on a light
+  // panel in motion's phone menu.
+  const navigation = (onDark: boolean) => {
+    const heading = cn("px-3.5 text-xs font-semibold uppercase tracking-wide", onDark ? "text-navy-300" : "text-muted-foreground");
+    return (
+      <nav aria-label={t("main")} className="flex flex-col gap-6">
+        <ul className="flex flex-col gap-0.5">
+          {main.map((item) => (
+            <li key={item.href}>
+              <NavLink item={item} label={t(item.labelKey)} soonLabel={soon} onDark={onDark} />
+            </li>
+          ))}
+        </ul>
+        {admin.length > 0 ? (
+          <div className="flex flex-col gap-1">
+            <p className={heading}>{t("admin")}</p>
+            <ul className="flex flex-col gap-0.5">
+              {admin.map((item) => (
+                <li key={item.href}>
+                  <NavLink item={item} label={t(item.labelKey)} soonLabel={soon} onDark={onDark} />
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+        {platformAdmin ? (
+          <div className="flex flex-col gap-1">
+            <p className={heading}>{t("platform")}</p>
+            <NavLink item={platformItem} label={t("tenants")} soonLabel={soon} onDark={onDark} />
+          </div>
+        ) : null}
+      </nav>
+    );
+  };
 
   const link = (item: NavItem): TabLink => ({
     href: item.href,
@@ -128,10 +133,10 @@ export async function AppShell({ page, children }: { page: PageContext; children
     return (
       <div className="flex min-h-dvh flex-col">
         {top}
-        <header className="sticky top-0 z-30 border-b border-border bg-white/85 backdrop-blur-md">
+        <header className="sticky top-0 z-30 border-b border-border bg-white md:bg-white/85 md:backdrop-blur-md">
           {/* One row on a phone (the menu panel opens below it); the tabs take a second row from md to xl. */}
           <div className="mx-auto flex h-16 max-w-[90rem] items-center gap-x-3 gap-y-2 px-4 md:h-auto md:min-h-16 md:flex-wrap md:px-8 md:py-2.5">
-            <MobileNav label={t("openMenu")}>{sidebar}</MobileNav>
+            <MobileNav label={t("openMenu")}>{navigation(false)}</MobileNav>
             <span className="shrink-0 md:hidden">
               <Logo compact />
             </span>
@@ -153,20 +158,22 @@ export async function AppShell({ page, children }: { page: PageContext; children
     );
   }
 
-  // Classic: a light sidebar, a slim header and the page on paper.
+  // Classic: a sidebar in the logo's navy (ADR 0032), a slim header and the page on paper.
   return (
     <div className="flex min-h-dvh flex-col">
       {top}
       <div className="flex flex-1">
-        <aside className="hidden w-68 shrink-0 flex-col gap-6 self-start border-e border-navy-900/10 bg-[linear-gradient(180deg,#e9ecf2_0%,#cdd4e0_100%)] px-4 py-5 md:sticky md:top-0 md:flex md:h-dvh md:overflow-y-auto">
+        <aside className="nav-dark hidden w-68 shrink-0 flex-col gap-6 self-start bg-brand-navy px-4 py-5 [scrollbar-color:rgb(255_255_255/0.25)_transparent] md:sticky md:top-0 md:flex md:h-dvh md:overflow-y-auto">
           <div className="px-2">
-            <Logo />
+            <Logo onDark />
           </div>
-          {sidebar}
+          {navigation(true)}
         </aside>
         <div className="flex min-w-0 flex-1 flex-col">
-          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-navy-900/10 bg-white/80 px-4 backdrop-blur-md md:px-8">
-            <MobileNav label={t("openMenu")}>{sidebar}</MobileNav>
+          <header className="sticky top-0 z-30 flex h-16 items-center gap-3 border-b border-navy-900/10 bg-white px-4 md:bg-white/80 md:px-8 md:backdrop-blur-md">
+            <MobileNav label={t("openMenu")} dark>
+              {navigation(true)}
+            </MobileNav>
             <span className="shrink-0 md:hidden">
               <Logo compact />
             </span>

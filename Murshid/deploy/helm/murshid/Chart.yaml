@@ -1,7 +1,7 @@
 apiVersion: v2
 name: murshid
 description: >-
-  Tiryaq (ترياق; code name Murshid): AI compliance advisor, GRC and ITSM for Saudi banks. Web (Next.js), worker
+  QUPETra (كيوبترا; code name Murshid): AI compliance advisor, GRC and ITSM for Saudi banks. Web (Next.js), worker
   (BullMQ) and a migration job, on an existing PostgreSQL 16 + pgvector, Redis 7 and S3-compatible
   object store.
 type: application

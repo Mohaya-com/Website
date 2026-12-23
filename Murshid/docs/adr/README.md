@@ -34,6 +34,7 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0026](0026-peer-benchmarking.md) | Peer benchmarking is opt-in, give-to-get, and computed in the database as aggregates of at least five banks | Accepted (Phase 6) |
 | [0027](0027-performance-under-row-level-security.md) | Performance under row-level security: leakproof enum equality, aggregates in SQL, and an audit checkpoint | Accepted (Phase 6) |
 | [0028](0028-deployment-and-readiness.md) | One image and a Helm chart; migrations run as a job; readiness accepts a database ahead and fails closed on a failed migration | Accepted (Phase 6) |
-| [0029](0029-product-name-and-brand.md) | The product is called Tiryaq (ترياق); Murshid stays the code name | Accepted (after Phase 6) |
+| [0029](0029-product-name-and-brand.md) | The product is called Tiryaq (ترياق); Murshid stays the code name | Superseded by 0032 |
 | [0030](0030-two-themes.md) | Two looks, classic (the default) and motion, chosen per user; gold replaces teal as the accent | Accepted (after Phase 6) |
 | [0031](0031-setup-wizard.md) | A setup wizard for a bank's first day: a derived document checklist, rule-based recommendations, any framework version | Accepted (after Phase 6) |
+| [0032](0032-qupetra-name-logo-and-navy-sidebar.md) | The product is called QUPETra (كيوبترا), with its supplied logo; the classic sidebar takes the logo's navy | Accepted (after Phase 6) |

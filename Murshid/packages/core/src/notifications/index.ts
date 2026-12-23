@@ -230,7 +230,7 @@ export async function sendDueDeliveries(tenantId: string, limit = 25): Promise<S
               text: body,
               link: `${appUrl}${payload.link}`,
               rtl: person.locale === "ar",
-              actionLabel: person.locale === "ar" ? "فتح في ترياق" : "Open in Tiryaq",
+              actionLabel: person.locale === "ar" ? "فتح في كيوبترا" : "Open in QUPETra",
               ...(teams.mention ? { recipientName: person.name ?? person.email } : {}),
             });
             await tx.notificationDelivery.update({

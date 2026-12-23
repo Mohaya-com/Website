@@ -29,16 +29,16 @@ export interface EmailContent {
 
 const CHROME = {
   ar: {
-    open: "فتح في ترياق",
+    open: "فتح في كيوبترا",
     preferences: "إدارة الإشعارات",
-    footer: "رسالة آلية من ترياق. لا ترد على هذا البريد.",
-    other: "This message is also available in English in Tiryaq.",
+    footer: "رسالة آلية من كيوبترا. لا ترد على هذا البريد.",
+    other: "This message is also available in English in QUPETra.",
   },
   en: {
-    open: "Open in Tiryaq",
+    open: "Open in QUPETra",
     preferences: "Notification settings",
-    footer: "An automatic message from Tiryaq. Please don't reply.",
-    other: "هذه الرسالة متاحة بالعربية في ترياق.",
+    footer: "An automatic message from QUPETra. Please don't reply.",
+    other: "هذه الرسالة متاحة بالعربية في كيوبترا.",
   },
 } as const;
 
@@ -83,7 +83,7 @@ export function renderLayout(input: LayoutInput): { html: string; text: string }
 <table role="presentation" width="100%" cellspacing="0" cellpadding="0" style="background:#f4f6f8;padding:24px 0">
 <tr><td align="center">
 <table role="presentation" width="600" cellspacing="0" cellpadding="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px;text-align:${align}" dir="${dir}">
-<tr><td style="padding:20px 28px;border-bottom:1px solid #e3e8ec;font-weight:bold;color:#0b1f4b">ترياق · Tiryaq</td></tr>
+<tr><td style="padding:20px 28px;border-bottom:1px solid #e3e8ec;font-weight:bold;color:#0b1f4b">كيوبترا · QUPETra</td></tr>
 <tr><td style="padding:24px 28px">
 <h1 style="font-size:18px;margin:0 0 16px">${escapeHtml(input.heading)}</h1>
 ${paras}${items}${action}

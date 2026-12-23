@@ -1,6 +1,6 @@
-# Running Tiryaq on a Mac for the first time
+# Running QUPETra on a Mac for the first time
 
-**Before you start:** Tiryaq is not on the internet yet. These steps run it on your own Mac. You
+**Before you start:** QUPETra is not on the internet yet. These steps run it on your own Mac. You
 open it in your browser at `http://localhost:3100`, and nobody else can see it. All the data in it
 is fictional: "Demo Bank" and its staff are invented.
 
@@ -42,7 +42,7 @@ install them one by one.
 
 ### B) Node.js 22
 
-Node.js runs Tiryaq itself.
+Node.js runs QUPETra itself.
 
 1. Open https://nodejs.org/en/download
 2. In the version list, choose the version that starts with **v22** and says **LTS**. Choose
@@ -53,11 +53,11 @@ Node.js runs Tiryaq itself.
 
 ### C) pnpm
 
-pnpm downloads the libraries Tiryaq uses. You install it with one command in Step 3.
+pnpm downloads the libraries QUPETra uses. You install it with one command in Step 3.
 
 ---
 
-## Step 2: Download Tiryaq
+## Step 2: Download QUPETra
 
 1. Click this link. Your browser downloads a ZIP file:
    https://github.com/mohaya-com/website/archive/refs/heads/claude/tender-gates-h4nu11.zip
@@ -70,7 +70,7 @@ pnpm downloads the libraries Tiryaq uses. You install it with one command in Ste
    home folder in a new window, then drag `website-claude-tender-gates-h4nu11` from Downloads into
    it. (Keeping it out of Downloads avoids macOS asking Terminal for permission to read that
    folder.)
-4. Inside `website-claude-tender-gates-h4nu11` there is a folder named **`Murshid`** (Tiryaq's
+4. Inside `website-claude-tender-gates-h4nu11` there is a folder named **`Murshid`** (QUPETra's
    code name). That is the folder you work in for every step that follows.
 
 ---
@@ -133,7 +133,7 @@ It should print a number starting with `10`. If it says `command not found`, qui
 cp .env.example .env
 ```
 
-This prints nothing, which means it worked. The default values are fine for trying Tiryaq on your
+This prints nothing, which means it worked. The default values are fine for trying QUPETra on your
 Mac, so you don't need to change anything. Never use these values on a shared server or in a real
 environment.
 
@@ -207,28 +207,28 @@ Demo sign-ins (password from SEED_PASSWORD): 46. Examples:
 
 ---
 
-## Step 8: Start Tiryaq
+## Step 8: Start QUPETra
 
 ```
 pnpm dev
 ```
 
 Wait for a line containing `✓ Ready`. **Leave this Terminal window open** for as long as you use
-Tiryaq: closing it stops the program. New lines keep appearing in it from work that runs in the
+QUPETra: closing it stops the program. New lines keep appearing in it from work that runs in the
 background, which is normal.
 
-If you need to type other commands while Tiryaq runs, open a new Terminal tab with **⌘T**. It
+If you need to type other commands while QUPETra runs, open a new Terminal tab with **⌘T**. It
 opens in the same folder; check with `pwd`, which should end in `/Murshid`.
 
 ---
 
-## Step 9: Open Tiryaq in your browser and sign in
+## Step 9: Open QUPETra in your browser and sign in
 
 1. Open Safari or Chrome and type in the address bar: **http://localhost:3100**
 
    Type `localhost` exactly. The address `127.0.0.1:3100` opens the page but sign-in fails with
    "Invalid origin".
-2. The page «تسجيل الدخول إلى ترياق» ("Sign in to Tiryaq") appears. In this mode the first visit
+2. The page «تسجيل الدخول إلى كيوبترا» ("Sign in to QUPETra") appears. In this mode the first visit
    to each page takes 5 to 10 seconds; after that it is fast.
 3. Enter:
    - Email: `fahad.alqahtani@demobank.example`
@@ -262,10 +262,10 @@ opens in the same folder; check with `pwd`, which should end in `/Murshid`.
 
 ## Step 10: Try the two looks
 
-Tiryaq has two looks, and each user picks their own.
+QUPETra has two looks, and each user picks their own.
 
-- **Classic** («كلاسيكي», the default): navy and gold, with a menu down the side of the page and a
-  photo of Riyadh at the top of the dashboard.
+- **Classic** («كلاسيكي», the default): navy and gold, with the menu in a navy strip down the side
+  of the page (the navy of the logo's background) and a photo of Riyadh at the top of the dashboard.
 - **Motion** («حركة»): white and light, with large headings, a floating tab bar along the top, a
   moving strip of figures, and the dashboard laid out in numbered sections (01 to 05).
 
@@ -279,7 +279,7 @@ Things to try:
 
 - In Motion, the tab bar shows the main pages. The rest are under **المزيد** ("More") at the end
   of the bar.
-- The choice is saved on the account. Sign out and back in, or open Tiryaq in another browser, and
+- The choice is saved on the account. Sign out and back in, or open QUPETra in another browser, and
   it stays. Each person has their own: sign in as Reem and she is still in Classic.
 - The sign-in page uses the look last chosen in that browser.
 - Both looks work in English too: switch the language and look again.
@@ -304,9 +304,9 @@ The answers come from the demo AI engine, which needs no key, and the screen say
 
 Then sign in as Khalid (CCO), open **Reports**, and download the SAMA report as Excel or PDF.
 
-**Email:** every message Tiryaq sends (reminders, notifications) goes to a test mailbox at
+**Email:** every message QUPETra sends (reminders, notifications) goes to a test mailbox at
 **http://localhost:8025**, not to real email. Only messages from things that happen after you
-started Tiryaq arrive there.
+started QUPETra arrive there.
 
 **Integrations (ServiceNow, Jira, Teams, Outlook):** these work against local imitations. Open a
 second Terminal tab with **⌘T** (it opens in the `Murshid` folder) and run:
@@ -324,18 +324,18 @@ The full demo script, role by role, is in [DEMO.md](DEMO.md).
 
 ## Step 12: Try the setup wizard (about 10 minutes)
 
-Sample Finance is a demo organization that starts like a new customer that hasn't set Tiryaq up
+Sample Finance is a demo organization that starts like a new customer that hasn't set QUPETra up
 yet.
 
 1. Sign out, and sign in as `admin@sample-finance.example` with the same password. Instead of the
-   dashboard, **إعداد ترياق** (Set up Tiryaq) opens, with six steps.
+   dashboard, **إعداد كيوبترا** (Set up QUPETra) opens, with six steps.
 2. **الأطر** (Frameworks): choose **إطار حوكمة تقنية المعلومات** (the IT Governance Framework).
    Its card has a **الإصدار** (Version) list; the newest is selected. The other frameworks, such
    as cybersecurity and business continuity, show **بانتظار النص الرسمي** (Waiting for the
    official text): you can choose them, and they fill in once their official packs are imported.
    Then **التالي** (Next).
 3. **الفرق** (Teams): a team and an owner for each domain. **فريق جديد** (New team) creates one.
-4. **المستندات** (Documents): in **دفعة واحدة** (All at once), choose several files; Tiryaq
+4. **المستندات** (Documents): in **دفعة واحدة** (All at once), choose several files; QUPETra
    suggests a control and a type for each, and you check them before saving. In **مجالًا مجالًا**
    (Domain by domain) you see what each domain and control needs; click **ما المطلوب** (What is
    needed) under a document to see the maturity criteria it counts towards and general guidance
@@ -345,9 +345,9 @@ yet.
    for a team or a person, with a due date.
 6. Click **أنهِ الإعداد وانتقل إلى لوحة المعلومات** (Finish and go to the dashboard).
 
-Every step starts with a **توصيات ترياق** (Tiryaq recommends) panel, worked out from what you have
+Every step starts with a **توصيات كيوبترا** (QUPETra recommends) panel, worked out from what you have
 recorded so far. These are suggestions, not regulatory text. **أكمل لاحقًا** (Continue later) opens
-the dashboard; Administration → **إعداد ترياق** brings you back. To run the wizard from the start
+the dashboard; Administration → **إعداد كيوبترا** brings you back. To run the wizard from the start
 again, reset the demo data with `pnpm db:reset`.
 
 ---
@@ -395,7 +395,7 @@ pnpm dev
 
 ## Getting a newer version
 
-1. Stop Tiryaq (Control-C, then `docker compose stop`).
+1. Stop QUPETra (Control-C, then `docker compose stop`).
 2. Rename the old folder, for example to `website-old`, so the new download doesn't mix with it.
 3. Download and move the new ZIP as in Step 2, then open Terminal in its `Murshid` folder as in
    Step 3. Check that the prompt ends in `Murshid %`: the folder around it holds a different project.
@@ -408,7 +408,7 @@ version works, you can delete the old folder.
 
 ## Removing everything
 
-1. Stop Tiryaq as above. In the `Murshid` folder, run `docker compose down -v`, which deletes the
+1. Stop QUPETra as above. In the `Murshid` folder, run `docker compose down -v`, which deletes the
    containers and the database.
 2. Delete the `website-claude-tender-gates-h4nu11` folder.
 3. If you no longer need them: drag Docker from **Applications** to the Trash, and remove pnpm with

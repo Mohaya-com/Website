@@ -97,7 +97,7 @@ export async function buildDocx(spec: DocxSpec): Promise<Uint8Array> {
   if (spec.footnote) children.push(para(spec.footnote, { size: 16, color: "555555" }));
 
   const doc = new Document({
-    creator: "Tiryaq",
+    creator: "QUPETra",
     title: spec.title,
     styles: { default: { document: { run: { font, size: 22, rightToLeft: spec.rtl } } } },
     sections: [

@@ -45,8 +45,8 @@ export const PLACEHOLDER_LABELS: Record<string, LocalizedText> = {
 };
 
 const NOTE = t(
-  "قالب عمل من ترياق لتكييفه داخلياً؛ ليس نصاً تنظيمياً رسمياً ولا يقتبس متطلبات البنك المركزي السعودي.",
-  "A Tiryaq working template for internal adaptation; it is not official regulatory text and quotes no SAMA requirement.",
+  "قالب عمل من كيوبترا لتكييفه داخلياً؛ ليس نصاً تنظيمياً رسمياً ولا يقتبس متطلبات البنك المركزي السعودي.",
+  "A QUPETra working template for internal adaptation; it is not official regulatory text and quotes no SAMA requirement.",
 );
 
 export const TEMPLATE_NOTE = NOTE;

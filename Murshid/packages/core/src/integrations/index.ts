@@ -272,8 +272,8 @@ export async function testConnection(ctx: RequestContext, kind: IntegrationKind)
         ? await withContext(ctx, (tx) => tx.tenantMembership.findUnique({ where: { id: ctx.membershipId! }, select: { user: { select: { email: true, name: true } } } }))
         : null;
       await channel.send(me?.user.email ?? "admin@murshid.example", {
-        title: "Tiryaq: connection test",
-        text: "This channel will receive Tiryaq notifications. | ستصل إشعارات ترياق إلى هذه القناة.",
+        title: "QUPETra: connection test",
+        text: "This channel will receive QUPETra notifications. | ستصل إشعارات كيوبترا إلى هذه القناة.",
         link: "https://murshid.example",
         recipientName: me?.user.name ?? undefined,
       });

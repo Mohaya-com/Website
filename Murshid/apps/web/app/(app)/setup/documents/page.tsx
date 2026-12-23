@@ -32,7 +32,7 @@ export default async function SetupDocumentsPage({ searchParams }: { searchParam
   const domains = checklist.domains.filter((d) => d.controls.some((c) => c.items.length));
   const tipOf = (type: string) => (isKnownDocumentType(type) ? tt(type) : null);
 
-  /** What one document is for: the maturity criteria it counts towards and Tiryaq's guidance. */
+  /** What one document is for: the maturity criteria it counts towards and QUPETra's guidance. */
   const guidance = (item: ChecklistItem, control: string) => {
     const tip = tipOf(item.documentType);
     if (!item.criteria.length && !tip) return null;

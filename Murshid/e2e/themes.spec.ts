@@ -103,6 +103,8 @@ test("motion: English and a phone", async ({ page }) => {
     }
     await page.getByRole("button", { name: "Open menu" }).click();
     await expect(page.locator("#mobile-nav").getByRole("link", { name: "Dashboard" })).toBeVisible();
+    // The panel covers the page below the header, not a sliver inside it.
+    expect((await page.locator("#mobile-nav").boundingBox())?.height).toBeGreaterThan(600);
     await expectAccessible(page);
   } finally {
     // The language is saved on the account: put it back for the other tests.
@@ -110,6 +112,21 @@ test("motion: English and a phone", async ({ page }) => {
     await page.getByRole("button", { name: "العربية" }).click();
     await expect(page.locator("html")).toHaveAttribute("lang", "ar");
   }
+});
+
+test("classic: the phone menu is navy and opens over the page", async ({ page }) => {
+  await signIn(page, `reem.alzahrani@${DEMO}`);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/dashboard");
+  await expect(page.locator("html")).toHaveAttribute("data-theme", "classic");
+  await page.getByRole("button", { name: "فتح القائمة" }).click();
+  const menu = page.locator("#mobile-nav");
+  expect((await menu.boundingBox())?.height).toBeGreaterThan(600);
+  await expectAccessible(page);
+  // A link low in the list takes the click: nothing on the page covers the menu.
+  await menu.getByRole("link", { name: "التقارير" }).click();
+  await expect(page).toHaveURL(/\/reports$/);
+  await expect(menu).toHaveCount(0);
 });
 
 test("the switcher saves the look to the account", async ({ page }) => {

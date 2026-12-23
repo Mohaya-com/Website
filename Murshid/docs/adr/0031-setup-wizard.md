@@ -6,7 +6,7 @@
 
 A new tenant arrived at an empty dashboard. The Tenant Admin had to find the frameworks, the
 groups, the evidence pages and the task form on their own, and nothing said which documents
-the bank should already hold. Tiryaq asked for a wizard: choose the frameworks (ITGF, CSF, BCM and
+the bank should already hold. QUPETra asked for a wizard: choose the frameworks (ITGF, CSF, BCM and
 the others) and their versions, choose the teams and owners, upload the documents all at once or
 section by section, see what is missing, record what is kept elsewhere, and give the rest to a
 team or a person, then land on the home page. Later it asked for recommendations on every step,
@@ -62,8 +62,8 @@ and for guidance on what each domain, subdomain and control needs when documents
     current pack doesn't.
   - **Per control and document:** the maturity criteria the document counts towards, quoted from
     the pack with their text status, and how many of the control's requirements still wait for
-    the official text. Then Tiryaq's general guidance on a good document of that type (a policy,
-    a procedure, a KPI report…), labelled «Tiryaq's general guidance, not official text».
+    the official text. Then QUPETra's general guidance on a good document of that type (a policy,
+    a procedure, a KPI report…), labelled «QUPETra's general guidance, not official text».
 
   Stub frameworks such as CSF and BCM show that they wait for their official text. Their content
   is never invented.

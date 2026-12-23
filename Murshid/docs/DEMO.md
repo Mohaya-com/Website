@@ -1,4 +1,4 @@
-# Tiryaq demo
+# QUPETra demo
 
 **Setup wizard, a new bank's first day:** a Tenant Admin whose organization isn't set up starts
 in a six-step wizard: choose the frameworks and their versions, name a team and an owner for each
@@ -46,7 +46,7 @@ The same steps run automatically in `e2e/phase1.spec.ts` to `e2e/phase6.spec.ts`
 The Phase 3 to Phase 6 tests make their own tasks, incidents, changes, documents, inspections,
 circulars and SCIM users, so the seeded demo records below stay as they are for you.
 
-**AI in this demo.** Demo tenants use Tiryaq's built-in **mock** AI provider: deterministic
+**AI in this demo.** Demo tenants use QUPETra's built-in **mock** AI provider: deterministic
 answers built from the knowledge base, with no API key and no data leaving the machine. Every AI
 screen says so. To use Claude instead, set `ANTHROPIC_API_KEY` in `.env` (a paid service, billed
 to that key's account) and choose Anthropic under Administration → AI settings.
@@ -75,7 +75,7 @@ pnpm dev                      # web on http://localhost:3100, plus the worker
 - If `SEED_TOTP_SECRET` is set, the Tenant Admins and the platform admin have two-step
   verification switched on. The seed prints an `otpauth://` link for an authenticator app, or run
   `pnpm demo:totp` to print the current code.
-- **Two looks.** Every user starts in the classic look «كلاسيكي» (grey sidebar, photo hero, navy
+- **Two looks.** Every user starts in the classic look «كلاسيكي» (navy sidebar, photo hero, navy
   figure boxes). Open the user menu (the initials, top corner) and choose **حركة** (Motion) under
   «المظهر» for the other look: a floating tab bar with «المزيد» for the rest of the sections, a
   large greeting and five numbered dashboard sections. The choice is saved on the account, so it
@@ -129,16 +129,16 @@ The wizard runs once from a fresh seed. To show it again, run `pnpm db:reset`.
 
 ### Step 1: Frameworks and versions
 
-1. Sign in as the Sample Finance admin. The dashboard sends you to **إعداد ترياق** (Set up
-   Tiryaq). **أكمل لاحقًا** (Continue later) opens the dashboard for the rest of the session;
-   **إعداد ترياق** in the Administration menu brings you back.
+1. Sign in as the Sample Finance admin. The dashboard sends you to **إعداد كيوبترا** (Set up
+   QUPETra). **أكمل لاحقًا** (Continue later) opens the dashboard for the rest of the session;
+   **إعداد كيوبترا** in the Administration menu brings you back.
 2. Each framework is a card. ITGF shows **جاهز** with its domains and controls; CSF, BCM and the
    others show **بانتظار النص الرسمي** (Waiting for the official text): they can be chosen now and
-   fill in once their official pack is imported. Tiryaq does not invent their content.
+   fill in once their official pack is imported. QUPETra does not invent their content.
 3. Each card has a **الإصدار** (Version) list with every version that isn't retired. The newest is
    marked and selected. Picking another one pins it; leaving the newest means a new version is
    followed when it is imported.
-4. The **توصيات ترياق** (Tiryaq recommends) panel, on every step, is worked out from what you
+4. The **توصيات كيوبترا** (QUPETra recommends) panel, on every step, is worked out from what you
    have recorded: here, start with the ready framework, what the stubs mean and how versions work.
    It is advice from fixed rules, not regulatory text.
 5. Choose ITGF (and CSF, to see a stub's empty list later), then **التالي** (Next).
@@ -160,7 +160,7 @@ The wizard runs once from a fresh seed. To show it again, run `pnpm db:reset`.
 2. **دفعة واحدة** (All at once): choose several files. Each is read and gets a suggested control
    and document type, with a confidence and the reason. With the demo's mock AI the suggestion
    comes from the file name and text («من اسم الملف ونصه»). A name that starts with the code, such
-   as `3.3.8 incident policy.txt`, gives a clear match. Under the type, Tiryaq's general guidance
+   as `3.3.8 incident policy.txt`, gives a clear match. Under the type, QUPETra's general guidance
    on what that document should contain. Correct any row, remove the ones you don't want and
    **احفظ** (Save): the documents go to review like any other evidence.
 3. **مجالًا مجالًا** (Domain by domain): one section per domain with its own recommendations (how
@@ -170,7 +170,7 @@ The wizard runs once from a fresh seed. To show it again, run `pnpm db:reset`.
    (What is needed), which lists:
    - the maturity criteria the document counts towards, with their level and text status
      (**نص عمل**, working text, for ITGF's level 3 criteria);
-   - Tiryaq's general guidance on a good document of that type, labelled as not official text.
+   - QUPETra's general guidance on a good document of that type, labelled as not official text.
 
 ### Step 4: Gaps
 
@@ -373,7 +373,7 @@ circular, none of which exist yet.
    - the IT Steering Committee charter;
    - an ITSM KPI sheet.
 
-   Each says it is Tiryaq's text, not SAMA's.
+   Each says it is QUPETra's text, not SAMA's.
 2. Open **إجراء إدارة حوادث تقنية المعلومات** (IT incident management procedure). Highlighted
    words are placeholders. Choose **أنشئ الوثيقة** (Create document).
 3. The new draft lists the placeholders that are still empty, and **أرسل للاعتماد** (Send for
@@ -425,7 +425,7 @@ circular, none of which exist yet.
 
 ### Step 5: Register a fictional circular and approve its impact (CCO, then CRO)
 
-1. As the **CCO**, open **الرصد التنظيمي** (Regulatory watch). The banner says Tiryaq doesn't
+1. As the **CCO**, open **الرصد التنظيمي** (Regulatory watch). The banner says QUPETra doesn't
    fetch circulars: the bank writes each update, and its text stays working text until it quotes
    the published wording. The seeded REG-0001 is in the list.
 2. Open **تحديث جديد** (New update) and register a clearly fictional circular. Set the issuer to
@@ -735,8 +735,8 @@ Two ready-made files for the evidence steps are in [docs/demo/](demo/):
 
 What the seed adds to Demo Bank:
 
-- **Knowledge base.** One source, "Tiryaq practice notes (demo)": two short documents (English
-  and Arabic) of Tiryaq's own practice notes. They say at the top that they are not SAMA text.
+- **Knowledge base.** One source, "QUPETra practice notes (demo)": two short documents (English
+  and Arabic) of QUPETra's own practice notes. They say at the top that they are not SAMA text.
   No regulatory text is loaded, because none has been supplied yet.
 - **Baseline assessment** of all 35 ITGF controls by the consultant: 32 confirmed at levels 0–3,
   two with an AI suggestion waiting for confirmation (3.4.10, 3.4.11), one not started (3.2.4).
@@ -845,7 +845,7 @@ What the seed adds to Demo Bank:
 
 ### Step 3: Consultant switches tenant
 
-1. Sign in as the **consultant**. She belongs to two organizations, so Tiryaq asks which one.
+1. Sign in as the **consultant**. She belongs to two organizations, so QUPETra asks which one.
 2. Choose **البنك التجريبي** (Demo Bank). The top bar shows the current organization.
 3. Open the organization menu in the top bar and choose **شركة التمويل النموذجية** (Sample Finance).
    The dashboard reloads for the other tenant, and none of Demo Bank's people or data are visible.

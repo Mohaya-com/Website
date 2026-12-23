@@ -1,77 +1,25 @@
+import { BRAND_ART } from "./brand-art";
+
 /**
- * Tiryaq's mark: a half shield and a trail of dots. Rebuilt as vector paths from the supplied
- * artwork (docs/brand/), so it stays sharp at any size and takes the right colours on a light or a
- * dark background. Coordinates are those of the 1024 px app icon; don't mirror it in RTL.
- *
- * - `full`: twelve dots, from the 1024 px icon. For sizes of about 64 px and up.
- * - `simple`: six larger dots and a larger core, from the small icons on the brand board. Below
- *   64 px the full mark's smallest dots shrink under a pixel.
+ * Tailwind fill classes for the two colourways: on navy, exactly the supplied artwork (cream and
+ * the logo's gold); on light backgrounds, the cream turns to the logo's navy and the gold darkens to
+ * gold-700, because the light gold is too faint on white.
  */
-type Dot = readonly [cx: number, cy: number, r: number];
-
-const SHIELD_TOP_AND_SIDES = "M219 248.1A421.2 421.2 0 0 0 430 198.4";
-const SHIELD_BOTTOM = "V748.3A336.7 336.7 0 0 1 219 435.6Z";
-
-export const BRAND_MARK = {
-  full: {
-    viewBox: "217 196 619 645",
-    shield: `${SHIELD_TOP_AND_SIDES}V328.4A125.7 125.7 0 0 0 430 576.4${SHIELD_BOTTOM}`,
-    dots: [
-      [451, 453, 62],
-      [519.7, 234.6, 18.5],
-      [594.2, 255.7, 21],
-      [671.2, 262.6, 23.2],
-      [671.2, 345.4, 25.5],
-      [671.2, 428.2, 29],
-      [663, 510.5, 32.2],
-      [634.8, 588.2, 34.5],
-      [586.5, 655.1, 35.2],
-      [523.3, 708.4, 34.5],
-      [689.6, 695.5, 43.5],
-      [778.4, 783, 55],
-    ] as Dot[],
-  },
-  simple: {
-    viewBox: "217 196 595 579",
-    shield: `${SHIELD_TOP_AND_SIDES}V314.9A137 137 0 0 0 430 583.1${SHIELD_BOTTOM}`,
-    dots: [
-      [458, 449, 77],
-      [560, 251.3, 34.7],
-      [657.4, 326.2, 39.3],
-      [661.9, 448.6, 46],
-      [621.4, 570.9, 54],
-      [522.8, 669.4, 54],
-      [733.3, 696.5, 76],
-    ] as Dot[],
-  },
-} as const;
-
-/** Tailwind fill classes for the two colourways: navy and gold on light, white and gold on navy. */
 export function brandFills(onDark: boolean) {
-  return onDark
-    ? { ink: "fill-white", gold: "fill-gold-500" }
-    : { ink: "fill-navy-900", gold: "fill-gold-700" };
+  return onDark ? { ink: "fill-brand-cream", gold: "fill-brand-gold" } : { ink: "fill-brand-navy", gold: "fill-gold-700" };
 }
 
-export function BrandMark({
-  variant = "simple",
-  onDark = false,
-  className,
-}: {
-  variant?: keyof typeof BRAND_MARK;
-  onDark?: boolean;
-  className?: string;
-}) {
-  const v = BRAND_MARK[variant];
+/** The viewBox of the mark alone, with a little room for anti-aliasing. */
+const { box } = BRAND_ART.mark;
+export const MARK_VIEWBOX = `${box.x - 4} ${box.y - 4} ${box.width + 8} ${box.height + 8}`;
+
+/** QUPETra's mark: the broken ring and its trail of dots. Don't mirror it in RTL. */
+export function BrandMark({ onDark = false, className }: { onDark?: boolean; className?: string }) {
   const fills = brandFills(onDark);
   return (
-    <svg aria-hidden="true" focusable="false" viewBox={v.viewBox} className={className}>
-      <path d={v.shield} className={fills.ink} />
-      <g className={fills.gold}>
-        {v.dots.map(([cx, cy, r]) => (
-          <circle key={`${cx},${cy}`} cx={cx} cy={cy} r={r} />
-        ))}
-      </g>
+    <svg aria-hidden="true" focusable="false" viewBox={MARK_VIEWBOX} className={className}>
+      <path d={BRAND_ART.mark.ink} className={fills.ink} />
+      <path d={BRAND_ART.mark.gold} className={fills.gold} />
     </svg>
   );
 }
