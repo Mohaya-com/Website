@@ -17,9 +17,9 @@ export function Alert({
 }: ComponentProps<"div"> & { tone?: "info" | "warning" | "error" | "success" }) {
   const tones = {
     info: "bg-info-bg text-navy-900 border-navy-200",
-    warning: "bg-warning-bg text-warning border-amber-300",
-    error: "bg-red-50 text-red-800 border-red-200",
-    success: "bg-success-bg text-success border-green-200",
+    warning: "bg-warning-bg text-warning border-gold-300",
+    error: "bg-[#fbe3dc] text-destructive border-destructive/30",
+    success: "bg-success-bg text-success border-success/30",
   };
   return (
     <div

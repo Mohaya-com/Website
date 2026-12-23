@@ -47,7 +47,7 @@ export interface EvidenceCoachInput {
 export const evidenceCoach: StructuredPrompt<EvidenceCoachInput, EvidenceCoach> = {
   kind: "structured",
   id: "evidence.coach",
-  version: 3,
+  version: 4,
   feature: "evidence.coach",
   effort: "low",
   maxTokens: 4000,
@@ -191,7 +191,7 @@ export interface TaskHelpInput {
 export const taskHelp: StructuredPrompt<TaskHelpInput, TaskHelp> = {
   kind: "structured",
   id: "task.help",
-  version: 3,
+  version: 4,
   feature: "task.help",
   effort: "low",
   maxTokens: 4000,

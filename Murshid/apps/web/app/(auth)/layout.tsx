@@ -1,66 +1,43 @@
 import type { ReactNode } from "react";
 import { getTranslations } from "next-intl/server";
 import { LocaleSwitcher } from "@/components/shell/locale-switcher";
+import { SiqScene, TreasuryMark } from "@/components/shell/brand-scenes";
 import { Logo } from "@/components/shell/logo";
 import { currentTheme } from "@/lib/theme";
 
 /**
- * Sign-in, MFA and the tenant chooser: a split screen. Classic puts a photo of Riyadh beside a dark
- * navy card with white fields; motion puts a navy panel with a large headline and a moving strip of
- * the product's areas beside a white card. Below the lg breakpoint only the form side shows.
+ * Sign-in, MFA and the tenant chooser: a split screen, the form on cream like the website's contact
+ * page. Beside it classic shows the website's opening picture, the Siq and the Treasury; motion shows
+ * the mark with the Treasury in it. Below the lg breakpoint only the form side shows.
  */
 export default async function AuthLayout({ children }: { children: ReactNode }) {
   const t = await getTranslations("common");
   const ta = await getTranslations("auth");
-  const tn = await getTranslations("nav");
   const theme = await currentTheme();
-  const areas = ["advisor", "maturity", "roadmaps", "tasks", "evidence", "itsmShort", "reports"].map((k) => tn(k));
 
-  const panel =
-    theme === "motion" ? (
-      <div className="relative hidden flex-col justify-between overflow-hidden bg-brand-navy px-12 py-12 text-white lg:flex">
-        <div className="flex flex-col items-start gap-8">
-          <Logo stacked onDark />
-          <p className="flex items-center gap-3 text-sm text-[#c9d3e6]">
-            <span aria-hidden className="size-2 rounded-full bg-gold-500 shadow-[0_0_0_4px_rgb(233_180_76/0.25)]" />
-            {t("tagline")}
-          </p>
-        </div>
-        <div>
-          <p className="text-6xl leading-[1.1] font-medium xl:text-7xl">
-            {ta("panelTitle")}
-            <span className="block text-gold-500">{ta("panelTitleEm")}</span>
-          </p>
-          <p className="mt-6 max-w-md text-base leading-8 text-[#dce2ec]">{ta("panelBody")}</p>
-        </div>
-        <div aria-hidden className="-mx-12 overflow-hidden border-y border-white/15 py-4">
-          <div className="flex w-max animate-[marquee_40s_linear_infinite] gap-10 text-2xl whitespace-nowrap text-white/80 rtl:animate-[marquee-rtl_40s_linear_infinite]">
-            {[...areas, ...areas].map((area, i) => (
-              <span key={i} className="flex items-center gap-10">
-                {area}
-                <span className="text-gold-500">✦</span>
-              </span>
-            ))}
-          </div>
-        </div>
-      </div>
-    ) : (
-      <div className="relative isolate hidden flex-col justify-between overflow-hidden bg-brand-navy bg-[url('/images/hero-riyadh.webp')] bg-cover bg-center px-12 py-14 lg:flex">
-        <div
-          aria-hidden
-          className="absolute inset-0 -z-10 bg-linear-to-t from-[rgb(1_21_61/0.95)] via-[rgb(1_21_61/0.7)] to-[rgb(1_21_61/0.45)]"
-        />
-        <Logo stacked onDark />
-        <div>
-          <p className="flex items-center gap-3 text-sm text-[#c9d3e6] before:h-px before:w-8 before:bg-current">{t("tagline")}</p>
-          <p className="mt-5 font-display text-6xl leading-[1.3] text-[#f4f1e8]">
-            {ta("panelTitle")}
-            <span className="block text-gold-500">{ta("panelTitleEm")}</span>
-          </p>
-          <p className="mt-4 max-w-md text-base leading-8 text-[#dce2ec]">{ta("panelBody")}</p>
-        </div>
-      </div>
-    );
+  const words = (
+    <div className="relative">
+      <p className="flex items-center gap-3.5 text-sm text-navy-300 before:h-0.5 before:w-8.5 before:bg-brand-gold">{t("tagline")}</p>
+      <p className="mt-5 font-display text-5xl leading-[1.3] font-medium text-brand-cream xl:text-6xl ltr:leading-[1.05] ltr:tracking-[-0.04em]">
+        {ta("panelTitle")}
+        <span className="block text-brand-gold">{ta("panelTitleEm")}</span>
+      </p>
+      <p className="mt-5 max-w-md text-base leading-8 text-navy-300">{ta("panelBody")}</p>
+    </div>
+  );
+  const panel = (
+    <div className="field-dark relative isolate hidden flex-col justify-between gap-8 overflow-hidden px-12 py-12 lg:flex">
+      {theme === "motion" ? null : (
+        <>
+          <SiqScene className="absolute inset-x-0 top-0 -z-10 h-[72%]" />
+          <div aria-hidden className="absolute inset-0 -z-10 bg-linear-to-t from-navy-900 from-38% via-navy-900/60 via-52% to-transparent to-70%" />
+        </>
+      )}
+      <Logo large onDark />
+      {theme === "motion" ? <TreasuryMark className="mx-auto w-[min(60%,42vh)]" /> : null}
+      {words}
+    </div>
+  );
 
   return (
     <div className="grid min-h-dvh lg:grid-cols-2">
@@ -76,13 +53,7 @@ export default async function AuthLayout({ children }: { children: ReactNode }) 
           </span>
         </header>
         <main id="main" className="flex flex-1 items-start justify-center px-4 py-8 sm:items-center">
-          <div
-            className={
-              theme === "motion"
-                ? "w-full max-w-md"
-                : "surface-box auth-box w-full max-w-md rounded-card shadow-[0_30px_60px_-30px_rgb(11_31_75/0.6)]"
-            }
-          >
+          <div className="w-full max-w-md">
             {children}
           </div>
         </main>

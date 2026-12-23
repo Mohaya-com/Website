@@ -29,7 +29,7 @@ export interface WorkbookMeta {
 /** Builds an XLSX workbook with a bold, frozen header row on each sheet. */
 export async function buildWorkbook(sheets: readonly SheetSpec[], meta: WorkbookMeta): Promise<Uint8Array> {
   const wb = new ExcelJS.Workbook();
-  wb.creator = "QUPETra";
+  wb.creator = "QuPetra";
   wb.title = meta.title;
   wb.created = meta.created;
   wb.modified = meta.created;

@@ -40,7 +40,7 @@ export async function KpiCard({ kpi, children }: { kpi: KpiView; children?: Reac
       <div className="flex items-end justify-between gap-3">
         <p className="text-2xl font-semibold tabular-nums">{fmt(c.value, kpi.unit)}</p>
         <svg width={W} height={H} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={t("trend", { summary })}>
-          {kpi.target !== null ? <line x1={0} x2={W} y1={H - (kpi.target / max) * H} y2={H - (kpi.target / max) * H} stroke="#94a3b8" strokeDasharray="3 2" /> : null}
+          {kpi.target !== null ? <line x1={0} x2={W} y1={H - (kpi.target / max) * H} y2={H - (kpi.target / max) * H} stroke="#b5761a" strokeDasharray="3 2" /> : null}
           {values.map((v, i) =>
             v === null ? null : (
               <rect
@@ -50,7 +50,7 @@ export async function KpiCard({ kpi, children }: { kpi: KpiView; children?: Reac
                 y={H - Math.max(1, (v / max) * H)}
                 height={Math.max(1, (v / max) * H)}
                 rx={1}
-                fill={i === values.length - 1 ? "#0f766e" : "#99c9c4"}
+                fill={i === values.length - 1 ? "#0b2457" : "#7d8bab"}
               />
             ),
           )}

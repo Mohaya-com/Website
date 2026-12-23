@@ -1,6 +1,6 @@
-# QUPETra (كيوبترا)
+# QuPetra (كيوبترا)
 
-Code name and folder: **Murshid**. Users see the product as QUPETra, written «كيوبترا» in the
+Code name and folder: **Murshid**. Users see the product as QuPetra, written «كيوبترا» in the
 Arabic interface, with its logo ([ADR 0032](docs/adr/0032-qupetra-name-logo-and-navy-sidebar.md),
 [brand](docs/brand/README.md)).
 

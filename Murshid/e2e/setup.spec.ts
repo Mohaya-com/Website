@@ -197,7 +197,7 @@ test("the wizard in English, in the motion look, on a phone", async ({ page }) =
   for (const step of STEPS) {
     await page.goto(`/setup/${step}`);
     await expect(page.locator("html")).toHaveAttribute("data-theme", "motion");
-    await expect(page.getByRole("heading", { level: 1, name: "Set up QUPETra" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Set up QuPetra" })).toBeVisible();
     await expect(page.getByRole("navigation", { name: "Setup steps" })).toContainText(/Step \d of 6/);
     await expectNoSideScroll(page);
     await expectAccessible(page);

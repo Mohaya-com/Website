@@ -181,7 +181,7 @@ export function ActionForm({
                   size={Math.min(8, Math.max(3, optionsOf(f).length))}
                   defaultValue={(f.defaultValue ?? "").split(",").filter(Boolean)}
                   aria-describedby={hintId}
-                  className="w-full rounded-md border border-input bg-surface px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
+                  className="w-full rounded-field border border-input bg-surface px-2 py-1 text-sm focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-ring"
                 >
                   {optionsOf(f).map((o) => (
                     <option key={o.value} value={o.value}>

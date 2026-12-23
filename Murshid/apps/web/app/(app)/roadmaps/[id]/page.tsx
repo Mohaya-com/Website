@@ -151,7 +151,7 @@ export default async function RoadmapPage({ params }: { params: Promise<{ id: st
               </span>
               <div className="relative h-3 rounded-full bg-muted" aria-hidden>
                 <div
-                  className="absolute inset-y-0 rounded-full bg-gold-700"
+                  className="absolute inset-y-0 rounded-full bg-gold-600"
                   style={{ insetInlineStart: `${pos(p.startDate)}%`, width: `${Math.max(2, pos(p.endDate) - pos(p.startDate) + (DAY / span) * 100)}%` }}
                 />
                 {p.milestones.map((m) => (

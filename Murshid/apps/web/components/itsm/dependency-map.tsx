@@ -7,7 +7,7 @@ const NODE_H = 44;
 const GAP_X = 24;
 const GAP_Y = 56;
 
-const FILL: Record<string, string> = { critical: "#fee2e2", high: "#fef3c7", medium: "#e0f2fe", low: "#f1f5f9" };
+const FILL: Record<string, string> = { critical: "#fbe3dc", high: "#fbe9c4", medium: "#e4e9f3", low: "#fef5ee" };
 
 function clip(name: string, max = 22): string {
   return name.length > max ? `${name.slice(0, max - 1)}…` : name;
@@ -34,11 +34,11 @@ export async function DependencyMap({ centreId, nodes, edges }: { centreId: stri
   });
   return (
     <div className="flex flex-col gap-3">
-      <div className="relative overflow-x-auto rounded-md border border-border bg-white p-2" tabIndex={0} role="region" aria-label={t("map.scroll")}>
+      <div className="relative overflow-x-auto rounded-md border border-border bg-surface p-2" tabIndex={0} role="region" aria-label={t("map.scroll")}>
         <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} role="img" aria-label={t("map.label", { count: nodes.length })} className="mx-auto block">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-              <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b" />
+              <path d="M 0 0 L 10 5 L 0 10 z" fill="#6d7ea3" />
             </marker>
           </defs>
           {edges.map((e, i) => {
@@ -51,7 +51,7 @@ export async function DependencyMap({ centreId, nodes, edges }: { centreId: stri
             const y1 = down ? a.y + NODE_H : a.y;
             const x2 = b.x + NODE_W / 2;
             const y2 = down ? b.y : b.y + NODE_H;
-            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#94a3b8" strokeWidth={1.5} markerEnd="url(#arrow)" />;
+            return <line key={i} x1={x1} y1={y1} x2={x2} y2={y2} stroke="#6d7ea3" strokeWidth={1.5} markerEnd="url(#arrow)" />;
           })}
           {nodes.map((n) => {
             const p = pos.get(n.id)!;
@@ -64,15 +64,15 @@ export async function DependencyMap({ centreId, nodes, edges }: { centreId: stri
                   width={NODE_W}
                   height={NODE_H}
                   rx={6}
-                  fill={FILL[n.criticality] ?? "#f8fafc"}
-                  stroke={centre ? "#0f766e" : n.status === "retired" ? "#cbd5e1" : "#64748b"}
+                  fill={FILL[n.criticality] ?? "#fef5ee"}
+                  stroke={centre ? "#b5761a" : n.status === "retired" ? "#becae0" : "#6d7ea3"}
                   strokeWidth={centre ? 3 : 1}
                   strokeDasharray={n.status === "retired" ? "4 3" : undefined}
                 />
-                <text x={p.x + NODE_W / 2} y={p.y + 18} textAnchor="middle" fontSize={12} fontWeight={600} fill="#0f172a" style={{ unicodeBidi: "plaintext" }}>
+                <text x={p.x + NODE_W / 2} y={p.y + 18} textAnchor="middle" fontSize={12} fontWeight={600} fill="#00143c" style={{ unicodeBidi: "plaintext" }}>
                   {clip(n.name)}
                 </text>
-                <text x={p.x + NODE_W / 2} y={p.y + 34} textAnchor="middle" fontSize={10} fill="#475569">
+                <text x={p.x + NODE_W / 2} y={p.y + 34} textAnchor="middle" fontSize={10} fill="#3d4b6c">
                   {t(`class.${n.ciClass}`)}
                 </text>
               </g>

@@ -43,7 +43,7 @@ export interface TemplateTailoringInput {
 export const templateTailoring: StructuredPrompt<TemplateTailoringInput, TemplateTailoring> = {
   kind: "structured",
   id: "template.tailor",
-  version: 4,
+  version: 5,
   feature: "template.tailor",
   effort: "low",
   maxTokens: 8000,
@@ -184,7 +184,7 @@ export interface InspectionPlanInput {
 export const inspectionPlan: StructuredPrompt<InspectionPlanInput, InspectionPlan> = {
   kind: "structured",
   id: "inspection.plan",
-  version: 3,
+  version: 4,
   feature: "inspection.plan",
   effort: "medium",
   maxTokens: 8000,
@@ -280,7 +280,7 @@ export interface InspectionFindingsInput {
 export const inspectionFindings: StructuredPrompt<InspectionFindingsInput, InspectionFindings> = {
   kind: "structured",
   id: "inspection.findings",
-  version: 4,
+  version: 5,
   feature: "inspection.findings",
   effort: "low",
   maxTokens: 6000,
@@ -384,7 +384,7 @@ export interface RegulatoryImpactInput {
 export const regulatoryImpact: StructuredPrompt<RegulatoryImpactInput, RegulatoryImpactDraft> = {
   kind: "structured",
   id: "regulatory.impact",
-  version: 4,
+  version: 5,
   feature: "regulatory.impact",
   effort: "medium",
   maxTokens: 8000,

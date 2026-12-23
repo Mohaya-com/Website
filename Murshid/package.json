@@ -1,7 +1,7 @@
 {
   "name": "murshid",
   "private": true,
-  "description": "QUPETra (\u0643\u064a\u0648\u0628\u062a\u0631\u0627; code name Murshid): AI compliance advisor, GRC and ITSM platform for Saudi banks",
+  "description": "QuPetra (\u0643\u064a\u0648\u0628\u062a\u0631\u0627; code name Murshid): AI compliance advisor, GRC and ITSM platform for Saudi banks",
   "packageManager": "pnpm@10.28.0",
   "type": "module",
   "engines": {

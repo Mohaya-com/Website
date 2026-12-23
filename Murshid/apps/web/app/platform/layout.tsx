@@ -14,25 +14,25 @@ export default async function PlatformLayout({ children }: { children: ReactNode
   const t = await getTranslations("common");
   const tp = await getTranslations("platform");
   return (
-    <div className="min-h-dvh bg-background">
+    <div className="min-h-dvh">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:start-2 focus:top-2 focus:z-50 focus:rounded-md focus:bg-surface focus:p-2"
       >
         {t("skipToContent")}
       </a>
-      <header className="flex h-14 items-center justify-between gap-4 border-b border-border bg-surface px-4">
-        <Logo />
+      <header className="nav-dark mx-3 mt-3.5 flex h-16 items-center justify-between gap-4 rounded-[2rem] bg-bar px-5 md:mx-6">
+        <Logo onDark />
         <nav aria-label={tp("navLabel")} className="flex min-w-0 items-center gap-3 text-sm">
-          <Link href="/platform/tenants" className="underline">
+          <Link href="/platform/tenants" className="font-display hover:text-brand-gold">
             {tp("nav.tenants")}
           </Link>
-          <Link href="/platform/benchmark" className="underline">
+          <Link href="/platform/benchmark" className="font-display hover:text-brand-gold">
             {tp("nav.benchmark")}
           </Link>
         </nav>
         <div className="flex shrink-0 items-center gap-3 text-sm">
-          <a href="/dashboard" className="underline">
+          <a href="/dashboard" className="font-display hover:text-brand-gold">
             {t("goHome")}
           </a>
           <LocaleSwitcher back="/platform/tenants" />

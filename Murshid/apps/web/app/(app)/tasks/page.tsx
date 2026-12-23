@@ -72,7 +72,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
         }
       />
       <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
-        <nav aria-label={t("viewsLabel")} className="flex flex-wrap gap-1 rounded-md bg-muted p-1">
+        <nav aria-label={t("viewsLabel")} className="flex flex-wrap gap-1 rounded-full bg-muted p-1">
           {TASK_VIEWS.map((v) => (
             <Link
               key={v}
@@ -80,7 +80,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
               aria-current={v === view ? "page" : undefined}
               className={cn(
                 "rounded px-3 py-1.5 text-sm font-medium",
-                v === view ? "bg-surface text-navy-900 shadow-sm" : "text-muted-foreground hover:text-navy-900",
+                v === view ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-navy-900",
               )}
             >
               {t(`views.${v}`)}
@@ -190,7 +190,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Search
               title: `${task.ref} ${text(task.title)}`,
               date: task.dueDate!,
               url: `/tasks/${task.id}`,
-              color: task.overdue ? "#b42318" : task.status === "done" ? "#0b6e3a" : "#8a6114",
+              color: task.overdue ? "#a32a16" : task.status === "done" ? "#1f6b3b" : "#0b2457",
             }))}
         />
       )}

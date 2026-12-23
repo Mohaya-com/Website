@@ -10,3 +10,29 @@
   opacity: 1;
   color: var(--color-muted-foreground);
 }
+
+/* The task calendar in the design's colours. */
+.murshid-calendar {
+  --fc-border-color: var(--color-border);
+  --fc-page-bg-color: var(--color-surface);
+  --fc-today-bg-color: rgb(244 184 87 / 0.18);
+  --fc-button-bg-color: var(--color-primary);
+  --fc-button-border-color: var(--color-primary);
+  --fc-button-hover-bg-color: var(--color-primary-hover);
+  --fc-button-hover-border-color: var(--color-primary-hover);
+  --fc-button-active-bg-color: var(--color-navy-800);
+  --fc-button-active-border-color: var(--color-navy-800);
+}
+
+/* Checkboxes and radios in ink; section headings in the heading face, as on the website. */
+@layer base {
+  input[type="checkbox"],
+  input[type="radio"],
+  progress {
+    accent-color: var(--color-primary);
+  }
+  h2,
+  h3 {
+    font-family: var(--font-display);
+  }
+}

@@ -32,7 +32,7 @@ export default async function SetupDocumentsPage({ searchParams }: { searchParam
   const domains = checklist.domains.filter((d) => d.controls.some((c) => c.items.length));
   const tipOf = (type: string) => (isKnownDocumentType(type) ? tt(type) : null);
 
-  /** What one document is for: the maturity criteria it counts towards and QUPETra's guidance. */
+  /** What one document is for: the maturity criteria it counts towards and QuPetra's guidance. */
   const guidance = (item: ChecklistItem, control: string) => {
     const tip = tipOf(item.documentType);
     if (!item.criteria.length && !tip) return null;
@@ -94,7 +94,7 @@ export default async function SetupDocumentsPage({ searchParams }: { searchParam
                 aria-current={mode === m ? "page" : undefined}
                 className={cn(
                   "rounded-full border px-4 py-1.5 text-sm",
-                  mode === m ? "border-navy-900 bg-navy-900 text-white" : "border-border bg-surface hover:bg-muted",
+                  mode === m ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface hover:bg-muted",
                 )}
               >
                 {m === "bulk" ? t("modeBulk") : t("modeDomain")}

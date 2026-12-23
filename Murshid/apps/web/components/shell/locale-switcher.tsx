@@ -6,7 +6,7 @@ export async function LocaleSwitcher({ back }: { back?: string }) {
   const locale = await getLocale();
   const t = await getTranslations("common");
   return (
-    <form action={setLocaleAction} className="flex items-center gap-1 text-sm" aria-label={t("language")}>
+    <form action={setLocaleAction} className="flex items-center gap-1 font-display text-sm" aria-label={t("language")}>
       {back ? <input type="hidden" name="back" value={back} /> : null}
       {(["ar", "en"] as const).map((l) => (
         <button
@@ -16,7 +16,7 @@ export async function LocaleSwitcher({ back }: { back?: string }) {
           value={l}
           lang={l}
           aria-pressed={locale === l}
-          className="rounded-full px-3 py-1 hover:bg-muted aria-pressed:bg-navy-900 aria-pressed:text-white"
+          className="rounded-full px-3 py-1 hover:bg-muted aria-pressed:bg-primary aria-pressed:text-primary-foreground"
         >
           {l === "ar" ? t("arabic") : t("english")}
         </button>

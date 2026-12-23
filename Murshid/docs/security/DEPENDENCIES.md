@@ -41,7 +41,7 @@ SBOM script lists licences outside the usual permissive set (MIT, ISC, Apache-2.
 | LGPL-3.0-or-later | `@img/sharp-libvips-*` (image processing used by Next.js) | Dynamically linked native library, unmodified; LGPL obligations met by shipping it as the separate published package |
 | MPL-2.0 | `lightningcss` (CSS build) | File-level copyleft; used unmodified at build time |
 | EPL-2.0 | `elkjs` (pulled in by Prisma Studio, part of the Prisma CLI) | Used unmodified, never served to users; EPL obligations apply only to modifications |
-| OFL-1.1 | Fonts: IBM Plex Sans and Plex Sans Arabic, Amiri, Cormorant Garamond, Readex Pro, Bricolage Grotesque, Martian Mono (`@fontsource*`, self-hosted) | Fonts may be bundled and used; not sold on their own |
+| OFL-1.1 | Fonts: IBM Plex Sans Arabic, Alexandria (`@fontsource*`, self-hosted) | Fonts may be bundled and used; not sold on their own |
 | CC-BY-4.0 | `caniuse-lite` (browser data at build time) | Attribution is kept in the package |
 | (MIT OR GPL-3.0-or-later) | `jszip` | Used under MIT |
 | Apache-2.0 AND MIT, MIT AND ISC, MIT AND Zlib | `@swc/core-*`, `@visx/vendor`, `pako` | Permissive licences combined |

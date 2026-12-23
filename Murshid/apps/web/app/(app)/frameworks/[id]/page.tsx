@@ -43,9 +43,9 @@ export default async function FrameworkPage({ params }: { params: Promise<{ id: 
     const specific = tree.criteria.filter((x) => x.controlCode === c.code);
     return (
       <li key={c.id} id={`control-${c.code}`} className="scroll-mt-20">
-        <details className="group rounded-md border border-border bg-surface open:shadow-sm">
+        <details className="group rounded-md border border-border bg-surface open:border-gold-600">
           <summary className="flex cursor-pointer list-none items-center gap-3 px-4 py-3 [&::-webkit-details-marker]:hidden">
-            <code className="min-w-14 text-sm font-semibold text-navy-700">{c.code}</code>
+            <code className="min-w-14 text-sm font-semibold text-navy-900">{c.code}</code>
             <span className="flex-1 font-medium">{titleOf(c.title)}</span>
             <TextStatusBadge status={c.titleStatus} />
             <ChevronDown

@@ -27,9 +27,9 @@ export interface TabSection {
 }
 
 /**
- * The motion look's navigation: a floating pill bar with the main sections, and «More» for the rest
- * (other sections, administration, platform). The current tab is navy with white text; when the
- * current page is under «More», the «More» button takes that look.
+ * The motion look's navigation, inside the floating navy bar: the main sections, and «More» for the
+ * rest (other sections, administration, platform). As on the website, the current one is gold; when
+ * the current page is under «More», the «More» button is.
  */
 export function MotionTabs({
   label,
@@ -45,11 +45,11 @@ export function MotionTabs({
   const pathname = usePathname();
   const moreActive = more.some((s) => s.items.some((i) => isActive(pathname, i.href)));
   const pill =
-    "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3.5 text-sm font-medium whitespace-nowrap transition-colors";
+    "inline-flex h-9 shrink-0 items-center gap-2 rounded-full px-3 font-display text-sm font-medium whitespace-nowrap transition-colors";
   return (
     <nav
       aria-label={label}
-      className="flex max-w-full items-center gap-0.5 overflow-x-auto rounded-full border border-border bg-surface p-1 shadow-[0_12px_30px_-14px_rgb(11_31_75/0.25)]"
+      className="flex max-w-full items-center gap-0.5 overflow-x-auto"
     >
       {tabs.map((tab) => {
         const active = isActive(pathname, tab.href);
@@ -59,7 +59,7 @@ export function MotionTabs({
             key={tab.href}
             href={tab.href}
             aria-current={active ? "page" : undefined}
-            className={cn(pill, active ? "bg-navy-900 text-white" : "text-navy-900 hover:bg-muted")}
+            className={cn(pill, active ? "text-brand-gold" : "text-brand-cream hover:text-brand-gold")}
           >
             {active ? <Icon aria-hidden className="size-4" /> : null}
             {tab.label}
@@ -69,7 +69,7 @@ export function MotionTabs({
       {more.some((s) => s.items.length > 0) ? (
         <DropdownMenu>
           <DropdownMenuTrigger
-            className={cn(pill, moreActive ? "bg-navy-900 text-white" : "text-navy-900 hover:bg-muted")}
+            className={cn(pill, moreActive ? "text-brand-gold" : "text-brand-cream hover:text-brand-gold")}
           >
             {moreLabel}
             <ChevronDown aria-hidden className="size-4" />

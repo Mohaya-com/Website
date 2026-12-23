@@ -56,7 +56,7 @@ export function RoleManager({ member, roles }: Props) {
                   {r.scope !== "tenant" ? ` · ${r.scope}` : ""}
                   <button
                     type="button"
-                    className="rounded-sm p-0.5 hover:bg-navy-200 disabled:opacity-40"
+                    className="rounded-sm p-0.5 hover:bg-row-hover disabled:opacity-40"
                     aria-label={t("removeRole", { role: r.name })}
                     disabled={!reasonOk || pending}
                     onClick={() => run(() => revokeRoleAction({ assignmentId: r.assignmentId, reason }))}

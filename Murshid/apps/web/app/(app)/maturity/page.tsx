@@ -136,7 +136,7 @@ export default async function MaturityPage({
                       ) : null}
                     </span>
                     <span>{lvl(c.level)}</span>
-                    <span className="opacity-80">{t("targetShort", { level: c.target })}</span>
+                    <span>{t("targetShort", { level: c.target })}</span>
                   </Link>
                 </li>
               ))}

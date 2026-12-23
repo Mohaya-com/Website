@@ -1,16 +1,17 @@
 "use client";
+import { cn } from "@murshid/ui";
 import { Menu, X } from "lucide-react";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
 /**
- * The menu button below the md breakpoint: a panel under the header, navy like the sidebar in the
- * classic look (`dark`), light in motion. The panel is fixed to the window from the header's bottom
+ * The menu button below the md breakpoint: a navy panel under the header, like the
+ * website's own menu. Under motion's floating bar (`floating`) it starts behind the bar. The panel is fixed to the window from the header's bottom
  * edge, so the header must not create a containing block for fixed elements below md (no
  * `backdrop-filter`, `filter` or `transform` there: both shells blur the header from md only).
  * The page behind doesn't scroll while the menu is open.
  */
-export function MobileNav({ label, dark = false, children }: { label: string; dark?: boolean; children: ReactNode }) {
+export function MobileNav({ label, floating = false, children }: { label: string; floating?: boolean; children: ReactNode }) {
   const pathname = usePathname();
   const button = useRef<HTMLButtonElement>(null);
   // Open for one path only: navigating to another page closes the menu without an effect.
@@ -43,19 +44,18 @@ export function MobileNav({ label, dark = false, children }: { label: string; da
         aria-controls="mobile-nav"
         aria-label={label}
         onClick={toggle}
-        className="rounded-full p-2 text-navy-900 hover:bg-muted"
+        className="rounded-full p-2 hover:bg-muted"
       >
         {open ? <X className="size-5" /> : <Menu className="size-5" />}
       </button>
       {open ? (
         <div
           id="mobile-nav"
-          style={{ top }}
-          className={
-            dark
-              ? "nav-dark fixed inset-x-0 bottom-0 z-40 overflow-y-auto overscroll-contain bg-brand-navy p-4"
-              : "fixed inset-x-0 bottom-0 z-40 overflow-y-auto overscroll-contain border-t border-border bg-[linear-gradient(180deg,#e9ecf2,#dde2eb)] p-4"
-          }
+          style={{ top: floating ? top - 32 : top }}
+          className={cn(
+            "nav-dark fixed inset-x-0 bottom-0 overflow-y-auto overscroll-contain p-4",
+            floating ? "-z-10 bg-bar pt-12" : "z-40 bg-brand-navy",
+          )}
         >
           {children}
         </div>

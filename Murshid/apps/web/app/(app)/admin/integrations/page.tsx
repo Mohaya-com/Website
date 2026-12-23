@@ -104,7 +104,7 @@ export default async function IntegrationsPage() {
                             <span className="flex flex-col gap-0.5">
                               <span className="text-xs text-muted-foreground">{when(c.lastRun.startedAt)}</span>
                               {c.lastRun.error ? (
-                                <span className="block break-all text-xs text-red-700">
+                                <span className="block break-all text-xs text-destructive">
                                   <bdi>{c.lastRun.error}</bdi>
                                 </span>
                               ) : (
@@ -162,7 +162,7 @@ export default async function IntegrationsPage() {
                               <TD>{t(`triggers.${r.trigger === "manual" ? "manual" : "schedule"}`)}</TD>
                               <TD>
                                 {r.error ? (
-                                  <span className="block break-all text-xs text-red-700">
+                                  <span className="block break-all text-xs text-destructive">
                                     <bdi>{r.error}</bdi>
                                   </span>
                                 ) : !r.finishedAt ? (

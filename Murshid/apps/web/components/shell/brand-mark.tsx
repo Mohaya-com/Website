@@ -1,25 +1,40 @@
-import { BRAND_ART } from "./brand-art";
+import { cn } from "@murshid/ui";
+import { MARK, WORDMARKS } from "./brand-art";
 
 /**
- * Tailwind fill classes for the two colourways: on navy, exactly the supplied artwork (cream and
- * the logo's gold); on light backgrounds, the cream turns to the logo's navy and the gold darkens to
- * gold-700, because the light gold is too faint on white.
+ * The two colourways, as on the website: cream and gold on navy; on light backgrounds the cream turns
+ * navy and the gold darkens to gold-600.
  */
-export function brandFills(onDark: boolean) {
-  return onDark ? { ink: "fill-brand-cream", gold: "fill-brand-gold" } : { ink: "fill-brand-navy", gold: "fill-gold-700" };
+function brandFills(onDark: boolean) {
+  return onDark ? { ink: "fill-brand-cream", gold: "fill-brand-gold" } : { ink: "fill-brand-navy", gold: "fill-gold-600" };
 }
 
-/** The viewBox of the mark alone, with a little room for anti-aliasing. */
-const { box } = BRAND_ART.mark;
-export const MARK_VIEWBOX = `${box.x - 4} ${box.y - 4} ${box.width + 8} ${box.height + 8}`;
-
-/** QUPETra's mark: the broken ring and its trail of dots. Don't mirror it in RTL. */
+/** QuPetra's mark: the broken ring and its trail of dots. Don't mirror it in RTL. */
 export function BrandMark({ onDark = false, className }: { onDark?: boolean; className?: string }) {
   const fills = brandFills(onDark);
   return (
-    <svg aria-hidden="true" focusable="false" viewBox={MARK_VIEWBOX} className={className}>
-      <path d={BRAND_ART.mark.ink} className={fills.ink} />
-      <path d={BRAND_ART.mark.gold} className={fills.gold} />
+    <svg aria-hidden="true" focusable="false" viewBox={MARK.viewBox} className={className}>
+      <path d={MARK.ink} className={fills.ink} />
+      <path d={MARK.gold} className={fills.gold} />
+      {MARK.dots.map(([c, r]) => (
+        <circle key={c} cx={c} cy={c} r={r} className={fills.gold} />
+      ))}
     </svg>
+  );
+}
+
+/** The mark and the wordmark side by side, in the page's language. `large` for the sign-in panel. */
+export function BrandLockup({ locale, onDark = false, large = false }: { locale: "ar" | "en"; onDark?: boolean; large?: boolean }) {
+  const fills = brandFills(onDark);
+  const word = WORDMARKS[locale];
+  const height = locale === "ar" ? (large ? "h-12" : "h-[29px]") : large ? "h-9" : "h-[21px]";
+  return (
+    <span className={cn("inline-flex shrink-0 items-center", large ? "gap-4" : "gap-2.5")}>
+      <BrandMark onDark={onDark} className={large ? "size-15" : "size-9"} />
+      <svg aria-hidden="true" focusable="false" viewBox={word.viewBox} className={cn("w-auto", height)}>
+        <path d={word.ink} className={fills.ink} />
+        <path d={word.gold} className={fills.gold} />
+      </svg>
+    </span>
   );
 }

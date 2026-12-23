@@ -77,7 +77,7 @@ export function NewAssessmentForm({ frameworks }: { frameworks: FrameworkOption[
                   <label key={d.code} className="flex items-center gap-2 text-sm">
                     <input
                       type="checkbox"
-                      className="size-4 accent-gold-800"
+                      className="size-4"
                       checked={domains.includes(d.code)}
                       onChange={(e) =>
                         setDomains((prev) => (e.target.checked ? [...prev, d.code] : prev.filter((x) => x !== d.code)))

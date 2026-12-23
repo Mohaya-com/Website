@@ -1,31 +1,18 @@
 import { getTranslations } from "next-intl/server";
-import { BrandLockup, BrandLockupStacked } from "./brand-lockup";
-import { BrandMark } from "./brand-mark";
+import { currentLocale } from "@/lib/i18n";
+import { BrandLockup, BrandMark } from "./brand-mark";
 
 /**
- * QUPETra's lockup: side by side (the default, for bars and the sidebar), stacked as supplied
- * (`stacked`, the sign-in panel) or the mark alone (`compact`). `onDark` on navy. The artwork is
- * hidden from assistive technology; the product name is read instead.
+ * QuPetra's logo as the website shows it: the mark and the wordmark in the page's language, or the
+ * mark alone (`compact`). `onDark` on navy. The artwork is hidden from assistive technology; the
+ * product name is read instead.
  */
-export async function Logo({
-  compact = false,
-  stacked = false,
-  onDark = false,
-}: {
-  compact?: boolean;
-  stacked?: boolean;
-  onDark?: boolean;
-}) {
+export async function Logo({ compact = false, large = false, onDark = false }: { compact?: boolean; large?: boolean; onDark?: boolean }) {
   const t = await getTranslations("common");
+  const locale = await currentLocale();
   return (
     <span className="inline-flex items-center">
-      {compact ? (
-        <BrandMark onDark={onDark} className="h-9 w-auto shrink-0" />
-      ) : stacked ? (
-        <BrandLockupStacked onDark={onDark} className="h-28 w-auto shrink-0" />
-      ) : (
-        <BrandLockup onDark={onDark} className="h-11 w-auto shrink-0" />
-      )}
+      {compact ? <BrandMark onDark={onDark} className="size-9 shrink-0" /> : <BrandLockup locale={locale} onDark={onDark} large={large} />}
       <span className="sr-only">{t("appName")}</span>
     </span>
   );

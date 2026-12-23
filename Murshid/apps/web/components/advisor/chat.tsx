@@ -68,7 +68,7 @@ export function AdvisorChat({
           ) : (
             <li key={m.id} className="flex flex-col gap-3 rounded-lg border border-border bg-surface px-4 py-3 text-sm">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="text-xs font-semibold text-navy-700">{t("assistant")}</span>
+                <span className="text-xs font-semibold text-accent">{t("assistant")}</span>
                 <GroundingBadge grounding={m.grounding} />
               </div>
               <AnswerText text={m.content} citations={m.citations} uncited={m.uncitedParagraphs} anchor={`m-${m.id}`} />

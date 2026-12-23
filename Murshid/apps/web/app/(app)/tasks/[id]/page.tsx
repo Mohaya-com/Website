@@ -92,7 +92,7 @@ export default async function TaskPage({ params }: { params: Promise<{ id: strin
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
         <div className="flex flex-col gap-6 lg:col-span-2">
           {task.blockedReason && task.status === "blocked" ? (
-            <p role="note" className="rounded-md border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800" dir="auto">
+            <p role="note" className="rounded-md border border-destructive/30 bg-[#fbe3dc] px-4 py-3 text-sm text-destructive" dir="auto">
               {t.rich("detail.blockedReason", { reason: task.blockedReason, bdi })}
             </p>
           ) : null}
@@ -423,7 +423,7 @@ async function Escalations({ task, when }: { task: TaskDetail; when: (d: Date) =
   return (
     <ol className="flex flex-col gap-3 text-sm">
       {task.escalations.map((e) => (
-        <li key={e.id} className="border-s-2 border-red-300 ps-3">
+        <li key={e.id} className="border-s-2 border-destructive ps-3">
           <p className="font-medium">{t("step", { step: e.stepIndex + 1, days: e.daysOverdue })}</p>
           <p className="text-muted-foreground">{t("sentTo", { names: e.recipients.map((r) => r.name).join("، ") || "—", date: when(e.triggeredAt) })}</p>
           {e.acknowledgedAt ? (

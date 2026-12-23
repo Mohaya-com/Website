@@ -11,7 +11,7 @@ export interface BulkControl {
   label: string;
   /** The domain it belongs to, for the option groups. */
   group: string;
-  /** The document types it asks for, with QUPETra's general guidance on each (not official text). */
+  /** The document types it asks for, with QuPetra's general guidance on each (not official text). */
   types: Array<{ key: string; label: string; tip: string | null }>;
 }
 

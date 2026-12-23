@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "QUPETra",
+    "appName": "QuPetra",
     "tagline": "Compliance advisor and IT service management for banks",
     "loading": "Loading…",
     "save": "Save",
@@ -88,10 +88,10 @@
     "appearance": "Appearance",
     "themeClassic": "Classic",
     "themeMotion": "Motion",
-    "setup": "Set up QUPETra"
+    "setup": "Set up QuPetra"
   },
   "auth": {
-    "signInTitle": "Sign in to QUPETra",
+    "signInTitle": "Sign in to QuPetra",
     "signInSubtitle": "Use your work email.",
     "email": "Work email",
     "password": "Password",
@@ -461,20 +461,20 @@
       },
       "result": "Result",
       "errors": "Problems",
-      "readOnlyNote": "Imported records are read-only in QUPETra; the tool stays the system of record.",
+      "readOnlyNote": "Imported records are read-only in QuPetra; the tool stays the system of record.",
       "schedule": "Sync automatically",
       "everyMinutes": "Every (minutes)",
       "timeZone": "Time zone of the integration user",
       "timeZoneHint": "Query dates are read in this user's time zone; set the integration user to UTC if you can.",
       "mapping": "Field mapping",
-      "mappingHint": "One per line: the tool's value = QUPETra's value. Values are matched without regard to case.",
+      "mappingHint": "One per line: the tool's value = QuPetra's value. Values are matched without regard to case.",
       "mappings": {
         "status": "Status",
         "impact": "Impact (1 high … 3 low)",
         "urgency": "Urgency (1 high … 3 low)",
         "category": "Category",
         "resolution": "Resolution code",
-        "group": "Assignment group → QUPETra group code"
+        "group": "Assignment group → QuPetra group code"
       },
       "authType": "Authentication",
       "auth": {
@@ -555,7 +555,7 @@
       "subtitle": "Lets the bank's directory (such as Entra ID or Okta) create and deactivate accounts automatically over SCIM 2.0. Every change is recorded in the audit log.",
       "endpoint": "SCIM endpoint",
       "endpointHint": "Enter this URL in the identity provider's enterprise application, with one of the tokens below as a Bearer token.",
-      "ruleDeactivate": "Deactivating or deleting a user in the directory ends their access to QUPETra at their next request; their history stays.",
+      "ruleDeactivate": "Deactivating or deleting a user in the directory ends their access to QuPetra at their next request; their history stays.",
       "ruleRoles": "SCIM grants no roles: roles come from SSO group mapping or an administrator. Deleting a user removes their roles.",
       "ruleEmail": "SCIM never changes the sign-in email, and changes the name only when the person belongs to this tenant alone.",
       "newToken": "New token",
@@ -634,7 +634,7 @@
     "focus": "Focused on control {control}: passages tagged to it rank first.",
     "empty": "Ask a question to start. Conversations are visible only to you.",
     "you": "You",
-    "assistant": "QUPETra",
+    "assistant": "QuPetra",
     "thinking": "Working on it…",
     "ask": "Your question",
     "placeholder": "For example: what evidence shows that incident management is at level 3?",
@@ -1407,7 +1407,7 @@
   },
   "notifications": {
     "title": "Notifications",
-    "subtitle": "Everything QUPETra told you about, newest first.",
+    "subtitle": "Everything QuPetra told you about, newest first.",
     "empty": "No notifications.",
     "markAllRead": "Mark all as read",
     "unread": "Unread",
@@ -2749,7 +2749,7 @@
     },
     "library": {
       "title": "Template library",
-      "body": "Starting points written by QUPETra. They are not official SAMA text: adapt them to the bank and have them approved.",
+      "body": "Starting points written by QuPetra. They are not official SAMA text: adapt them to the bank and have them approved.",
       "meta": "Version {version} · {placeholders} placeholders · {documents} documents",
       "controls": "Controls:"
     },
@@ -2791,7 +2791,7 @@
       }
     },
     "document": {
-      "note": "Internal document of the bank, built from a QUPETra template. It is not official SAMA text.",
+      "note": "Internal document of the bank, built from a QuPetra template. It is not official SAMA text.",
       "missing": "{count, plural, one {# placeholder is still empty} other {# placeholders are still empty}}: {names}.",
       "viewingOld": "You are viewing version {version}.",
       "viewCurrent": "Show the current version",
@@ -2836,7 +2836,7 @@
   "inspections": {
     "title": "Mock SAMA inspection",
     "subtitle": "Rehearse an inspection: the AI inspector asks for evidence and asks questions; a fixed rubric scores the answers.",
-    "disclaimer": "A rehearsal inside QUPETra. The inspector is simulated and the result is not a SAMA assessment.",
+    "disclaimer": "A rehearsal inside QuPetra. The inspector is simulated and the result is not a SAMA assessment.",
     "empty": "No inspections yet.",
     "start": {
       "title": "Start an inspection",
@@ -3003,7 +3003,7 @@
   "regulatory": {
     "title": "Regulatory watch",
     "subtitle": "Register circulars and framework updates, see which controls they touch, and turn the approved impact into tasks.",
-    "disclaimer": "QUPETra does not fetch circulars. Each update is written here by the bank; text is marked working until it quotes the published wording.",
+    "disclaimer": "QuPetra does not fetch circulars. Each update is written here by the bank; text is marked working until it quotes the published wording.",
     "empty": "No updates registered yet.",
     "register": {
       "title": "Register an update",
@@ -3086,7 +3086,7 @@
     "how2": "A figure appears only when at least {min} other banks have a level for it; otherwise nothing is shown.",
     "how3": "Only banks that take part see the comparison, and your own level is never part of what you see.",
     "how4": "Each bank's latest maturity snapshot counts if it is less than 180 days old; simulated levels never count.",
-    "how5": "Levels are each bank's self-assessment in QUPETra. This is not a regulator's rating or an official comparison.",
+    "how5": "Levels are each bank's self-assessment in QuPetra. This is not a regulator's rating or an official comparison.",
     "participation": "Taking part",
     "participating": "Taking part",
     "notParticipating": "Not taking part",
@@ -3137,7 +3137,7 @@
   },
   "setup": {
     "eyebrow": "Getting started",
-    "title": "Set up QUPETra",
+    "title": "Set up QuPetra",
     "description": "Six steps: choose your frameworks and the teams for each domain, upload the documents you already have, see what is missing, record what is kept elsewhere and hand the rest to people.",
     "later": "Continue later",
     "steps": "Setup steps",
@@ -3161,7 +3161,7 @@
       "legend": "Frameworks",
       "ready": "Ready: {domains} domains, {controls} controls",
       "pending": "Waiting for the official text",
-      "pendingHint": "QUPETra has no controls for this framework yet. Choose it now; its steps fill in when an administrator imports the official pack under Admin, Framework packs.",
+      "pendingHint": "QuPetra has no controls for this framework yet. Choose it now; its steps fill in when an administrator imports the official pack under Admin, Framework packs.",
       "version": "Version {version}",
       "issuer": "Issued by {issuer}",
       "chooseOne": "Choose at least one framework.",
@@ -3199,7 +3199,7 @@
       "modes": "How to upload",
       "modeBulk": "All at once",
       "modeDomain": "Domain by domain",
-      "bulkHint": "Choose several files. QUPETra suggests each file's control and document type from its name and text; check every row before saving.",
+      "bulkHint": "Choose several files. QuPetra suggests each file's control and document type from its name and text; check every row before saving.",
       "chooseFiles": "Choose files",
       "accepted": "PDF, Word, Excel, PowerPoint, text or images, up to 20 MB each.",
       "reading": "Reading…",
@@ -3281,20 +3281,20 @@
       "created": "{count, plural, one {# task created} other {# tasks created}}.",
       "nothing": "Every missing document has a task, or nothing is missing.",
       "finishHeading": "Finish setup",
-      "finishHint": "You can come back to any step under Admin, Set up QUPETra.",
+      "finishHint": "You can come back to any step under Admin, Set up QuPetra.",
       "finish": "Finish and go to the dashboard",
       "teamFor": "Team for control {control}",
       "ownerFor": "Person for control {control}",
       "dueFor": "Due date for control {control}"
     },
     "advice": {
-      "title": "QUPETra recommends",
-      "note": "Worked out from what you have recorded so far. These are QUPETra's suggestions, not regulatory text.",
+      "title": "QuPetra recommends",
+      "note": "Worked out from what you have recorded so far. These are QuPetra's suggestions, not regulatory text.",
       "act": "Go there",
       "frameworksStartReady": "Start with <bdi>{name}</bdi>: its {controls} controls have working text, so every step works today.",
       "frameworksStubs": "{count, plural, one {One framework is waiting for its official text. Choosing it now costs nothing: its steps fill in once its official pack is imported.} other {# frameworks are waiting for their official text. Choosing them now costs nothing: their steps fill in once their official packs are imported.}}",
       "frameworksOnlyStubs": "Every framework you chose is waiting for its official text, so the next steps will have nothing to list yet. Add a ready framework as well.",
-      "frameworksVersions": "Choose the version your bank is assessed against; QUPETra follows the newest unless you pick another. Documents stay linked to the version they were uploaded for.",
+      "frameworksVersions": "Choose the version your bank is assessed against; QuPetra follows the newest unless you pick another. Documents stay linked to the version they were uploaded for.",
       "frameworksOnlyObliged": "Choose only the frameworks the bank must comply with. You can add one later without losing anything.",
       "teamsNoDomains": "The chosen frameworks have no domains yet. Go back and add a ready framework.",
       "teamsNoTeams": "There are no teams yet. Create one per domain, or one per department that owns several domains, with «New team».",
@@ -3329,7 +3329,7 @@
       "domainReady": "Every document of this domain is held or does not apply."
     },
     "tips": {
-      "title": "QUPETra's general guidance, not official text",
+      "title": "QuPetra's general guidance, not official text",
       "policy": "Approved by the board or its delegate; names an owner, the scope, an effective date and a review cycle; states what must happen, not how.",
       "standard": "Measurable requirements the policy points to (settings, thresholds, minimums), with an owner, a version and an effective date.",
       "procedure": "The steps as the work is done today: who does what, the inputs, the outputs and the records each step leaves.",

@@ -73,7 +73,7 @@ export async function AdvisorView({ conversationId, controlParam }: { conversati
                 <Link
                   href={`/advisor/${c.id}`}
                   aria-current={c.id === conversationId ? "page" : undefined}
-                  className="flex flex-col rounded-md px-2 py-1.5 text-sm hover:bg-muted aria-[current=page]:bg-navy-100"
+                  className="flex flex-col rounded-md px-2 py-1.5 text-sm hover:bg-muted aria-[current=page]:bg-gold-100"
                 >
                   <span className="line-clamp-2">{c.title}</span>
                   <span className="text-xs text-muted-foreground">{format.relativeTime(c.updatedAt)}</span>

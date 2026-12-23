@@ -93,10 +93,10 @@ function barsHtml(bars: readonly ReportBar[], lang: ReportLang): string {
   const rows = bars
     .map((b) => {
       const w = b.value == null ? 0 : Math.round((b.value / 5) * width);
-      const bar = w ? `<rect x="${rtl ? width - w : 0}" y="2" width="${w}" height="${height - 4}" fill="#2f6f5e"/>` : "";
-      const tick = b.target == null ? "" : `<rect x="${Math.max(0, pos(b.target) - 1)}" y="0" width="2" height="${height}" fill="#a40000"/>`;
+      const bar = w ? `<rect x="${rtl ? width - w : 0}" y="2" width="${w}" height="${height - 4}" fill="#0b2457"/>` : "";
+      const tick = b.target == null ? "" : `<rect x="${Math.max(0, pos(b.target) - 1)}" y="0" width="2" height="${height}" fill="#c26a1a"/>`;
       const label = `${formatNumber(b.value, lang)} / ${formatNumber(b.target, lang)}`;
-      return `<tr><td class="bar-label" dir="auto">${e(b.label)}</td><td class="bar"><svg width="${width}" height="${height}" aria-hidden="true"><rect x="0" y="2" width="${width}" height="${height - 4}" fill="#e6ecea"/>${bar}${tick}</svg></td><td class="num">${e(label)}</td></tr>`;
+      return `<tr><td class="bar-label" dir="auto">${e(b.label)}</td><td class="bar"><svg width="${width}" height="${height}" aria-hidden="true"><rect x="0" y="2" width="${width}" height="${height - 4}" fill="#f8ebdd"/>${bar}${tick}</svg></td><td class="num">${e(label)}</td></tr>`;
     })
     .join("");
   return `<table class="bars">${rows}</table>`;
@@ -135,16 +135,16 @@ export function reportHtml(model: ReportModel): string {
   return `<!DOCTYPE html><html lang="${model.lang}" dir="${rtl ? "rtl" : "ltr"}"><head><meta charset="utf-8"><title>${e(model.title)}</title>
 <style>
 @page{size:A4;margin:16mm 14mm}
-body{font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;font-size:9.5pt;color:#111;margin:0}
-h1{font-size:17pt;margin:0 0 2pt}h2{font-size:12pt;margin:16pt 0 6pt;border-bottom:1px solid #999;break-after:avoid}
-.subtitle{font-size:11pt;color:#333;margin-bottom:10pt}
-table{width:100%;border-collapse:collapse;margin-bottom:6pt}td,th{border:1px solid #bbb;padding:3pt 4pt;vertical-align:top;text-align:start}
-thead th{background:#eee}thead{display:table-header-group}tr{break-inside:avoid}
-.facts th,.meta th{width:34%;background:#f6f6f6;font-weight:600}
+body{font-family:"Noto Naskh Arabic","Noto Sans Arabic","DejaVu Sans",sans-serif;font-size:9.5pt;color:#00143c;margin:0}
+h1{font-size:17pt;margin:0 0 2pt}h2{font-size:12pt;margin:16pt 0 6pt;border-bottom:1px solid #db9a2f;break-after:avoid}
+.subtitle{font-size:11pt;color:#3d4b6c;margin-bottom:10pt}
+table{width:100%;border-collapse:collapse;margin-bottom:6pt}td,th{border:1px solid #e6d8cb;padding:3pt 4pt;vertical-align:top;text-align:start}
+thead th{background:#00143c;color:#fef5ee}thead{display:table-header-group}tr{break-inside:avoid}
+.facts th,.meta th{width:34%;background:#fef5ee;font-weight:600}
 .num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bars td{border:0;padding:1pt 4pt}.bar-label{width:34%}.bar{width:300px}
-.note{font-size:8.5pt;color:#444}.notes{margin-top:18pt;border-top:1px solid #999;padding-top:6pt}
-footer{margin-top:18pt;font-size:8pt;color:#555}
+.note{font-size:8.5pt;color:#3d4b6c}.notes{margin-top:18pt;border-top:1px solid #db9a2f;padding-top:6pt}
+footer{margin-top:18pt;font-size:8pt;color:#3d4b6c}
 </style></head><body>
 <h1>${e(model.title)}</h1><div class="subtitle">${e(model.subtitle)}</div>
 <table class="meta">${model.meta.map(([k, v]) => `<tr><th scope="row">${e(k)}</th><td dir="auto">${e(v)}</td></tr>`).join("")}</table>

@@ -177,7 +177,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
 
 function LoadBar({ load, overloaded, label }: { load: number; overloaded: number; label: string }) {
   const width = Math.min(load / Math.max(overloaded * 1.5, 1), 1) * 100;
-  const tone = load > overloaded ? "bg-red-700" : load > overloaded * 0.8 ? "bg-amber-500" : "bg-gold-800";
+  const tone = load > overloaded ? "bg-destructive" : load > overloaded * 0.8 ? "bg-[#c26a1a]" : "bg-primary";
   return (
     <div className="flex flex-col gap-1">
       <span className="text-sm tabular-nums">{label}</span>
@@ -200,7 +200,7 @@ function History({ member, label, percent }: { member: MemberHealth; label: stri
         {member.history.map((h) => (
           <span
             key={h.weekStart}
-            className={cn("w-2 rounded-sm", h.load > 1 ? "bg-red-700" : "bg-gold-800")}
+            className={cn("w-2 rounded-sm", h.load > 1 ? "bg-destructive" : "bg-primary")}
             style={{ height: `${Math.max((h.load / max) * 100, 4)}%` }}
           />
         ))}

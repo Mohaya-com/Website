@@ -53,7 +53,7 @@ export function createAuth(deps: AuthDeps = {}) {
   const secure = cfg.APP_URL.startsWith("https://");
 
   return betterAuth({
-    appName: "QUPETra",
+    appName: "QuPetra",
     baseURL: cfg.APP_URL,
     basePath: "/api/auth",
     secret: cfg.BETTER_AUTH_SECRET,
@@ -101,7 +101,7 @@ export function createAuth(deps: AuthDeps = {}) {
     account: { accountLinking: { enabled: false } },
     plugins: [
       twoFactor({
-        issuer: "QUPETra",
+        issuer: "QuPetra",
         skipVerificationOnEnable: false,
         backupCodeOptions: { amount: 10, length: 10 },
       }),

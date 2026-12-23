@@ -2,12 +2,12 @@ import { cn } from "@murshid/ui";
 
 /** Maturity level fill, from not started (0) to optimised (5). Text stays readable on each. */
 export const LEVEL_STYLES: Record<number, string> = {
-  0: "bg-red-100 text-red-900 border-red-200",
-  1: "bg-orange-100 text-orange-900 border-orange-200",
-  2: "bg-amber-100 text-amber-900 border-amber-300",
-  3: "bg-gold-100 text-gold-900 border-gold-200",
-  4: "bg-gold-200 text-gold-900 border-gold-700",
-  5: "bg-gold-800 text-white border-gold-900",
+  0: "bg-[#f7cfc4] text-[#7d1d0e] border-[#a32a16]/40",
+  1: "bg-[#fbdcc0] text-[#7a3a06] border-[#c26a1a]/40",
+  2: "bg-[#fbeec2] text-[#6b4a00] border-gold-600",
+  3: "bg-[#dce4f1] text-navy-900 border-[#a9bbda]",
+  4: "bg-[#a9bbda] text-navy-900 border-[#6d7ea3]",
+  5: "bg-navy-800 text-brand-cream border-gold-500",
 };
 
 export function levelStyle(level: number | null): string {

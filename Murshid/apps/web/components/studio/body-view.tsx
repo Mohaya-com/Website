@@ -11,7 +11,7 @@ function marked(text: string, labels: Record<string, string>): ReactNode[] {
     if (!m) return part;
     const name = (m[1] ?? m[2])!;
     return (
-      <mark key={i} className="rounded-sm bg-amber-100 px-1 text-amber-900">
+      <mark key={i} className="rounded-sm bg-gold-100 px-1 text-gold-900">
         {labels[name] ?? name}
       </mark>
     );

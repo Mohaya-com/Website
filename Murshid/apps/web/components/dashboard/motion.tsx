@@ -10,7 +10,7 @@ import { AccountCards } from "./parts";
 function SectionMeta({ index, title, note }: { index: number; title: string; note?: ReactNode }) {
   return (
     <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border pb-3 text-sm text-muted-foreground">
-      <h2 className="flex items-center gap-3 font-medium text-navy-900">
+      <h2 className="flex items-center gap-3 font-display font-medium text-navy-900">
         <span className="ui-num text-xs text-muted-foreground">
           <bdi dir="ltr">({String(index).padStart(2, "0")})</bdi>
         </span>
@@ -28,7 +28,7 @@ function NumberCard({ index, title, sub, value }: { index: number; title: string
       <span className="ui-num text-end text-xs text-muted-foreground">
         <bdi dir="ltr">0{index}</bdi>
       </span>
-      <h3 className="mt-1 text-2xl font-medium text-navy-900">{title}</h3>
+      <h3 className="mt-1 font-display text-xl font-medium text-navy-900">{title}</h3>
       {sub ? <p className="mt-1 text-sm text-muted-foreground">{sub}</p> : null}
       <p className="ui-num mt-auto pt-6 text-end text-6xl leading-none text-navy-900">{value}</p>
     </div>
@@ -81,12 +81,12 @@ export async function MotionDashboard({ m }: { m: DashboardModel }) {
           title={t("sectionLive")}
           note={
             <span className="inline-flex items-center gap-2">
-              <span aria-hidden className="size-2 rounded-full bg-gold-700 shadow-[0_0_0_4px_var(--color-gold-100)]" />
+              <span aria-hidden className="size-2 rounded-full bg-gold-600 shadow-[0_0_0_4px_var(--color-gold-100)]" />
               {m.date}
             </span>
           }
         />
-        <h1 className="mt-12 text-5xl leading-[1.1] font-medium text-navy-900 sm:text-7xl lg:text-8xl">
+        <h1 className="mt-10 font-display text-5xl leading-[1.25] font-medium text-navy-900 sm:text-6xl lg:text-7xl ltr:leading-[1.02] ltr:tracking-[-0.04em]">
           {t(m.greeting === "morning" ? "greetingMorning" : "greetingEvening")}
           <span className="block text-gold-700">{m.firstName}</span>
         </h1>
@@ -102,7 +102,7 @@ export async function MotionDashboard({ m }: { m: DashboardModel }) {
             </div>
           ) : null}
           <div className="max-w-md">
-            <p className="text-base leading-8 text-navy-800">
+            <p className="text-base leading-8 text-muted-foreground">
               {m.exec
                 ? t("heroTasks", { open: m.exec.open, overdue: m.exec.overdue })
                 : m.week
@@ -172,7 +172,7 @@ export async function MotionDashboard({ m }: { m: DashboardModel }) {
                     {d.level != null ? (
                       <span
                         aria-hidden
-                        className="absolute top-1/2 size-4 -translate-y-1/2 rounded-full bg-gold-700 ring-4 ring-gold-100 ltr:-translate-x-1/2 rtl:translate-x-1/2"
+                        className="absolute top-1/2 size-4 -translate-y-1/2 rounded-full bg-gold-600 ring-4 ring-gold-100 ltr:-translate-x-1/2 rtl:translate-x-1/2"
                         style={{ insetInlineStart: at(d.level) }}
                       />
                     ) : null}
@@ -183,7 +183,7 @@ export async function MotionDashboard({ m }: { m: DashboardModel }) {
           </ul>
           <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-muted-foreground">
             <span className="inline-flex items-center gap-2">
-              <span aria-hidden className="size-3 rounded-full bg-gold-700" />
+              <span aria-hidden className="size-3 rounded-full bg-gold-600" />
               {t("legendLevel")}
             </span>
             <span className="inline-flex items-center gap-2">
@@ -211,7 +211,7 @@ export async function MotionDashboard({ m }: { m: DashboardModel }) {
                     <span className="ui-num w-24 shrink-0 text-sm text-muted-foreground">
                       <bdi>{task.ref}</bdi>
                     </span>
-                    <span className="min-w-0 flex-1 text-lg font-medium text-navy-900 group-hover:text-gold-800">{task.title}</span>
+                    <span className="min-w-0 flex-1 font-display text-lg font-medium text-navy-900 group-hover:text-gold-800">{task.title}</span>
                     {task.overdue ? <Badge variant="destructive">{tp("overdue")}</Badge> : null}
                     {task.dueDate ? (
                       <span className="text-sm text-muted-foreground">
@@ -242,7 +242,7 @@ export async function MotionDashboard({ m }: { m: DashboardModel }) {
                     <span className="ui-num w-10 shrink-0 text-sm text-muted-foreground">
                       <bdi dir="ltr">{String(i + 1).padStart(2, "0")}</bdi>
                     </span>
-                    <span className="min-w-0 flex-1 truncate py-1 text-3xl leading-[1.4] font-medium sm:text-5xl">{s.label}</span>
+                    <span className="min-w-0 flex-1 truncate py-1 font-display text-2xl leading-[1.4] font-medium sm:text-4xl">{s.label}</span>
                     <ArrowRight
                       aria-hidden
                       className={cn("size-8 shrink-0 transition-transform rtl:rotate-180", "group-hover:translate-x-1 rtl:group-hover:-translate-x-1")}

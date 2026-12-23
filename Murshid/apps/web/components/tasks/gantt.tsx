@@ -92,20 +92,20 @@ export async function TaskGantt({ tasks, locale }: { tasks: TaskRow[]; locale: L
           <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} aria-hidden="true" focusable="false" className="block">
             <defs>
               <marker id="gantt-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-                <path d="M 0 0 L 8 4 L 0 8 z" fill="#4a5a70" />
+                <path d="M 0 0 L 8 4 L 0 8 z" fill="#3d4b6c" />
               </marker>
             </defs>
             {dated.map((_, i) => (
-              <rect key={i} x={0} y={HEADER + i * ROW} width={width} height={ROW} fill={i % 2 ? "#f7f9fc" : "#ffffff"} />
+              <rect key={i} x={0} y={HEADER + i * ROW} width={width} height={ROW} fill={i % 2 ? "#fef5ee" : "#fffbf8"} />
             ))}
             {months.map((m) => (
               <g key={m}>
-                <line x1={x(m)} x2={x(m)} y1={0} y2={height} stroke="#d5dde8" />
+                <line x1={x(m)} x2={x(m)} y1={0} y2={height} stroke="#eedbc5" />
                 <text
                   x={rtl ? x(m) - 6 : x(m) + 6}
                   y={24}
                   fontSize={12}
-                  fill="#4a5a70"
+                  fill="#3d4b6c"
                   textAnchor="start"
                   direction={rtl ? "rtl" : "ltr"}
                 >
@@ -115,14 +115,14 @@ export async function TaskGantt({ tasks, locale }: { tasks: TaskRow[]; locale: L
             ))}
             {today >= first && today <= last ? (
               <g>
-                <line x1={x(today)} x2={x(today)} y1={HEADER - 6} y2={height} stroke="#b42318" strokeDasharray="4 3" />
-                <text x={x(today)} y={HEADER - 8} fontSize={11} fill="#b42318" textAnchor="middle">
+                <line x1={x(today)} x2={x(today)} y1={HEADER - 6} y2={height} stroke="#865608" strokeDasharray="4 3" />
+                <text x={x(today)} y={HEADER - 8} fontSize={11} fill="#865608" textAnchor="middle">
                   {t("gantt.today")}
                 </text>
               </g>
             ) : null}
             {arrows.map((a) => (
-              <path key={a.key} d={a.d} fill="none" stroke="#4a5a70" strokeWidth={1.2} markerEnd="url(#gantt-arrow)" />
+              <path key={a.key} d={a.d} fill="none" stroke="#3d4b6c" strokeWidth={1.2} markerEnd="url(#gantt-arrow)" />
             ))}
             {dated.map(({ task, start, due }, i) => {
               const s = span(start, due);
@@ -135,7 +135,7 @@ export async function TaskGantt({ tasks, locale }: { tasks: TaskRow[]; locale: L
                   height={BAR}
                   rx={4}
                   fill={STATUS_FILL[task.status]}
-                  stroke={task.overdue ? "#b42318" : "none"}
+                  stroke={task.overdue ? "#a32a16" : "none"}
                   strokeWidth={task.overdue ? 2 : 0}
                 />
               );

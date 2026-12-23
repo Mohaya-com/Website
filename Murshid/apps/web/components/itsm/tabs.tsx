@@ -43,7 +43,7 @@ export function ItsmTabs({ label, groups }: { label: string; groups: ItsmTabGrou
                     aria-current={active(item.href) ? "page" : undefined}
                     className={cn(
                       "inline-flex rounded-full px-3 py-1.5 text-sm whitespace-nowrap transition-colors",
-                      active(item.href) ? "bg-navy-900 font-medium text-white" : "text-navy-900 hover:bg-row-hover",
+                      active(item.href) ? "bg-primary font-medium text-primary-foreground" : "text-navy-900 hover:bg-row-hover",
                     )}
                   >
                     {item.label}

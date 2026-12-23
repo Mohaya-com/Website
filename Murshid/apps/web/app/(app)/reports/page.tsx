@@ -74,7 +74,7 @@ export default async function ReportsPage() {
                 <Sparkline
                   points={d.tasks.trend[k]}
                   rtl={rtl}
-                  color={k === "overdue" ? "#b45309" : "#0f766e"}
+                  color={k === "overdue" ? "#a32a16" : "#0b2457"}
                   label={t("delivery.trendLabel", {
                     days: d.tasks.trend[k].length,
                     first: d.tasks.trend[k][0]!.value,
@@ -194,11 +194,11 @@ export default async function ReportsPage() {
               />
               <figcaption className="flex flex-wrap gap-4 text-xs text-muted-foreground">
                 <span>
-                  <span aria-hidden className="me-1 inline-block w-6 border-t-2 border-dashed border-slate-500 align-middle" />
+                  <span aria-hidden className="me-1 inline-block w-6 border-t-2 border-dashed border-muted-foreground align-middle" />
                   {t("plan.planned")}
                 </span>
                 <span>
-                  <span aria-hidden className="me-1 inline-block w-6 border-t-2 border-gold-800 align-middle" />
+                  <span aria-hidden className="me-1 inline-block w-6 border-t-2 border-gold-700 align-middle" />
                   {t("plan.actual")}
                 </span>
               </figcaption>

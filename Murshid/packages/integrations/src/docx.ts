@@ -63,11 +63,11 @@ export async function buildDocx(spec: DocxSpec): Promise<Uint8Array> {
       spacing: { after: 120 },
       children: [run(text, { bold: extra.bold, size: extra.size, color: extra.color })],
     });
-  const border = { style: BorderStyle.SINGLE, size: 4, color: "999999" };
+  const border = { style: BorderStyle.SINGLE, size: 4, color: "E6D8CB" };
   const cell = (text: string, header = false) =>
     new TableCell({
       borders: { top: border, bottom: border, left: border, right: border },
-      shading: header ? { fill: "EEEEEE" } : undefined,
+      shading: header ? { fill: "F8EBDD" } : undefined,
       children: [para(text, { bold: header })],
     });
   const table = (headers: string[], rows: string[][]) =>
@@ -80,24 +80,24 @@ export async function buildDocx(spec: DocxSpec): Promise<Uint8Array> {
       ],
     });
 
-  const children: Array<Paragraph | Table> = [para(spec.title, { heading: HeadingLevel.TITLE, bold: true, size: 36 })];
-  if (spec.subtitle) children.push(para(spec.subtitle, { color: "555555" }));
+  const children: Array<Paragraph | Table> = [para(spec.title, { heading: HeadingLevel.TITLE, bold: true, size: 36, color: "00143C" })];
+  if (spec.subtitle) children.push(para(spec.subtitle, { color: "3D4B6C" }));
   if (spec.meta.length) {
     children.push(table(spec.rtl ? ["البند", "القيمة"] : ["Item", "Value"], spec.meta.map(([k, v]) => [k, v])));
     children.push(para(""));
   }
   for (const section of spec.sections) {
-    children.push(para(section.heading, { heading: HeadingLevel.HEADING_1, bold: true, size: 28 }));
+    children.push(para(section.heading, { heading: HeadingLevel.HEADING_1, bold: true, size: 28, color: "00143C" }));
     for (const p of section.paragraphs) {
       const bullet = p.startsWith("- ");
       children.push(para(bullet ? p.slice(2) : p, { bullet }));
     }
     if (section.table) children.push(table(section.table.headers, section.table.rows));
   }
-  if (spec.footnote) children.push(para(spec.footnote, { size: 16, color: "555555" }));
+  if (spec.footnote) children.push(para(spec.footnote, { size: 16, color: "3D4B6C" }));
 
   const doc = new Document({
-    creator: "QUPETra",
+    creator: "QuPetra",
     title: spec.title,
     styles: { default: { document: { run: { font, size: 22, rightToLeft: spec.rtl } } } },
     sections: [

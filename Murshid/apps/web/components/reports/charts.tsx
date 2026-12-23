@@ -60,22 +60,22 @@ export function PlanChart({
     <svg viewBox={`0 0 ${W} ${H}`} className="h-auto w-full" role="img" aria-label={label} style={{ direction: "ltr" }}>
       {[0, 1, 2, 3, 4, 5].map((l) => (
         <g key={l}>
-          <line x1={PAD.side} x2={W - PAD.side} y1={y(l)} y2={y(l)} stroke="#e2e8f0" />
-          <text x={rtl ? W - 6 : 6} y={y(l) + 4} fontSize="10" fill="#64748b" textAnchor={rtl ? "end" : "start"}>
+          <line x1={PAD.side} x2={W - PAD.side} y1={y(l)} y2={y(l)} stroke="#eedbc5" />
+          <text x={rtl ? W - 6 : 6} y={y(l) + 4} fontSize="10" fill="#3d4b6c" textAnchor={rtl ? "end" : "start"}>
             {l}
           </text>
         </g>
       ))}
-      <line x1={tx} x2={tx} y1={PAD.top} y2={H - PAD.bottom} stroke="#94a3b8" strokeDasharray="2 3" />
-      <path d={path(planned)} fill="none" stroke="#64748b" strokeWidth={2} strokeDasharray="6 4" />
-      <path d={path(actual)} fill="none" stroke="#0f766e" strokeWidth={2.5} />
-      {actual.length && actual.at(-1)!.level !== null ? <circle cx={x(actual.at(-1)!.date)} cy={y(actual.at(-1)!.level!)} r={3.5} fill="#0f766e" /> : null}
+      <line x1={tx} x2={tx} y1={PAD.top} y2={H - PAD.bottom} stroke="#6d7ea3" strokeDasharray="2 3" />
+      <path d={path(planned)} fill="none" stroke="#3d4b6c" strokeWidth={2} strokeDasharray="6 4" />
+      <path d={path(actual)} fill="none" stroke="#b5761a" strokeWidth={2.5} />
+      {actual.length && actual.at(-1)!.level !== null ? <circle cx={x(actual.at(-1)!.date)} cy={y(actual.at(-1)!.level!)} r={3.5} fill="#b5761a" /> : null}
       {/* Dates take the page's direction (an Arabic date carries direction marks), so "start"
           is the side the plan starts on and "end" the side it ends on, in either language. */}
-      <text x={x(start)} y={H - 6} fontSize="10" fill="#64748b" direction={rtl ? "rtl" : "ltr"} textAnchor="start">
+      <text x={x(start)} y={H - 6} fontSize="10" fill="#3d4b6c" direction={rtl ? "rtl" : "ltr"} textAnchor="start">
         {startLabel}
       </text>
-      <text x={x(deadline)} y={H - 6} fontSize="10" fill="#64748b" direction={rtl ? "rtl" : "ltr"} textAnchor="end">
+      <text x={x(deadline)} y={H - 6} fontSize="10" fill="#3d4b6c" direction={rtl ? "rtl" : "ltr"} textAnchor="end">
         {deadlineLabel}
       </text>
     </svg>
@@ -83,7 +83,7 @@ export function PlanChart({
 }
 
 /** A small trend line for a daily rollup series, oldest first. */
-export function Sparkline({ points, label, rtl, color = "#0f766e" }: { points: RollupPoint[]; label: string; rtl: boolean; color?: string }) {
+export function Sparkline({ points, label, rtl, color = "#0b2457" }: { points: RollupPoint[]; label: string; rtl: boolean; color?: string }) {
   const W = 140;
   const H = 36;
   if (points.length < 2) return null;

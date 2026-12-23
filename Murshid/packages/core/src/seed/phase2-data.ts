@@ -7,14 +7,14 @@
 
 export const NOTES_SOURCE = {
   code: "murshid-practice-notes",
-  title: { ar: "ملاحظات كيوبترا العملية (تجريبية)", en: "QUPETra practice notes (demo)" },
-  publisher: { ar: "كيوبترا", en: "QUPETra" },
-  note: "QUPETra's own working notes for the demo. Not SAMA text; they do not replace the official framework.",
+  title: { ar: "ملاحظات كيوبترا العملية (تجريبية)", en: "QuPetra practice notes (demo)" },
+  publisher: { ar: "كيوبترا", en: "QuPetra" },
+  note: "QuPetra's own working notes for the demo. Not SAMA text; they do not replace the official framework.",
 };
 
-export const NOTES_EN = `# QUPETra practice notes (demo)
+export const NOTES_EN = `# QuPetra practice notes (demo)
 
-These are QUPETra's own working notes, written for the Demo Bank demonstration. They are not SAMA text, they do not quote the framework, and they do not replace the official publication. Use them to start a conversation with the control owner, not as a statement of what the regulation requires.
+These are QuPetra's own working notes, written for the Demo Bank demonstration. They are not SAMA text, they do not quote the framework, and they do not replace the official publication. Use them to start a conversation with the control owner, not as a statement of what the regulation requires.
 
 ## 3.1 Information Technology Governance and Leadership
 
@@ -52,7 +52,7 @@ Evidence to collect: the patch standard, the latest compliance report, and the e
 
 ## Maturity evidence, level by level
 
-In QUPETra's working criteria, level 1 means the activity happens, even informally; level 2 adds a named owner and a repeatable practice; level 3 needs formal, documented and approved controls whose compliance is monitored, with key performance indicators that are measured. Collect evidence for the level you claim and for the one below it.
+In QuPetra's working criteria, level 1 means the activity happens, even informally; level 2 adds a named owner and a repeatable practice; level 3 needs formal, documented and approved controls whose compliance is monitored, with key performance indicators that are measured. Collect evidence for the level you claim and for the one below it.
 `;
 
 export const NOTES_AR = `# ملاحظات كيوبترا العملية (تجريبية)

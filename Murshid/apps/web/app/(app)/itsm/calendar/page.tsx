@@ -57,7 +57,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
         <Section title={t("freezes")} className="mb-6">
           <ul className="flex flex-col gap-3">
             {cal.freezes.map((f) => (
-              <li key={f.id} className="rounded-md border border-amber-300 bg-amber-50 p-3 text-sm dark:border-amber-700 dark:bg-amber-950">
+              <li key={f.id} className="rounded-md border border-gold-600 bg-warning-bg p-3 text-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="font-medium">{text(f.name)}</span>
                   <Badge variant={f.allowEmergency ? "outline" : "destructive"}>{f.allowEmergency ? t("emergencyAllowed") : t("noExceptions")}</Badge>

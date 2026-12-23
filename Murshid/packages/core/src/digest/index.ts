@@ -273,7 +273,7 @@ const TEXT = {
     topOverdue: "أكثر المهام تأخرًا",
   },
   en: {
-    subject: (d: string) => `Your weekly QUPETra digest (${d})`,
+    subject: (d: string) => `Your weekly QuPetra digest (${d})`,
     heading: "Your week",
     intro: (done: number) => (done ? `You completed ${done} task${done === 1 ? "" : "s"} last week.` : "Here is what needs your attention this week."),
     overdue: "Overdue tasks",

@@ -107,7 +107,7 @@ export default async function MyWorkPage() {
     <div className="mx-auto max-w-2xl">
       <PageHeader title={t("title")} description={t("subtitle")} />
       {approvals > 0 ? (
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-amber-300 bg-warning-bg px-4 py-3 text-sm">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-gold-600 bg-warning-bg px-4 py-3 text-sm">
           <span>{t("approvals", { count: approvals })}</span>
           <Button asChild size="sm" variant="outline">
             <Link href="/approvals">{t("openApprovals")}</Link>

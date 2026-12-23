@@ -153,7 +153,7 @@ export async function startIntegrationMocks(options: MockOptions): Promise<Integ
         state.jira.requests.push(`${req.method} ${path}`);
         if (auth !== jiraBasic && auth !== `Bearer ${credentials.token}`) return send(res, 401, { errorMessages: ["Unauthorized"] });
         const [, version, rest] = jira;
-        if (rest === "myself") return send(res, 200, { displayName: "QUPETra Integration", emailAddress: "integration@demobank.example" });
+        if (rest === "myself") return send(res, 200, { displayName: "QuPetra Integration", emailAddress: "integration@demobank.example" });
         const project = /^project\/(.+)$/.exec(rest!);
         if (project) {
           const key = decodeURIComponent(project[1]!);

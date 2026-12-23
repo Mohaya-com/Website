@@ -1,6 +1,6 @@
 # CLAUDE.md: Murshid
 
-Murshid is the code name of QUPETra (كيوبترا in Arabic), the product's name for users (ADR 0032).
+Murshid is the code name of QuPetra (كيوبترا in Arabic), the product's name for users (ADR 0032, 0033).
 It is a self-contained pnpm workspace inside this repository. Run every command from
 `Murshid/`. The design is in `docs/ARCHITECTURE.md`, the phases in `docs/PLAN.md`, and the
 decisions made while building in `docs/adr/`.
@@ -221,7 +221,7 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   code; `settings.setup.versions` pins a version, otherwise the newest non-retired one is used.
   Recommendations (`advice.ts`) are fixed rules that return message keys (`setup.advice.*`); add a
   key to `ADVICE_KEYS`, both messages and a unit test. Document guidance quotes the pack's criteria
-  with their text status, and QUPETra's general tips (`setup.tips.*`) say they are not official.
+  with their text status, and QuPetra's general tips (`setup.tips.*`) say they are not official.
 - `settings.setup.status` parses as `completed` when absent (tenants from before the wizard);
   `provision()` and the seed's Sample Finance start `pending`. The dashboard redirects a pending
   admin to `/setup` unless the `TIRYAQ_SETUP_LATER` session cookie holds the tenant id.
@@ -254,17 +254,17 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   (`CLIENT_MESSAGE_NAMESPACES`), not the whole catalogue. A client component that reads a new
   namespace adds it there; `lib/client-messages.test.ts` walks the client module graph and fails
   otherwise. Name the namespace literally in `useTranslations("…")`.
-- Text users see names the product «كيوبترا» / "QUPETra", never Murshid or the old name Tiryaq:
-  messages, emails, reports, documents, calendar and Teams text, prompts. The logo stays in Latin
-  letters in both languages. Internal names (packages, databases, chart) stay `murshid`, and the
-  cookies keep their old names (`TIRYAQ_THEME`, `TIRYAQ_SETUP_LATER`): renaming them would reset
+- Text users see names the product «كيوبترا» / "QuPetra", never Murshid or the old name Tiryaq:
+  messages, emails, reports, documents, calendar and Teams text, prompts. Internal names (packages, databases,
+  chart) stay `murshid`, and the cookies keep their old names (`TIRYAQ_THEME`, `TIRYAQ_SETUP_LATER`): renaming them would reset
   users' choices.
-- The logo is traced paths in `components/shell/brand-art.ts`, drawn by `brand-mark.tsx` (mark
-  alone, and the colourways), `brand-lockup.tsx` (side by side for bars; stacked as supplied for
-  the sign-in panel) and `logo.tsx`. Never mirror it in RTL (`docs/brand/README.md`).
-- The classic sidebar and phone menu are the logo's navy (`bg-brand-navy`, ADR 0032) inside
-  `.nav-dark`, with `NavLink onDark`: cream text, gold icons. `brand-gold` and `brand-cream` are
-  for the logo and for use on logo navy only.
+- The design is the company website's, qupetra.com (ADR 0033): cream page, ink navy, gold; Alexandria
+  (`font-display`) for headings, navigation, buttons and numbers, IBM Plex Sans Arabic for text.
+- The logo is the website's vectors in `components/shell/brand-art.ts`, drawn by `brand-mark.tsx` and
+  `logo.tsx`: the Arabic wordmark on Arabic pages, the Latin one on English pages. Never mirror it in
+  RTL (`docs/brand/README.md`). `brand-scenes.tsx` holds the website's pictures and the mark as a gauge.
+- Bars and menus on navy sit inside `.nav-dark`, which turns the semantic tokens light and gold.
+  `brand-gold` and `brand-cream` are for use on navy only.
 - No `backdrop-filter`, `filter` or `transform` on the headers below md: any of them makes the
   header the containing block of the fixed phone menu panel, which then shrinks to a strip. The
   headers blur from md up only.
@@ -273,15 +273,17 @@ docs/demo/                   sample evidence files for the Phase 3 demo
   `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, `text-accent`,
   `bg-row-hover`, `rounded-card`, `shadow-card`), never theme-specific classes; only the shell,
   the dashboard and the sign-in layout branch on `currentTheme()` (`lib/theme.ts`).
-- In classic, `.surface-box` (every `Table`, the dashboard's figures, the sign-in card) is dark navy
+- In classic, `.surface-box` (every `Table`, the dashboard's figures) is dark navy
   and redefines the semantic colours inside it; raw text colours such as `text-navy-900` and
   `text-gold-800` are lifted to light ones there unless the same element sets a `bg-*`. So an
   element inside a table that paints its own light background must carry the `bg-*` class
   itself, next to its text colour.
-- Gold is the accent; there is no teal. Small text: `gold-800` on white, `gold-900` on
-  `gold-50`/`gold-100`, `gold-500` on navy. `gold-700` only for large text, rings and decoration.
+- Gold is the accent; there is no teal. Small text: `gold-800` on cream, `gold-900` on
+  `gold-50`/`gold-100`, `gold-500` on navy. `gold-700` only for large text and rings; `gold-600` for
+  shapes, never text. Use tokens, not Tailwind's palette (`red-…`, `amber-…`, `slate-…`).
 - Headings use `ui-page-title` / `ui-card-title` (via `PageHeader`, `CardTitle`), numbers `ui-num`
-  (via `Stat`): their fonts change with the look. Buttons, badges and fields are pills.
+  (via `Stat`). Buttons and badges are pills, fields `rounded-field`; the main action of a page is
+  `variant="accent"` (gold).
 - No row of links or columns that hides part of itself in a sideways scroll. The ITSM sub-navigation
   shows its pages in groups that wrap (a menu button on phones); the task board is never taller than
   the window, its columns share the width and scroll on their own, and edge buttons reveal columns

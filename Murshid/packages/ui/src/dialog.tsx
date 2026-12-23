@@ -22,7 +22,7 @@ export function DialogContent({
 }) {
   return (
     <Primitive.Portal>
-      <Primitive.Overlay className="fixed inset-0 z-50 bg-navy-950/40" />
+      <Primitive.Overlay className="fixed inset-0 z-50 bg-navy-950/60" />
       <Primitive.Content
         className={cn(
           "fixed start-1/2 top-1/2 z-50 w-[calc(100%-2rem)] max-w-lg -translate-y-1/2 rounded-card border border-border bg-surface p-6 shadow-xl ltr:-translate-x-1/2 rtl:translate-x-1/2",
@@ -32,7 +32,7 @@ export function DialogContent({
       >
         <div className="mb-4 flex items-start justify-between gap-4">
           <div className="flex flex-col gap-1">
-            <Primitive.Title className="text-lg font-semibold">{title}</Primitive.Title>
+            <Primitive.Title className="ui-card-title">{title}</Primitive.Title>
             {description ? (
               <Primitive.Description className="text-sm text-muted-foreground">
                 {description}

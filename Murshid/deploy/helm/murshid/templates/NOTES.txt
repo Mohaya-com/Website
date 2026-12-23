@@ -1,4 +1,4 @@
-QUPETra {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}" in {{ .Release.Namespace }}.
+QuPetra {{ .Chart.AppVersion }} is installed as "{{ .Release.Name }}" in {{ .Release.Namespace }}.
 Address: {{ .Values.config.APP_URL }}
 
 Check it:

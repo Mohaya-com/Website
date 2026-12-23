@@ -17,7 +17,7 @@ export async function ExportLinks({ label, base, pdf, formats = ["xlsx", "pdf"] 
             <li key={`${format}-${lang}`}>
               <a
                 href={`${base}${sep}format=${format}&lang=${lang}`}
-                className="inline-flex items-center rounded-md border border-border px-2.5 py-1 text-xs hover:bg-navy-50"
+                className="inline-flex items-center rounded-full border border-border px-2.5 py-1 text-xs hover:bg-muted"
                 download
               >
                 {t("link", { format: format.toUpperCase(), lang: t(`lang.${lang}`) })}

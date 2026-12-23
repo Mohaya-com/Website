@@ -49,7 +49,7 @@ function Field({ id, label, hint, children }: { id: string; label: string; hint?
 function Check({ checked, onChange, label }: { checked: boolean; onChange: (v: boolean) => void; label: string }) {
   return (
     <label className="flex items-center gap-2 text-sm">
-      <input type="checkbox" className="size-4 accent-gold-800" checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" className="size-4" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>
   );

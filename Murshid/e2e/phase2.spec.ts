@@ -119,7 +119,7 @@ test("the Tenant Admin reviews the knowledge base and AI settings (Arabic)", asy
   await expect(page.getByText("داخلي").first()).toBeVisible();
   await expectAccessible(page);
   await page.getByRole("link", { name: /\(English\)/ }).click();
-  await expect(page.getByRole("heading", { level: 1, name: /QUPETra practice notes: ITGF/ })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: /QuPetra practice notes: ITGF/ })).toBeVisible();
   await expect(page.getByLabel("وسوم الضوابط للمقطع 5")).toHaveValue("SAMA-ITGF:3.3.8");
   await expectAccessible(page);
 

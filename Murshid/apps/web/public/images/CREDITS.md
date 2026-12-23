@@ -1,7 +1,8 @@
 # Image credits
 
-| File | Source | Subject | Licence |
-|------|--------|---------|---------|
-| hero-riyadh.webp | Pexels, photo 39470846 (https://www.pexels.com/photo/39470846/) | Riyadh skyline and Kingdom Centre at night | Pexels License: free to use, no attribution required. Cropped and converted to WebP. |
+| File | Source | Subject |
+|------|--------|---------|
+| siq.svg | One still frame of the opening scene on qupetra.com (its `journey.js` and `petra.js`) | The Siq opening on the Treasury at Petra |
+| guilloche-dark.svg, guilloche-light.svg | The banknote engraving behind the pictures on qupetra.com, on navy and on cream | Three rosettes of fine lines |
 
-Used by the classic theme's dashboard hero and sign-in panel (ADR 0030).
+All are QuPetra's own artwork (ADR 0033).

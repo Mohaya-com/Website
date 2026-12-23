@@ -27,13 +27,13 @@ export const EVIDENCE_STATUS_VARIANT: Record<EvidenceStatus, "muted" | "warning"
 
 /** Bar fill per status in the timeline (SVG needs colors, not classes). */
 export const STATUS_FILL: Record<TaskStatus, string> = {
-  backlog: "#c9d6ea",
-  todo: "#9db3d6",
-  in_progress: "#2f5aa8",
-  blocked: "#b42318",
-  in_review: "#d29a1c",
-  done: "#0b6e3a",
-  cancelled: "#d5dde8",
+  backlog: "#becae0",
+  todo: "#7d8bab",
+  in_progress: "#1b418d",
+  blocked: "#a32a16",
+  in_review: "#db9a2f",
+  done: "#1f6b3b",
+  cancelled: "#eedbc5",
 };
 
 export const TASK_VIEWS = ["board", "list", "gantt", "calendar"] as const;

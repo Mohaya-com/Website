@@ -38,3 +38,4 @@ taken at planning time; these records cover the ones made or changed during the 
 | [0030](0030-two-themes.md) | Two looks, classic (the default) and motion, chosen per user; gold replaces teal as the accent | Accepted (after Phase 6) |
 | [0031](0031-setup-wizard.md) | A setup wizard for a bank's first day: a derived document checklist, rule-based recommendations, any framework version | Accepted (after Phase 6) |
 | [0032](0032-qupetra-name-logo-and-navy-sidebar.md) | The product is called QUPETra (كيوبترا), with its supplied logo; the classic sidebar takes the logo's navy | Accepted (after Phase 6) |
+| [0033](0033-the-website-design.md) | The product wears the company website's design: one set of colours and fonts in both looks, its logo vectors and pictures, the spelling QuPetra | Accepted (after Phase 6) |

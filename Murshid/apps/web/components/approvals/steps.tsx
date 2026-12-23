@@ -20,9 +20,9 @@ export function ApprovalSteps({ request }: { request: ApprovalRequestView }) {
               aria-current={s.state === "current" ? "step" : undefined}
               className={cn(
                 "flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium",
-                s.state === "done" && "border-green-200 bg-success-bg text-success",
-                s.state === "rejected" && "border-red-200 bg-red-50 text-red-800",
-                s.state === "current" && "border-amber-300 bg-warning-bg text-warning",
+                s.state === "done" && "border-success/30 bg-success-bg text-success",
+                s.state === "rejected" && "border-destructive/30 bg-[#fbe3dc] text-destructive",
+                s.state === "current" && "border-gold-600 bg-warning-bg text-warning",
                 s.state === "waiting" && "border-border text-muted-foreground",
               )}
             >

@@ -1,124 +1,103 @@
 /*
- * QUPETra design tokens (Tailwind CSS 4, CSS-first) and its two looks (ADR 0030, ADR 0032):
+ * QuPetra design tokens (Tailwind CSS 4, CSS-first). They are the company website's own design
+ * (qupetra.com, ADR 0033): cream paper, ink navy, gold; Alexandria for headings, buttons and labels
+ * that name things, IBM Plex Sans Arabic for everything that is read as text. The product has two
+ * layouts (ADR 0030) in that one design:
  *
- * - classic (the default): paper background, a navy sidebar, serif headings (Amiri, Cormorant
- *   numbers), and dark navy "surface boxes" for figures and tables.
- * - motion: white, navy ink and gold, a floating tab bar, large grotesque headings (Readex Pro,
- *   Bricolage for English) and monospaced numbers (Martian Mono).
+ * - classic (the default): a navy sidebar, and navy "surface boxes" for figures and tables.
+ * - motion: the website's floating bar on top, light surfaces and large headings.
  *
  * The root element carries data-theme; every component reads these variables, so a page needs no
- * theme-specific classes. Navy is the brand colour for text and buttons; gold is the accent
- * (gold-800 for small text, gold-700 for large text and decoration, gold-500 on navy). Contrast
- * is checked for WCAG AA in both looks. Components use logical properties only (ms/me, ps/pe,
- * start/end) so the same markup works in RTL and LTR.
+ * theme-specific classes. Contrast is checked for WCAG AA in both looks: gold-800 for small gold
+ * text on cream, gold-700 for large text and shapes, gold-500 on navy. Components use logical
+ * properties only (ms/me, ps/pe, start/end) so the same markup works in RTL and LTR.
  */
 @theme {
-  --color-navy-50: #f3f6fb;
-  --color-navy-100: #e6edf6;
-  --color-navy-200: #c9d6ea;
-  --color-navy-300: #9db3d6;
-  --color-navy-500: #3a6aa8;
-  --color-navy-600: #2a5a96;
-  --color-navy-700: #1d4477;
-  --color-navy-800: #13315c;
-  --color-navy-900: #0b1f4b; /* the interface's navy: text and buttons */
-  --color-navy-950: #071a33;
+  --color-navy-50: #f4f5f9;
+  --color-navy-100: #e4e9f3;
+  --color-navy-200: #c5d0e5;
+  --color-navy-300: #becae0;
+  --color-navy-500: #3d5f9f;
+  --color-navy-600: #2b4f92;
+  --color-navy-700: #1b418d;
+  --color-navy-800: #0b2457;
+  --color-navy-900: #00143c; /* the ink: text, buttons, dark fields */
+  --color-navy-950: #000920;
 
-  /* The logo's own colours, measured from docs/brand/qupetra-logo.png (ADR 0032): the navy of its
-     background (the classic sidebar), its gold and its cream. Gold and cream are for the logo and
-     for text on brand navy (gold 10:1, cream 16.6:1); never on white. */
-  --color-brand-navy: #01153d;
-  --color-brand-gold: #f4b856;
+  /* The logo and the bars. brand-gold and brand-cream are for use on navy only. */
+  --color-brand-navy: #00143c;
+  --color-brand-gold: #f4b857;
   --color-brand-cream: #fef5ee;
+  --color-bar: #000c28;
 
-  /* The interface's gold. 500 on navy (8.5:1), 700 for the mark, large text and decoration on light
-     backgrounds (3.4:1), 800 for small text and under white text (5.5:1), 900 on gold-50/100. */
-  --color-gold-50: #fbf6ea;
-  --color-gold-100: #f7edd8;
-  --color-gold-200: #ecd9ae;
-  --color-gold-300: #dfc07c;
-  --color-gold-500: #e9b44c;
-  --color-gold-700: #b8822a;
-  --color-gold-800: #8a6114;
-  --color-gold-900: #6b4a0f;
+  --color-gold-50: #fdf3e3;
+  --color-gold-100: #fbe3b9;
+  --color-gold-200: #f8d391;
+  --color-gold-300: #f6c571;
+  --color-gold-500: #f4b857;
+  --color-gold-600: #db9a2f; /* shapes on cream (the logo's gold there); never text */
+  --color-gold-700: #b5761a;
+  --color-gold-800: #865608;
+  --color-gold-900: #5e3c05;
 
-  /* Semantic colours: the classic values; [data-theme="motion"] overrides them below. */
-  --color-background: #f6f7f9;
-  --color-surface: #ffffff;
-  --color-foreground: #0f1c2e;
-  --color-muted: #eef1f6;
-  --color-muted-foreground: #4a5a70;
-  --color-border: #d5dce6;
-  --color-input: #b9c3d3;
-  --color-ring: #b8822a;
-  --color-primary: #0b1f4b;
-  --color-primary-hover: #13315c;
-  --color-primary-foreground: #ffffff;
-  --color-accent: #8a6114;
-  --color-accent-hover: #6b4a0f;
+  --color-background: #fef5ee;
+  --color-surface: #fffbf8;
+  --color-foreground: #00143c;
+  --color-muted: #f8ebdd;
+  --color-muted-foreground: #3d4b6c;
+  --color-border: #e6d8cb;
+  --color-input: #7b8296;
+  --color-ring: #b5761a;
+  --color-primary: #00143c;
+  --color-primary-hover: #1b418d;
+  --color-primary-foreground: #fef5ee;
+  --color-accent: #865608;
+  --color-accent-hover: #5e3c05;
   --color-accent-foreground: #ffffff;
-  --color-row-hover: rgb(11 31 75 / 0.04);
+  --color-row-hover: #fdf3e3;
   --color-destructive: #b42318;
   --color-destructive-foreground: #ffffff;
-  --color-warning: #8a5a00;
-  --color-warning-bg: #fff4d6;
-  --color-success: #0b6e3a;
-  --color-success-bg: #dcf5e7;
-  --color-info-bg: #e6edf6;
+  --color-warning: #7a4d00;
+  --color-warning-bg: #fdeccb;
+  --color-success: #0b653a;
+  --color-success-bg: #dff0dd;
+  --color-info-bg: #e4e9f3;
 
-  --font-sans: "IBM Plex Sans Arabic", "IBM Plex Sans", system-ui, "Segoe UI", Tahoma, sans-serif;
-  --font-display: "Amiri", "Cormorant Garamond Variable", Georgia, serif;
-  --font-num: "Cormorant Garamond Variable", Georgia, serif;
+  --font-sans: "IBM Plex Sans Arabic", system-ui, "Segoe UI", Tahoma, sans-serif;
+  --font-display: "Alexandria Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
+  --font-num: "Alexandria Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
 
   --radius-sm: 0.375rem;
-  --radius-md: 0.75rem;
+  --radius-md: 0.625rem;
   --radius-lg: 1rem;
-  --radius-card: 1.75rem;
+  --radius-card: 1.5rem;
+  --radius-field: 0.625rem;
 
-  --shadow-card: 0 22px 50px -30px rgb(11 31 75 / 0.35);
+  --shadow-card: none;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 @layer base {
-  html[lang="en"] {
-    --font-sans: "IBM Plex Sans", "IBM Plex Sans Arabic", system-ui, "Segoe UI", sans-serif;
-    --font-display: "Cormorant Garamond Variable", "Amiri", Georgia, serif;
-  }
-
-  html[data-theme="motion"] {
-    --color-background: #ffffff;
-    --color-surface: #ffffff;
-    --color-foreground: #0b1f4b;
-    --color-muted: #f5f4ef;
-    --color-muted-foreground: #5a5f6e;
-    --color-border: #e7e6e0;
-    --color-input: #c9ccd3;
-    --color-primary-hover: #1d3466;
-    --color-row-hover: #faf9f5;
-    --font-sans: "Readex Pro Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
-    --font-display: "Readex Pro Variable", "IBM Plex Sans Arabic", system-ui, sans-serif;
-    --font-num: "Martian Mono Variable", ui-monospace, Menlo, monospace;
-    --radius-card: 1.5rem;
-    --shadow-card: none;
-  }
-  html[data-theme="motion"][lang="en"] {
-    --font-sans: "Bricolage Grotesque Variable", "Readex Pro Variable", system-ui, sans-serif;
-    --font-display: "Bricolage Grotesque Variable", "Readex Pro Variable", system-ui, sans-serif;
-  }
-
   html {
     font-family: var(--font-sans);
     -webkit-text-size-adjust: 100%;
+    scrollbar-color: var(--color-gold-600) transparent;
   }
   body {
     background: var(--color-background);
     color: var(--color-foreground);
     line-height: 1.6;
   }
-  html[data-theme="classic"] body {
+  /* The website's light field: lit from the top, a breath of gold. */
+  body {
     background:
-      radial-gradient(1000px 640px at 90% -10%, rgb(233 180 76 / 0.08), transparent 62%),
-      linear-gradient(180deg, #ffffff 0%, var(--color-background) 520px);
+      radial-gradient(90vw 720px at 78% 0, #ffffff, transparent 68%), linear-gradient(180deg, transparent, rgb(238 219 197 / 0.45))
+        var(--color-background);
+  }
+  ::selection {
+    background: var(--color-brand-gold);
+    color: var(--color-navy-900);
   }
   /* Arabic text needs more line height; codes and numbers stay LTR inside RTL text. */
   :where(code, kbd, samp, .ltr) {
@@ -139,11 +118,25 @@
   }
 }
 
-/* The classic sidebar and phone menu, on the logo's navy: focus rings and muted text turn light. */
+/* The bars and menus on navy: controls inside turn light and gold on their own. */
 .nav-dark {
   --color-ring: var(--color-brand-gold);
+  --color-muted: rgb(254 245 238 / 0.12);
   --color-muted-foreground: var(--color-navy-300);
+  --color-foreground: var(--color-brand-cream);
+  --color-primary: var(--color-brand-gold);
+  --color-primary-foreground: var(--color-navy-900);
   color: var(--color-brand-cream);
+}
+
+/* A dark field, lit from where its picture stands and falling away toward the corners. */
+.field-dark {
+  --lit-x: 25%;
+  background: radial-gradient(120% 140% at var(--lit-x) 45%, #0d2b69, #00143c 58%, #000920);
+  color: var(--color-brand-cream);
+}
+[dir="ltr"] .field-dark {
+  --lit-x: 75%;
 }
 
 /*
@@ -155,27 +148,27 @@
  * utilities layer, which the lifted text colours must override.
  */
 html[data-theme="classic"] .surface-box {
-  --color-surface: #0b1f4b;
-  --color-foreground: #e4e9f2;
-  --color-muted: #13295c;
-  --color-muted-foreground: #b4c0d6;
-  --color-border: #233d74;
-  --color-input: #4a6196;
-  --color-primary: #e9ecf2;
-  --color-primary-hover: #ffffff;
-  --color-primary-foreground: #0b1f4b;
-  --color-accent: #e9b44c;
-  --color-accent-hover: #f0c76e;
-  --color-accent-foreground: #0b1f4b;
-  --color-ring: #e9b44c;
-  --color-row-hover: rgb(255 255 255 / 0.05);
+  --color-surface: #00143c;
+  --color-foreground: #fef5ee;
+  --color-muted: #0b2457;
+  --color-muted-foreground: #becae0;
+  --color-border: #203562;
+  --color-input: #8fa3cb;
+  --color-primary: #f4b857;
+  --color-primary-hover: #fbd48e;
+  --color-primary-foreground: #00143c;
+  --color-accent: #f4b857;
+  --color-accent-hover: #fbd48e;
+  --color-accent-foreground: #00143c;
+  --color-ring: #f4b857;
+  --color-row-hover: rgb(254 245 238 / 0.06);
   background-color: var(--color-surface);
   color: var(--color-foreground);
 }
 html[data-theme="classic"]
   .surface-box
   :is(.text-navy-950, .text-navy-900, .text-navy-800, .text-navy-700, .text-foreground, .ui-card-title, .ui-page-title):not([class*="bg-"]) {
-  color: #f4f1e8;
+  color: #fef5ee;
 }
 html[data-theme="classic"] .surface-box :is(.text-gold-800, .text-gold-900):not([class*="bg-"]) {
   color: var(--color-gold-500);
@@ -188,32 +181,10 @@ html[data-theme="classic"]
 html[data-theme="classic"]
   .surface-box
   :is(.text-warning, .text-amber-900, .text-orange-900):not([class*="bg-"]) {
-  color: #f0c76e;
+  color: #fbd48e;
 }
 html[data-theme="classic"] .surface-box :is(.text-success):not([class*="bg-"]) {
   color: #a8ddb8;
-}
-
-/* Sign-in in the classic look: white fields on the dark navy card. */
-html[data-theme="classic"] .auth-box :is(input:not([type="checkbox"], [type="radio"], [type="hidden"]), select, textarea) {
-  background-color: #ffffff;
-  color: #0b1f4b;
-  border-color: #ffffff;
-}
-html[data-theme="classic"] .auth-box :is(input, textarea)::placeholder {
-  color: #4a5a70;
-}
-
-/* The motion sign-in panel's moving strip (stopped by prefers-reduced-motion above). */
-@keyframes marquee {
-  to {
-    transform: translateX(-50%);
-  }
-}
-@keyframes marquee-rtl {
-  to {
-    transform: translateX(50%);
-  }
 }
 
 /* Theme-aware typography for shared components (they can still be overridden by utilities). */
@@ -223,57 +194,47 @@ html[data-theme="classic"] .auth-box :is(input, textarea)::placeholder {
     display: flex;
     align-items: center;
     gap: 0.75rem;
+    font-family: var(--font-display);
     font-size: 0.8125rem;
-    font-weight: 600;
+    font-weight: 500;
     color: var(--color-gold-800);
   }
   .ui-eyebrow::before {
     content: "";
-    width: 1.75rem;
-    height: 1px;
-    background: currentColor;
-  }
-  html[data-theme="motion"] .ui-eyebrow::before {
-    display: none;
+    width: 2.125rem;
+    height: 2px;
+    background: var(--color-gold-600);
   }
 
-  .ui-page-title {
+  .ui-page-title,
+  .ui-card-title {
     font-family: var(--font-display);
+    font-weight: 500;
     color: var(--color-navy-900);
-    font-weight: 400;
-    font-size: 2.25rem;
+    text-wrap: balance;
+  }
+  .ui-page-title {
+    font-size: 2rem;
     line-height: 1.3;
+  }
+  .ui-card-title {
+    font-size: 1.1875rem;
+    line-height: 1.4;
   }
   @media (min-width: 48rem) {
     .ui-page-title {
-      font-size: 2.75rem;
+      font-size: 2.5rem;
     }
-  }
-  html[data-theme="motion"] .ui-page-title {
-    font-weight: 500;
-    font-size: 2.5rem;
-    line-height: 1.3;
-  }
-  @media (min-width: 48rem) {
     html[data-theme="motion"] .ui-page-title {
-      font-size: 4rem;
+      font-size: 3.5rem;
     }
   }
-  html[data-theme="motion"][lang="en"] .ui-page-title {
-    line-height: 1.1;
-    letter-spacing: -0.03em;
+  html[lang="en"] .ui-page-title {
+    line-height: 1.08;
+    letter-spacing: -0.04em;
   }
-
-  .ui-card-title {
-    font-family: var(--font-display);
-    font-weight: 400;
-    font-size: 1.375rem;
-    line-height: 1.35;
-    color: var(--color-navy-900);
-  }
-  html[data-theme="motion"] .ui-card-title {
-    font-weight: 500;
-    font-size: 1.25rem;
+  html[lang="en"] .ui-card-title {
+    letter-spacing: -0.02em;
   }
 
   .ui-num {
@@ -281,9 +242,6 @@ html[data-theme="classic"] .auth-box :is(input, textarea)::placeholder {
     font-variant-numeric: tabular-nums lining-nums;
     font-weight: 500;
     line-height: 1.1;
-  }
-  html[data-theme="motion"] .ui-num {
-    font-weight: 400;
     letter-spacing: -0.02em;
   }
 }

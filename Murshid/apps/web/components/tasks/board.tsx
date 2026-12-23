@@ -256,7 +256,7 @@ function Card({ task }: { task: BoardTask }) {
     <li
       ref={setNodeRef}
       className={cn(
-        "shrink-0 rounded-md border border-border bg-surface p-2.5 text-sm shadow-sm",
+        "shrink-0 rounded-md border border-border bg-surface p-2.5 text-sm",
         isDragging && "border-dashed opacity-40",
       )}
     >

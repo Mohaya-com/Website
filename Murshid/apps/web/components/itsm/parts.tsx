@@ -53,7 +53,7 @@ export async function SlaClocks({ clocks }: { clocks: SlaClockView[] }) {
               className="h-2 overflow-hidden rounded-full bg-muted"
             >
               <div
-                className={cn("h-full rounded-full", c.breached ? "bg-red-600" : c.atRisk ? "bg-amber-500" : c.stopped ? "bg-green-600" : "bg-gold-800")}
+                className={cn("h-full rounded-full", c.breached ? "bg-destructive" : c.atRisk ? "bg-[#c26a1a]" : c.stopped ? "bg-success" : "bg-primary")}
                 style={{ width: `${share}%` }}
               />
             </div>
@@ -87,7 +87,7 @@ export async function ActivityFeed({ items }: { items: ActivityView[] }) {
         const from = typeof a.data?.from === "string" ? a.data.from : null;
         const to = typeof a.data?.to === "string" ? a.data.to : null;
         return (
-          <li key={a.id} className={cn("rounded-md border border-border p-3 text-sm", a.kind === "work_note" && "border-amber-200 bg-amber-50/50")}>
+          <li key={a.id} className={cn("rounded-md border border-border p-3 text-sm", a.kind === "work_note" && "border-gold-600/50 bg-warning-bg/50")}>
             <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
               <Badge variant={a.kind === "work_note" ? "warning" : "muted"}>{known.includes(a.kind) ? t(`kind.${a.kind}`) : a.kind}</Badge>
               {a.authorName ? <bdi>{a.authorName}</bdi> : <span>{t("system")}</span>}

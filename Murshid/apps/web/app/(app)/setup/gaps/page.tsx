@@ -61,7 +61,7 @@ export default async function SetupGapsPage({ searchParams }: { searchParams: Pr
             key={f.key}
             href={f.href}
             aria-current={f.on ? "page" : undefined}
-            className={cn("rounded-full border px-4 py-1.5 text-sm", f.on ? "border-navy-900 bg-navy-900 text-white" : "border-border bg-surface hover:bg-muted")}
+            className={cn("rounded-full border px-4 py-1.5 text-sm", f.on ? "border-primary bg-primary text-primary-foreground" : "border-border bg-surface hover:bg-muted")}
           >
             {f.label}
           </Link>

@@ -1,18 +1,7 @@
 import "@fontsource/ibm-plex-sans-arabic/400.css";
 import "@fontsource/ibm-plex-sans-arabic/500.css";
 import "@fontsource/ibm-plex-sans-arabic/600.css";
-import "@fontsource/ibm-plex-sans-arabic/700.css";
-import "@fontsource/ibm-plex-sans/400.css";
-import "@fontsource/ibm-plex-sans/500.css";
-import "@fontsource/ibm-plex-sans/600.css";
-// Theme faces (ADR 0030). Each @font-face downloads only when a rendered element uses it, so a
-// classic page never fetches the motion faces and the other way round.
-import "@fontsource/amiri/400.css";
-import "@fontsource/amiri/700.css";
-import "@fontsource-variable/cormorant-garamond/wght.css";
-import "@fontsource-variable/readex-pro/wght.css";
-import "@fontsource-variable/bricolage-grotesque/wght.css";
-import "@fontsource-variable/martian-mono/wght.css";
+import "@fontsource-variable/alexandria/wght.css";
 import "./globals.css";
 import { direction, isLocale } from "@murshid/shared";
 import { DirectionProvider } from "@murshid/ui/direction";

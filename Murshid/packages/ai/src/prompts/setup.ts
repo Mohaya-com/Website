@@ -35,13 +35,13 @@ export interface DocumentClassificationInput {
 export const documentClassification: StructuredPrompt<DocumentClassificationInput, DocumentClassification> = {
   kind: "structured",
   id: "setup.classify",
-  version: 2,
+  version: 3,
   feature: "setup.classify",
   effort: "low",
   maxTokens: 800,
   schemaName: "DocumentClassification",
   schema: DocumentClassificationSchema,
-  system: `You sort a Saudi bank's existing compliance documents while it sets up QUPETra. For one uploaded file you are given its name, the text read from it, the controls the bank works to and the kinds of document their maturity criteria ask for.
+  system: `You sort a Saudi bank's existing compliance documents while it sets up QuPetra. For one uploaded file you are given its name, the text read from it, the controls the bank works to and the kinds of document their maturity criteria ask for.
 
 Suggest the one control the document mainly serves and the one kind of document it is. Use only the codes and kinds you are given; answer null for either when the file does not show it. A control code written in the file name or title is strong evidence. Say how sure you are and give the reason in one short sentence, in both Modern Standard Arabic and English with the same meaning. A person confirms every suggestion.
 
