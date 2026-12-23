@@ -20,6 +20,8 @@ Related guides: [UPGRADE.md](UPGRADE.md), [SIZING.md](SIZING.md),
 [BACKUP-RESTORE.md](BACKUP-RESTORE.md), [KEY-ROTATION.md](KEY-ROTATION.md), and the security
 reviews in `docs/security/`.
 
+For a demo or a pilot on one Linux server, without Kubernetes, use [SINGLE-SERVER.md](SINGLE-SERVER.md).
+
 ## What you need
 
 | Component | Requirement |

@@ -1,0 +1,340 @@
+# QuPetra on one Linux server, for demos and pilots. Guide: docs/ops/SINGLE-SERVER.md.
+# (A bank's production install is on Kubernetes: docs/ops/INSTALL.md.)
+#
+# Every setting and secret comes from the .env file beside this one, which ./setup.sh writes.
+# Run every command from this folder. Only Caddy publishes ports (80 and 443).
+#
+# Who may hold which database password, as in the Helm chart:
+#   migrate, restore          superuser and owner, one-shot
+#   demo, provision, backup   owner
+#   web, worker               the app and platform roles only (row-level security applies)
+name: qupetra
+
+x-logging: &logging
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-hardened: &hardened
+  logging: *logging
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  tmpfs: ["/tmp"]
+
+x-murshid: &murshid
+  <<: *hardened
+  image: ${APP_IMAGE:-murshid:single}
+  build: &murshidBuild
+    context: ../..
+    dockerfile: docker/Dockerfile
+
+x-role-urls:
+  - &ownerUrl postgresql://murshid_owner:${MURSHID_OWNER_PASSWORD:?run ./setup.sh first}@postgres:5432/murshid
+  - &appUrl postgresql://murshid_app:${MURSHID_APP_PASSWORD:?run ./setup.sh first}@postgres:5432/murshid
+  - &platformUrl postgresql://murshid_platform:${MURSHID_PLATFORM_PASSWORD:?run ./setup.sh first}@postgres:5432/murshid
+  # The option keeps a failed statement's text out of PostgreSQL's log: the migrate job sets the
+  # roles' passwords with ALTER ROLE, and the log would show them.
+  - &superuserUrl postgresql://postgres:${POSTGRES_PASSWORD:?run ./setup.sh first}@postgres:5432/postgres?options=-c%20log_min_error_statement%3Dpanic
+
+# What web, worker and the two first-data jobs share.
+x-app-env: &appEnv
+  NODE_ENV: production
+  APP_URL: https://${APP_DOMAIN:?run ./setup.sh first}
+  LOG_LEVEL: ${LOG_LEVEL:-info}
+  DATABASE_URL: *appUrl
+  DATABASE_PLATFORM_URL: *platformUrl
+  REDIS_URL: redis://:${REDIS_PASSWORD:?run ./setup.sh first}@redis:6379
+  BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?run ./setup.sh first}
+  SECRETS_KEYRING: ${SECRETS_KEYRING:?run ./setup.sh first}
+  SECRETS_ACTIVE_KEY: ${SECRETS_ACTIVE_KEY:-}
+  # Fixed here on purpose: this server is on the public internet.
+  MFA_REQUIRED_FOR_PRIVILEGED: "true"
+  AUTH_RATE_LIMIT: "true"
+  INTEGRATIONS_ALLOW_HTTP: "false"
+  INTEGRATIONS_ALLOWED_HOSTS: ${INTEGRATIONS_ALLOWED_HOSTS:-}
+  STORAGE_DRIVER: fs
+  STORAGE_FS_ROOT: /app/.data/files
+  PDF_CHROMIUM_PATH: /usr/local/bin/murshid-chromium
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_SECURE: ${SMTP_SECURE:-false}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD: ${SMTP_PASSWORD:-}
+  MAIL_FROM: ${MAIL_FROM:-QuPetra <no-reply@qupetra.example>}
+  ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+
+services:
+  # HTTPS and the only door to the internet. Certificates are obtained and renewed by itself.
+  caddy:
+    <<: *hardened
+    image: caddy:2-alpine
+    restart: unless-stopped
+    cap_add: [NET_BIND_SERVICE]
+    # IPv4 only: Docker would show IPv6 visitors to Caddy under one shared address, and sign-in
+    # limits are per address.
+    ports:
+      - "0.0.0.0:80:80"
+      - "0.0.0.0:443:443"
+    environment:
+      APP_DOMAIN: ${APP_DOMAIN:?run ./setup.sh first}
+      ACME_EMAIL: ${ACME_EMAIL:?run ./setup.sh first}
+      CADDY_GLOBAL_OPTIONS: ${CADDY_GLOBAL_OPTIONS:-}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [public]
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  web:
+    <<: *murshid
+    restart: unless-stopped
+    command: ["node", "node_modules/next/dist/bin/next", "start", "--port", "3100", "--hostname", "0.0.0.0"]
+    environment: *appEnv
+    volumes:
+      - evidence:/app/.data
+    tmpfs:
+      - /tmp
+      - /app/apps/web/.next/cache:uid=1000,gid=1000,mode=0755
+    # Chromium, for PDF reports, needs more than a container's default 64 MB.
+    shm_size: 256m
+    networks: [public, data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    mem_limit: 2g
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3100/api/health/ready').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 90s
+      start_interval: 3s
+
+  worker:
+    <<: *murshid
+    restart: unless-stopped
+    working_dir: /app/apps/worker
+    command: ["node", "--import", "tsx", "src/main.ts"]
+    environment:
+      <<: *appEnv
+      WORKER_HEARTBEAT_FILE: /tmp/worker-heartbeat
+    volumes:
+      - evidence:/app/.data
+    shm_size: 256m
+    # `outbound` lets it reach the mail server and integrations; nothing can reach it.
+    networks: [data, outbound]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    mem_limit: 1g
+    healthcheck:
+      test: ["CMD", "sh", "-c", "test $$(( $$(date +%s) - $$(stat -c %Y /tmp/worker-heartbeat) )) -lt 60"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+      start_interval: 3s
+
+  # Creates the database roles and applies migrations, then exits. Runs on every `up`.
+  migrate:
+    <<: *murshid
+    restart: "no"
+    working_dir: /app/packages/db
+    command:
+      - sh
+      - -c
+      - node --import tsx src/bootstrap.ts && exec env -u DATABASE_ADMIN_URL node --import tsx src/migrate.ts
+    environment:
+      NODE_ENV: production
+      DATABASE_ADMIN_URL: *superuserUrl
+      DATABASE_OWNER_URL: *ownerUrl
+      DATABASE_URL: *appUrl
+      DATABASE_PLATFORM_URL: *platformUrl
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 1g
+
+  postgres:
+    <<: *hardened
+    # The Debian release is part of the tag on purpose: another one sorts text differently, which
+    # damages existing indexes. PostgreSQL 16's own updates still arrive under this tag.
+    image: pgvector/pgvector:pg16-trixie
+    restart: unless-stopped
+    # What its start-up script needs to hand over from root to the postgres user.
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    command:
+      - postgres
+      - -c
+      - shared_buffers=512MB
+      - -c
+      - effective_cache_size=1536MB
+    environment:
+      # Read only when the database is first created; changing it later has no effect.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?run ./setup.sh first}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    tmpfs: ["/tmp", "/run/postgresql"]
+    shm_size: 256m
+    networks: [data]
+    stop_grace_period: 60s
+    mem_limit: 2g
+    healthcheck:
+      # Over TCP: the temporary server of the first start listens only on its socket.
+      test: ["CMD", "pg_isready", "-q", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 60s
+      start_interval: 2s
+
+  # Queues, locks and rate-limit counters. The password goes in on standard input, not on the
+  # command line where `ps` would show it.
+  redis:
+    <<: *hardened
+    image: redis:7-alpine
+    restart: unless-stopped
+    user: "999:1000"
+    entrypoint: ["sh", "-c"]
+    command:
+      - |
+        printf 'requirepass %s\nappendonly yes\ndir /data\nmaxmemory 384mb\nmaxmemory-policy noeviction\n' "$$REDISCLI_AUTH" | exec redis-server -
+    environment:
+      REDISCLI_AUTH: ${REDIS_PASSWORD:?run ./setup.sh first}
+    volumes:
+      - redis:/data
+    networks: [data]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 30s
+      start_interval: 2s
+
+  # ── First data: run one of these once, through ./manage.sh ──────────────────────────────────
+
+  # Fictional Demo Bank, with this server's own password and two-step secret.
+  demo:
+    <<: *murshid
+    profiles: [first-data]
+    restart: "no"
+    working_dir: /app/packages/core
+    entrypoint: ["/usr/bin/tini", "--", "node", "--import", "tsx", "src/seed/public-demo-cli.ts"]
+    command: []
+    environment:
+      <<: *appEnv
+      DATABASE_OWNER_URL: *ownerUrl
+      SEED_PASSWORD: ${SEED_PASSWORD:?run ./setup.sh first}
+      SEED_TOTP_SECRET: ${SEED_TOTP_SECRET:?run ./setup.sh first}
+    volumes:
+      - evidence:/app/.data
+    networks: [data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    mem_limit: 1g
+
+  # A real, empty organisation and its first administrator.
+  provision:
+    <<: *murshid
+    profiles: [first-data]
+    restart: "no"
+    working_dir: /app/packages/core
+    entrypoint: ["/usr/bin/tini", "--", "node", "--import", "tsx", "src/setup/cli.ts"]
+    command: []
+    environment:
+      <<: *appEnv
+      DATABASE_OWNER_URL: *ownerUrl
+    networks: [data]
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+      redis: { condition: service_healthy }
+    mem_limit: 1g
+
+  # ── Backups: ./manage.sh backup-on, backup-now and restore ──────────────────────────────────
+
+  # Runs scripts/backup.sh every day (BACKUP_TIME, Riyadh time) into ./backups on the server.
+  backup:
+    <<: *hardened
+    image: ${BACKUP_IMAGE:-murshid-backup:single}
+    build: &backupBuild
+      context: ../../scripts
+      # PostgreSQL 16's own tools, plus Node.js, which the project's backup scripts use.
+      dockerfile_inline: |
+        FROM node:22-bookworm-slim AS node
+        FROM pgvector/pgvector:pg16-trixie
+        COPY --from=node /usr/local/bin/node /usr/local/bin/node
+        COPY . /app/scripts
+        ENTRYPOINT ["bash", "/tasks.sh"]
+    profiles: [backup]
+    restart: unless-stopped
+    init: true
+    command: ["daily"]
+    # Root inside the container, limited to reading the evidence files and writing ./backups.
+    cap_add: [DAC_OVERRIDE]
+    environment: &backupEnv
+      TZ: Asia/Riyadh
+      DATABASE_OWNER_URL: *ownerUrl
+      STORAGE_DRIVER: fs
+      STORAGE_FS_ROOT: /app/.data/files
+      BACKUP_TIME: ${BACKUP_TIME:-02:30}
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    volumes:
+      - ./backup-tasks.sh:/tasks.sh:ro
+      - ./backups:/backups
+      - evidence:/app/.data:ro
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+      web: { condition: service_started }
+    mem_limit: 512m
+    healthcheck:
+      # Unhealthy when the newest finished backup is more than 26 hours old.
+      test: ["CMD", "bash", "/tasks.sh", "check"]
+      interval: 5m
+      timeout: 10s
+      retries: 2
+      start_period: 10m
+
+  restore:
+    <<: *hardened
+    image: ${BACKUP_IMAGE:-murshid-backup:single}
+    build: *backupBuild
+    profiles: [restore]
+    restart: "no"
+    init: true
+    # CHOWN gives the restored files back to the app's user.
+    cap_add: [DAC_OVERRIDE, CHOWN, FOWNER]
+    environment:
+      <<: *backupEnv
+      DATABASE_ADMIN_URL: *superuserUrl
+    volumes:
+      - ./backup-tasks.sh:/tasks.sh:ro
+      - ./backups:/backups:ro
+      - evidence:/app/.data
+    networks: [data]
+    depends_on:
+      postgres: { condition: service_healthy }
+    mem_limit: 1g
+
+networks:
+  public:
+  outbound:
+  # No way in or out of the server: the database and Redis can't reach the internet.
+  data:
+    internal: true
+
+volumes:
+  pgdata:
+  redis:
+  evidence:
+  caddy_data:
+  caddy_config:

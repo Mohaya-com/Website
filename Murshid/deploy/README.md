@@ -3,6 +3,7 @@
 | Path | What |
 | --- | --- |
 | [`helm/murshid/`](helm/murshid/) | Helm chart: web, worker, the migration job, the provision job, ingress, network policies, autoscaling. Every setting is explained in `values.yaml`. |
+| [`single-server/`](single-server/) | Docker Compose on one Linux server, for demos and pilots: [SINGLE-SERVER.md](../docs/ops/SINGLE-SERVER.md) |
 | [`sql/bootstrap.sql`](sql/bootstrap.sql) | The DBA's one-time script: roles, database, schemas, pgvector |
 | [`../docker/Dockerfile`](../docker/Dockerfile) | The image all three processes run |
 

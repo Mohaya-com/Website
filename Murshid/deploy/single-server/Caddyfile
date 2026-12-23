@@ -1,0 +1,44 @@
+# HTTPS in front of QuPetra (compose.yml). Caddy gets the certificate from Let's Encrypt, renews
+# it, and sends http:// to https://.
+#
+# It adds no security headers: the app sends its own Content-Security-Policy, HSTS and the rest
+# (docs/ops/INSTALL.md, "Security headers").
+{
+	email {$ACME_EMAIL}
+	# Optional extra line from .env, e.g. CADDY_GLOBAL_OPTIONS=local_certs for a private test.
+	{$CADDY_GLOBAL_OPTIONS}
+	servers {
+		# HTTP/3 needs UDP, which compose.yml doesn't publish.
+		protocols h1 h2
+		timeouts {
+			read_header 10s
+			idle 5m
+		}
+	}
+}
+
+{$APP_DOMAIN} {
+	# Uploads go up to 20 MB; the app itself stops at 21 MB.
+	request_body {
+		max_size 22MiB
+	}
+
+	# Keep this server out of search engines.
+	header {
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+
+	reverse_proxy web:3100 {
+		# The app counts sign-in attempts per visitor by the first address in X-Forwarded-For.
+		# Caddy puts there the address that really connected and drops whatever the visitor sent,
+		# as long as `trusted_proxies` isn't set. Don't set it, except for a proxy of your own.
+		header_up X-Real-IP {remote_host}
+		header_up -Forwarded
+		# The audit log keeps this id: never one chosen by the visitor.
+		header_up X-Request-Id {http.request.uuid}
+
+		# Live notifications (server-sent events): pass each one on at once.
+		flush_interval -1
+	}
+}

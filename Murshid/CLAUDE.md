@@ -146,8 +146,11 @@ e2e/                         playwright.config.ts, helpers.ts, phase1.spec.ts â€
 load/                        k6 scripts (itsm-smoke.js, dashboards.js), by-page.mjs (per-page report); results and the
                              how-to in docs/load/
 deploy/                      helm/murshid (chart: web, worker, migrate/provision/bootstrap jobs, ingress, network
-                             policies, HPA, PDB), sql/bootstrap.sql (the DBA's script); docker/Dockerfile is the image
-docs/ops/                    INSTALL.md, UPGRADE.md, SIZING.md, BACKUP-RESTORE.md, KEY-ROTATION.md, BACKUP-DRILL.md
+                             policies, HPA, PDB), sql/bootstrap.sql (the DBA's script); docker/Dockerfile is the image;
+                             single-server/ (Docker Compose with Caddy for a demo or pilot at app.qupetra.com: setup.sh
+                             writes .env, manage.sh holds the owner's commands; seed/public-demo-cli.ts seeds the
+                             demo on a public server, never beside a real organisation)
+docs/ops/                    SINGLE-SERVER.md, INSTALL.md, UPGRADE.md, SIZING.md, BACKUP-RESTORE.md, KEY-ROTATION.md, BACKUP-DRILL.md
 docs/security/               ASVS-REVIEW.md, SAMA-CSF-ALIGNMENT.md, DEPENDENCIES.md
 docs/demo/                   sample evidence files for the Phase 3 demo
 ```
