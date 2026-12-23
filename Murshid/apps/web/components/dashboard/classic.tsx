@@ -146,11 +146,6 @@ export async function ClassicDashboard({ m }: { m: DashboardModel }) {
               <div aria-hidden className="absolute -inset-[55%] -z-10 bg-[url('/images/guilloche-dark.svg')] bg-contain bg-center bg-no-repeat" />
               <MarkGauge value={m.maturity.atTarget} label={percent(m.maturity.atTarget)} className="mx-auto size-56 lg:size-64" />
               <p className="mt-4 text-sm text-navy-300">{t("atTarget")}</p>
-              <p className="ui-num mt-1 text-xl text-brand-cream">
-                <bdi dir="ltr">
-                  {level(m.maturity.level)} / {level(m.maturity.target)}
-                </bdi>
-              </p>
             </div>
           ) : null}
         </div>
